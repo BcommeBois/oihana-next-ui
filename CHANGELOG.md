@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.53.0] — 2026-12-14
+
+**`motion` moves to 15.** A major of a published dependency, hence a minor release : the library's code does not
+change, and what it renders looks the same — an `opacity : 0` on mount is now `0.001`, an exiting element of
+`AnimatePresence` is `inert`, and `layout` loads on demand for a lighter first bundle. An application that also
+depends on `motion` should move to 15 together with this release, or it ships two copies.
+
 ### Changed
 
 - 2026-12-14 — **`motion` 13.5.1 → 15.0.2** (`^15.0.2`, a published dependency ; `framer-motion`, `motion-dom` and
