@@ -26,9 +26,19 @@ const DEFAULT_CHECK_INTERVAL = 30 * 60 * 1_000 ;
  * Detection is driven by the browser : it re-fetches the SW on every navigation
  * (and periodically), and because the SW embeds the app version in its
  * `CACHE_NAME`, each release changes the bytes → a new worker installs and parks
- * in `waiting`. This hook watches that transition, optionally reads the next
- * version number from a JSON manifest, and exposes an imperative `applyUpdate()`
+ * in `waiting`. This hook watches that transition, reads the version the server
+ * now serves from a JSON manifest, and exposes an imperative `applyUpdate()`
  * that swaps the worker and reloads once.
+ *
+ * 🔑 **Only a page that runs an older build is told.** A page loaded or reloaded
+ * after a release already runs it — only the worker is behind. When the served
+ * version equals `currentVersion`, the waiting worker is activated in silence
+ * and `updateAvailable` stays `false`. When either version is unknown, the
+ * update is announced, as a page behind would need.
+ *
+ * A tab left open on the older build is told too when ANOTHER tab activated the
+ * new worker (`controllerchange`) : it has no worker left waiting, so
+ * `applyUpdate()` then simply reloads.
  *
  * ⚠️ Requires a SW that does NOT call `skipWaiting()` unconditionally and reacts
  * to a `{ type: 'SKIP_WAITING' }` message (see the `sw.*.template.js` scaffolds).
@@ -37,8 +47,8 @@ const DEFAULT_CHECK_INTERVAL = 30 * 60 * 1_000 ;
  * @param {Object}  [options]
  * @param {boolean} [options.enabled=process.env.NODE_ENV === 'production'] - Register and watch at all. Off — a development server, by default — the hook registers nothing, reports no update, and removes any worker still registered for the origin, as `display/ServiceWorker` does.
  * @param {string}  [options.path='/sw.js']              - Service Worker file path.
- * @param {string}  [options.versionUrl='/version.json'] - Manifest read (no-store) to display the next version.
- * @param {string}  [options.currentVersion]             - The running bundle's version, echoed back for display.
+ * @param {string}  [options.versionUrl='/version.json'] - Manifest read (no-store) for the version the server serves : `{ version }`.
+ * @param {string}  [options.currentVersion]             - The running bundle's version. Compared with the served one — equal, nothing is announced — and echoed back for display.
  * @param {number}  [options.checkInterval=1800000]      - Interval (ms) for proactive `registration.update()`.
  * @param {boolean} [options.checkOnFocus=true]          - Also check for updates when the tab regains visibility.
  *
@@ -59,6 +69,8 @@ const DEFAULT_CHECK_INTERVAL = 30 * 60 * 1_000 ;
  * ```
  */
 import { useCallback , useEffect , useRef , useState } from 'react' ;
+
+import notEmpty from 'vegas-js-core/src/strings/notEmpty' ;
 
 import unregisterServiceWorkers from '../helpers/pwa/unregisterServiceWorkers' ;
 
@@ -82,6 +94,7 @@ const useServiceWorkerUpdate = (
 
     const registrationRef = useRef( null ) ;
     const refreshingRef   = useRef( false ) ;
+    const ownSwapRef      = useRef( false ) ;
 
     useEffect( () =>
     {
@@ -99,6 +112,12 @@ const useServiceWorkerUpdate = (
 
         let cancelled = false ;
 
+        let hadController = !!navigator.serviceWorker.controller ;
+
+        /**
+         * Reads the version the server now serves.
+         * @returns {Promise<string|null>} `null` when it cannot be read.
+         */
         const loadNextVersion = async () =>
         {
             try
@@ -108,27 +127,52 @@ const useServiceWorkerUpdate = (
                 {
                     throw new Error( `HTTP ${ response.status }` ) ;
                 }
-                const data = await response.json() ;
-                if ( !cancelled ) { setNextVersion( data?.version ?? null ) ; }
+                const data    = await response.json() ;
+                const version = data?.version ?? null ;
+                if ( !cancelled ) { setNextVersion( version ) ; }
+                return version ;
             }
             catch ( error )
             {
-                // Non-critical : the modal falls back to a version-less message.
+                // Non-critical : the update is announced without its number.
                 // A parse error here usually means the request was redirected
                 // (e.g. auth middleware not allow-listing versionUrl).
                 if ( process.env.NODE_ENV !== 'production' )
                 {
                     console.warn( `[useServiceWorkerUpdate] could not read ${ versionUrl } :` , error?.message ?? error ) ;
                 }
+                return null ;
             }
         } ;
 
+        /**
+         * True when the page already runs the version the server serves : a
+         * page loaded after a release, under the worker of the previous one.
+         * Unknown on either side means « behind », so the update is announced.
+         * @param {string|null} served
+         * @returns {boolean}
+         */
+        const isRunning = served => notEmpty( currentVersion ) && served === currentVersion ;
+
         // A worker sitting in `waiting` means a new build is ready to activate.
-        const promoteWaiting = () =>
+        // Only the WORKER may be behind : the page itself came from the network.
+        // Then the worker takes over in silence, and nothing is announced.
+        const promoteWaiting = async ( worker ) =>
         {
             if ( cancelled ) { return ; }
+
+            const served = await loadNextVersion() ;
+
+            if ( cancelled ) { return ; }
+
+            if ( isRunning( served ) && worker )
+            {
+                ownSwapRef.current = true ;
+                worker.postMessage( { type : SKIP_WAITING_MESSAGE } ) ;
+                return ;
+            }
+
             setUpdateAvailable( true ) ;
-            loadNextVersion() ;
         } ;
 
         const watchInstalling = ( worker ) =>
@@ -140,10 +184,38 @@ const useServiceWorkerUpdate = (
                 // worker, not the very first install of the SW.
                 if ( worker.state === 'installed' && navigator.serviceWorker.controller )
                 {
-                    promoteWaiting() ;
+                    promoteWaiting( worker ) ;
                 }
             }) ;
         } ;
+
+        // Another tab activated a newer worker : this tab has no worker left
+        // waiting, but it may still run the previous build. Ignored : the very
+        // first install's `clients.claim()`, and the swaps this tab asked for.
+        const onControllerChange = async () =>
+        {
+            if ( cancelled || refreshingRef.current ) { return ; }
+
+            if ( !hadController )
+            {
+                hadController = true ;
+                return ;
+            }
+
+            if ( ownSwapRef.current )
+            {
+                ownSwapRef.current = false ;
+                return ;
+            }
+
+            const served = await loadNextVersion() ;
+
+            if ( cancelled || isRunning( served ) ) { return ; }
+
+            setUpdateAvailable( true ) ;
+        } ;
+
+        navigator.serviceWorker.addEventListener( 'controllerchange' , onControllerChange ) ;
 
         navigator.serviceWorker
             .register( path )
@@ -155,7 +227,7 @@ const useServiceWorkerUpdate = (
 
                 if ( registration.waiting && navigator.serviceWorker.controller )
                 {
-                    promoteWaiting() ;
+                    promoteWaiting( registration.waiting ) ;
                 }
 
                 registration.addEventListener( 'updatefound' , () =>
@@ -187,11 +259,12 @@ const useServiceWorkerUpdate = (
         return () =>
         {
             cancelled = true ;
+            navigator.serviceWorker.removeEventListener( 'controllerchange' , onControllerChange ) ;
             if ( timer ) { clearInterval( timer ) ; }
             if ( checkOnFocus ) { document.removeEventListener( 'visibilitychange' , onVisibility ) ; }
         } ;
     }
-    , [ enabled , path , versionUrl , checkInterval , checkOnFocus ] ) ;
+    , [ enabled , path , versionUrl , currentVersion , checkInterval , checkOnFocus ] ) ;
 
     const applyUpdate = useCallback( () =>
     {
@@ -215,6 +288,7 @@ const useServiceWorkerUpdate = (
             window.location.reload() ;
         }) ;
 
+        ownSwapRef.current = true ;
         waiting.postMessage( { type : SKIP_WAITING_MESSAGE } ) ;
     }
     , [] ) ;

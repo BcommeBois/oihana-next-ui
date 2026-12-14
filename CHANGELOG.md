@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed
+
+- **`UpdateModal` no longer announces the version a page already runs.** After a release, a page
+  loaded or reloaded comes from the network in the new version, while the worker of the previous
+  one still controls it : the new worker parked in `waiting`, and the dialog said « 0.2.0 → 0.2.0 »
+  to everyone, once per release. `useServiceWorkerUpdate` now reads the served version **before**
+  announcing anything : equal to `currentVersion`, the waiting worker is activated in silence and
+  `updateAvailable` stays `false` ; different, or unknown on either side, the update is announced as
+  before — with its number already known, instead of `…` while the manifest was being read.
+- **A tab left open on an older build is told when another tab swaps the worker.** Once a newer tab
+  has activated the new worker, the old tab has no worker left waiting ; the hook now listens to
+  `controllerchange` (ignoring the first install and its own swaps), reads the served version, and
+  announces it if it differs. « Reload » then simply reloads.
+
 ## [0.52.1] — 2026-11-24
 
 A small release for **search fields**. `InputSearch` no longer lets the browser drop its list of

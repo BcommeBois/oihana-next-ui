@@ -10,7 +10,9 @@
  * until the next announcement.
  *
  * Mount it once, high in the tree, so it covers every route. It renders
- * nothing until there is something to say.
+ * nothing until there is something to say : a page that already runs the
+ * version the server serves — loaded after a release, under the previous
+ * worker — is never told, the worker is swapped in silence.
  *
  * ### 🔑 Why the running version is a PROP
  *
@@ -27,7 +29,7 @@
  * @module components/pwa/UpdateModal
  *
  * @param {Object} props
- * @param {string} [props.currentVersion] - The version of the running bundle, shown as the one being left.
+ * @param {string} [props.currentVersion] - The version of the running bundle, shown as the one being left. Without it, every waiting worker is announced.
  * @param {string} [props.path='components.pwa.update'] - Dot notation path to the copy.
  * @param {Object} [props.serviceWorker] - Forwarded to `useServiceWorkerUpdate` : `enabled` (production only by default), `path`, `versionUrl`, `checkInterval`, `checkOnFocus`.
  *
