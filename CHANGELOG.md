@@ -22,8 +22,23 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
   Lint, read only, before and after : the same rules with the same counts, plus four rules new in the recommended
   set — `noComponentHookFactories` (`PdfToolbar`), `useReactAsyncServerFunction` (`helpers/clearCache.js`),
-  `useMathMinMax` (`Tabs`), and `noUnknownPseudoClass` on `:global(…)` nested in `InputActions.module.css` (a false
-  positive). Left for a follow-up.
+  `useMathMinMax` (`Tabs`), and `noUnknownPseudoClass` on `:global(…)` in two CSS Modules (a false positive). All
+  four are handled below.
+- 2026-12-14 — `biome.json` : **`css.parser.cssModules : true`**. Biome is meant to turn the CSS Modules syntax on
+  by itself for a `*.module.css` file, but 2.6.11 still reported `:global(…)` as an unknown pseudo-class in
+  `InputActions.module.css` and `Markdown.module.css` (3 errors). An `overrides` entry limited to `*.module.css` is
+  not honoured by the rule either : the setting is global. No other CSS file of the library uses that syntax.
+- 2026-12-14 — `Tabs` : when no tab is enabled, the keyboard falls back to the first one through
+  `Math.max( index , 0 )` instead of a ternary. Same behaviour.
+
+### Fixed
+
+- 2026-12-14 — **`PdfToolbar` : a button no longer loses the keyboard focus when pressed.** Its buttons came from a
+  component declared inside the bar, a new type on every render : each page turn or zoom step rebuilt every button,
+  so after « Next page » the focus was gone and the reader had to tab back to it. The button is now a module-level
+  component, `PdfToolButton` (internal). Same look, same tooltips.
+- 2026-12-14 — **`helpers/clearCache` is now `async`.** A function exported from a `'use server'` file is a Server
+  Function, and Next refuses one that is not asynchronous : an application importing it would fail to build. Nothing imports it yet.
 
 ## [0.52.2] — 2026-12-14
 

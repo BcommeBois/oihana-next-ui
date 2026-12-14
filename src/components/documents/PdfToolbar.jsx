@@ -62,6 +62,32 @@ import { usePdfViewer } from './context' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+/**
+ * One button of the bar : an icon, its name as `title`, and the name again as
+ * a tooltip.
+ *
+ * Declared at module level, not inside `PdfToolbar` : a component declared in
+ * the bar's body is a new type on every render — each page turn or zoom step
+ * would rebuild every button, and the one just pressed would lose the focus.
+ *
+ * @param {Object} props
+ * @param {string} props.label - The button's name.
+ * @param {import('../../themes/components/tooltip').TooltipPosition} [props.tooltipPosition] - Where the tooltip opens.
+ * @param {boolean} [props.tooltips] - Show the name as a tooltip.
+ * @returns {JSX.Element}
+ */
+const PdfToolButton = ( { label , tooltipPosition , tooltips , ...rest } ) => (
+    <Button
+        shape           = "square"
+        size            = "sm"
+        style           = "ghost"
+        title           = { label }
+        tooltip         = { tooltips ? label : undefined }
+        tooltipPosition = { tooltipPosition }
+        { ...rest }
+    />
+) ;
+
 const PdfToolbar =
 ({
     className ,
@@ -101,18 +127,8 @@ const PdfToolbar =
 
     const ready = pages > 0 ;
 
-    // One shape for every button : an icon, its name, and the name again as a tooltip.
-    const Tool = ( { label , ...rest } ) => (
-        <Button
-            shape           = "square"
-            size            = "sm"
-            style           = "ghost"
-            title           = { label }
-            tooltip         = { tooltips ? label : undefined }
-            tooltipPosition = { tooltipPosition }
-            { ...rest }
-        />
-    ) ;
+    // What every button of the bar shares.
+    const shared = { tooltipPosition , tooltips } ;
 
     const commit = () =>
     {
@@ -135,8 +151,8 @@ const PdfToolbar =
             role       = "toolbar"
         >
             <div className="flex items-center gap-1">
-                <Tool disabled={ !ready || page <= 1 } icon={ MdFirstPage } label={ labels.first } onClick={ () => goTo( 1 ) } tooltipAlign="start" />
-                <Tool disabled={ !ready || page <= 1 } icon={ MdNavigateBefore } label={ labels.previous } onClick={ () => goTo( page - 1 ) } tooltipAlign="start" />
+                <PdfToolButton { ...shared } disabled={ !ready || page <= 1 } icon={ MdFirstPage } label={ labels.first } onClick={ () => goTo( 1 ) } tooltipAlign="start" />
+                <PdfToolButton { ...shared } disabled={ !ready || page <= 1 } icon={ MdNavigateBefore } label={ labels.previous } onClick={ () => goTo( page - 1 ) } tooltipAlign="start" />
 
                 <input
                     aria-label = { labels.page }
@@ -154,19 +170,19 @@ const PdfToolbar =
 
                 <span className="text-sm tabular-nums text-base-content/70">{ format( labels.of ?? 'of {0}' , pages ) }</span>
 
-                <Tool disabled={ !ready || page >= pages } icon={ MdNavigateNext } label={ labels.next } onClick={ () => goTo( page + 1 ) } />
-                <Tool disabled={ !ready || page >= pages } icon={ MdLastPage } label={ labels.last } onClick={ () => goTo( pages ) } />
+                <PdfToolButton { ...shared } disabled={ !ready || page >= pages } icon={ MdNavigateNext } label={ labels.next } onClick={ () => goTo( page + 1 ) } />
+                <PdfToolButton { ...shared } disabled={ !ready || page >= pages } icon={ MdLastPage } label={ labels.last } onClick={ () => goTo( pages ) } />
             </div>
 
             { showZoom && (
                 <div className="flex items-center gap-1">
-                    <Tool disabled={ !ready || !canZoomOut } icon={ MdZoomOut } label={ labels.zoomOut } onClick={ zoomOut } />
-                    <Tool disabled={ !ready || !canZoomIn } icon={ MdZoomIn } label={ labels.zoomIn } onClick={ zoomIn } />
+                    <PdfToolButton { ...shared } disabled={ !ready || !canZoomOut } icon={ MdZoomOut } label={ labels.zoomOut } onClick={ zoomOut } />
+                    <PdfToolButton { ...shared } disabled={ !ready || !canZoomIn } icon={ MdZoomIn } label={ labels.zoomIn } onClick={ zoomIn } />
                     <span className="hidden w-12 text-center text-sm tabular-nums text-base-content/70 sm:inline">{ format( labels.zoom ?? '{0}%' , Math.round( zoom * 100 ) ) }</span>
                     { showFit && (
                         <>
-                            <Tool active={ fit === 'width' } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdFitScreen } label={ labels.fitWidth } onClick={ () => setFit( 'width' ) } style={ fit === 'width' ? undefined : 'ghost' } />
-                            <Tool active={ fit === 'page' } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdCropPortrait } label={ labels.fitPage } onClick={ () => setFit( 'page' ) } style={ fit === 'page' ? undefined : 'ghost' } />
+                            <PdfToolButton { ...shared } active={ fit === 'width' } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdFitScreen } label={ labels.fitWidth } onClick={ () => setFit( 'width' ) } style={ fit === 'width' ? undefined : 'ghost' } />
+                            <PdfToolButton { ...shared } active={ fit === 'page' } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdCropPortrait } label={ labels.fitPage } onClick={ () => setFit( 'page' ) } style={ fit === 'page' ? undefined : 'ghost' } />
                         </>
                     ) }
                 </div>
@@ -174,19 +190,20 @@ const PdfToolbar =
 
             { ( showThumbnails || showSearch || showRotate ) && (
                 <div className="flex items-center gap-1">
-                    { showThumbnails && <Tool active={ thumbnailsOpen } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdGridView } label={ labels.thumbnails } onClick={ toggleThumbnails } style={ thumbnailsOpen ? undefined : 'ghost' } /> }
-                    { showSearch && <Tool active={ searchOpen } disabled={ !ready } icon={ MdSearch } label={ labels.search } onClick={ openSearch } style={ searchOpen ? undefined : 'ghost' } /> }
-                    { showRotate && <Tool disabled={ !ready } icon={ MdRotate90DegreesCw } label={ labels.rotate } onClick={ rotate } /> }
+                    { showThumbnails && <PdfToolButton { ...shared } active={ thumbnailsOpen } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdGridView } label={ labels.thumbnails } onClick={ toggleThumbnails } style={ thumbnailsOpen ? undefined : 'ghost' } /> }
+                    { showSearch && <PdfToolButton { ...shared } active={ searchOpen } disabled={ !ready } icon={ MdSearch } label={ labels.search } onClick={ openSearch } style={ searchOpen ? undefined : 'ghost' } /> }
+                    { showRotate && <PdfToolButton { ...shared } disabled={ !ready } icon={ MdRotate90DegreesCw } label={ labels.rotate } onClick={ rotate } /> }
                 </div>
             ) }
 
             {/* At the end of the bar, the bubbles hang from their end edge, or the last one is cut by the window. */}
             <div className="ms-auto flex items-center gap-1">
-                { showPrint && <Tool busy={ !!printing } disabled={ !ready } icon={ MdPrint } label={ labels.print } onClick={ print } tooltipAlign="end" /> }
-                { showOpenInTab && <Tool disabled={ !ready } icon={ MdOpenInNew } label={ labels.openInTab } onClick={ openInTab } tooltipAlign="end" /> }
-                { showDownload && <Tool disabled={ !ready } icon={ MdDownload } label={ labels.download } onClick={ download } tooltipAlign="end" /> }
+                { showPrint && <PdfToolButton { ...shared } busy={ !!printing } disabled={ !ready } icon={ MdPrint } label={ labels.print } onClick={ print } tooltipAlign="end" /> }
+                { showOpenInTab && <PdfToolButton { ...shared } disabled={ !ready } icon={ MdOpenInNew } label={ labels.openInTab } onClick={ openInTab } tooltipAlign="end" /> }
+                { showDownload && <PdfToolButton { ...shared } disabled={ !ready } icon={ MdDownload } label={ labels.download } onClick={ download } tooltipAlign="end" /> }
                 { showFullscreen && (
-                    <Tool
+                    <PdfToolButton
+                        { ...shared }
                         icon         = { fullscreen ? MdFullscreenExit : MdFullscreen }
                         label        = { fullscreen ? labels.exitFullscreen : labels.fullscreen }
                         onClick      = { toggleFullscreen }

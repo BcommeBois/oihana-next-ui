@@ -191,7 +191,7 @@ const Tabs =
             ? items.map( item => !item?.disabled ).lastIndexOf( true )
             : items.findIndex( item => !item?.disabled ) ;
 
-        return index >= 0 ? index : 0 ;
+        return Math.max( index , 0 ) ;
     } ;
 
     const handleKeyDown = ( event , index ) =>
