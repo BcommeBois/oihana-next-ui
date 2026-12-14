@@ -10,6 +10,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Changed
 
+- 2026-12-14 — **Dependencies**, all within their major :
+  - published with the library : `@dnd-kit/helpers` and `@dnd-kit/react` 0.5.0 → 0.5.4 (still pinned), `@maskito/core`,
+    `@maskito/kit` and `@maskito/react` 5.7.0, `chroma-js` 3.3.0, `flag-icons` 7.8.0, `html-react-parser` 6.1.12,
+    `sanitize-html` 2.18.2, `tailwind-merge` 3.7.3 ;
+  - development and lab only : `next` 16.5.1, `daisyui` 5.8.3, `maplibre-gl` 6.22.0, `react-pdf` 11.1.0,
+    `@react-pdf/renderer` 4.9.2, `fake-indexeddb` 6.2.9, `@types/node` 26.6.12, `sharp` 0.35.6 (the one Next 16.5.1
+    asks for : a single copy in the lockfile).
+
+  The `peerDependencies` keep their minimums (`next ^16.0.0`, `daisyui ^5.0.0`…) : an application on an older minor
+  still installs the library. `motion` stays on 13 : 15 is a major, for its own release.
+- 2026-12-14 — **The lab turns off the agent files of Next 16.5** (`next.config.mjs`) : `agentRules : false` (no
+  `AGENTS.md` written at the root on every `next dev`) and `experimental.agentUpgrade : false` (`next dev` and
+  `next build` no longer query the npm registry for a vulnerability notice, then stop on a prompt or fail). Its first
+  run also wrote a `"packageManager": "yarn@…"` field into `package.json` : removed, the library uses Bun.
+
 - 2026-12-14 — **Biome 2.6.11** (was 2.5.13, still pinned ; development only, nothing changes in the published
   package). `biome.json` :
   - **the formatter is off** (`formatter.enabled : false`). Its default output cannot write the library's style (a
