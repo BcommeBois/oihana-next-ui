@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-14 — **Biome 2.6.11** (was 2.5.13, still pinned ; development only, nothing changes in the published
+  package). `biome.json` :
+  - **the formatter is off** (`formatter.enabled : false`). Its default output cannot write the library's style (a
+    space before `;`, aligned `:`, spaces inside calls) : `bun format` would rewrite every file, and `bun lint`
+    reported every file as unformatted, burying the real diagnostics. From 2.6 it also formats Markdown and YAML ;
+  - `rules.preset : "recommended"` replaces `rules.recommended : true`, deprecated in 2.6 ;
+  - `css.parser.tailwindDirectives : true` : the Tailwind 4 directives (`@theme`, `@source`, `@plugin`…) are no
+    longer reported as parse errors ;
+  - the schema points at 2.6.11.
+
+  Lint, read only, before and after : the same rules with the same counts, plus four rules new in the recommended
+  set — `noComponentHookFactories` (`PdfToolbar`), `useReactAsyncServerFunction` (`helpers/clearCache.js`),
+  `useMathMinMax` (`Tabs`), and `noUnknownPseudoClass` on `:global(…)` nested in `InputActions.module.css` (a false
+  positive). Left for a follow-up.
+
 ## [0.52.2] — 2026-12-14
 
 A small release for **the update dialog of an installed application**. After a release, a page

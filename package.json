@@ -194,7 +194,7 @@
     "vegas-js-core": "^1.0.47"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.13",
+    "@biomejs/biome": "2.6.11",
     "@cantoo/pdf-lib": "^2.11.1",
     "@nivo/arcs": "^0.99.0",
     "@nivo/bar": "^0.99.0",
