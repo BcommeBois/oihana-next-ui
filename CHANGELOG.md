@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.52.3] — 2026-12-14
+
+A maintenance release. **`PdfToolbar` keeps the keyboard focus** on the button just pressed — a page
+turn or a zoom step no longer drops it — and the
+`clearCache` server action is now `async`, as Next requires. The published dependencies take
+their minor and patch updates (`@dnd-kit` 0.5.4, maskito 5.7…), the peer ranges do not move,
+and the development side moves to Biome 2.6.11 and Next 16.5.1. Nothing to change in an
+application.
+
 ### Changed
 
 - 2026-12-14 — **Dependencies**, all within their major :
@@ -45,6 +54,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   not honoured by the rule either : the setting is global. No other CSS file of the library uses that syntax.
 - 2026-12-14 — `Tabs` : when no tab is enabled, the keyboard falls back to the first one through
   `Math.max( index , 0 )` instead of a ternary. Same behaviour.
+- 2026-12-14 — Lab, cards page : `CardImage` passes `sizes` (`384px` by default, the widest card of the page) to
+  its `fill` picture. Next no longer warns about a `fill` image without `sizes`, and no longer serves its widest
+  variant.
 
 ### Fixed
 

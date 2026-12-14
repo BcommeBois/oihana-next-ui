@@ -52,8 +52,12 @@ const SIDE_FIGURE_CLASS =
  * paints a `bg-base-300` behind it, so the image ignores the card width and the leftover
  * container shows through as grey bands. `fill` makes it take the box it is given —
  * which is what a card figure is. The box itself comes from the class passed here.
+ *
+ * A `fill` image needs **`sizes`** : without it `next/image` assumes the image spans the
+ * whole viewport, serves its widest variant, and warns in the console. No card of this
+ * page is wider than `w-96` (384px), hence the default ; a caller can pass its own.
  */
-const CardImage = ({ alt = 'illustration' , className = 'aspect-video' , seed , ...slots }) =>
+const CardImage = ({ alt = 'illustration' , className = 'aspect-video' , seed , sizes = '384px' , ...slots }) =>
 (
     <Picture
         fill
@@ -63,6 +67,7 @@ const CardImage = ({ alt = 'illustration' , className = 'aspect-video' , seed , 
         loadingColor     = "primary"
         loadingSize      = "md"
         objectFit        = "cover"
+        sizes            = { sizes }
         src              = { `https://picsum.photos/800/600?random=${ seed }` }
         { ...slots }
     />
