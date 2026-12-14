@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.52.2] — 2026-12-14
+
+A small release for **the update dialog of an installed application**. After a release, a page
+loaded or reloaded already runs the new build : only its service worker is behind. `UpdateModal`
+no longer announces the version that page already runs — the worker takes over in silence — and
+keeps the dialog for a page still running an older build, now also when another tab swapped the
+worker. Nothing to change in an application that passes `currentVersion`.
+
 ### Fixed
 
 - **`UpdateModal` no longer announces the version a page already runs.** After a release, a page
