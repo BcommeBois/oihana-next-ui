@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-14 — **`motion` 13.5.1 → 15.0.2** (`^15.0.2`, a published dependency ; `framer-motion`, `motion-dom` and
+  `motion-utils` follow in 15, nothing else moves in the lockfile). No code change : the library only uses
+  `motion/react` (`motion.*`, `motion.create`, `AnimatePresence`, `layout` / `layoutId`), none of the internal APIs
+  14.0 removed. What 15 changes in what the library renders :
+  - an `opacity : 0` on mount is rendered as `0.001` (`FadeIn`, the `Slide*` family, `ScrollReveal`, the splash
+    screen, the toasts) : no visible difference ;
+  - `AnimatePresence` sets `inert` on an exiting element : a toast on its way out no longer takes a click ;
+  - `layout` and `drag` load on demand, for a lighter first bundle (the `LinkTabs` underline and the toasts' reflow
+    use `layout`) ;
+  - the fixes of 14.x around `AnimatePresence`, `popLayout` and `layoutId`.
+
+  An application that also depends on `motion` should move to 15 in the same step : otherwise it ships two copies.
+
 ## [0.52.3] — 2026-12-14
 
 A maintenance release. **`PdfToolbar` keeps the keyboard focus** on the button just pressed — a page
