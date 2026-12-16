@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.53.1] — 2026-12-16
+
+**A modal opened on mount keeps its entry transition.** A patch : `useModal` lets the browser style a freshly attached
+node closed before opening it, so a `SidePanel` mounted already meaning to be open slides in like one opened by a
+click. Nothing to change in a consuming application.
+
 ### Fixed
 
 - 2026-12-16 — **A modal opened on mount keeps its entry transition** (`useModal({ openOnMount : true })`, or `open()`
