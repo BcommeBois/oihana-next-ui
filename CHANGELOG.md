@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed
+
+- 2026-12-16 — **A modal opened on mount keeps its entry transition** (`useModal({ openOnMount : true })`, or `open()`
+  asked before the node is attached). The node was opened on the very commit that attaches it : the browser had
+  never styled it closed, so it landed already open — a `SidePanel` did not slide in, a centered `Modal` did not
+  zoom, only the backdrop faded. The hook now reads the node's box before opening it, so the closed state is styled
+  first and daisyUI's transition runs from it. Seen in a consuming application whose side panel is mounted by a
+  search parameter. Demo : « Transition d'entrée » on the side panel page, a panel already mounted beside one
+  mounted by the click.
+
 ## [0.53.0] — 2026-12-14
 
 **`motion` moves to 15.** A major of a published dependency, hence a minor release : the library's code does not

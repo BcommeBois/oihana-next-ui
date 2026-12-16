@@ -267,6 +267,82 @@ const CartSection = () =>
 CartSection.displayName = 'CartSection' ;
 
 /**
+ * A panel that does not exist before the click : mounting it is the request to
+ * open it (`useModal({ openOnMount : true })`), as a panel driven by the URL is.
+ */
+const MountedPanel = ( { onClosed } ) =>
+{
+    const { modalRef } = useModal( { openOnMount : true } ) ;
+
+    return (
+        <SidePanel
+            ref          = { modalRef }
+            title        = "Panneau monté au clic"
+            icon         = { <InvoiceIcon size={ 22 } /> }
+            agree        = "Fermer"
+            showDisagree = { false }
+            onClose      = { onClosed }
+        >
+            <p className="py-4">
+                Créé et ouvert dans le même élan : il doit glisser depuis le bord, comme le panneau
+                ouvert par un clic sur un panneau déjà monté.
+            </p>
+        </SidePanel>
+    ) ;
+} ;
+
+MountedPanel.displayName = 'MountedPanel' ;
+
+/**
+ * Entry transition : the same slide whether the panel was already mounted or is
+ * mounted by the click.
+ */
+const MountedSection = () =>
+{
+    const [ shown , setShown ] = useState( false ) ;
+
+    const { modalRef , open } = useModal() ;
+
+    return (
+        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+
+            <h2 className="text-3xl font-bold">Transition d'entrée</h2>
+
+            <p className="text-sm text-base-content/70">
+                Les deux panneaux doivent glisser depuis la droite. Le second n'existe pas avant le
+                clic (<code className="badge badge-sm">openOnMount</code>) : c'est le cas d'un panneau
+                piloté par l'adresse.
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+                <Button color="primary" onClick={ open }>
+                    Panneau déjà monté
+                </Button>
+
+                <Button color="secondary" onClick={ () => setShown( true ) } disabled={ shown }>
+                    Panneau monté au clic
+                </Button>
+            </div>
+
+            <SidePanel
+                ref          = { modalRef }
+                title        = "Panneau déjà monté"
+                icon         = { <InvoiceIcon size={ 22 } /> }
+                agree        = "Fermer"
+                showDisagree = { false }
+            >
+                <p className="py-4">Présent dans la page avant le clic, ouvert par <code className="badge badge-sm">open()</code>.</p>
+            </SidePanel>
+
+            { shown && <MountedPanel onClosed={ () => setShown( false ) } /> }
+
+        </Container>
+    ) ;
+} ;
+
+MountedSection.displayName = 'MountedSection' ;
+
+/**
  * Demo: `SidePanel` — full-height off-canvas panel built on `Modal`.
  *
  * @returns {React.JSX.Element}
@@ -276,6 +352,7 @@ const SidePanelDemo = () =>
     return (
         <>
             <PlacementSection />
+            <MountedSection />
             <CartSection />
         </>
     ) ;

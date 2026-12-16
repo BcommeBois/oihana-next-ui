@@ -9,6 +9,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react' ;
  * played the moment the ref setter is handed a node. So an opening is late at
  * worst, never lost.
  *
+ * A node opened on the commit that attaches it keeps its entry transition (the
+ * slide of a side panel, the zoom of a centered modal) : the browser is made to
+ * style it closed first, so it does not land already open.
+ *
  * @param {Object} options
  * @param {Function} [options.onOpen] - Callback when modal opens
  * @param {Function} [options.onClose] - Callback when modal closes
@@ -155,6 +159,13 @@ const useModal =
                 if ( pendingOpen.current )
                 {
                     pendingOpen.current = false ;
+
+                    // A node handed over on the commit that attaches it has
+                    // never been styled closed : opened now, it would land open
+                    // and skip its transition. Reading its box makes the browser
+                    // style the closed state first, so the opening starts there.
+                    node.getBoundingClientRect() ;
+
                     openNode( node ) ;
                 }
             }
