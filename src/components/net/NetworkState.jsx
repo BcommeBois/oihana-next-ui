@@ -72,7 +72,7 @@ const SIZE_CONFIG =
  * @param {string} [props.offlineText] - Text/title when offline (overrides i18n)
  * @param {string} [props.onlineLabel] - Accessible label when online (overrides i18n)
  * @param {string} [props.onlineText] - Text/title when online (overrides i18n)
- * @param {string} [props.path] - i18n path for online/offline labels
+ * @param {string} [props.path] - i18n path for online/offline labels. Without it, nothing is read from the locale bundle.
  * @param {boolean} [props.showType=false] - Show network type icon
  * @param {'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl'} [props.size='md'] - Size variant
  * @returns {JSX.Element} Network status indicator
@@ -100,8 +100,12 @@ const NetworkState =
     , [] ) ;
 
     // i18n support (expects structure: { online: { label, title }, offline: { label, title } })
-    const i18nOnline  = useI18n( path ? `${path}.online`  : null , {} , false ) ;
-    const i18nOffline = useI18n( path ? `${path}.offline` : null , {} , false ) ;
+    // A `null` path would return the whole locale bundle, whose root `title`
+    // would replace 'Online' and 'Offline' : without a path, no i18n.
+    const onlineBundle  = useI18n( path ? `${path}.online`  : null , {} , false ) ;
+    const offlineBundle = useI18n( path ? `${path}.offline` : null , {} , false ) ;
+    const i18nOnline    = path ? onlineBundle  : null ;
+    const i18nOffline   = path ? offlineBundle : null ;
 
     const networkIcons =
     {

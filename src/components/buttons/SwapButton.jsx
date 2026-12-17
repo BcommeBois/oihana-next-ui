@@ -56,7 +56,7 @@ import useI18n from '../../contexts/locale/useI18n'
  * @param {React.ReactNode} [props.off] - Content when unchecked.
  * @param {React.ReactNode} [props.on] - Content when checked.
  * @param {Function} [props.onChange] - Toggle handler, receives current checked state.
- * @param {string} [props.path] - i18n path for label/title.
+ * @param {string} [props.path] - i18n path for label/title. Without it, nothing is read from the locale bundle.
  * @param {import('../../themes/components/button').ButtonShape} [props.shape='square'] - Button shape.
  * @param {import('../../themes/components/button').ButtonSize} [props.size='md'] - Button size.
  * @param {import('../../themes/components/button').ButtonStyle} [props.style='ghost'] - Button style.
@@ -97,7 +97,10 @@ const SwapButton =
     ...rest
 }) =>
 {
-    const i18n          = useI18n( path , {} , false ) ;
+    // Without a path, `useI18n` returns the whole locale bundle : its root
+    // `title` would name the toggle.
+    const bundle        = useI18n( path , {} , false ) ;
+    const i18n          = path ? bundle : null ;
     const resolvedTitle = title ?? i18n?.title ?? i18n?.label ;
 
     const toggle = event =>

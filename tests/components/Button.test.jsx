@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server' ;
 
 import Button from '../../src/components/Button' ;
 
+import { withLocale } from '../support/locale' ;
+
 /** The opening tag of the rendered element, attributes included. */
 const openingTag = ( markup , tag ) => markup.match( new RegExp( `<${ tag }\\b[^>]*>` ) )?.[ 0 ] ?? '' ;
 
@@ -50,5 +52,28 @@ describe( 'Button accessible name' , () =>
     test( 'a title wins over the tooltip' , () =>
     {
         expect( openingTag( renderToStaticMarkup( <Button title="Find" tooltip="Search" /> ) , 'button' ) ).toContain( 'aria-label="Find"' ) ;
+    } ) ;
+} ) ;
+
+describe( 'Button i18n' , () =>
+{
+    const bundle =
+    {
+        title   : 'My App' ,
+        actions : { save : { label : 'Save' , title : 'Save the draft' , tooltip : 'Saves now' } } ,
+    } ;
+
+    test( 'without a path it reads nothing from the locale : the root `title` never names the button' , () =>
+    {
+        const tag = openingTag( renderToStaticMarkup( withLocale( bundle , <Button>Send</Button> ) ) , 'button' ) ;
+        expect( tag ).not.toContain( 'aria-label=' ) ;
+    } ) ;
+
+    test( 'with a path it reads its label, title and tooltip there' , () =>
+    {
+        const markup = renderToStaticMarkup( withLocale( bundle , <Button path="actions.save" /> ) ) ;
+        expect( openingTag( markup , 'button' ) ).toContain( 'aria-label="Save the draft"' ) ;
+        expect( markup ).toContain( 'data-tip="Saves now"' ) ;
+        expect( markup ).toContain( 'Save</button>' ) ;
     } ) ;
 } ) ;

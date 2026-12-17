@@ -51,7 +51,7 @@ import getButtonClassNames from '../../themes/components/button'
  * @param {Function} [props.icon] - Icon component.
  * @param {string} [props.iconClassName] - Icon wrapper class name.
  * @param {Function} [props.onClick] - Click handler.
- * @param {string} [props.path] - i18n path for label, title and tooltip.
+ * @param {string} [props.path] - i18n path for label, title and tooltip. Without it, nothing is read from the locale bundle.
  * @param {React.Ref<HTMLAnchorElement>} [props.ref] - Forwarded ref.
  * @param {import('../../themes/components/button').ButtonShape} [props.shape] - Button shape.
  * @param {boolean} [props.showIcon=true] - Show/hide icon.
@@ -100,7 +100,10 @@ const LinkButton =
     ...rest
 }) =>
 {
-    const i18n = useI18n( path , {} , false ) ;
+    // Without a path, `useI18n` returns the whole locale bundle : its root
+    // `title` would name every link.
+    const bundle = useI18n( path , {} , false ) ;
+    const i18n   = path ? bundle : null ;
 
     const { ariaCurrent , handleClick } = useActiveLink( href , { exact } ) ;
 

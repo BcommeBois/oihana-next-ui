@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed
+
+- 2026-12-17 — **A `Button` without a `path` no longer takes the application's title as its name.** `useI18n` with
+  no path returns the whole locale bundle, and `Button` read `label`, `title` and `tooltip` from what it got : when
+  the bundle's root holds a `title` — an application's title, most of the time — every `<Button>` given only
+  children was rendered with `aria-label="<that title>"`, which replaces its visible text for a screen reader. A
+  component now reads its own keys only when it has a `path` ; the hook is still called on every render. Same fix,
+  same cause, in :
+  - `LinkButton` — the same `aria-label` on every link button without a `path` ;
+  - `SwapButton` — the root `title` named the toggle's checkbox ;
+  - `NetworkState` — the root `title` replaced « Online » / « Offline » in the badge's `title` ;
+  - `UrlSearch` — a root `search.placeholder` was taken as the field's own, before the `components.input` one.
+
+  Seen in a consuming application, where two buttons with text were read out as the application's name. Covered by
+  tests on `Button`, `SwapButton` and `NetworkState`.
+
 ## [0.53.1] — 2026-12-16
 
 **A modal opened on mount keeps its entry transition.** A patch : `useModal` lets the browser style a freshly attached

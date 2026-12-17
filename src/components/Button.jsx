@@ -89,7 +89,7 @@ const SPINNER_SIZES =
  * @param {React.CSSProperties} [props.iconStyle] - Inline style applied to the icon wrapper.
  * @param {boolean} [props.join] - DaisyUI join-item modifier.
  * @param {Function} [props.onClick] - Click handler.
- * @param {string} [props.path] - i18n path for label, title and tooltip.
+ * @param {string} [props.path] - i18n path for label, title and tooltip. Without it, nothing is read from the locale bundle.
  * @param {React.Ref} [props.ref] - Forwarded ref.
  * @param {import('../themes/components/button').ButtonShape} [props.shape] - Button shape.
  * @param {boolean} [props.showIcon=true] - Show/hide icon.
@@ -148,7 +148,10 @@ const Button =
     ...rest
 }) =>
 {
-    const i18n = useI18n( path , {} , false ) ;
+    // Without a path, `useI18n` returns the whole locale bundle : its root
+    // `title` (an app's title, most of the time) would name every button.
+    const bundle = useI18n( path , {} , false ) ;
+    const i18n   = path ? bundle : null ;
 
     const resolvedLabel   = children ?? i18n?.label ;
     const resolvedTooltip = tooltip ?? i18n?.tooltip ;

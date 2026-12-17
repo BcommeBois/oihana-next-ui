@@ -97,7 +97,10 @@ const UrlSearch =
 {
     const { busy , pushParam } = useFilterParams( { pageKey , persist , shared } ) ;
 
-    const own     = useI18n( path , {} ) ;
+    // Without a path, `useI18n` returns the whole locale bundle : a root
+    // `search.placeholder` is not this field's own.
+    const bundle  = useI18n( path , {} ) ;
+    const own     = path ? bundle : null ;
     const generic = useI18n( SEARCH_I18N_PATH , {} ) ;
 
     const resolvedPlaceholder = placeholder
