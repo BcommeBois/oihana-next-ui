@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.53.2] — 2026-12-17
+
+**A button without a `path` keeps its own name.** A patch : `Button`, `LinkButton`, `SwapButton`, `NetworkState` and
+`UrlSearch` no longer read the root of the locale bundle when they are given no `path`, so an application's `title`
+there no longer names every button for a screen reader. Nothing to change in a consuming application.
+
 ### Fixed
 
 - 2026-12-17 — **A `Button` without a `path` no longer takes the application's title as its name.** `useI18n` with
