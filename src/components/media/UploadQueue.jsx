@@ -104,7 +104,7 @@ const UploadQueueItem = ( { action , describe , disabled , item , labels , local
                 { action?.( item ) }
                 { ( moving || status === WAITING ) && onCancel && button( labels.cancel , onCancel , MdOutlineCancel ) }
                 { ( status === FAILED || status === CANCELLED ) && onRetry && button( labels.retry , onRetry , MdRefresh ) }
-                { ( status === READY || status === DONE || status === REFUSED || status === FAILED || status === CANCELLED ) && onRemove && button( labels.remove , onRemove , MdClose ) }
+                { ( status === READY || status === REFUSED || status === FAILED || status === CANCELLED ) && onRemove && button( labels.remove , onRemove , MdClose ) }
             </span>
 
         </li>
@@ -117,9 +117,11 @@ const UploadQueueItem = ( { action , describe , disabled , item , labels , local
  *
  * It shows what {@link module:hooks/useUploadQueue} holds : pass the hook's
  * return as `queue`, and the gestures follow — cancel a file on its way or
- * waiting, retry one that failed or was cancelled, remove one that is ready or
- * over. A refused file is not retried : sending it again would be refused
- * again.
+ * waiting, retry one that failed or was cancelled, remove one that is ready,
+ * refused, failed or cancelled. A refused file is not retried : sending it
+ * again would be refused again. A file SENT has no remove button : beside a
+ * file that is now on the server, a cross reads as « delete it » — the line
+ * goes with `queue.clear()`, the host's « clear the list ».
  *
  * The bar of the whole counts BYTES, over the files started : « 3 / 5 files ·
  * 62 % · 18 MB of 29 MB ». It shows when more than one file is on the way

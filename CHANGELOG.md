@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed
+
+- 2026-12-18 — **`UploadQueue` : no remove button on a file sent.** Beside a file now on the server, the cross read as
+  « delete it », where it only took the line out of the list. A sent line now goes with `queue.clear()` ; a file
+  ready, refused, failed or cancelled keeps its cross. Seen in a consuming application.
+
 ## [0.54.0] — 2026-12-18
 
 **Upload files and follow each one.** A minor : four new pieces send what `FileDropzone` takes — `uploadFile` (one
