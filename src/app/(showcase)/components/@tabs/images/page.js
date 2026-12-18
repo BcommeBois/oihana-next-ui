@@ -16,7 +16,8 @@ import Page      from '@/display/Page' ;
 import I18nMetas from '@/components/i18n/I18nMetas' ;
 import useI18n   from '@/contexts/locale/useI18n' ;
 
-import PictureDemo from '@/demo/images/PictureDemo' ;
+import ImageViewerDemo from '@/demo/images/ImageViewerDemo' ;
+import PictureDemo     from '@/demo/images/PictureDemo' ;
 
 /**
  * Images and Pictures showcase page.
@@ -44,6 +45,8 @@ const ImageShowcase = ( { path = 'app.lab.images' } = {} ) =>
             </Container>
 
             <PictureDemo />
+
+            <ImageViewerDemo />
 
         </Page>
     ) ;

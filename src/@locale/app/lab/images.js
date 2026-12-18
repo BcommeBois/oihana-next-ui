@@ -10,12 +10,12 @@ const images =
     fr :
     {
         title       : 'Les images' ,
-        description : 'Le composant Picture : son chargement, le montage à l’approche du cadre, le mode qui remplit son parent, du contenu dans les coins et au centre, et ce qu’il affiche faute de source.' ,
+        description : 'Le composant Picture : son chargement, le montage à l’approche du cadre, le mode qui remplit son parent, du contenu dans les coins et au centre, et ce qu’il affiche faute de source. Puis la visionneuse : le zoom, un album à parcourir, ses trois présentations dans une boîte de dialogue.' ,
     } ,
     en :
     {
         title       : 'Images' ,
-        description : 'The Picture component : how it loads, how it waits for the frame to come near, the mode that fills its parent, content in the corners and at the centre, and what it shows with no source at all.' ,
+        description : 'The Picture component : how it loads, how it waits for the frame to come near, the mode that fills its parent, content in the corners and at the centre, and what it shows with no source at all. Then the viewer : the zoom, an album to browse, its three presentations in a dialog.' ,
     } ,
 } ;
 

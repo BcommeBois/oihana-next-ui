@@ -1,7 +1,9 @@
-import picture from './picture' ;
+import imageViewer from './imageViewer' ;
+import picture     from './picture' ;
 
 const images =
 {
+    imageViewer ,
     picture ,
 } ;
 

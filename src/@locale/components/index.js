@@ -14,6 +14,7 @@ import signature  from './signature'
 import timeline   from './timeline'
 import dropdowns  from './dropdowns'
 import fab        from './fab'
+import imageViewer from './imageViewer'
 import filter     from './filter'
 import input      from './input'
 import map        from './map'
@@ -48,6 +49,7 @@ const components =
     timeline ,
     dropdowns,
     fab ,
+    imageViewer ,
     filter ,
     input ,
     map ,

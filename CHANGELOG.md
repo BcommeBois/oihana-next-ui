@@ -8,6 +8,39 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added
+
+- 2026-12-18 — **An image viewer : `ImageViewer` and `ImageViewerModal`.** An image to look at closely — zoom into it,
+  move inside it — and, as an option, an album to go through. Everything is opt-in ; nothing changes for an
+  application that does not use them.
+  - `components/images/ImageViewer` — fills the box it is given. Zoom (`zoom`, on by default, up to `maxZoom`) : the
+    wheel at the pointer — in a dialog or in full screen ; on a page the wheel scrolls the page and zooms with Ctrl or
+    ⌘ held, or with a trackpad's pinch —, two fingers on a touch screen, a double click or a double tap (×2 and
+    back), the toolbar's − / + / fit, and a drag to move once zoomed ; `minZoom` (`1`, the image fitted ; below,
+    smaller than the frame) and `maxZoom` bound it, and `toolbarProps.showZoomLevels` (off by default) turns the
+    percentage into a list of levels to pick from (`zoomLevels`), which may hold « Real size » (`ZOOM_ACTUAL_SIZE`) :
+    one pixel of the copy shown for one pixel of the screen. Navigation (`navigation`, off by default) :
+    side buttons, ← / →, Home / End, a swipe while not zoomed, a counter « 3 / 19 » ; `loop`, `preload` (neighbours
+    read ahead) and `onReachEnd` for a host loading its images by pages. Index controlled (`index`,
+    `onIndexChange`) or not (`defaultIndex`). The toolbar (`toolbar` : `'top'`, `'bottom'` or `false`) drops each
+    control through `toolbarProps` (`showZoom`, `showCounter`, `showFullscreen`) and takes the host's own buttons
+    (`actions`). A full-screen button covers the application's window — not the browser's full screen —, portaled
+    into its `<dialog>` when it sits in one ; Escape leaves. `renderItem` draws a slide itself (not zoomed),
+    `caption` shows the item's caption, `ref` gives `next`, `previous`, `goTo`, `zoomIn`, `zoomOut`, `zoomTo`,
+    `reset` and `toggleFullscreen`. A viewer holding the keyboard on a page is outlined — 1 px of the primary colour
+    at 40 % ; `className` changes it (`focus-within:outline-secondary/60`, `focus-within:outline-2`,
+    `focus-within:outline-transparent`) ; a dialog's viewer shows none.
+  - `helpers/images/intrinsicWidth` — the width, in pixels of the file, of the copy an `<img>` shows : with a
+    `srcset`, `naturalWidth` is divided by the density the browser chose ; the copy's `w` or `x` descriptor gives
+    it back. A placeholder while an image loads ; an image that cannot be read says so, and the
+    navigation goes on.
+  - `components/images/ImageViewerModal` — the viewer in a dialog opened with `useModal`, in the `presentation` the
+    screen chooses : `'modal'` (default, centred, the whole screen below `fullScreenBreakpoint`), `'panel'` (a side
+    panel) or `'fullscreen'` (the whole window at once). The title follows the image shown ; the viewer takes the
+    focus when the dialog opens, so the keys work at once. `IMAGE_VIEWER_PRESENTATIONS` is exported with it.
+  - Copy under `components.imageViewer`, in French and English. A demo on the lab's Images page : one image, an
+    album, zoom levels within chosen bounds, the three presentations, an album loaded by pages.
+
 ## [0.54.1] — 2026-12-18
 
 ### Fixed
