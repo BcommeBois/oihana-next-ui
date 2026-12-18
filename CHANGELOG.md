@@ -8,6 +8,37 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added
+
+- 2026-12-18 — **Upload files and follow each one : `uploadFile`, `useUploadQueue`, `UploadQueue`, `useFileDrop`.**
+  `FileDropzone` takes files and leaves the sending to the application ; these four pieces are that sending.
+  - `helpers/net/uploadFile` — sends one file in a multipart form by `XMLHttpRequest`, the only way to measure the
+    bytes sent : `onProgress( { loaded , total , ratio } )`. It resolves `{ status , ok , data , text }` for EVERY
+    status — a `409` or a `507` is an answer the caller reads, not an exception — and rejects with an `AbortError`
+    on `signal`, a `TypeError` on a network failure or a timeout. The fields go before the file.
+  - `hooks/useUploadQueue` — a queue of files, each `ready`, `waiting`, `sending`, `processing` (all bytes sent, no
+    answer yet), `done`, `refused`, `failed` or `cancelled`, with `add`, `start`, `cancel`, `retry`, `remove`, `clear`
+    and `reset`. The sending is the host's (`send( item , { onProgress , signal } )`) ; `settle( answer )` says what
+    an answer is worth, and `stop` holds the whole queue — a full server, an ended session — until `start()`. Three
+    choices are the screen's : `concurrency` (one after the other by default, or several at once), `autoStart`
+    (off by default : the files wait `ready`, to be looked at, then `start()`), and how many files it takes. `total`
+    is the progress of the whole, counted in bytes ; `counts` the items in each state ; an image gets a `preview`,
+    released with its item. `UPLOAD_STATUS`, `UPLOAD_VERDICTS` and `defaultUploadSettle` are exported with it.
+  - `components/media/UploadQueue` — shows the queue : a bar for the whole when more than one file is on the way
+    (« 3 / 5 files · 62 % · 18 MB of 29 MB »), then a line per file with its thumbnail or icon, its weight, its state,
+    its bar while it leaves (indeterminate while the server works on it), and its gestures. `describe( item )`
+    replaces the words of a state — the reason of a refusal ; `action( item )` adds a gesture of the host's. Copy
+    under `components.media.uploadQueue`, in French and English.
+  - `hooks/useFileDrop` — makes any element a drop target for files (`dropProps`, `dragging`, `fits`), a list or a
+    grid where `FileDropzone` is a zone of its own ; while enabled, a file dropped beside it is ignored instead of
+    opened by the browser. A drop zone inside the target keeps its files : an event a child already handled is left
+    alone, so a file dropped on the zone is taken once.
+  - `components/media/fileTypeIcon` — the icon of a file by its MIME type, taken out of `FileDropzone`, which now
+    uses it.
+
+  A demo on the drop zone page : a queue fed by a zone and by files dropped anywhere on the card, against a
+  pretended server whose answer can be chosen, with the three choices to switch. Tests on `uploadFile`.
+
 ## [0.53.2] — 2026-12-17
 
 **A button without a `path` keeps its own name.** A patch : `Button`, `LinkButton`, `SwapButton`, `NetworkState` and

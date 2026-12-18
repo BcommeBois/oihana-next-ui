@@ -29,6 +29,45 @@ const dropzone =
             sent     : 'Reçu par le formulaire' ,
         } ,
 
+        queue :
+        {
+            title     : 'Envoyer, et suivre chaque fichier' ,
+            intro     : 'useUploadQueue tient la file, UploadQueue la montre, useFileDrop fait de toute la carte une cible de dépôt. Le serveur est simulé, assez lent pour voir les barres : choisissez ce qu’il répond. Trois choix restent à l’écran qui envoie : un fichier ou plusieurs, l’un après l’autre ou trois à la fois, envoyés tout de suite ou après un coup d’œil.' ,
+            helper    : 'Tout type, autant de fichiers que voulu — ou déposez-les n’importe où sur la carte' ,
+            helperOne : 'Un seul fichier' ,
+            veil      : 'Lâchez pour ajouter à la file' ,
+            refused   : 'Ces fichiers ne sont pas acceptés ici' ,
+            start     : 'Envoyer {0} fichier(s)' ,
+            resume    : 'Reprendre l’envoi' ,
+            clear     : 'Retirer les fichiers terminés' ,
+            reset     : 'Tout annuler et vider' ,
+            stopped   : 'File arrêtée : le serveur est plein. Les fichiers en attente partiront à la reprise.' ,
+            settled   : 'Dernier onSettled' ,
+            empty     : 'rien pour l’instant' ,
+            settings  :
+            {
+                concurrency : 'Combien à la fois' ,
+                oneByOne    : 'Un par un' ,
+                threeAtOnce : 'Trois à la fois' ,
+                answer      : 'Ce que répond le serveur' ,
+                autoStart   : 'Envoyer dès le dépôt' ,
+                oneFile     : 'Un seul fichier' ,
+            } ,
+            answers :
+            {
+                created   : 'Créé' ,
+                duplicate : 'Déjà là' ,
+                full      : 'Plein' ,
+                network   : 'Réseau coupé' ,
+                mixed     : 'Un peu de tout' ,
+            } ,
+            reasons :
+            {
+                duplicate   : 'Déjà sur le serveur' ,
+                storageFull : 'Le serveur est plein' ,
+            } ,
+        } ,
+
         change : 'Dernier onChange' ,
         reject : 'Dernier onReject' ,
         empty  : 'rien pour l’instant' ,
@@ -61,6 +100,45 @@ const dropzone =
             noExe    : 'No executable file.' ,
             submit   : 'Send' ,
             sent     : 'Received by the form' ,
+        } ,
+
+        queue :
+        {
+            title     : 'Upload, and follow each file' ,
+            intro     : 'useUploadQueue holds the queue, UploadQueue shows it, useFileDrop makes the whole card a drop target. The server is pretended, slow enough to watch the bars : choose what it answers. Three choices are left to the screen that uploads : one file or several, one after the other or three at once, sent at once or after a look.' ,
+            helper    : 'Any type, as many files as wanted — or drop them anywhere on the card' ,
+            helperOne : 'One file' ,
+            veil      : 'Drop to add to the queue' ,
+            refused   : 'These files are not accepted here' ,
+            start     : 'Send {0} file(s)' ,
+            resume    : 'Resume the upload' ,
+            clear     : 'Remove the finished files' ,
+            reset     : 'Cancel all and empty' ,
+            stopped   : 'Queue stopped : the server is full. The waiting files leave when it resumes.' ,
+            settled   : 'Last onSettled' ,
+            empty     : 'nothing yet' ,
+            settings  :
+            {
+                concurrency : 'How many at once' ,
+                oneByOne    : 'One by one' ,
+                threeAtOnce : 'Three at once' ,
+                answer      : 'What the server answers' ,
+                autoStart   : 'Send on drop' ,
+                oneFile     : 'One file' ,
+            } ,
+            answers :
+            {
+                created   : 'Created' ,
+                duplicate : 'Already there' ,
+                full      : 'Full' ,
+                network   : 'Network down' ,
+                mixed     : 'A bit of everything' ,
+            } ,
+            reasons :
+            {
+                duplicate   : 'Already on the server' ,
+                storageFull : 'The server is full' ,
+            } ,
         } ,
 
         change : 'Last onChange' ,

@@ -13,6 +13,12 @@
  * the limit ; `minDimensions` and `maxDimensions` its size and the limit ;
  * `decode` none. A refusal of the host's own `validate` shows its own message,
  * `custom` when it gives none.
+ *
+ * `uploadQueue` is the copy of `UploadQueue` : the bar of the whole — `{0}`
+ * the files over, `{1}` the files started, `{2}` the percent, `{3}` and `{4}`
+ * the weight sent and the weight to send — the words of each state (`{0}`,
+ * the percent, in `sending`), and the names of the gestures and of a file's
+ * bar (`{0}`, the file's name).
  */
 const media =
 {
@@ -37,6 +43,30 @@ const media =
                 decode        : '« {0} » : image illisible par ce navigateur.' ,
                 custom        : '« {0} » : ce fichier n’est pas accepté ici.' ,
             } ,
+        } ,
+
+        uploadQueue :
+        {
+            total :
+            {
+                label : 'Progression de l’envoi' ,
+                text  : '{0} / {1} fichiers · {2} % · {3} sur {4}' ,
+            } ,
+            status :
+            {
+                ready      : 'Prêt' ,
+                waiting    : 'En attente' ,
+                sending    : '{0} %' ,
+                processing : 'Traitement…' ,
+                done       : 'Envoyé' ,
+                refused    : 'Refusé' ,
+                failed     : 'L’envoi a échoué' ,
+                cancelled  : 'Annulé' ,
+            } ,
+            progress : 'Envoi de « {0} »' ,
+            cancel   : 'Annuler l’envoi de « {0} »' ,
+            retry    : 'Renvoyer « {0} »' ,
+            remove   : 'Retirer « {0} »' ,
         } ,
 
         photo :
@@ -77,6 +107,30 @@ const media =
                 decode        : '“{0}” : this browser cannot read the image.' ,
                 custom        : '“{0}” : this file is not accepted here.' ,
             } ,
+        } ,
+
+        uploadQueue :
+        {
+            total :
+            {
+                label : 'Upload progress' ,
+                text  : '{0} / {1} files · {2} % · {3} of {4}' ,
+            } ,
+            status :
+            {
+                ready      : 'Ready' ,
+                waiting    : 'Waiting' ,
+                sending    : '{0} %' ,
+                processing : 'Processing…' ,
+                done       : 'Sent' ,
+                refused    : 'Refused' ,
+                failed     : 'The upload failed' ,
+                cancelled  : 'Cancelled' ,
+            } ,
+            progress : 'Uploading “{0}”' ,
+            cancel   : 'Cancel the upload of “{0}”' ,
+            retry    : 'Send “{0}” again' ,
+            remove   : 'Remove “{0}”' ,
         } ,
 
         photo :

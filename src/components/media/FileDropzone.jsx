@@ -3,12 +3,8 @@
 import { useEffect , useId , useRef , useState } from 'react' ;
 
 import {
-    MdAudiotrack ,
     MdClose ,
     MdCloudUpload ,
-    MdInsertDriveFile ,
-    MdMovie ,
-    MdPictureAsPdf ,
 } from 'react-icons/md' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
@@ -26,6 +22,7 @@ import checkFiles , { FILE_REFUSALS , needsDimensions } from '../../helpers/file
 import formatFileSize from '../../helpers/files/formatFileSize' ;
 import matchAccept , { acceptTokens } from '../../helpers/files/matchAccept' ;
 import readImageSize from '../../helpers/images/readImageSize' ;
+import fileTypeIcon  from './fileTypeIcon' ;
 import resizeImage   from '../../helpers/images/resizeImage' ;
 
 const NO_FILES = [] ;
@@ -49,28 +46,6 @@ const nextId = () => `file-${ Date.now().toString( 36 ) }-${ ++lastId }` ;
  * @returns {boolean}
  */
 const carriesFiles = event => Array.from( event.dataTransfer?.types ?? [] ).includes( 'Files' ) ;
-
-/**
- * The icon of a file that has no thumbnail.
- * @param {string} type
- * @returns {React.ElementType}
- */
-const iconOf = type =>
-{
-    if ( type === 'application/pdf' )
-    {
-        return MdPictureAsPdf ;
-    }
-    if ( type.startsWith( 'video/' ) )
-    {
-        return MdMovie ;
-    }
-    if ( type.startsWith( 'audio/' ) )
-    {
-        return MdAudiotrack ;
-    }
-    return MdInsertDriveFile ;
-} ;
 
 /**
  * Writes a limit of dimensions : `↔ 800 px  ↕ 600 px`, either one alone.
@@ -545,7 +520,7 @@ const FileDropzone =
                 <ul className="flex flex-col divide-y divide-base-content/10 rounded-box bg-base-100">
                     { list.map( item =>
                     {
-                        const Icon = iconOf( item.file.type ) ;
+                        const Icon = fileTypeIcon( item.file.type ) ;
                         return (
                             <li className="flex items-center gap-3 p-2" key={ item.id }>
                                 { item.url
