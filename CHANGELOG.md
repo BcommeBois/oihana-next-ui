@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.54.1] — 2026-12-18
+
 ### Fixed
 
 - 2026-12-18 — **`UploadQueue` : no remove button on a file sent.** Beside a file now on the server, the cross read as
