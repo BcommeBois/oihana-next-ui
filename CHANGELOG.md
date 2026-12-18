@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed
+
+- 2026-12-18 — **A link to the same path with another query no longer swallows its click.** `useActiveLink` blocked
+  the click of any link whose path was the page's (`usePathname()`), the query left out : on `/library?folder=12`, a
+  link to `/library` — a breadcrumb's first step, the root of a list — did nothing. The click now checks the whole
+  address on screen (path and query, read from `window.location` when it happens) through a new helper,
+  `helpers/routes/isSameAddress` : only a link to that very address is blocked. The order of the parameters does not
+  count ; a link with a hash always goes. `isCurrent`, `isActive` and `ariaCurrent` still read the path. Every link
+  built on the hook follows : `Link`, `LinkButton`, `BackLink`, `DockItem`.
+
 ## [0.54.2] — 2026-12-18
 
 **An image viewer.** `ImageViewer` shows an image to look at closely — zoom, move inside it — and, as an option, an
