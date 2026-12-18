@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.54.3] — 2026-12-18
+
+**A link to the same path with another query goes again.** A link whose path was the page's swallowed its click,
+the query left out — a breadcrumb's first step did nothing. Only a link to the very address on screen is blocked now.
+
 ### Fixed
 
 - 2026-12-18 — **A link to the same path with another query no longer swallows its click.** `useActiveLink` blocked
