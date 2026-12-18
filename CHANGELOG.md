@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.54.2] — 2026-12-18
+
+**An image viewer.** `ImageViewer` shows an image to look at closely — zoom, move inside it — and, as an option, an
+album to go through ; `ImageViewerModal` puts it in a dialog : centred, as a side panel or over the whole window.
+Everything is opt-in : nothing changes for an application that does not use them.
+
 ### Added
 
 - 2026-12-18 — **An image viewer : `ImageViewer` and `ImageViewerModal`.** An image to look at closely — zoom into it,
