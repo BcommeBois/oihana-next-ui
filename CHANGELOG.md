@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.55.1] — 2026-12-18
+
+**A map that cannot start says so.** Without WebGL2, `Map` shows its empty state, titled by `failedLabel`, instead of
+a blank frame ; `onError` receives the engine's errors.
+
 ### Fixed
 
 - 2026-12-18 — **A map that cannot start says so instead of staying blank.** Without WebGL2 the engine throws when it
