@@ -19,6 +19,8 @@ import MapFrame    from './MapFrame' ;
 
 const DEFAULT_ZOOM = 13 ;
 
+const DEFAULT_FAILED_LABEL = 'Map unavailable on this device' ;
+
 /** Collapses the engine's credit into a single button that expands on click. */
 export const COMPACT = 'compact' ;
 
@@ -127,6 +129,13 @@ const toCorners = ( bounds ) =>
  * **Anything not exposed goes through `mapProps`**, spread last onto the
  * engine's `Map` — the same escape hatch the charts keep with `nivoProps`.
  *
+ * **A map that cannot start says so.** Without WebGL2 the engine throws
+ * instead of drawing. The engine's wrapper catches that, so nothing crashes —
+ * but the frame would stay blank, with nothing telling the reader why. `Map`
+ * shows its empty state instead, titled `failedLabel`. Errors the running map
+ * raises later (a tile that fails, a style that cannot be read) are not that :
+ * they go to `onError`, and to the console when there is none.
+ *
  * 🚨 **A host application has one thing to set up : the engine's worker.**
  * It is served from its own `public/` folder, by `oihana-copy-maplibre-worker`
  * on a `predev` and a `prebuild` hook. Without it the map mounts, draws its
@@ -143,6 +152,7 @@ const toCorners = ( bounds ) =>
  * @param {boolean|Object} [props.controls=true] - `true` for zoom and compass, `false` for none, or `{ fullscreen , geolocate , navigation , scale }`.
  * @param {boolean} [props.empty] - Force the empty state.
  * @param {string} [props.emptyLabel] - Title of the empty state.
+ * @param {string} [props.failedLabel='Map unavailable on this device'] - Title of the empty state shown when the engine cannot start.
  * @param {React.ReactNode} [props.emptyState] - Replaces the empty state entirely.
  * @param {number|string} [props.height=400] - Height in px or any CSS length.
  * @param {boolean} [props.interactive=true] - Allow pan, zoom and rotation.
@@ -150,6 +160,7 @@ const toCorners = ( bounds ) =>
  * @param {number} [props.longitude] - Opening longitude.
  * @param {boolean} [props.loading=false] - Show a skeleton instead of the map.
  * @param {Object} [props.mapProps] - Spread last onto the engine's `Map`.
+ * @param {Function} [props.onError] - Called with the engine's event for every error, the failure to start included (its `target` is then `null`).
  * @param {Function} [props.onLoad] - Called once the map has loaded, with the engine's event.
  * @param {string|{ light : string , dark : string }} props.mapStyle - Style URL. Required — a map without one has nothing to draw.
  * @param {number|string} [props.maxHeight] - Ceiling on the frame's height.
@@ -186,6 +197,7 @@ const Map =
     emptyLabel ,
     emptyProps ,
     emptyState ,
+    failedLabel = DEFAULT_FAILED_LABEL ,
     height ,
     interactive = true ,
     latitude ,
@@ -194,6 +206,7 @@ const Map =
     mapProps ,
     mapStyle ,
     maxHeight ,
+    onError ,
     onLoad ,
     ref ,
     workerUrl = MAPLIBRE_WORKER_URL ,
@@ -202,6 +215,7 @@ const Map =
 }) =>
 {
     const [ instance , setInstance ] = useState( null ) ;
+    const [ failed   , setFailed   ] = useState( false ) ;
 
     // A point is meant to be spread in whole, so everything it carries besides
     // its coordinates arrives here and must not reach the DOM.
@@ -220,13 +234,43 @@ const Map =
         onLoad?.( event ) ;
     }
     , [ onLoad ] ) ;
+
+    // The engine's wrapper reports a failure to start with no map behind it :
+    // that is the one error the frame answers itself. The handler is set after
+    // `mapProps`, so an `onError` given there is called from here, not dropped.
+    const userError = onError ?? mapProps?.onError ;
+
+    const handleError = useCallback( ( event ) =>
+    {
+        if ( !event?.target )
+        {
+            setFailed( true ) ;
+        }
+
+        if ( userError )
+        {
+            userError( event ) ;
+        }
+        else if ( event?.target )
+        {
+            console.error( event.error ) ;
+        }
+    }
+    , [ userError ] ) ;
     const located = Number.isFinite( latitude ) && Number.isFinite( longitude ) ;
 
     // Two ways of having nothing to draw, and they send whoever reads the frame
     // looking in two different places — a missing style is a configuration
     // problem, a missing point is a data one.
     const missingStyle = !style ;
-    const isEmpty      = empty ?? ( missingStyle || ( !located && !corners ) ) ;
+    const isEmpty      = failed || ( empty ?? ( missingStyle || ( !located && !corners ) ) ) ;
+
+    let frameLabel = emptyLabel ?? ( missingStyle ? 'No map style' : 'No location' ) ;
+
+    if ( failed )
+    {
+        frameLabel = failedLabel ;
+    }
 
     const initialViewState = corners
         ? { bounds : corners }
@@ -241,7 +285,7 @@ const Map =
             attribution     = { credit.label }
             className       = { className }
             empty           = { isEmpty }
-            emptyLabel      = { emptyLabel ?? ( missingStyle ? 'No map style' : 'No location' ) }
+            emptyLabel      = { frameLabel }
             emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
@@ -260,6 +304,7 @@ const Map =
                         ref                = { ref }
                         workerUrl          = { workerUrl }
                         { ...mapProps }
+                        onError            = { handleError }
                     >
                         <MapInstanceContext value={ instance }>
                             <MapControls controls={ controls } />

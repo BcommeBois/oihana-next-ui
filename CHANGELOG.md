@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed
+
+- 2026-12-18 — **A map that cannot start says so instead of staying blank.** Without WebGL2 the engine throws when it
+  is built ; its wrapper caught the error and logged it, and the frame stayed empty with nothing telling the reader
+  why. `Map` now shows its empty state, titled by the new `failedLabel` prop (« Map unavailable on this device » by
+  default).
+  - A new **`onError`** prop receives every engine error, the failure to start included (its `target` is `null`) ; an
+    `onError` passed through `mapProps` is still called. Without one, the running map's errors are logged as before.
+  - Demo : a « map that cannot start » section on the maps page of the lab, through an engine that throws.
+
 ## [0.55.0] — 2026-12-18
 
 **Select several rows and act on them together.** `useSelection` holds which keys are ticked — Shift + click, select

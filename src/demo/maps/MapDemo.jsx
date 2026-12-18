@@ -15,6 +15,22 @@ import config from '@/@configs' ;
 
 import fromSchema from '@/helpers/geo/fromSchema' ;
 
+/**
+ * An engine that cannot start, as on a device without WebGL2 : its map throws
+ * when it is built, the way the real one throws `GPUInitializationError`.
+ */
+const FAILING_ENGINE =
+{
+    Map : class
+    {
+        constructor()
+        {
+            throw new Error( 'WebGL2 is not available' ) ;
+        }
+    } ,
+    setWorkerUrl : () => {} ,
+} ;
+
 const MapDemo = () =>
 {
     const mapStyle = config?.ui?.map?.style ;
@@ -104,6 +120,32 @@ const MapDemo = () =>
                 </div>
                 <p className="text-sm text-base-content/60">
                     { `De gauche à droite : loading · sans latitude ni longitude · interactive={ false } (essayez de la déplacer).` }
+                </p>
+            </Section>
+
+            <Section
+                title       = "Une carte qui ne peut pas démarrer"
+                description = "Sans WebGL2, le moteur lève une erreur au lieu de dessiner. Le cadre le dit au lieu de rester blanc : « failedLabel » donne le titre, « onError » reçoit l'erreur, sa « target » à null."
+            >
+                <div className="grid gap-4 lg:grid-cols-2">
+                    <Map
+                        { ...paris }
+                        ariaLabel = "Carte dont le moteur échoue"
+                        height    = { 240 }
+                        mapProps  = {{ mapLib : FAILING_ENGINE }}
+                        mapStyle  = { mapStyle }
+                    />
+                    <Map
+                        { ...paris }
+                        ariaLabel   = "Carte dont le moteur échoue, titre traduit"
+                        failedLabel = "Carte indisponible sur cet appareil"
+                        height      = { 240 }
+                        mapProps    = {{ mapLib : FAILING_ENGINE }}
+                        mapStyle    = { mapStyle }
+                    />
+                </div>
+                <p className="text-sm text-base-content/60">
+                    { `De gauche à droite : le titre par défaut · failedLabel="Carte indisponible sur cet appareil". Les deux simulent l'échec par mapProps={{ mapLib : FAILING_ENGINE }}.` }
                 </p>
             </Section>
 
