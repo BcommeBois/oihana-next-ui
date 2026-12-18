@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.55.0] — 2026-12-18
+
+**Select several rows and act on them together.** `useSelection` holds which keys are ticked — Shift + click, select
+all, a reset when the list changes — `SelectionBar` shows how many and what can be done, and `useLongPress` starts a
+selection with a finger. Everything is opt-in : nothing changes for an application that does not use them.
+
 ### Added
 
 - 2026-12-18 — **Select several rows of a list and act on them together : `useSelection`, `SelectionBar`,
