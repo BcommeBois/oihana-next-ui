@@ -80,6 +80,45 @@ const lists =
             } ,
         } ,
     } ,
+    selection :
+    {
+        fr :
+        {
+            title    : 'Sélectionner plusieurs lignes' ,
+            text     : 'Cochez une tuile, puis agissez sur toute la sélection. Pendant une sélection, un clic coche au lieu d’ouvrir. Maj + clic coche une plage, Ctrl ou Cmd + clic coche sans ouvrir. Au doigt, un appui long lance la sélection. Échap ou ✕ la vide ; changer l’ordre aussi.' ,
+            open     : '« {0} » ouvert.' ,
+            archive  : 'Archiver' ,
+            flag     : 'Marquer' ,
+            archived : '{0} archivé(s).' ,
+            flagged  : '{0} marqué(s).' ,
+            sortAsc  : 'A → Z' ,
+            sortDesc : 'Z → A' ,
+            select   : 'Sélectionner' ,
+            mouse    : 'Appui long à la souris aussi' ,
+            reset    : 'Remettre les fichiers' ,
+            empty    : 'Plus rien à sélectionner.' ,
+            check    : 'Cocher « {0} »' ,
+            help     : 'Le hook ne connaît que des clés ; l’ordre de la plage est celui de la liste affichée.' ,
+        } ,
+        en :
+        {
+            title    : 'Select several rows' ,
+            text     : 'Tick a tile, then act on the whole selection. During a selection, a click ticks instead of opening. Shift + click ticks a range, Ctrl or Cmd + click ticks without opening. With a finger, a long press starts the selection. Escape or ✕ clears it; so does changing the order.' ,
+            open     : '“{0}” opened.' ,
+            archive  : 'Archive' ,
+            flag     : 'Flag' ,
+            archived : '{0} archived.' ,
+            flagged  : '{0} flagged.' ,
+            sortAsc  : 'A → Z' ,
+            sortDesc : 'Z → A' ,
+            select   : 'Select' ,
+            mouse    : 'Long press with the mouse too' ,
+            reset    : 'Put the files back' ,
+            empty    : 'Nothing left to select.' ,
+            check    : 'Tick “{0}”' ,
+            help     : 'The hook knows only keys; the order of a range is the order of the list on screen.' ,
+        } ,
+    } ,
 } ;
 
 export default lists ;

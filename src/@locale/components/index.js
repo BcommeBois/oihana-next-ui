@@ -27,6 +27,7 @@ import radio      from './radio'
 import rating     from './rating'
 import retry      from './retry'
 import scheduler  from './scheduler'
+import selectionBar from './selectionBar'
 import sortable   from './sortable'
 import splitPanel from './splitPanel'
 import tree       from './tree'
@@ -62,6 +63,7 @@ const components =
     rating ,
     retry ,
     scheduler ,
+    selectionBar ,
     sortable ,
     splitPanel ,
     tree ,

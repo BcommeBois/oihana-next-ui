@@ -8,6 +8,29 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added
+
+- 2026-12-18 — **Select several rows of a list and act on them together : `useSelection`, `SelectionBar`,
+  `useLongPress`.** Everything is opt-in ; nothing changes for an application that does not use them.
+  - **`hooks/useSelection`** — which keys are ticked, nothing else : `toggle`, `select`, `deselect`, `clear` ;
+    **Shift + click** through `toggleRange( key , keys )`, from the anchor to the key in the order of the list on
+    screen ; a « select all » box through `stateOf( keys )` (`all` / `some` / `none`) and `toggleAll( keys )` ;
+    `keep( keys )` to keep ticked only the rows an action refused ; `resetKey` empties the selection when the list
+    changes — read, not cleared by an effect, so the new list never shows the old selection. Changes are queued like
+    any state update. Not `useSelectionDiff`, which measures attach / detach against a saved state.
+  - **`helpers/selections/selectionRange`** and **`helpers/selections/selectionState`** (`SELECTION_ALL`,
+    `SELECTION_SOME`, `SELECTION_NONE`) — the pure parts, tested.
+  - **`components/lists/SelectionBar`** — the bar that takes the place of a list's tool bar during a selection :
+    ✕ to clear, an optional « All » box (ticked, half ticked, clear), the count as a live region, the actions as
+    `children`. Escape clears, unless it was pressed in a dialog or already handled (`clearOnEscape`). Words from
+    `components.selectionBar`, English by default ; `label` replaces the count's text.
+  - **`hooks/useLongPress`** — a finger that stays on an element (450 ms) : any movement past `tolerance` cancels it,
+    so scrolling always wins ; the click that follows is swallowed in the capture phase ; the system's context menu
+    stays shut during the press ; `vibrate` off by default ; a finger and a pen by default, a mouse on request
+    (`pointerTypes`). On iOS the callout of an image or link needs `[-webkit-touch-callout:none]` on the element.
+  - Lab : « Lists » shows a grid of files selected together — Shift / Ctrl / Cmd + click, long press, « All », a
+    sort that empties the selection, two actions.
+
 ## [0.54.3] — 2026-12-18
 
 **A link to the same path with another query goes again.** A link whose path was the page's swallowed its click,
