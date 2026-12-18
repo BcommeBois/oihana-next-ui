@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.54.0] — 2026-12-18
+
+**Upload files and follow each one.** A minor : four new pieces send what `FileDropzone` takes — `uploadFile` (one
+file, with its progress), `useUploadQueue` (the queue, its states and its gestures), `UploadQueue` (the queue on
+screen, a bar per file and one for the whole) and `useFileDrop` (any element as a drop target). Nothing changes for an
+application that does not use them ; `FileDropzone` looks and behaves as before.
+
 ### Added
 
 - 2026-12-18 — **Upload files and follow each one : `uploadFile`, `useUploadQueue`, `UploadQueue`, `useFileDrop`.**
