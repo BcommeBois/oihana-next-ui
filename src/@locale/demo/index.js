@@ -1,4 +1,5 @@
 import assignments from './assignments' ;
+import backgrounds from './backgrounds' ;
 import barcodes  from './barcodes' ;
 import documents from './documents' ;
 import field     from './field' ;
@@ -30,6 +31,7 @@ import typography from './typography' ;
 const demo =
 {
     assignments ,
+    backgrounds ,
     barcodes ,
     buttons ,
     documents ,

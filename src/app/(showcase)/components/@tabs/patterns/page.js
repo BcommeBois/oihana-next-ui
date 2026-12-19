@@ -5,6 +5,8 @@ import cn from '@/themes/helpers/cn' ;
 import Container from '@/display/Container' ;
 import Page      from '@/display/Page' ;
 
+import SeasonSkinDemo from '@/demo/backgrounds/SeasonSkinDemo' ;
+
 import getBackgroundPattern, { patterns } from '@/themes/effects/backgroundPattern' ;
 
 import leading from 'vegas-js-core/src/numbers/leading' ;
@@ -30,6 +32,8 @@ const Patterns = ({ path = 'app.test' }) =>
                     { patterns.length } patterns disponibles avec support de <code className="badge badge-sm">currentColor</code>
                 </p>
             </Container>
+
+            <SeasonSkinDemo />
 
             <Container className="flex flex-col gap-6" maxWidth="max-w-7xl">
 

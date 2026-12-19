@@ -1,0 +1,122 @@
+/**
+ * The background layer of `components/backgrounds/PageSkin` — what does NOT
+ * change from one skin to the next. The motif, its speed and its opacity come
+ * as inline style from the component.
+ *
+ * Import it once in the app's CSS, after the theme. A rule of the app that
+ * hides the layer (a width under which no background shows, for instance)
+ * must come AFTER this file and act on `display` : the swap below runs through
+ * `--page-skin-display` precisely so that such a rule keeps the last word by
+ * plain source order.
+ *
+ * 🚨 **Unlayered.** Tailwind's utilities live in `@layer utilities`, and an
+ * unlayered rule beats every layer whatever the source order : nothing a
+ * utility class says about `display` or `background-color` reaches the layer.
+ *
+ * 🔑 **One transform, one layer, a cost that does not grow with the page.**
+ * The mask repeats, so travelling exactly one tile and jumping back is
+ * seamless : the whole animation is a compositor transform on a single
+ * viewport-sized layer — no repaint, no JavaScript. `position: fixed` makes the
+ * layer the viewport rather than the document, out of every scroll container.
+ *
+ * 🚨 **`z-index: -10` paints nothing unless `<body>` isolates.** A negative
+ * stack level is painted BEFORE the in-flow backgrounds of its stacking
+ * context ; left in the root's, the layer lands under `body`'s own background
+ * (daisyUI paints `:root` too, so `body`'s colour stays a box of its own).
+ * `isolation: isolate` on `body`, keyed on the layer's presence, resolves the
+ * layer inside `body`'s context : above its background, under its content.
+ * `isolation` creates no containing block, so the layer stays glued to the
+ * viewport. ⚠️ An element between `body` and the layer with a background of
+ * its own hides it again.
+ *
+ * 🚨 **Dark mode needs about twice the alpha for the same presence** :
+ * `base-300` over `base-100` are far closer in dark than in light. Hence
+ * `--page-skin-alpha` and `--page-skin-alpha-dark`, both set by the component.
+ *
+ * 🚨 **The overflow is ONE TILE plus a margin.** The layer travels one tile
+ * before looping ; a box merely « a bit » bigger than the viewport would leave
+ * a bare strip for half of every cycle. The inset is computed from the same
+ * two steps the keyframes travel by. The `0px` fallback keeps the `calc()`
+ * valid before the inline values arrive.
+ *
+ * ⚠️ `will-change` belongs to the drifting layer alone : a still motif would
+ * otherwise hold a compositor layer to animate nothing.
+ *
+ * ⚠️ The class names and the two `@keyframes` names are the strings exported
+ * by `PageSkin.jsx` ; `[data-season-off]` is `SEASON_OFF_ATTRIBUTE` of
+ * `themes/enums/seasons`. CSS cannot read a JavaScript constant : a rename
+ * lands twice.
+ *
+ * **The refusal SWAPS the skin.** In season the component renders two layers,
+ * the season's and the fallback, and the four last rules show exactly one :
+ * the fallback when `<html>` carries `data-season-off`. Deciding it here is
+ * what makes the switch instant in both directions.
+ *
+ * Under `prefers-reduced-motion`, the motif stays and the drift stops.
+ */
+
+body:has( .page-skin )
+{
+    isolation : isolate ;
+}
+
+.page-skin
+{
+    display             : var( --page-skin-display , block ) ;
+    position            : fixed ;
+    inset               : calc( -1 * ( var( --page-skin-step-y , 0px ) + 24px ) ) calc( -1 * ( var( --page-skin-step-x , 0px ) + 24px ) ) ;
+    z-index             : -10 ;
+    pointer-events      : none ;
+    background-color    : var( --color-base-300 ) ;
+    opacity             : var( --page-skin-alpha ) ;
+    mask-repeat         : repeat ;
+    -webkit-mask-repeat : repeat ;
+
+    animation-iteration-count : infinite ;
+    animation-timing-function : linear ;
+}
+
+.page-skin-drift
+{
+    will-change : transform ;
+}
+
+[data-dark="true"] .page-skin
+{
+    opacity : var( --page-skin-alpha-dark , var( --page-skin-alpha ) ) ;
+}
+
+@keyframes page-skin-drift-y
+{
+    from { transform : translate3d( 0 , 0 , 0 ) ; }
+    to   { transform : translate3d( 0 , var( --page-skin-step-y ) , 0 ) ; }
+}
+
+@keyframes page-skin-drift-x
+{
+    from { transform : translate3d( 0 , 0 , 0 ) ; }
+    to   { transform : translate3d( var( --page-skin-step-x ) , 0 , 0 ) ; }
+}
+
+.page-skin-fallback
+{
+    --page-skin-display : none ;
+}
+
+[data-season-off] .page-skin-season
+{
+    --page-skin-display : none ;
+}
+
+[data-season-off] .page-skin-fallback
+{
+    --page-skin-display : block ;
+}
+
+@media ( prefers-reduced-motion : reduce )
+{
+    .page-skin
+    {
+        animation : none ;
+    }
+}

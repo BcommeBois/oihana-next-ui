@@ -8,6 +8,24 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Seasonal themes : `resolveSeason`, `useThemeSeason`, `PageSkin` (2026-12-19)
+
+- **`core/seasons/resolveSeason( { today , seasons , forced , chosen , off } )`** → `{ season , refused }` : which
+  season dresses the page on a day, from three voices — the operator (`forced` : a season forced out of its dates, or
+  `off` for everyone), the reader (`chosen`, usually a cookie : a season, or `off` to refuse) and the calendar (the
+  first season whose window `{ from , to }` in `MM-DD` holds the day, a window over the new year included). A refusal
+  does not erase the season, it comes back beside it, so that a switch can turn it back on.
+- **`themes/enums/seasons`** — `SEASON_ATTRIBUTE` (`data-season`) and `SEASON_OFF_ATTRIBUTE` (`data-season-off`),
+  the two attributes of `<html>` the library reads ; `SEASON_COOKIE` and `SEASON_OFF`, the defaults.
+- **`useThemeSeason( { cookie , off } )`** → `{ canChoose , refused , season , toggle }` : the reader's switch. It
+  reads the page, moves `data-season-off` on the spot and writes the cookie for the next page.
+- **`PageSkin( { season , skins , fallback } )`** and **`themes/page-skin.css`** : a layer fixed behind the page, a
+  background pattern painted in `base-300`, still or drifting by one tile (`drift : 'x' | 'y'`), its opacity set for
+  light and dark apart. In season it draws the season's skin and the fallback, and the CSS shows the fallback for the
+  reader who refused — instantly, without a trip to the server. The season is resolved by the caller : the component
+  reads no cookie. Under `prefers-reduced-motion` the motif stays and stops moving.
+- A demo on the patterns page of the lab : three sample seasons, the switch, and the season of the calendar for any day.
+
 ### Added - « Recently viewed » lists : `useRecentList`, `RecentRecorder`, `RecentChipsBar` (2026-12-19)
 
 - **`core/recent/`** — `readRecentStore`, `recentOf`, `pushRecent`, `removeRecent`, `clearRecent`, `isRecentEntry` :
