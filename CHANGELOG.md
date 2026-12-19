@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added
+
+- 2026-12-19 — **A color per tab in `LinkTabs`.** A tab's new `color` (any CSS color) paints the underline while that
+  tab is active ; the underline slides to the next tab and takes its color. Without it, the theme's `primary` as
+  before. A group takes its own `color`.
+  - Demo : a « color per tab » bar on the tabs page of the lab.
+
 ## [0.55.1] — 2026-12-18
 
 **A map that cannot start says so.** Without WebGL2, `Map` shows its empty state, titled by `failedLabel`, instead of

@@ -63,6 +63,18 @@ const QUERY_TABS =
     { id : 'all'     , value : null      , label : 'Tous' } ,
 ] ;
 
+/**
+ * Query tabs, each with the color of its underline.
+ * @type {Object[]}
+ */
+const COLOR_TABS =
+[
+    { id : 'sky'     , value : null      , label : 'Ciel'    , color : '#0ea5e9' } ,
+    { id : 'amber'   , value : 'ambre'   , label : 'Ambre'   , color : '#f59e0b' } ,
+    { id : 'emerald' , value : 'emeraude' , label : 'Émeraude' , color : '#10b981' } ,
+    { id : 'theme'   , value : 'theme'   , label : 'Sans couleur' } ,
+] ;
+
 const LinkTabsDemo = () =>
 {
     const searchParams = useSearchParams() ;
@@ -84,6 +96,11 @@ const LinkTabsDemo = () =>
                     <code className="rounded-box bg-base-100 p-2 text-xs">
                         { `?${ searchParams.toString() }` }
                     </code>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                    <p className="text-sm text-base-content/70">Une <code>color</code> par onglet : le trait prend la couleur de l’onglet actif — celle du thème sans elle</p>
+                    <LinkTabs paramName="teinte" tabs={ COLOR_TABS } />
                 </div>
 
                 <div className="flex flex-col gap-2">

@@ -99,6 +99,7 @@ export const LINK_TABS_MENU_CLASS = 'z-50 w-56 bg-base-100 p-2 shadow border bor
  * @property {boolean}           [exact=false] - By path : active on its own page only, not below it.
  * @property {React.ElementType} [Icon]      - An icon component, drawn before the label.
  * @property {number}            [count]     - A badge after the label ; `0` is shown.
+ * @property {string}            [color]     - A CSS color for the underline while the tab is active ; the theme's `primary` without it.
  * @property {LinkTab[]}         [children]  - A group : a menu of these ; a child with children is a section.
  */
 
@@ -126,16 +127,19 @@ const TabCount = ( { count } ) =>
 } ;
 
 /**
- * The sliding underline, shared through `layoutId`.
+ * The sliding underline, shared through `layoutId` : it takes the color of
+ * the tab it slides to.
  *
- * @param {Object} props
- * @param {string} props.indicatorId
+ * @param {Object}  props
+ * @param {string}  props.indicatorId
+ * @param {string}  [props.color] - A CSS color ; the theme's `primary` without it.
  */
-const Indicator = ( { indicatorId } ) =>
+const Indicator = ( { indicatorId , color } ) =>
 (
     <motion.span
         layoutId   = { indicatorId }
         className  = "absolute bottom-0 left-[10%] right-[10%] z-10 h-0.75 rounded-full bg-primary"
+        style      = { color ? { backgroundColor : color } : undefined }
         transition = { { type : 'spring' , bounce : 0.2 , duration : 0.35 } }
     />
 ) ;
@@ -199,7 +203,7 @@ const TabGroup = ( { tab , activeOf , hrefOf , indicatorId , routeKey } ) =>
                     { tab.Icon && <tab.Icon className="size-4" aria-hidden="true" /> }
                     { tab.label }
                     <MdKeyboardArrowDown className={ cn( 'size-4 opacity-60 transition-transform' , isOpen && 'rotate-180' ) } aria-hidden="true" />
-                    { active && <Indicator indicatorId={ indicatorId } /> }
+                    { active && <Indicator color={ tab.color } indicatorId={ indicatorId } /> }
                 </button>
             ) }
         />
@@ -253,7 +257,7 @@ const TabRow = ( { activeOf , className , hrefOf , indicatorId , pendingIndicato
                         : tab.Icon && <tab.Icon className="size-4" aria-hidden="true" /> }
                     { tab.label }
                     <TabCount count={ tab.count } />
-                    { active && <Indicator indicatorId={ indicatorId } /> }
+                    { active && <Indicator color={ tab.color } indicatorId={ indicatorId } /> }
                 </Link>
             ) ;
         } ) }
