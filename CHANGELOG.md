@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Cookie readers : in the browser and on the server (2026-12-19)
+
+- `helpers/storage/readCookie( name )` : a cookie's value, decoded, in the browser — the pendant of `setCookie`.
+- `helpers/storage/readStoredCookie( store , key , { defaultValue , accept } )` : a value kept by `writeStorage` or
+  `useStoredValue`, read back on the server from the store the caller holds (`await cookies()`), decoded as it was
+  encoded ; `accept` sends an outdated value back to the default.
+- `helpers/storage/readParamOrCookie( params , name , store , cookieKey )` : a list criterion as `useFilterParams`
+  writes it — the query parameter, else its cookie.
+- Two demos of the filters page read their cookies through `readCookie`.
+
 ### Added - `formatDateTimeForMode` : the text `InputDateTimePicker` reads (2026-12-19)
 
 - `helpers/date/formatDateTimeForMode( date , { mode , separator , useSeconds , ampm } )` : a `Date` written as the

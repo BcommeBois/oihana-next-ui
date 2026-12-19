@@ -26,6 +26,8 @@ import createStorageKey    from '@/helpers/storage/createStorageKey' ;
 import getFiltersStorageKey from '@/helpers/storage/filtersStorageKey' ;
 import getSearchStorageKey  from '@/helpers/storage/searchStorageKey' ;
 
+import readCookie from '@/helpers/storage/readCookie' ;
+
 /**
  * The persistence namespace of this demo.
  * @type {string}
@@ -50,11 +52,7 @@ const SHAPES = [ 'circle' , 'square' , 'triangle' ] ;
  * @param {string} key
  * @returns {string}
  */
-const readCookie = key =>
-{
-    const found = document.cookie.split( '; ' ).find( part => part.startsWith( `${ key }=` ) ) ;
-    return found ? decodeURIComponent( found.slice( key.length + 1 ) ) : '—' ;
-} ;
+const showCookie = key => readCookie( key ) ?? '—' ;
 
 const ToolbarDisclosureDemo = () =>
 {
@@ -75,8 +73,8 @@ const ToolbarDisclosureDemo = () =>
     {
         setCookies
         ({
-            filters : readCookie( getFiltersStorageKey( PAGE_KEY ) ) ,
-            search  : readCookie( getSearchStorageKey( PAGE_KEY ) ) ,
+            filters : showCookie( getFiltersStorageKey( PAGE_KEY ) ) ,
+            search  : showCookie( getSearchStorageKey( PAGE_KEY ) ) ,
         }) ;
     }
     , [ searchParams ] ) ;

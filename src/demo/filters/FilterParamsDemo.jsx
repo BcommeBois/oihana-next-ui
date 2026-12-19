@@ -21,6 +21,8 @@ import Button from '@/components/Button' ;
 import useFilterParams  from '@/hooks/useFilterParams' ;
 import createStorageKey from '@/helpers/storage/createStorageKey' ;
 
+import readCookie from '@/helpers/storage/readCookie' ;
+
 /**
  * The persistence namespace of the lab page.
  * @type {string}
@@ -47,11 +49,7 @@ const PATTERNS = [ 'plain' , 'striped' , 'dotted' ] ;
  * @param {string} key
  * @returns {string}
  */
-const readCookie = key =>
-{
-    const found = document.cookie.split( '; ' ).find( part => part.startsWith( `${ key }=` ) ) ;
-    return found ? decodeURIComponent( found.slice( key.length + 1 ) ) : '—' ;
-} ;
+const showCookie = key => readCookie( key ) ?? '—' ;
 
 const FilterParamsDemo = () =>
 {
@@ -68,7 +66,7 @@ const FilterParamsDemo = () =>
     // biome-ignore lint/correctness/useExhaustiveDependencies: re-read at each URL change, which is when the hook has just written them.
     useEffect( () =>
     {
-        setCookies( { [ SHAPE.cookieKey ] : readCookie( SHAPE.cookieKey ) , [ PATTERN.cookieKey ] : readCookie( PATTERN.cookieKey ) } ) ;
+        setCookies( { [ SHAPE.cookieKey ] : showCookie( SHAPE.cookieKey ) , [ PATTERN.cookieKey ] : showCookie( PATTERN.cookieKey ) } ) ;
     } , [ searchParams ] ) ;
 
     const choice = ( entry , value , current ) => (
