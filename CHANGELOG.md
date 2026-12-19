@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `useDropTarget` : a drop target for a drag of the screen's own (2026-12-19)
+
+- `helpers/drag/dragPayload` : `startDrag( event , type , values )`, `carriesType( event , type )` and
+  `draggedValues( event , type , { separator , accept } )` — values under a MIME type of the screen's own, the types
+  read while hovering, the values on the drop.
+- `hooks/useDropTarget( { type , onDrop , disabled , effect , accept } )` : `over` while such a drag hovers (leaving
+  for a child does not count) and the three handlers ; a drop stops there. Files from the desktop are never taken,
+  `useFileDrop` keeps them. Demo on the dropzone page.
+
 ### Added - `createPanelEntry` : a panel opened by a query parameter (2026-12-19)
 
 - `helpers/routes/createPanelEntry( param , { mark } )` : `open` pushes a marked history entry so that Back closes

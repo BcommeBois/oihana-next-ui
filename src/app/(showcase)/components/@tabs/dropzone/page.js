@@ -6,6 +6,7 @@ import useI18n   from '@/contexts/locale/useI18n' ;
 import Container from '@/display/Container' ;
 import Page      from '@/display/Page' ;
 
+import DropTargetDemo   from '@/demo/media/DropTargetDemo' ;
 import FileDropzoneDemo from '@/demo/media/FileDropzoneDemo' ;
 import UploadQueueDemo  from '@/demo/media/UploadQueueDemo' ;
 
@@ -36,6 +37,8 @@ const DropzoneShowcase = ( { path = 'app.lab.dropzone' } = {} ) =>
             <FileDropzoneDemo />
 
             <UploadQueueDemo />
+
+            <DropTargetDemo />
 
         </Page>
     ) ;
