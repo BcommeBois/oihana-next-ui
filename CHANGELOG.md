@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `core/numbers` : sums, running totals, graduations and sizes (2026-12-19)
+
+- `sumFinite( values , { from , to } )` : the sum of the finite values between two indices, both included — and
+  `null`, not `0`, while none is finite : « no data » is not « zero ». `addFinite( sum , value )` : the same rule as a
+  reducer.
+- `cumulate( values , { to } )` : the running total ; a gap adds nothing, the curve stays flat.
+- `niceTicks( low , high , { count , minStep } )` : the graduations of an axis, a round step apart (1, 2 or 5 times a
+  power of ten), covering the range ; `minStep : 1` for counts. `niceStep( raw )` : that step.
+- `parseDecimal( value )` : a number typed with a dot or a comma, the whole string in plain digits, else `null`.
+- `toByteUnit( bytes , unit , { decimals } )` and `fromByteUnit( value , unit )` : bytes to a larger unit and back,
+  with `BYTE_UNITS` (`KB`, `MB`, `GB`, `TB`, binary : 1 KB is 1 024 bytes) in `core/numbers/byteUnits`.
+
 ### Added - `core/schema` : schema.org things (2026-12-19)
 
 - `personName( person , { useName } )` : `name`, else the given and family names, empty parts left out ;
