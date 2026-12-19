@@ -12,6 +12,8 @@ import Divider     from '@/components/Divider' ;
 
 import { QUALITATIVE_COLORS } from '@/themes/components/categoryBar' ;
 
+import targetGaugeBands from '@/helpers/charts/targetGaugeBands' ;
+
 import Section from '@/demo/charts/Section' ;
 
 // A bullet's bands are cumulative ranges — poor up to 50, fair up to 80, good up to 100.
@@ -35,6 +37,22 @@ const STORAGE =
 const t = ( pattern , ...args ) => pattern ? format( pattern , ...args ) : undefined ;
 
 /**
+ * The made-up target of the gauges, what was expected by now, and five readings.
+ */
+const GAUGE_TARGET = 1200 ;
+
+const GAUGE_EXPECTED = 600 ;
+
+const GAUGES =
+[
+    { key : 'behind'   , value : 420 } ,
+    { key : 'ahead'    , value : 780 } ,
+    { key : 'met'      , value : 1200 } ,
+    { key : 'beyond'   , value : 1450 } ,
+    { key : 'negative' , value : -90 } ,
+] ;
+
+/**
  * CategoryBar demo.
  *
  * @param {Object} props
@@ -44,7 +62,7 @@ const CategoryBarDemo = ( { path = 'demo.metrics.categoryBar' } ) =>
 {
     const locale = useI18n( path ) ;
 
-    const { bullet , colors , compare , description , domain , edges , labels , legend , marker : markerLocale , measureColors , simple , sizes , storage , title } = locale ;
+    const { bullet , colors , compare , description , domain , edges , gauge , labels , legend , marker : markerLocale , measureColors , simple , sizes , storage , title } = locale ;
 
     const [ marker , setMarker ] = useState( 65 ) ;
 
@@ -235,6 +253,37 @@ const CategoryBarDemo = ( { path = 'demo.metrics.categoryBar' } ) =>
                     <CategoryBar values={ [ 0 , 0 ] } showLabels />
                     <CategoryBar values={ [ 70.1 , 18.3 , 11.6 ] } showLabels />
                     <CategoryBar values={ [ 0 , 50 , 50 ] } showLabels />
+                </div>
+            </Section>
+
+            <Divider />
+
+            <Section title={ gauge?.title } description={ gauge?.description }>
+                <div className="flex flex-col gap-6">
+                    { GAUGES.map( ( { key , value } ) =>
+                    {
+                        const reading = targetGaugeBands( { target : GAUGE_TARGET , value , expected : GAUGE_EXPECTED , labels : gauge } ) ;
+
+                        return (
+                            <div className="flex flex-col gap-2" key={ key }>
+                                <div className="flex justify-between text-sm">
+                                    <span className="font-medium">{ gauge?.cases?.[ key ] }</span>
+                                    <span className="tabular-nums text-base-content/60">
+                                        { reading.drawsGauge
+                                            ? t( gauge?.rate , Math.round( reading.rate * 100 ) , Math.round( reading.ahead * 100 ) )
+                                            : gauge?.negative }
+                                    </span>
+                                </div>
+                                <CategoryBar
+                                    items   = { reading.bands }
+                                    marker  = {{ tooltip : t( gauge?.target , GAUGE_TARGET ) , value : GAUGE_TARGET }}
+                                    max     = { reading.max }
+                                    measure = { reading.drawsGauge ? value : undefined }
+                                    size    = "lg"
+                                />
+                            </div>
+                        ) ;
+                    } ) }
                 </div>
             </Section>
 

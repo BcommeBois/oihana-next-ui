@@ -85,6 +85,26 @@ const categoryBar =
             unit      : '{0} Go' ,
             tooltip   : '{0} — {1} Go' ,
         } ,
+
+        gauge :
+        {
+            title       : 'Jauge à cible' ,
+            description : 'helpers/charts/targetGaugeBands : les bandes « attendu à date », « jusqu’à la cible » et « au-delà », l’échelle qui garde une marge, le taux contre la cible et contre l’attendu. Une valeur négative n’a pas de barre.' ,
+            expected    : 'Attendu à date' ,
+            toTarget    : 'Jusqu’à la cible' ,
+            beyond      : 'Au-delà de la cible' ,
+            target      : 'Cible · {0}' ,
+            rate        : '{0} % de la cible · {1} % de l’attendu' ,
+            negative    : 'Sous zéro : pas de barre.' ,
+            cases       :
+            {
+                ahead    : 'En avance' ,
+                behind   : 'En retard' ,
+                met      : 'Cible atteinte' ,
+                beyond   : 'Au-delà' ,
+                negative : 'Négatif' ,
+            } ,
+        } ,
     } ,
     en :
     {
@@ -170,6 +190,26 @@ const categoryBar =
             free      : 'Free' ,
             unit      : '{0} GB' ,
             tooltip   : '{0} — {1} GB' ,
+        } ,
+
+        gauge :
+        {
+            title       : 'Target gauge' ,
+            description : 'helpers/charts/targetGaugeBands : the bands « expected to date », « to the target » and « beyond », the scale that keeps some headroom, the rate against the target and against the expected. A negative value gets no bar.' ,
+            expected    : 'Expected to date' ,
+            toTarget    : 'To the target' ,
+            beyond      : 'Beyond the target' ,
+            target      : 'Target · {0}' ,
+            rate        : '{0} % of the target · {1} % of the expected' ,
+            negative    : 'Below zero : no bar.' ,
+            cases       :
+            {
+                ahead    : 'Ahead' ,
+                behind   : 'Behind' ,
+                met      : 'Target met' ,
+                beyond   : 'Beyond' ,
+                negative : 'Negative' ,
+            } ,
         } ,
     } ,
 } ;

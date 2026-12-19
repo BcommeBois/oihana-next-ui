@@ -30,6 +30,29 @@ export const DEFAULT_SKELETON_ROWS = 5 ;
 // long-tailed distribution renders as nothing at all and reads as missing data.
 const MIN_WIDTH = 2 ;
 
+/**
+ * The minus sign of a signed value : the typographic one, as wide as the plus.
+ *
+ * @type {string}
+ */
+const MINUS = '\u2212' ;
+
+/**
+ * A signed value written with its sign, plus included : `+12`, `−4`, `0`.
+ *
+ * @param {number} value
+ * @returns {string}
+ */
+const formatSigned = value =>
+{
+    if ( !Number.isFinite( value ) || value === 0 )
+    {
+        return String( value ) ;
+    }
+
+    return value > 0 ? `+${ value }` : `${ MINUS }${ Math.abs( value ) }` ;
+} ;
+
 // The three moments of an entrance. `ZERO` is the frame the bars are pinned at nothing —
 // a width has to be painted before it can be transitioned from. `GROW` is the run itself,
 // and the only moment the per-row delay exists. `DONE` is the resting state, and it is
@@ -93,11 +116,12 @@ const DONE = 'done' ;
  * @param {number} [props.revealStagger=60] - Milliseconds between two rows.
  * @param {string} [props.rowClassName] - Additional classes on every row.
  * @param {boolean} [props.showPercentage=false] - Append each value's share of the total, in a muted span.
+ * @param {boolean} [props.signed=false] - Values that go up or down (a change, a delta) : the bars, the sort and the scale follow the magnitude, the value keeps its sign — `+12`, `−4` by default ; a `valueFormatter` gets the signed value and writes the sign itself.
  * @param {import('../../themes/components/barList').BarListSize|Object} [props.size='md'] - Row height, scalar or per breakpoint.
  * @param {number} [props.skeletonRows] - How many placeholders `loading` holds. Without it, as many as the `data` has rows, and five when there is none.
  * @param {'ascending'|'descending'|'none'} [props.sortOrder='descending'] - How to order the rows.
  * @param {string} [props.valueClassName] - Additional classes on every value cell.
- * @param {Function} [props.valueFormatter] - Formats the displayed value : `( value ) => string`.
+ * @param {Function} [props.valueFormatter] - Formats the displayed value : `( value ) => string`. `String( value )` by default, the sign written when `signed`.
  *
  * @example Top pages
  * ```jsx
@@ -155,11 +179,12 @@ const BarList =
     revealStagger = 60 ,
     rowClassName ,
     showPercentage = false ,
+    signed = false ,
     size ,
     skeletonRows ,
     sortOrder = 'descending' ,
     valueClassName ,
-    valueFormatter = value => String( value ) ,
+    valueFormatter ,
     ...rest
 }) =>
 {
@@ -250,14 +275,20 @@ const BarList =
         return emptyState ?? <EmptyState size="sm" title={ emptyLabel } { ...emptyProps } /> ;
     }
 
+    // Signed, a bar carries the size of the move, up or down : the sort and the
+    // scale read the magnitude, the value column keeps the sign.
+    const sizeOf = item => ( signed ? Math.abs( item.value ) : item.value ) ;
+
+    const format = valueFormatter ?? ( signed ? formatSigned : value => String( value ) ) ;
+
     const rows = sortOrder === 'none'
         ? data
-        : [ ...data ].sort( ( a , b ) => sortOrder === 'ascending' ? a.value - b.value : b.value - a.value ) ;
+        : [ ...data ].sort( ( a , b ) => sortOrder === 'ascending' ? sizeOf( a ) - sizeOf( b ) : sizeOf( b ) - sizeOf( a ) ) ;
 
-    const scale = max ?? Math.max( ...rows.map( item => item.value ) , 0 ) ;
+    const scale = max ?? Math.max( ...rows.map( sizeOf ) , 0 ) ;
 
     const total = showPercentage
-        ? rows.reduce( ( sum , item ) => sum + Math.max( item.value , 0 ) , 0 )
+        ? rows.reduce( ( sum , item ) => sum + Math.max( sizeOf( item ) , 0 ) , 0 )
         : 0 ;
 
     return (
@@ -265,11 +296,13 @@ const BarList =
 
             { rows.map( ( item , index ) =>
             {
-                const width = scale > 0 && item.value > 0
-                    ? Math.max( ( item.value / scale ) * 100 , MIN_WIDTH )
+                const magnitude = sizeOf( item ) ;
+
+                const width = scale > 0 && magnitude > 0
+                    ? Math.max( ( magnitude / scale ) * 100 , MIN_WIDTH )
                     : 0 ;
 
-                const share = total > 0 ? ( Math.max( item.value , 0 ) / total ) * 100 : 0 ;
+                const share = total > 0 ? ( Math.max( magnitude , 0 ) / total ) * 100 : 0 ;
 
                 return (
                     <BarListRow
@@ -290,7 +323,7 @@ const BarList =
                         still        = { phase === ZERO }
                         value        = {
                             <>
-                                { valueFormatter( item.value ) }
+                                { format( item.value ) }
                                 { showPercentage ? (
                                     <span className="ml-2 text-base-content/50">{ `${ share.toFixed( 1 ) } %` }</span>
                                 ) : null }

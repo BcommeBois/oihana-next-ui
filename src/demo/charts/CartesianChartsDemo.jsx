@@ -4,6 +4,7 @@ import { useState } from 'react' ;
 
 import BarChart       from '@/components/charts/BarChart' ;
 import LineChart      from '@/components/charts/LineChart' ;
+import toLineSerie    from '@/helpers/charts/toLineSerie' ;
 import MarimekkoChart from '@/components/charts/MarimekkoChart' ;
 
 import Button     from '@/components/Button' ;
@@ -125,6 +126,16 @@ const SURVEY_DIMENSIONS =
 ] ;
 
 /**
+ * Two years of made-up monthly sign-ups : the past one with a month never
+ * measured, the running one cut at its last closed month.
+ */
+const GAP_DATA =
+[
+    toLineSerie( 2025 , [ 140 , 152 , 171 , null , 188 , 204 , 199 , 176 , 210 , 223 , 231 , 248 ] , { labels : MONTHS } ) ,
+    toLineSerie( 2026 , [ 161 , 170 , 'n/a' , 205 , 219 , 236 , 241 , 0 , 0 , 0 , 0 , 0 ] , { labels : MONTHS , upTo : 6 } ) ,
+] ;
+
+/**
  * Cartesian charts showcase — Line, Bar, StackBar, Marimekko.
  */
 const CartesianChartsDemo = () =>
@@ -194,6 +205,23 @@ const CartesianChartsDemo = () =>
                     xScale    = "time"
                     xAxis     = {{ legend : 'date' , tickRotation : -35 }}
                     yAxis     = {{ legend : 'sessions' }}
+                />
+            </Section>
+
+            <Divider />
+
+            <Section
+                title       = "Line — trous et année en cours"
+                description = "helpers/charts/toLineSerie : un mois sans chiffre devient un trou dans la courbe (y : null), jamais un zéro qui ferait croire à une chute. L'année en cours est coupée au dernier mois clos (upTo) : les mois à venir ne sont pas dessinés."
+            >
+                <LineChart
+                    ariaLabel = "Inscriptions mensuelles, deux années, avec des mois sans chiffre"
+                    curve     = "monotoneX"
+                    data      = { GAP_DATA }
+                    height    = { 320 }
+                    palette   = { palette }
+                    xAxis     = {{ legend : 'mois' }}
+                    yAxis     = {{ legend : 'inscriptions' }}
                 />
             </Section>
 

@@ -71,6 +71,12 @@ const barList =
         {
             title : 'Erreurs les plus fréquentes' ,
         } ,
+
+        signed :
+        {
+            title       : 'Valeurs signées' ,
+            description : 'signed : des écarts d’un mois sur l’autre. Les barres et le tri suivent l’ampleur du mouvement, la valeur garde son signe (+ / −).' ,
+        } ,
     } ,
     en :
     {
@@ -142,6 +148,12 @@ const barList =
         errors :
         {
             title : 'Most frequent errors' ,
+        } ,
+
+        signed :
+        {
+            title       : 'Signed values' ,
+            description : 'signed : changes from one month to the next. The bars and the sort follow the size of the move, the value keeps its sign (+ / −).' ,
         } ,
     } ,
 } ;

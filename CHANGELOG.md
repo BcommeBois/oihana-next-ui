@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Chart helpers : series with gaps, a target gauge, signed bars (2026-12-19)
+
+- `helpers/charts/toLineSerie( id , values , { labels , upTo } )` : a line serie whose missing values are gaps
+  (`y : null`), never zeros, cut after `upTo` (the months to come of a running year).
+- `helpers/charts/targetGaugeBands( { target , value , expected , headroom , labels } )` : the geometry of a gauge
+  measuring a value against a target, drawn with `CategoryBar` — the bands « expected to date », « to the target »
+  and « beyond », a scale with some headroom, the rate against the target and against the expected ; `null` without
+  a target, and no bar for a negative value.
+- `components/metrics/BarList` : `signed`, for values that go up or down — the bars, the sort and the scale follow
+  the magnitude, the value keeps its sign (`+12`, `−4`), a `valueFormatter` gets the signed value.
+- Demos : a line with gaps on the charts page, a target gauge and signed bars on the metrics page.
+
 ### Added - Cookie readers : in the browser and on the server (2026-12-19)
 
 - `helpers/storage/readCookie( name )` : a cookie's value, decoded, in the browser — the pendant of `setCookie`.

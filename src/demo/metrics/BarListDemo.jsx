@@ -45,6 +45,18 @@ const LAST_WEEK = [ { name : '/home' , value : 940 } , { name : '/blocks' , valu
 const t = ( pattern , ...args ) => pattern ? format( pattern , ...args ) : undefined ;
 
 /**
+ * Changes from one month to the next, up and down.
+ */
+const CHANGES =
+[
+    { name : '/home'          , value : 312 } ,
+    { name : '/pricing'       , value : -148 } ,
+    { name : '/documentation' , value : 87 } ,
+    { name : '/blog'          , value : -42 } ,
+    { name : '/about'         , value : 0 } ,
+] ;
+
+/**
  * BarList demo.
  *
  * @param {Object} props
@@ -52,7 +64,7 @@ const t = ( pattern , ...args ) => pattern ? format( pattern , ...args ) : undef
  */
 const BarListDemo = ( { path = 'demo.metrics.barList' } ) =>
 {
-    const { colors , description , errors , formatter , interactive , reveal , scale , simple , sizes , states , title } = useI18n( path ) ;
+    const { colors , description , errors , formatter , interactive , reveal , scale , signed , simple , sizes , states , title } = useI18n( path ) ;
 
     const [ selected , setSelected ] = useState( null ) ;
 
@@ -230,6 +242,12 @@ const BarListDemo = ( { path = 'demo.metrics.barList' } ) =>
 
             <Section title={ errors?.title }>
                 <BarList data={ ERRORS } sortOrder="none" showPercentage />
+            </Section>
+
+            <Divider />
+
+            <Section title={ signed?.title } description={ signed?.description }>
+                <BarList data={ CHANGES } signed />
             </Section>
 
         </Container>
