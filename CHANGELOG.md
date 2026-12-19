@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Three hooks on the device and the layout (2026-12-19)
+
+- **`useFinePointer` (`themes/hooks`)** : is the main pointer a fine one — a mouse, a trackpad — rather than a finger ?
+  It follows the change (a tablet given a mouse). For a gesture of the mouse a finger must not get : an element
+  `draggable` on a touch screen gets the browser's own drag on a long press. Built on `useMedia`, as `useBreakpoint`.
+- **`useInstalledApp`** : does the page run in the window of the installed app (`display-mode: standalone`, or
+  `navigator.standalone` on iOS) rather than in a tab ? For a link meant for a new tab, which would leave the app —
+  and land signed out on iOS, where an app of the home screen keeps its own cookies.
+- **`useGridColumns( fallback )`** → `[ ref , columns ]` : how many columns a grid of `repeat( auto-fill , … )` has,
+  read from its computed `grid-template-columns` (line names ignored), again on each change of its width. To show a
+  given number of rows, for instance.
+- All three answer `false` / `fallback` on the server and at hydration, then the browser's answer : no mismatch.
+- Demos : « The device » on the field demo (pointer and window, live), and a grid of numbered items held to two rows
+  on the grid page ; in French and English.
+
 ## [0.56.0] — 2026-12-19
 
 **A menu at the pointer.** `ContextMenu` and `useContextMenu` open a menu where a right click asks for it, or under

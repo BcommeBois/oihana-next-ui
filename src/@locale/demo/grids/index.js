@@ -96,6 +96,28 @@ const grids =
             } ,
         } ,
     } ,
+
+    gridColumns :
+    {
+        fr :
+        {
+            title   : 'Le nombre de colonnes d’une grille' ,
+            intro   : 'Une grille en repeat( auto-fill , minmax( 8rem , 1fr ) ) : seul le navigateur sait combien de colonnes elle a. useGridColumns la relit à chaque changement de largeur — ici pour ne montrer que deux rangées. Élargissez ou rétrécissez la fenêtre.' ,
+            columns : '{0} colonnes' ,
+            shown   : '{0} éléments sur {1}' ,
+            all     : 'Tout afficher ({0})' ,
+            fewer   : 'Deux rangées' ,
+        } ,
+        en :
+        {
+            title   : 'How many columns a grid has' ,
+            intro   : 'A grid of repeat( auto-fill , minmax( 8rem , 1fr ) ): only the browser knows how many columns it has. useGridColumns reads it again whenever the width changes — here to show two rows only. Widen or narrow the window.' ,
+            columns : '{0} columns' ,
+            shown   : '{0} items of {1}' ,
+            all     : 'Show all ({0})' ,
+            fewer   : 'Two rows' ,
+        } ,
+    } ,
 } ;
 
 export default grids ;

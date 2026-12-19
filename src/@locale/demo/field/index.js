@@ -1,12 +1,12 @@
 /**
- * Labels of the field demo : the network, the screen, the keys.
+ * Labels of the field demo : the network, the screen, the keys, the device.
  */
 const field =
 {
     fr :
     {
         title : 'Sur le terrain' ,
-        intro : 'Avant tout composant, trois choses qu’un écran tenu en main demande : savoir si le serveur est joignable, garder l’écran allumé, et des touches qui agissent. Le bandeau de connexion n’apparaît que hors ligne : coupez le réseau (mode avion, ou l’onglet Réseau des outils de développement en « Offline ») pour le voir.' ,
+        intro : 'Avant tout composant, ce qu’un écran tenu en main demande : savoir si le serveur est joignable, garder l’écran allumé, des touches qui agissent, et savoir comment on le tient. Le bandeau de connexion n’apparaît que hors ligne : coupez le réseau (mode avion, ou l’onglet Réseau des outils de développement en « Offline ») pour le voir.' ,
 
         online :
         {
@@ -37,11 +37,22 @@ const field =
             field     : 'Un champ' ,
             fieldHelp : 'Tapez « v » ici : rien ne se déclenche' ,
         } ,
+
+        device :
+        {
+            title     : 'L’appareil' ,
+            text      : 'useFinePointer : une souris ou un trackpad plutôt qu’un doigt — branchez une souris à une tablette, la réponse suit. useInstalledApp : la page tourne dans la fenêtre de l’app installée, pas dans un onglet du navigateur.' ,
+            fine      : 'Souris ou trackpad' ,
+            coarse    : 'Au doigt' ,
+            installed : 'App installée' ,
+            tab       : 'Onglet du navigateur' ,
+            hint      : 'Installez le lab (icône d’installation de la barre d’adresse) et rouvrez cette page dans sa fenêtre.' ,
+        } ,
     } ,
     en :
     {
         title : 'In the field' ,
-        intro : 'Before any component, three things a hand-held screen asks for: whether the server can be reached, a screen that stays on, and keys that act. The connection band shows only offline: cut the network (airplane mode, or the Network tab of the developer tools set to Offline) to see it.' ,
+        intro : 'Before any component, what a hand-held screen asks for: whether the server can be reached, a screen that stays on, keys that act, and how it is held. The connection band shows only offline: cut the network (airplane mode, or the Network tab of the developer tools set to Offline) to see it.' ,
 
         online :
         {
@@ -71,6 +82,17 @@ const field =
             none      : 'press a key' ,
             field     : 'A field' ,
             fieldHelp : 'Type « v » here: nothing fires' ,
+        } ,
+
+        device :
+        {
+            title     : 'The device' ,
+            text      : 'useFinePointer: a mouse or a trackpad rather than a finger — plug a mouse into a tablet and the answer follows. useInstalledApp: the page runs in the window of the installed app, not in a tab of the browser.' ,
+            fine      : 'Mouse or trackpad' ,
+            coarse    : 'By finger' ,
+            installed : 'Installed app' ,
+            tab       : 'Browser tab' ,
+            hint      : 'Install the lab (the install icon of the address bar) and open this page again in its window.' ,
         } ,
     } ,
 } ;

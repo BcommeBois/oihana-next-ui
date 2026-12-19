@@ -15,9 +15,12 @@ import Input  from '@/components/inputs/Input' ;
 import WakeLockToggle   from '@/components/buttons/WakeLockToggle' ;
 import ConnectionStatus from '@/display/ConnectionStatus' ;
 
-import useHotkeys  from '@/hooks/useHotkeys' ;
-import useOnline   from '@/hooks/useOnline' ;
-import useWakeLock from '@/hooks/useWakeLock' ;
+import useHotkeys      from '@/hooks/useHotkeys' ;
+import useInstalledApp from '@/hooks/useInstalledApp' ;
+import useOnline       from '@/hooks/useOnline' ;
+import useWakeLock     from '@/hooks/useWakeLock' ;
+
+import useFinePointer from '@/themes/hooks/useFinePointer' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
@@ -26,7 +29,7 @@ const KEYS = [ 'F1' , 'F2' , 'v' , 'ctrl+s' , 'Escape' ] ;
 /**
  * The field : what a hand-held screen needs before any component — the
  * screen that stays on, the network that is really there, the keys that do
- * things.
+ * things, and how the device is held.
  *
  * @param {Object} props
  * @param {string} [props.path='demo.field'] - Dot notation path to the demo locale.
@@ -38,6 +41,9 @@ const FieldDemo = ( { path = 'demo.field' } = {} ) =>
     const { check , checking , online , since } = useOnline() ;
 
     const { supported } = useWakeLock( { enabled : false } ) ;
+
+    const fine      = useFinePointer() ;
+    const installed = useInstalledApp() ;
 
     const [ lock , setLock ] = useState( false ) ;
     const [ last , setLast ] = useState( null ) ;
@@ -53,7 +59,7 @@ const FieldDemo = ( { path = 'demo.field' } = {} ) =>
 
             <ConnectionStatus />
 
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
 
                 {/* The network */}
                 <section className="flex flex-col gap-3 rounded-box bg-base-100 p-4 shadow-sm">
@@ -98,6 +104,17 @@ const FieldDemo = ( { path = 'demo.field' } = {} ) =>
                     </ul>
                     <p className="font-mono text-xs opacity-70">{ last ? format( t.keys?.last ?? '{0}' , last ) : t.keys?.none }</p>
                     <Input label={ t.keys?.field } onChange={ setText } placeholder={ t.keys?.fieldHelp } size="sm" value={ text } />
+                </section>
+
+                {/* The device */}
+                <section className="flex flex-col gap-3 rounded-box bg-base-100 p-4 shadow-sm">
+                    <h3 className="font-semibold">{ t.device?.title }</h3>
+                    <p className="text-xs text-base-content/70">{ t.device?.text }</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Badge color={ fine ? 'info' : undefined } style={ fine ? 'soft' : 'ghost' }>{ fine ? t.device?.fine : t.device?.coarse }</Badge>
+                        <Badge color={ installed ? 'success' : undefined } style={ installed ? 'soft' : 'ghost' }>{ installed ? t.device?.installed : t.device?.tab }</Badge>
+                    </div>
+                    <p className="text-xs text-base-content/60">{ t.device?.hint }</p>
                 </section>
 
             </div>
