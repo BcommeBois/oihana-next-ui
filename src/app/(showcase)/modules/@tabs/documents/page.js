@@ -6,6 +6,7 @@ import useI18n   from '@/contexts/locale/useI18n' ;
 import Container from '@/display/Container' ;
 import Page      from '@/display/Page' ;
 
+import FileShareDemo from '@/demo/documents/FileShareDemo' ;
 import PdfViewerDemo from '@/demo/documents/PdfViewerDemo' ;
 
 /**
@@ -33,6 +34,8 @@ const DocumentsShowcase = ( { path = 'app.lab.documents' } = {} ) =>
             </Container>
 
             <PdfViewerDemo />
+
+            <FileShareDemo />
 
         </Page>
     ) ;

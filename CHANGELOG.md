@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A file sent through the share sheet : `useFileShare` (2026-12-19)
+
+- **`useFileShare( source , { title , fileName , onError } )`** → `{ available , ready , preparing , prepare , share }` :
+  the file itself — not a link — through the system's share sheet (Web Share API). The browser opens the sheet only
+  right after a gesture, and a download spends it : `prepare()` reads the file ahead, `share()` hands it over from
+  the click. `source` is an address (read with the page's cookies), `{ url , headers }` for an API guarded by a
+  header — the shape the PDF viewer takes —, or a function giving a `Blob` / `File` made in the page. `available` is read after mount ; the file prepared is forgotten when `source` changes ; the reader closing
+  the sheet is not a failure.
+- **`helpers/net/dispositionFileName`** : the file name of a `Content-Disposition` header, `filename*` (RFC 5987,
+  accents) first, then `filename`.
+- **`helpers/net/fileShareErrors`** : `READ`, `REFUSED`, `FAILED`, the kinds passed to `onError`.
+- A demo on the documents page of the lab : the sample PDF behind its header, and a note written in the page.
+
 ### Added - An answer kept in a cache : `createQueryCache` and `useCachedQuery` (2026-12-19)
 
 - **`createQueryCache( { max , staleTime } )`** (`helpers/queries`) : a store of answers kept outside of any
