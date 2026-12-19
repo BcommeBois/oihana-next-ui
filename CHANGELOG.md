@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `createPanelEntry` : a panel opened by a query parameter (2026-12-19)
+
+- `helpers/routes/createPanelEntry( param , { mark } )` : `open` pushes a marked history entry so that Back closes
+  the panel ; `close` goes back over it, or clears the parameter in place for a panel opened from a link ; `follow`
+  moves the panel without stacking entries ; `leave` takes the parameter off the entry left behind ; `link` gives the
+  full address. The router's state is kept. Demo on the panels page.
+
 ### Added - `StatBand` and `StatTile` : a band of figures with hairlines (2026-12-19)
 
 - `components/stats/StatTile` : a small uppercase title with its glyph, then the figure ; with `href`, the whole tile

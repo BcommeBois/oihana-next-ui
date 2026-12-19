@@ -18,6 +18,7 @@ import modals    from './modals' ;
 import motions   from './motions' ;
 import network   from './network' ;
 import offline   from './offline' ;
+import panels    from './panels' ;
 import passwords from './passwords' ;
 import radios    from './radios' ;
 import rating    from './rating' ;
@@ -51,6 +52,7 @@ const demo =
     motions ,
     network ,
     offline ,
+    panels ,
     passwords ,
     radios ,
     rating ,

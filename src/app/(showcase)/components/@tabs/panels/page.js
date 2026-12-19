@@ -1,6 +1,7 @@
 'use client' ;
 
 import AnchoredPanelDemo from '@/demo/panels/AnchoredPanelDemo' ;
+import PanelEntryDemo    from '@/demo/panels/PanelEntryDemo' ;
 import SidePanelDemo     from '@/demo/panels/SidePanelDemo' ;
 import SplitPanelDemo    from '@/demo/panels/SplitPanelDemo' ;
 
@@ -35,6 +36,10 @@ const PanelShowcase = () =>
             <Divider>SidePanel — overlay</Divider>
 
             <SidePanelDemo />
+
+            <Divider>createPanelEntry — panneau ouvert par l’URL</Divider>
+
+            <PanelEntryDemo />
 
             <Divider>SplitPanel — colonne</Divider>
 
