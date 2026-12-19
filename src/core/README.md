@@ -32,3 +32,4 @@ comes in.
 | `recent/` | « recently viewed » lists, per owner and per scope |
 | `schema/` | schema.org things : a person's name, an address on one line or in rows, contacts, a Maps link |
 | `seasons/` | which season dresses the page on a day |
+| `trees/` | trees kept as a flat list (each item names its parent) or nested : rows, ancestors, branches, search |

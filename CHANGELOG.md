@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `core/trees` : trees kept flat or nested (2026-12-19)
+
+- **A tree kept as a flat list** — each item names its parent (`key` and `parent` : the name of a field, or a
+  function that reads it ; `'id'` and `'parent'` by default) :
+  - `flatTreeRows( items , { key , parent , compare } )` : the rows `{ item , depth }` of an indented list, every
+    parent before its children, each level sorted by `compare`. An unknown parent makes a root ; items caught in a
+    cycle are not lost, they open a branch once the roots are walked.
+  - `flatTreeAncestors( items , id , … )` : the ids from the parent up to the root, for a breadcrumb.
+  - `flatTreeBranch( items , id , … )` : the item and all below it, as a `Set` — where a move must not land.
+- **A nested tree** (`children` names the field of the children) :
+  - `filterTree( nodes , match , { children } )` : the nodes that match, kept whole, and the branches that lead to
+    them, as copies ; the tree given is not changed.
+  - `countTree( nodes )` : the nodes at every depth. `branchKeys( nodes , { key } )` : the ids of the nodes with
+    children, what « expand all » opens.
+
 ### Added - `core/lists` : lists and ranges of days written in one string (2026-12-19)
 
 - `parseTokenList( raw , { separator , normalize , max } )` : `'a, b,,a'` read as `[ 'a' , 'b' ]` — each item read
