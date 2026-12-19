@@ -60,6 +60,7 @@
     "./version": "./src/version.js",
     "./components/*": "./src/components/*",
     "./contexts/*": "./src/contexts/*",
+    "./core/*": "./src/core/*",
     "./display/*": "./src/display/*",
     "./helpers/*": "./src/helpers/*",
     "./hooks/*": "./src/hooks/*",

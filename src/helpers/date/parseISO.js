@@ -5,7 +5,7 @@
  * The function expects exactly three parts separated by the provided separator.
  * The month is converted to JavaScript's zero-based month index (0–11).
  *
- * @param {string} str - The date string to parse.
+ * @param {string} str - The date string to parse ; any other value gives `null`.
  * @param {string} separator - The separator used between year, month, and day.
  * @returns {Date|null} A valid Date object if parsing succeeds; otherwise null.
  *
@@ -13,10 +13,14 @@
  * parseISO('2025-02-19', '-') // → Date object (Feb 19, 2025)
  * parseISO('2025/02/19', '/') // → Date object
  * parseISO('invalid', '-')    // → null
+ * parseISO(42, '-')           // → null
  */
 const parseISO = ( str , separator ) =>
 {
-    if ( !str ) return null ;
+    if ( typeof str !== 'string' || str === '' )
+    {
+        return null ;
+    }
 
     const parts = str.trim().split( separator ) ;
 
@@ -28,7 +32,7 @@ const parseISO = ( str , separator ) =>
 
     const date = new Date( year, month, day ) ;
 
-    return isNaN( date.getTime() ) ? null : date ;
+    return Number.isNaN( date.getTime() ) ? null : date ;
 } ;
 
 export default parseISO ;

@@ -8,6 +8,24 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `core/` : pure functions, and the day in a named time zone (2026-12-19)
+
+- **A new `core/` folder**, exported as `oihana-next-ui/core/*` : functions that know nothing of React, of the browser
+  or of Next. A file of `core/` imports only the JavaScript standard library and other files of `core/` — the rule is
+  written in `src/core/README.md` —, so that the folder can one day leave the package as it is. Its functions are
+  tested (`tests/core`) rather than shown in the lab.
+- **`core/date/zonedDateParts( { timeZone , now } )`** → `{ year , month , day }` : the date of an instant in a named
+  zone, where `getFullYear()` / `getMonth()` / `getDate()` read the machine's clock — on a UTC server, still the day
+  before between midnight and one or two in the morning.
+- **`core/date/todayIsoDay( { timeZone , now } )`** → `'YYYY-MM-DD'` : « today » in that zone. The zone is required.
+- **`core/date/shiftIsoDay( day , { days , months } )`** : a `YYYY-MM-DD` day moved by whole days and / or months,
+  counted in UTC so that daylight saving time never skips or repeats a day ; `''` for what is not a real day.
+
+### Fixed - `toIsoDay` and `parseISO` on an unexpected value (2026-12-19)
+
+- **`helpers/date/toIsoDay`** gives `''` for what is not a valid `Date`, instead of `'NaN-NaN-NaN'` or a crash.
+- **`helpers/date/parseISO`** gives `null` for what is not a string, instead of a crash on `trim`.
+
 ### Added - A value kept on the device : `useStoredValue` (2026-12-19)
 
 - **`useStoredValue( key , defaultValue , { accept , cookie } )`** → `[ value , save , clear ]` : a value kept in
