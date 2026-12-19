@@ -8,6 +8,7 @@ import InputModalDemo       from '@/demo/modals/InputModalDemo';
 import ModalDemo            from '@/demo/modals/ModalDemo';
 import ModalPresetsDemo     from '@/demo/modals/ModalPresetsDemo' ;
 import PortalFullscreenDemo from '@/demo/modals/PortalFullscreenDemo' ;
+import RemoveActionDemo     from '@/demo/modals/RemoveActionDemo' ;
 import MountedOpenModalDemo from '@/demo/modals/MountedOpenModalDemo';
 import ToastOverModalDemo   from '@/demo/modals/ToastOverModalDemo';
 import Container            from '@/display/Container';
@@ -54,6 +55,8 @@ const ModalShowcase = ( { path = 'app.lab.modals' } = {} ) =>
             <CRUDDemo />
 
             <AsyncConfirmModalDemo />
+
+            <RemoveActionDemo />
 
             <MountedOpenModalDemo />
 

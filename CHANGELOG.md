@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `RemoveAction` : a delete button and its confirmation (2026-12-19)
+
+- `components/buttons/RemoveAction` : the round delete button (or the button with its word, `showLabel`), the
+  dialog — the title typed back with `expected`, a plain confirmation otherwise — and the busy state while
+  `onConfirm` runs ; a second click does nothing meanwhile. The click does not reach what holds the button, so a row
+  that is a link is not followed.
+- **It does not toast** : `onDone( result )` / `onError( error )`. Default words in `components.removeAction`.
+- Demo on the modals page : a list of books, a deletion that waits and sometimes fails.
+
 ### Added - `InputCopy` : a read-only field and the button that copies it (2026-12-19)
 
 - `components/inputs/InputCopy` : a link to share, a public address, a key to keep — the field is read-only and

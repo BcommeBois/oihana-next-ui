@@ -7,6 +7,7 @@ import modal            from './modal' ;
 import mountedOpen      from './mountedOpen' ;
 import portalFullscreen from './portalFullscreen' ;
 import presets          from './presets' ;
+import removeAction     from './removeAction' ;
 import toastOver        from './toastOver' ;
 
 const modals =
@@ -20,6 +21,7 @@ const modals =
     mountedOpen ,
     portalFullscreen ,
     presets ,
+    removeAction ,
     toastOver ,
 } ;
 

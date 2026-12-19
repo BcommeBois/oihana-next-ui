@@ -26,6 +26,7 @@ import pwa        from './pwa'
 import radio      from './radio'
 import rating     from './rating'
 import recent     from './recent'
+import removeAction from './removeAction'
 import retry      from './retry'
 import scheduler  from './scheduler'
 import selectionBar from './selectionBar'
@@ -64,6 +65,7 @@ const components =
     radio ,
     rating ,
     recent ,
+    removeAction ,
     retry ,
     scheduler ,
     selectionBar ,
