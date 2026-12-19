@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.58.0] — 2026-12-19
+
+**What a second app would need, gathered from the first.** Pure functions grow under `core/` (dates in a named time
+zone, translated fields and plurals, schema.org things, numbers, lists, trees) ; caches, kept values and shared files
+come as hooks ; record pages get `EntityLink`, `FieldTable`, `InputCopy` and `RemoveAction` ; tabs and menus follow a
+reader's rights ; and a set of smaller pieces joins — `StatBand`, `createPanelEntry`, `useDropTarget`, cookie readers,
+chart helpers. The label of `Checkbox`, `Toggle` and `Radio` follows their size again.
+
 ### Added - Chart helpers : series with gaps, a target gauge, signed bars (2026-12-19)
 
 - `helpers/charts/toLineSerie( id , values , { labels , upTo } )` : a line serie whose missing values are gaps
