@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `core/lists` : lists and ranges of days written in one string (2026-12-19)
+
+- `parseTokenList( raw , { separator , normalize , max } )` : `'a, b,,a'` read as `[ 'a' , 'b' ]` — each item read
+  by `normalize`, which returns the item kept or `null` to leave it out (trimmed and not empty by default) ; no item
+  twice, in the order written, at most `max`. `serializeTokenList( tokens , { separator } )` : the way back, `''`
+  for an empty list.
+- `parseDayRange( raw , { separator } )` : `'2026-07-01..2026-07-31'` read as `{ from , to }`, either bound optional,
+  one that is not a real day read as missing ; an inverted range is kept as it is. `serializeDayRange( range )` : the
+  way back, `null` when both bounds are missing.
+- `LIST_SEPARATOR` (`,`) and `RANGE_SEPARATOR` (`..`) in `core/lists/listSeparators`.
+- `core/date/isIsoDay( value )` : a real day written `YYYY-MM-DD` — `'2026-02-30'` has the shape but is no day.
+
 ### Added - `core/numbers` : sums, running totals, graduations and sizes (2026-12-19)
 
 - `sumFinite( values , { from , to } )` : the sum of the finite values between two indices, both included — and

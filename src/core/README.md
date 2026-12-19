@@ -25,8 +25,9 @@ comes in.
 
 | Folder | What |
 |:--|:--|
-| `date/` | days written `YYYY-MM-DD`, the date in a named time zone |
+| `date/` | days written `YYYY-MM-DD` and whether one is real, the date in a named time zone |
 | `i18n/` | translated fields `{ fr , en }`, plural forms by `Intl.PluralRules` |
+| `lists/` | lists and ranges of days written in one string — `a,b`, `2026-07-01..2026-07-31` |
 | `numbers/` | sums that stay `null` without data, running totals, round graduations, sizes in bytes |
 | `recent/` | « recently viewed » lists, per owner and per scope |
 | `schema/` | schema.org things : a person's name, an address on one line or in rows, contacts, a Maps link |
