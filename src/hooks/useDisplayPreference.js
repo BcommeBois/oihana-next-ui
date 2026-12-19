@@ -6,7 +6,7 @@
  * Storage key pattern: `display__${pageKey}` (e.g. `display__products`)
  *
  * Priority (read):
- *   1. localStorage (client, reactive via useSyncExternalStore)
+ *   1. localStorage (client, reactive — `useStoredValue`)
  *   2. defaultValue prop
  *
  * Priority (write):
@@ -24,12 +24,7 @@
  * ```
  */
 
-import { useSyncExternalStore } from 'react' ;
-
-import readStorage      from '../helpers/storage/readStorage' ;
-import writeStorage     from '../helpers/storage/writeStorage' ;
-import removeStorage    from '../helpers/storage/removeStorage' ;
-import subscribeStorage from '../helpers/storage/subscribeStorage' ;
+import useStoredValue from './useStoredValue' ;
 
 import getDisplayStorageKey from '../helpers/storage/displayStorageKey' ;
 
@@ -45,27 +40,19 @@ const useDisplayPreference = ( pageKey , defaultValue = 'flex' ) =>
 {
     const key = pageKey ? getDisplayStorageKey( pageKey ) : null ;
 
-    const subscribe         = cb => key ? subscribeStorage( cb ) : () => {} ;
-    const getSnapshot       = () => key ? ( readStorage( key ) ?? defaultValue ) : defaultValue ;
-    const getServerSnapshot = () => defaultValue ;
-
-    const value = useSyncExternalStore( subscribe , getSnapshot , getServerSnapshot ) ;
+    const [ value , write , clear ] = useStoredValue( key , defaultValue ) ;
 
     const save = mode =>
     {
-        if ( !key ) return ;
-
         if ( mode )
         {
-            writeStorage( key , mode ) ;
+            write( mode ) ;
         }
         else
         {
-            removeStorage( key ) ;
+            clear() ;
         }
     } ;
-
-    const clear = () => key && removeStorage( key ) ;
 
     return [ value , save , clear ] ;
 } ;

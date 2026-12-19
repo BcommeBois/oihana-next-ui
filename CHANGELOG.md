@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A value kept on the device : `useStoredValue` (2026-12-19)
+
+- **`useStoredValue( key , defaultValue , { accept , cookie } )`** → `[ value , save , clear ]` : a value kept in
+  local storage — and a cookie, so that the server renders the page already in that state — read by every component
+  naming its key, and followed across the tabs. `defaultValue` on the server and at hydration ; `accept` turns away a
+  stored value of the wrong shape ; `save( null )` forgets ; a `null` key stores nothing. An object keeps its
+  reference while the stored text does not change.
+- **`useDisplayPreference` is built on it**, with no change of behaviour : same keys, same return.
+- A demo on the collapse page of the lab : a panel and a text size that survive a reload and follow a second tab.
+
 ### Added - A file sent through the share sheet : `useFileShare` (2026-12-19)
 
 - **`useFileShare( source , { title , fileName , onError } )`** → `{ available , ready , preparing , prepare , share }` :

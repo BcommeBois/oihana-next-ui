@@ -3,6 +3,7 @@
 import Page         from '@/display/Page' ;
 import Container    from '@/display/Container' ;
 import CollapseDemo from '@/demo/layouts/CollapseDemo' ;
+import StoredValueDemo from '@/demo/layouts/StoredValueDemo' ;
 
 /**
  * Collapse showcase page.
@@ -20,6 +21,8 @@ const CollapsePage = () =>
         <Container maxWidth="max-w-6xl">
             <CollapseDemo />
         </Container>
+
+        <StoredValueDemo />
     </Page>
 ) ;
 
