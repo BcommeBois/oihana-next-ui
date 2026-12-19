@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Lists corrected in place, and the right click on the ground of a box (2026-12-19)
+
+- `hooks/usePagedSearch` returns `patch( key , row | ( row ) => row )` and `remove( keys )` : after a gesture, the
+  screen corrects the rows read rather than reading the list again — a row renamed, rows deleted or moved, `total`
+  lowered as much. Both are forgotten at the next start over (a new search, `reload`).
+- `helpers/lists/applyRowEdits( rows , { patches , removed , total } , getKey )` : the same correction as a pure
+  function ; a key removed but never read takes nothing off the total.
+- `hooks/useContextMenu` returns `groundRef( { skip , payload } )` : a `ref` for a box whose empty space opens the
+  menu (the ground of a grid), heard by a native listener ; a right click on what matches `skip` (a selector) is left
+  to its own menu, or to the browser.
+- Demos : rename and remove on the infinite scroll page, the ground of the cards on the menus page.
+
 ### Added - What a click means : the browser's, or the selection's (2026-12-19)
 
 - `helpers/events/isModifiedClick( event )` : a key held (Cmd, Ctrl, Shift, Alt) or another button than the main

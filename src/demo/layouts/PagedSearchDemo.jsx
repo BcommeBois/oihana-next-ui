@@ -50,7 +50,7 @@ const PagedSearchDemo = () =>
         return { result : matching.slice( offset , offset + limit ) , total : matching.length } ;
     } , [] ) ;
 
-    const { items , total , loading , hasMore , error , generation , loadMore , retry } = usePagedSearch( { loader , search , limit : 20 } ) ;
+    const { items , total , loading , hasMore , error , generation , loadMore , patch , reload , remove , retry } = usePagedSearch( { loader , search , limit : 20 } ) ;
 
     const duplicates = items.length - new Set( items.map( item => item._key ) ).size ;
 
@@ -78,7 +78,12 @@ const PagedSearchDemo = () =>
                     <Badge color={ duplicates === 0 ? 'success' : 'error' }>doublons { duplicates }</Badge>
                     <Badge color="neutral">appels { calls }</Badge>
                     <Badge color="neutral">départs { generation }</Badge>
+                    <Button onClick={ reload } size="xs" style="soft" type="button">Relire</Button>
                 </div>
+
+                <p className="text-sm text-base-content/70">
+                    <code>patch</code> et <code>remove</code> corrigent la liste lue sans la relire : le total baisse d'autant, sans nouvel appel. Une nouvelle recherche ou « Relire » les oublie — la réponse du serveur fait foi.
+                </p>
 
                 <InfiniteScroll
                     className  = "flex max-h-72 flex-col gap-1 overflow-y-auto rounded-box bg-base-100 p-2"
@@ -89,7 +94,15 @@ const PagedSearchDemo = () =>
                     resetKey   = { generation }
                     scrollable
                 >
-                    { items.map( item => <div key={ item._key } className="px-2 py-1 text-sm">{ item.name }</div> ) }
+                    { items.map( item => (
+                        <div key={ item._key } className="group flex items-center justify-between gap-2 px-2 py-1 text-sm">
+                            <span className="truncate">{ item.name }</span>
+                            <span className="flex gap-1">
+                                <Button onClick={ () => patch( item._key , row => ( { ...row , name : `${ row.name } ✎` } ) ) } size="xs" style="ghost" type="button">Renommer</Button>
+                                <Button onClick={ () => remove( item._key ) } size="xs" style="ghost" type="button">Retirer</Button>
+                            </span>
+                        </div>
+                    ) ) }
                 </InfiniteScroll>
 
                 { error ? (

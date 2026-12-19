@@ -155,7 +155,7 @@ const ContextMenuDemo = ( { path = 'demo.menus.contextMenu' } = {} ) =>
 
             <div
                 className = "grid grid-cols-2 gap-4 rounded-box border border-dashed border-base-300 p-4 md:grid-cols-4"
-                { ...menu.bind( 'area' ) }
+                ref       = { menu.groundRef( { payload : 'area' , skip : 'button' } ) }
             >
                 { cities.map( card ) }
             </div>

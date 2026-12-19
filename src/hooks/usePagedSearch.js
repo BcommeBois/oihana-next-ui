@@ -39,10 +39,18 @@
  * **Keys** : `getKey( item )` defaults to `item._key ?? item.id`. A row with no
  * key is kept — it simply cannot be de-duplicated — rather than dropped.
  *
+ * **Edits on the page** : after a gesture, the screen corrects the list rather
+ * than reading it again — `patch( key , row | ( row ) => row )` for a row
+ * changed (renamed), `remove( keys )` for rows gone (deleted, moved), `total`
+ * lowered as much. Both are forgotten at the next read from the start (a new
+ * search, a `reload`) : the server's answer then holds them.
+ *
  * @module hooks/usePagedSearch
  */
 
-import { useCallback , useEffect , useRef , useState } from 'react' ;
+import { useCallback , useEffect , useMemo , useRef , useState } from 'react' ;
+
+import applyRowEdits from '../helpers/lists/applyRowEdits' ;
 
 /**
  * The key of a row, by default : a document store's `_key`, else an `id`.
@@ -72,8 +80,10 @@ const defaultGetKey = item => item?._key ?? item?.id ;
  *   generation : number,
  *   loadMore   : () => void,
  *   reload     : () => Promise<boolean>,
- *   retry      : () => void
- * }} `reload` starts over and resolves `true` on success ; `retry` fetches the failed page again ; `generation` grows at each start over.
+ *   retry      : () => void,
+ *   patch      : ( key : *, row : Object|Function ) => void,
+ *   remove     : ( keys : *|Array<*> ) => void
+ * }} `reload` starts over and resolves `true` on success ; `retry` fetches the failed page again ; `generation` grows at each start over ; `patch` and `remove` correct the rows read, until the next start over — `items` and `total` include them.
  *
  * @example
  * ```jsx
@@ -230,7 +240,52 @@ const usePagedSearch = (
         run( false ) ;
     } , [ run ] ) ;
 
-    return { items , total , loading , hasMore : !reachedEnd , error , generation , loadMore , reload , retry } ;
+    // Edits on the page, tied to the read they correct : a new `generation`
+    // leaves them behind without an effect to clear them.
+    const [ edits , setEdits ] = useState( () => ( { generation , patches : {} , removed : [] } ) ) ;
+
+    const current = edits.generation === generation ? edits : null ;
+
+    const patch = useCallback( ( key , next ) =>
+    {
+        if ( key === undefined || key === null )
+        {
+            return ;
+        }
+
+        setEdits( previous =>
+        {
+            const base = previous.generation === generation ? previous : { generation , patches : {} , removed : [] } ;
+            const row  = typeof next === 'function' ? next( base.patches[ key ] ?? items.find( item => getKeyRef.current( item ) === key ) ) : next ;
+
+            return row === undefined ? base : { ...base , patches : { ...base.patches , [ key ] : row } } ;
+        } ) ;
+    } , [ generation , items ] ) ;
+
+    const remove = useCallback( keys =>
+    {
+        const list = ( Array.isArray( keys ) ? keys : [ keys ] ).filter( key => key !== undefined && key !== null ) ;
+
+        if ( list.length === 0 )
+        {
+            return ;
+        }
+
+        setEdits( previous =>
+        {
+            const base  = previous.generation === generation ? previous : { generation , patches : {} , removed : [] } ;
+            const added = list.filter( key => !base.removed.includes( key ) ) ;
+
+            return added.length === 0 ? base : { ...base , removed : [ ...base.removed , ...added ] } ;
+        } ) ;
+    } , [ generation ] ) ;
+
+    const shown = useMemo(
+        () => applyRowEdits( items , { patches : current?.patches , removed : current?.removed , total } , getKeyRef.current ) ,
+        [ items , current , total ] ,
+    ) ;
+
+    return { items : shown.items , total : shown.total , loading , hasMore : !reachedEnd , error , generation , loadMore , reload , retry , patch , remove } ;
 } ;
 
 export default usePagedSearch ;

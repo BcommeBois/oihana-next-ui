@@ -2,7 +2,7 @@ const contextMenu =
 {
     fr :
     {
-        intro     : 'Clic droit sur une carte, ou focus sur la carte puis la touche Menu / Maj + F10. Maj + clic droit garde le menu du navigateur. La zone autour des cartes a son propre menu.' ,
+        intro     : 'Clic droit sur une carte, ou focus sur la carte puis la touche Menu / Maj + F10. Maj + clic droit garde le menu du navigateur. La zone autour des cartes a son propre menu : groundRef, un écouteur natif qui laisse les cartes à leur menu (skip).' ,
         noEntry   : 'Aucune entrée : le menu du navigateur' ,
         last      : 'Dernière action :' ,
         label     : 'Actions' ,
@@ -46,7 +46,7 @@ const contextMenu =
 
     en :
     {
-        intro     : 'Right click a card, or focus it and press the Menu key / Shift + F10. Shift + right click keeps the browser’s menu. The area around the cards has its own menu.' ,
+        intro     : 'Right click a card, or focus it and press the Menu key / Shift + F10. Shift + right click keeps the browser’s menu. The area around the cards has its own menu : groundRef, a native listener that leaves the cards to their menu (skip).' ,
         noEntry   : 'No entry : the browser’s menu' ,
         last      : 'Last action :' ,
         label     : 'Actions' ,

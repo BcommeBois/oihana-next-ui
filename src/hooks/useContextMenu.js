@@ -41,6 +41,21 @@
  * Stopping the event matters when the target sits in another one that opens
  * a menu too : without it, the outer menu opens in its place.
  *
+ * 🔑 **The ground of a box.** `groundRef( { skip , payload } )` is a `ref` for
+ * a box whose empty space opens the menu — the ground of a grid (« New
+ * folder », « Upload »). It listens natively : the box is not a control, and
+ * its tiles and rows keep their own menus through `skip`, a selector — a right
+ * click on what matches it (`'a, button, [data-menu]'`) is left to that, or to
+ * the browser. Give the hook `disabled` while the ground has no entry.
+ *
+ * ```jsx
+ * const ground = useContextMenu( { disabled : groundItems.length === 0 } ) ;
+ *
+ * <div ref={ ground.groundRef( { skip : 'a, button, [data-tile]' } ) }>…tiles…</div>
+ *
+ * <ContextMenu { ...ground.props } items={ groundItems } />
+ * ```
+ *
  * @module hooks/useContextMenu
  *
  * @param {Object}  [options]
@@ -53,6 +68,7 @@
  *   openAt  : ( point : { x : number , y : number } , payload ?: * , target ?: ?HTMLElement ) => void ,
  *   close   : () => void ,
  *   bind    : ( payload ?: * ) => { onContextMenu : Function , onKeyDown : Function } ,
+ *   groundRef : ( options ?: { skip ?: string , payload ?: * } ) => Function ,
  *   isOpen  : boolean ,
  *   payload : * ,
  *   props   : { open : boolean , x : number , y : number , flipX : number , flipY : number , keyboard : boolean , target : ?HTMLElement , payload : * , onClose : Function } ,
@@ -78,7 +94,7 @@
  * ```
  */
 
-import { useCallback , useMemo , useState } from 'react' ;
+import { useCallback , useMemo , useRef , useState } from 'react' ;
 
 /**
  * The keys that ask for a context menu from the keyboard.
@@ -183,6 +199,56 @@ const useContextMenu = ( { disabled = false , shiftForNative = true , touch = fa
         } ,
     } ) , [ open ] ) ;
 
+    // The ground's listener reads the latest `open` : its ref stays the same
+    // from one render to the next, the listener is not set again for each.
+    const openLatest = useRef( open ) ;
+
+    openLatest.current = open ;
+
+    const grounds = useRef( new Map() ) ;
+
+    const groundRef = useCallback( ( { skip = null , payload = null } = {} ) =>
+    {
+        const id = skip ?? '' ;
+
+        let ground = grounds.current.get( id ) ;
+
+        if ( !ground )
+        {
+            ground = { payload } ;
+
+            ground.ref = node =>
+            {
+                if ( !node )
+                {
+                    return ;
+                }
+
+                const listen = event =>
+                {
+                    const hit = skip ? event.target?.closest?.( skip ) : null ;
+
+                    if ( hit && hit !== node && node.contains( hit ) )
+                    {
+                        return ;
+                    }
+
+                    openLatest.current( event , ground.payload ) ;
+                } ;
+
+                node.addEventListener( 'contextmenu' , listen ) ;
+
+                return () => node.removeEventListener( 'contextmenu' , listen ) ;
+            } ;
+
+            grounds.current.set( id , ground ) ;
+        }
+
+        ground.payload = payload ;
+
+        return ground.ref ;
+    } , [] ) ;
+
     const props = useMemo( () => (
     {
         open     : state !== null ,
@@ -196,7 +262,7 @@ const useContextMenu = ( { disabled = false , shiftForNative = true , touch = fa
         onClose  : close ,
     } ) , [ state , close ] ) ;
 
-    return { open , openAt , close , bind , isOpen : state !== null , payload : state?.payload ?? null , props } ;
+    return { open , openAt , close , bind , groundRef , isOpen : state !== null , payload : state?.payload ?? null , props } ;
 } ;
 
 export default useContextMenu ;
