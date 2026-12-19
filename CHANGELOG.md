@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - An answer kept in a cache : `createQueryCache` and `useCachedQuery` (2026-12-19)
+
+- **`createQueryCache( { max , staleTime } )`** (`helpers/queries`) : a store of answers kept outside of any
+  component, one per kind of answer. A fresh answer asks nothing ; a stale or failed one is served while it is read
+  again ; one read under way per key ; a failure keeps the answer before it ; past `max` keys, the oldest written
+  goes first, never one a mounted component reads. `invalidate( key )` and `clear()` after a write.
+- **`useCachedQuery( cache , key , loader , { enabled } )`** → `{ data , loading , error , reload }` : reads it, at
+  render time. Shared by every mounted reader of a key ; a late answer never shows in place of another, each being
+  filed under its own key ; the loader is read at its latest version, so a function written inline asks nothing by
+  itself. A loader that rejects or gives `null` / `undefined` fails — no read is left loading for ever.
+- A demo on the network page of the lab : a simulated server, regions of the world, two readers, a slow server and
+  failing requests.
+
 ### Fixed - The paths of the commands (2026-12-19)
 
 - The six `bin` paths drop their leading `./` (`npm pkg fix`). npm stripped it at publish time anyway, and warned that

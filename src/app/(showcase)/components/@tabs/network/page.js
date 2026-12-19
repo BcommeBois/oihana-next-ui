@@ -1,5 +1,6 @@
 'use client' ;
 
+import CachedQueryDemo  from '@/demo/net/CachedQueryDemo' ;
 import NetworkStateDemo from '@/demo/net/NetworkStateDemo';
 import Container from '@/display/Container' ;
 import Page      from '@/display/Page' ;
@@ -25,6 +26,8 @@ const NetworkStateShowcase = ({ path = 'app.test' }) =>
                 </Container>
 
                 <NetworkStateDemo />
+
+                <CachedQueryDemo />
 
             </Container>
 
