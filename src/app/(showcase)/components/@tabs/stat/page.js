@@ -1,6 +1,7 @@
 'use client' ;
 
-import StatDemo from '@/demo/StatDemo' ;
+import StatDemo     from '@/demo/StatDemo' ;
+import StatBandDemo from '@/demo/stats/StatBandDemo' ;
 
 import Container from '@/display/Container' ;
 import Page      from '@/display/Page' ;
@@ -25,6 +26,8 @@ const StatShowcase = () =>
             </Container>
 
             <StatDemo />
+
+            <StatBandDemo />
 
         </Page>
     ) ;

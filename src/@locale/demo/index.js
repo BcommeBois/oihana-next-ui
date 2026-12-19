@@ -24,6 +24,7 @@ import rating    from './rating' ;
 import scenarios from './scenarios' ;
 import scheduler from './scheduler' ;
 import signals   from './signals' ;
+import stats     from './stats' ;
 import storage   from './storage' ;
 import timeline  from './timeline' ;
 import trees     from './trees' ;
@@ -56,6 +57,7 @@ const demo =
     scenarios ,
     scheduler ,
     signals ,
+    stats ,
     storage ,
     tables ,
     timeline ,

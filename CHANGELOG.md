@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `StatBand` and `StatTile` : a band of figures with hairlines (2026-12-19)
+
+- `components/stats/StatTile` : a small uppercase title with its glyph, then the figure ; with `href`, the whole tile
+  is the link.
+- `components/stats/StatBand` : the tiles in one object, split by one-pixel hairlines ; the columns follow the count
+  of tiles, or `columns`. Demo on the stat page.
+
 ### Fixed - The label of `Checkbox`, `Toggle` and `Radio` (2026-12-19)
 
 - The label sat in `label-text`, a daisyUI 4 class gone from daisyUI 5 : it read at the size of the text around,
