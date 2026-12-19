@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `core/i18n` : translated fields and plural forms (2026-12-19)
+
+- **Translated fields** — a table `{ fr : '…' , en : '…' }`, the languages always given by the caller :
+  - `pickLocales( map , languages )` : what may be sent — the languages allowed, each a string or `null` (which
+    clears it) ; a language left out stays left out ; `undefined` when nothing is left, so the key can be skipped.
+  - `seedLocales( map , languages )` : the starting state of a form, one string per language, `''` when missing.
+  - `fillLocales( map , languages , { trim } )` : the state of a form turned into the full table, an empty language
+    as `null` ; trimmed by default.
+  - `isEmptyLocales( map , languages )`, `hasLocaleText( value )` (a string or a table with some text),
+    `isLocaleMap( value )`.
+- **Plural forms** — `count === 1` is the English rule only : in French 0 takes the singular, Polish has three forms,
+  Arabic six.
+  - `pluralCategory( count , lang )` : the category of `Intl.PluralRules`, one instance kept per language ; the
+    English rule when the language cannot be read.
+  - `pluralForm( forms , count , { lang , fallback } )` : the form of `{ one , other , … }` that suits the count,
+    then `other`, then `fallback` ; placeholders left for the caller to fill.
+
 ### Added - Seasonal themes : `resolveSeason`, `useThemeSeason`, `PageSkin` (2026-12-19)
 
 - **`core/seasons/resolveSeason( { today , seasons , forced , chosen , off } )`** → `{ season , refused }` : which

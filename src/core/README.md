@@ -26,3 +26,6 @@ comes in.
 | Folder | What |
 |:--|:--|
 | `date/` | days written `YYYY-MM-DD`, the date in a named time zone |
+| `i18n/` | translated fields `{ fr , en }`, plural forms by `Intl.PluralRules` |
+| `recent/` | « recently viewed » lists, per owner and per scope |
+| `seasons/` | which season dresses the page on a day |
