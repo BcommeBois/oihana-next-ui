@@ -36,6 +36,12 @@
  * A tab's `count` is a small badge after its label, `0` shown, formatted
  * through `hooks/useNumberFormat`.
  *
+ * **Rights, words, figures** — `allow( tab )` keeps the tabs a reader may see
+ * and tidies the groups ({@link module:components/tabs/helpers/pruneTabs}) ;
+ * `hideSingle` draws nothing when one tab or none is left ; `labels` and
+ * `counts`, keyed by `id`, set the words and figures of a bar whose tabs come
+ * from a shared configuration.
+ *
  * @module components/tabs/LinkTabs
  *
  * @example
@@ -83,6 +89,8 @@ import useNumberFormat from '../../hooks/useNumberFormat' ;
 import isPathActive from '../../helpers/routes/isPathActive' ;
 
 import cn from '../../themes/helpers/cn' ;
+
+import pruneTabs from './helpers/pruneTabs' ;
 
 /**
  * The menu panel of a group.
@@ -339,24 +347,79 @@ const QueryTabs = ( { className , indicatorId , isActive , paramName , pendingIn
 } ;
 
 /**
+ * The tabs with the words and figures of the bar : `labels[ id ]` before the
+ * tab's own `label`, then its `id` ; `counts[ id ]` as its `count` when given.
+ * Groups and their children alike.
+ *
+ * @param {LinkTab[]} tabs
+ * @param {Object}    [labels]
+ * @param {Object}    [counts]
+ * @returns {LinkTab[]}
+ */
+const dressTabs = ( tabs , labels , counts ) =>
+{
+    if ( !labels && !counts )
+    {
+        return tabs ;
+    }
+
+    return tabs.map( tab =>
+    {
+        const label = labels?.[ tab.id ] ?? tab.label ?? tab.id ;
+        const count = counts?.[ tab.id ] ;
+
+        return {
+            ...tab ,
+            label ,
+            ...( count === undefined || count === null ? {} : { count } ) ,
+            ...( Array.isArray( tab.children ) ? { children : dressTabs( tab.children , labels , counts ) } : {} ) ,
+        } ;
+    } ) ;
+} ;
+
+/**
  * @param {Object}    props
+ * @param {Function}  [props.allow]       - `( tab ) => boolean` : the tabs a reader may see, the groups tidied after (see {@link module:components/tabs/helpers/pruneTabs}). The rights are the caller's.
  * @param {string}    [props.className]   - Additional class names for the row.
+ * @param {Object<string,number>} [props.counts] - `{ id : count }`, set as the `count` of these tabs.
+ * @param {boolean}   [props.hideSingle=false] - Draw nothing when one tab or none is left : a bar of one tab leads nowhere.
  * @param {string}    [props.indicatorId] - The underline's `layoutId` ; unique per bar by default.
  * @param {Function}  [props.isActive]    - `( tab , { pathname , value } ) => boolean`, replacing the reading ; `value` is the parameter's, by query.
+ * @param {Object<string,React.ReactNode>} [props.labels] - `{ id : label }`, read before a tab's own `label`, then its `id`.
  * @param {string}    [props.paramName]   - Reads by this query parameter instead of by path.
  * @param {boolean|Object} [props.pendingIndicator=false] - A tab trades its icon for an indicator while its own navigation is pending (`LinkPending`) : `true`, or its props — `{ animation : 'dots' }`. Off by default.
  * @param {string[]}  [props.resetParams] - By query parameter : dropped from the URL on every switch.
  * @param {LinkTab[]} props.tabs          - The tabs, in display order.
- * @returns {React.ReactElement}
+ * @returns {?React.ReactElement}
  */
-const LinkTabs = ( { className , indicatorId , isActive , paramName , pendingIndicator = false , resetParams , tabs = [] } ) =>
+const LinkTabs =
+({
+    allow ,
+    className ,
+    counts ,
+    hideSingle = false ,
+    indicatorId ,
+    isActive ,
+    labels ,
+    paramName ,
+    pendingIndicator = false ,
+    resetParams ,
+    tabs = [] ,
+}) =>
 {
     const generatedId = useId() ;
     const layoutId    = indicatorId ?? `link-tabs-${ generatedId }` ;
 
+    const shown = dressTabs( typeof allow === 'function' ? pruneTabs( tabs , allow ) : ( Array.isArray( tabs ) ? tabs : [] ) , labels , counts ) ;
+
+    if ( hideSingle && shown.length <= 1 )
+    {
+        return null ;
+    }
+
     return paramName
-        ? <QueryTabs className={ className } indicatorId={ layoutId } isActive={ isActive } paramName={ paramName } pendingIndicator={ pendingIndicator } resetParams={ resetParams } tabs={ tabs } />
-        : <PathTabs className={ className } indicatorId={ layoutId } isActive={ isActive } pendingIndicator={ pendingIndicator } tabs={ tabs } /> ;
+        ? <QueryTabs className={ className } indicatorId={ layoutId } isActive={ isActive } paramName={ paramName } pendingIndicator={ pendingIndicator } resetParams={ resetParams } tabs={ shown } />
+        : <PathTabs className={ className } indicatorId={ layoutId } isActive={ isActive } pendingIndicator={ pendingIndicator } tabs={ shown } /> ;
 } ;
 
 LinkTabs.displayName = 'LinkTabs' ;

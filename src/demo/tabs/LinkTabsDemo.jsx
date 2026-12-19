@@ -17,6 +17,8 @@
 
 import { MdCalendarMonth , MdEditNote , MdMenu , MdTab , MdTimer , MdTune } from 'react-icons/md' ;
 
+import { useState } from 'react' ;
+
 import { useSearchParams } from 'next/navigation' ;
 
 import LinkTabs from '@/components/tabs/LinkTabs' ;
@@ -75,9 +77,51 @@ const COLOR_TABS =
     { id : 'theme'   , value : 'theme'   , label : 'Sans couleur' } ,
 ] ;
 
+/**
+ * A bar read from a shared configuration : ids and rights only, the words and
+ * figures given by the bar (`labels`, `counts`).
+ */
+const RIGHT_TABS =
+[
+    { id : 'record' , value : null } ,
+    {
+        id       : 'reports' ,
+        children :
+        [
+            { id : 'sales' , value : 'ventes' , right : 'sales' } ,
+            { id : 'stock' , value : 'stock'  , right : 'stock' } ,
+        ] ,
+    } ,
+    { id : 'notes' , value : 'notes' , right : 'notes' } ,
+] ;
+
+const RIGHT_LABELS = { notes : 'Notes' , record : 'Fiche' , reports : 'Rapports' , sales : 'Ventes' , stock : 'Stock' } ;
+
+const RIGHT_COUNTS = { notes : 3 , sales : 12 } ;
+
+const RIGHTS = [ 'sales' , 'stock' , 'notes' ] ;
+
 const LinkTabsDemo = () =>
 {
     const searchParams = useSearchParams() ;
+
+    const [ rights , setRights ] = useState( () => new Set( RIGHTS ) ) ;
+
+    const flip = right => setRights( previous =>
+    {
+        const next = new Set( previous ) ;
+
+        if ( next.has( right ) )
+        {
+            next.delete( right ) ;
+        }
+        else
+        {
+            next.add( right ) ;
+        }
+
+        return next ;
+    } ) ;
 
     return (
         <div className="card bg-base-200 shadow-xl">
@@ -96,6 +140,27 @@ const LinkTabsDemo = () =>
                     <code className="rounded-box bg-base-100 p-2 text-xs">
                         { `?${ searchParams.toString() }` }
                     </code>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                    <p className="text-sm text-base-content/70">Les droits d’un lecteur fictif — <code>allow</code>, <code>hideSingle</code>, <code>labels</code>, <code>counts</code> : un groupe vidé disparaît, un groupe à un seul onglet s’aplatit, la barre s’efface quand il ne reste qu’un onglet</p>
+                    <div className="flex flex-wrap gap-4">
+                        { RIGHTS.map( right => (
+                            <label className="flex cursor-pointer items-center gap-2 text-sm" key={ right }>
+                                <input checked={ rights.has( right ) } className="checkbox checkbox-sm" onChange={ () => flip( right ) } type="checkbox" />
+                                { RIGHT_LABELS[ right ] }
+                            </label>
+                        ) ) }
+                    </div>
+                    <LinkTabs
+                        hideSingle
+                        allow     = { tab => !tab.right || rights.has( tab.right ) }
+                        counts    = { RIGHT_COUNTS }
+                        labels    = { RIGHT_LABELS }
+                        paramName = "onglet"
+                        tabs      = { RIGHT_TABS }
+                    />
+                    { RIGHTS.every( right => !rights.has( right ) ) && <p className="text-xs text-base-content/60">Un seul onglet reste : la barre n’est pas dessinée.</p> }
                 </div>
 
                 <div className="flex flex-col gap-2">

@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Tabs and menus kept to a reader's rights (2026-12-19)
+
+- `components/tabs/helpers/pruneTabs( tabs , allow )` : the tabs a reader may see — a group left empty goes, a group
+  left with one page becomes the page, a group left with one group keeps its own name. Usable on the server, to
+  choose the landing tab.
+- `components/tabs/LinkTabs` : `allow( tab )` prunes the bar itself ; `hideSingle` draws nothing when one tab or
+  none is left ; `labels` and `counts`, keyed by `id`, set the words and figures of tabs that come from a shared
+  configuration.
+- `contexts/navigation/helpers/pruneNavigation( items , allow )` : the same for a navigation — a collapse left with
+  one item becomes the item, the dividers left at the ends or in a row go.
+- Demo on the tabs page : the rights of a made-up reader.
+
 ### Added - `RemoveAction` : a delete button and its confirmation (2026-12-19)
 
 - `components/buttons/RemoveAction` : the round delete button (or the button with its word, `showLabel`), the
