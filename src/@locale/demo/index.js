@@ -7,6 +7,7 @@ import buttons   from './buttons' ;
 import filters   from './filters' ;
 import images    from './images' ;
 import media     from './media' ;
+import menus     from './menus' ;
 import inputs    from './inputs' ;
 import links     from './links' ;
 import lists     from './lists' ;
@@ -34,6 +35,7 @@ const demo =
     filters ,
     images ,
     media ,
+    menus ,
     inputs ,
     links ,
     lists ,

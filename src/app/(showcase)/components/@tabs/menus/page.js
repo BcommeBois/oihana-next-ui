@@ -1,6 +1,7 @@
 'use client' ;
 
 import CollapsePersistenceDemo from '@/demo/menus/CollapsePersistenceDemo';
+import ContextMenuDemo         from '@/demo/menus/ContextMenuDemo';
 import DropdownDemo            from '@/demo/menus/DropdownDemo';
 import FlagMenuDemo            from '@/demo/menus/FlagMenuDemo';
 import MenuNavigationDemo      from '@/demo/menus/MenuNavigationDemo';
@@ -57,6 +58,12 @@ const ToastsShowcase = ({ path = 'app.test' }) =>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <DropdownDemo />
                 </div>
+            </Container>
+
+            {/* Context menu Demo */}
+            <Container className="flex flex-col gap-4">
+                <h2 className="text-2xl font-bold">ContextMenu (right click)</h2>
+                <ContextMenuDemo />
             </Container>
 
             {/* Paged menu (drill-down) Demo */}

@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added
+
+- **`ContextMenu` and `useContextMenu` : a menu where it is asked.** A right click opens it at the pointer ; the
+  `ContextMenu` key or `Shift + F10` under the focused element, its first entry focused. One menu serves many targets :
+  each hands its `payload` (`menu.bind( payload )`, or `menu.open( event , payload )`), and each `onClick` receives it.
+  - It stays on screen : without room, it opens on the other side of the point, then holds inside the window — and
+    moves again when a sub-menu unfolds.
+  - It is drawn in the browser's top layer (`popover="manual"`), inside an open `<dialog>` when its target sits in one.
+  - It closes on `Escape` (the focus goes back to the target), a press outside, `Tab`, a scroll, a resize, the window
+    losing the focus, and a choice. `↑` `↓` `Home` `End` move between the entries.
+  - `Shift` + right click keeps the browser's menu (`shiftForNative`) ; a finger is not heard unless `touch` is on, a
+    long press usually meaning something else on a touch screen.
+  - Entries take `Dropdown`'s shape, plus `type : 'submenu'` (unfolds in place), `target` and `download` on a link.
+    Dividers that would separate nothing are dropped.
+  - A demo on the menus page of the lab, in French and English : cards with their menu, the area around them with its
+    own, a target inside a modal.
+
 ## [0.55.2] — 2026-12-19
 
 **A tab keeps its color.** A `LinkTabs` tab takes a `color` : the underline paints it while the tab is active, the
