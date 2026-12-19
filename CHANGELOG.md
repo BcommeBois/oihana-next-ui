@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.55.2] — 2026-12-19
+
+**A tab keeps its color.** A `LinkTabs` tab takes a `color` : the underline paints it while the tab is active, the
+theme's `primary` without it.
+
 ### Added
 
 - 2026-12-19 — **A color per tab in `LinkTabs`.** A tab's new `color` (any CSS color) paints the underline while that
