@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `core/schema` : schema.org things (2026-12-19)
+
+- `personName( person , { useName } )` : `name`, else the given and family names, empty parts left out ;
+  `useName : false` builds it from the parts alone.
+- `postalLine( address )` : `'12 Rue des Lilas, 75011 Paris'`. `addressRows( address , labels )` : the rows
+  `{ key , label , value }` of a label / value table, a field without text left out.
+- `contactRows( thing , labels )` : the phones, fax and e-mails of a thing's `address` then of its `contactPoint` ;
+  a value without a digit (an e-mail without `@`) is left out. `CONTACT_TYPES` in `core/schema/contactTypes`.
+- `mapsHref( address , geo )` : a Google Maps link, by the coordinates when they are there (`0 , 0` and blank ones
+  read as missing), else by the address ; `null` without either.
+- `hasAdditionalFlag( thing , propertyID )` : an `additionalProperty` of this id set to `true`.
+
 ### Added - `core/i18n` : translated fields and plural forms (2026-12-19)
 
 - **Translated fields** — a table `{ fr : '…' , en : '…' }`, the languages always given by the caller :
