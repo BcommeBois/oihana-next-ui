@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.56.0] — 2026-12-19
+
+**A menu at the pointer.** `ContextMenu` and `useContextMenu` open a menu where a right click asks for it, or under
+the focused element from the keyboard : one menu for many targets, each with its payload, kept on screen and above
+everything.
+
 ### Added
 
 - **`ContextMenu` and `useContextMenu` : a menu where it is asked.** A right click opens it at the pointer ; the
