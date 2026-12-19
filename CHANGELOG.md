@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `FieldTable` : the label / value table of a record page (2026-12-19)
+
+- `components/tables/FieldTable` : one line per field, from `rows` (`false` / `null` entries left out, so
+  `condition && { label , value }` works) and / or `FieldRow` children ; nothing drawn without a line, so the card
+  around it can hide itself.
+- `components/tables/FieldRow` : the label on the left, muted and on one line, at the top when the value runs on
+  several lines ; a long value without spaces wraps instead of overflowing. `labelWidth` : `'2/5'` (default) or
+  `'1/3'`, set on the table for all its rows (`FIELD_LABEL_WIDE`, `FIELD_LABEL_NARROW`).
+- `components/tables/YesNoBadge` : a yes / no answer as a small badge, green for yes ; its words in the new
+  `components.yesNo` texts.
+- Demo on the table page : the record of a book.
+
 ### Added - `EntityLink` : a link only for a reader allowed to open it (2026-12-19)
 
 - `components/links/EntityLink` : a cell, a label or a chip that becomes a link when `can` is true and an `href` is

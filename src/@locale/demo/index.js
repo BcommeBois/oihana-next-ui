@@ -10,6 +10,7 @@ import images    from './images' ;
 import media     from './media' ;
 import menus     from './menus' ;
 import inputs    from './inputs' ;
+import tables    from './tables' ;
 import links     from './links' ;
 import lists     from './lists' ;
 import metrics   from './metrics' ;
@@ -56,6 +57,7 @@ const demo =
     scheduler ,
     signals ,
     storage ,
+    tables ,
     timeline ,
     trees ,
     typography ,

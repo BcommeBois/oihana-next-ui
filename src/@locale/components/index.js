@@ -32,6 +32,7 @@ import selectionBar from './selectionBar'
 import sortable   from './sortable'
 import splitPanel from './splitPanel'
 import tree       from './tree'
+import yesNo      from './yesNo'
 
 const components =
 {
@@ -69,6 +70,7 @@ const components =
     sortable ,
     splitPanel ,
     tree ,
+    yesNo ,
 };
 
 export default components ;

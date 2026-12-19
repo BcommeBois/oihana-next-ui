@@ -4,6 +4,8 @@ import Page      from '@/display/Page' ;
 import Container from '@/display/Container' ;
 import TableDemo from '@/demo/layouts/TableDemo' ;
 
+import FieldTableDemo from '@/demo/tables/FieldTableDemo' ;
+
 import SortableTableDemo from '@/demo/layouts/SortableTableDemo' ;
 import TableSortHeaderDemo from '@/demo/layouts/TableSortHeaderDemo' ;
 
@@ -18,6 +20,10 @@ const TablePage = () =>
             <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
                 Table Components
             </h1>
+        </Container>
+
+        <Container maxWidth="max-w-6xl">
+            <FieldTableDemo />
         </Container>
 
         <Container maxWidth="max-w-6xl">
