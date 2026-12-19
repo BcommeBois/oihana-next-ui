@@ -113,7 +113,7 @@ const TextAreaCode =
             <div>
                 { rest.label && (
                     <label className="label">
-                        <span className="label-text">Preview</span>
+                        <span>Preview</span>
                     </label>
                 )}
                 <CodeBlock

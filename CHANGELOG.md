@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The label of `Checkbox`, `Toggle` and `Radio` (2026-12-19)
+
+- The label sat in `label-text`, a daisyUI 4 class gone from daisyUI 5 : it read at the size of the text around,
+  greyed, on one line, whatever the control's `size`. It now follows `size` (`text-sm` for `sm` and `md`), in full
+  ink, and wraps ; `labelClassName` still has the last word (`themes/components/choiceLabel`).
+
 ### Added - Lists corrected in place, and the right click on the ground of a box (2026-12-19)
 
 - `hooks/usePagedSearch` returns `patch( key , row | ( row ) => row )` and `remove( keys )` : after a gesture, the

@@ -5,6 +5,7 @@ import { useEffect, useId , useRef } from 'react'
 import cn from '../../themes/helpers/cn'
 
 import getCheckboxClasses from '../../themes/components/checkbox'
+import getChoiceLabelClasses from '../../themes/components/choiceLabel'
 
 import useMergeRefs from '../../hooks/useMergeRefs'
 
@@ -117,7 +118,7 @@ const Checkbox =
     }, [ indeterminate ]) ;
 
     const labelText = label && (
-        <span className={ cn( 'label-text' , disabled && 'opacity-60' ) }>
+        <span className={ cn( disabled && 'opacity-60' ) }>
             { label }
         </span>
     ) ;
@@ -134,6 +135,7 @@ const Checkbox =
                 className = { cn(
                     'label cursor-pointer justify-start gap-3' ,
                     disabled && 'cursor-not-allowed' ,
+                    getChoiceLabelClasses( size ) ,
                     labelClassName
                 )}
                 htmlFor   = { inputId }

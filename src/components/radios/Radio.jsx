@@ -2,6 +2,7 @@
 
 import cn from '../../themes/helpers/cn' ;
 import getRadioClasses from '../../themes/components/radio' ;
+import getChoiceLabelClasses from '../../themes/components/choiceLabel' ;
 
 /**
  * Radio component for DaisyUI 5.
@@ -94,10 +95,7 @@ const Radio =
     ) ;
 
     const labelText = label && (
-        <span className={ cn(
-            'label-text',
-            disabled && 'opacity-60'
-        )}>
+        <span className={ cn( disabled && 'opacity-60' ) }>
             { label }
         </span>
     ) ;
@@ -117,6 +115,7 @@ const Radio =
             (
                 'label cursor-pointer justify-start gap-2',
                 disabled && 'cursor-not-allowed',
+                getChoiceLabelClasses( size ),
                 labelClassName
             )}>
                 { labelPosition === 'left' && labelText }

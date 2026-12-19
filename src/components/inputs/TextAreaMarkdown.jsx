@@ -107,7 +107,7 @@ const TextAreaMarkdown =
                 <div>
                     { rest.label && (
                         <span className="label">
-                            <span className="label-text">Preview</span>
+                            <span>Preview</span>
                         </span>
                     )}
                     <div className="border border-base-300 rounded-box p-4 min-h-50 overflow-auto">

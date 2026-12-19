@@ -5,6 +5,7 @@ import { useEffect, useRef, useId } from 'react'
 import cn from '../../themes/helpers/cn'
 
 import getToggleClasses from '../../themes/components/toggle'
+import getChoiceLabelClasses from '../../themes/components/choiceLabel'
 import useMergeRefs     from '../../hooks/useMergeRefs'
 
 /**
@@ -91,7 +92,7 @@ const Toggle =
     , [ indeterminate ]) ;
 
     const labelText = label && (
-        <span className={ cn( 'label-text' , disabled && 'opacity-60' ) }>
+        <span className={ cn( disabled && 'opacity-60' ) }>
             { label }
         </span>
     ) ;
@@ -109,6 +110,7 @@ const Toggle =
                     'label cursor-pointer gap-4' ,
                     inline ? 'justify-start' : 'justify-between' ,
                     disabled && 'cursor-not-allowed' ,
+                    getChoiceLabelClasses( size ) ,
                     labelClassName
                 )}
                 htmlFor   = { inputId }
