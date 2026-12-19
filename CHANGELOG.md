@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - What a click means : the browser's, or the selection's (2026-12-19)
+
+- `helpers/events/isModifiedClick( event )` : a key held (Cmd, Ctrl, Shift, Alt) or another button than the main
+  one — a link handled by the page lets these through to the browser (new tab, new window).
+- `helpers/selections/selectionIntent( event , { boxes , selectable } )` : `'range'` with Shift, `'toggle'` with
+  Cmd / Ctrl or while the boxes are shown, `'open'` otherwise — the rule of a file manager
+  (`SELECTION_RANGE`, `SELECTION_TOGGLE`, `SELECTION_OPEN`). The selection demo reads it.
+
 ### Added - `core/url/hrefWithParams`, a default value and `replace` in `useFilterParams` (2026-12-19)
 
 - `core/url/hrefWithParams( { pathname , search , set , defaults , reset } )` : an address with some query

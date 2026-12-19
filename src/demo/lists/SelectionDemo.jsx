@@ -16,6 +16,8 @@ import SelectionBar from '@/components/lists/SelectionBar' ;
 import useLongPress from '@/hooks/useLongPress' ;
 import useSelection from '@/hooks/useSelection' ;
 
+import selectionIntent , { SELECTION_RANGE , SELECTION_TOGGLE } from '@/helpers/selections/selectionIntent' ;
+
 import useI18n from '@/contexts/locale/useI18n' ;
 
 import cn from '@/themes/helpers/cn' ;
@@ -100,13 +102,15 @@ const SelectionDemo = ( { path = 'demo.lists.selection' } = {} ) =>
 
     const press = ( event , name ) =>
     {
-        if ( event.shiftKey )
+        const intent = selectionIntent( event , { boxes } ) ;
+
+        if ( intent === SELECTION_RANGE )
         {
             selection.toggleRange( name , keys ) ;
             return ;
         }
 
-        if ( boxes || event.ctrlKey || event.metaKey )
+        if ( intent === SELECTION_TOGGLE )
         {
             selection.toggle( name ) ;
             return ;
