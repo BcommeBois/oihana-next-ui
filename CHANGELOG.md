@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The paths of the commands (2026-12-19)
+
+- The six `bin` paths drop their leading `./` (`npm pkg fix`). npm stripped it at publish time anyway, and warned that
+  the commands were « invalid and removed » although every one was kept : the warning is gone.
+
 ## [0.57.0] — 2026-12-19
 
 **Less motion when it is asked, and the device read once.** Every animation of the library follows

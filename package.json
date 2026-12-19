@@ -46,12 +46,12 @@
     "LICENSE"
   ],
   "bin": {
-    "oihana-cache-size": "./scripts/cache-size.js",
-    "oihana-copy-maplibre-worker": "./scripts/copy-maplibre-worker.js",
-    "oihana-copy-pdfjs-assets": "./scripts/copy-pdfjs-assets.js",
-    "oihana-copy-zxing-wasm": "./scripts/copy-zxing-wasm.js",
-    "oihana-generate-splash": "./scripts/generate-splash.js",
-    "oihana-inject-version": "./scripts/inject-version.js"
+    "oihana-cache-size": "scripts/cache-size.js",
+    "oihana-copy-maplibre-worker": "scripts/copy-maplibre-worker.js",
+    "oihana-copy-pdfjs-assets": "scripts/copy-pdfjs-assets.js",
+    "oihana-copy-zxing-wasm": "scripts/copy-zxing-wasm.js",
+    "oihana-generate-splash": "scripts/generate-splash.js",
+    "oihana-inject-version": "scripts/inject-version.js"
   },
   "exports": {
     "./package.json": "./package.json",
