@@ -21,6 +21,7 @@ import getButtonClassNames , { GHOST , SQUARE } from '../../themes/components/bu
 
 import dayjs from '../../helpers/date/configureDayjs' ;
 import formatDateForMode from '../../helpers/date/formatDateForMode' ;
+import { joinDateTime } from '../../helpers/date/formatDateTimeForMode' ;
 import readInputValue from '../../helpers/react/readInputValue' ;
 import { DD_MM_YYYY } from '../../helpers/date/dateModes' ;
 import Time from '../../helpers/time/Time' ;
@@ -35,8 +36,8 @@ import Popover from '../Popover' ;
 
 import { MdEditCalendar as DateTimeIcon , MdClose as ClearIcon , MdAccessTime as TimeFieldIcon } from 'react-icons/md' ;
 
-/** Joins the date / time parts into the field string (no meridiem). */
-const joinField = ( datePart , timePart ) => [ datePart , timePart ].filter( Boolean ).join( ' ' ) ;
+/** Joins the date / time parts into the field string (no meridiem) — the shape `formatDateTimeForMode` writes. */
+const joinField = ( datePart , timePart ) => joinDateTime( datePart , timePart ) ;
 
 /** Per-date-segment config : max / min value + the first-digit constraint. */
 const DATE_SEG = {
@@ -155,6 +156,8 @@ const splitField = ( field ) =>
  *
  * The value is the combined formatted string (e.g. `"25/12/2026 14:30"`, or with a
  * trailing `AM` / `PM` when `ampm`), with the parsed `Date` available via `onDateTime`.
+ * To seed it from a `Date`, `helpers/date/formatDateTimeForMode( date , { mode , separator ,
+ * useSeconds , ampm } )` writes that string for the same settings.
  * The popover does not close on each pick — it closes on outside-click / `Escape`, or
  * via the optional Apply / Cancel **`footer`** (deferred commit).
  *
@@ -261,7 +264,7 @@ const InputDateTimePicker =
     const fieldValue = ( value ?? '' ).replace( /\s*(AM|PM)\s*$/i , '' ) ;
     const { datePart , timePart } = splitField( fieldValue ) ;
 
-    const withMeridiem = ( field , mer ) => ( ampm && mer ) ? `${ field } ${ mer }` : field ;
+    const withMeridiem = ( field , mer ) => ( ampm && mer ) ? joinDateTime( field , '' , mer ) : field ;
 
     // ---- Combined mask (date pattern + ' ' + HH:MM[:SS]) with per-segment clamping.
     const maskOptions = useMemo(

@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `formatDateTimeForMode` : the text `InputDateTimePicker` reads (2026-12-19)
+
+- `helpers/date/formatDateTimeForMode( date , { mode , separator , useSeconds , ampm } )` : a `Date` written as the
+  picker writes it for the same settings, to seed its `value` ; `''` without a valid date. `joinDateTime` joins the
+  parts, and the picker builds its own field with it.
+
 ### Added - `useDropTarget` : a drop target for a drag of the screen's own (2026-12-19)
 
 - `helpers/drag/dragPayload` : `startDrag( event , type , values )`, `carriesType( event , type )` and
