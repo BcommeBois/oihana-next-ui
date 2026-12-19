@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `core/url/hrefWithParams`, a default value and `replace` in `useFilterParams` (2026-12-19)
+
+- `core/url/hrefWithParams( { pathname , search , set , defaults , reset } )` : an address with some query
+  parameters changed — an empty value or the default one removes the parameter (one page, one address), the
+  parameters of `reset` go, the others stay in their order. For a `<Link href>` as for a navigation.
+- `hooks/useFilterParams` : an entry takes `defaultValue` (equal to it, the parameter leaves the address ; the
+  cookie still stores it), and the option `replace` replaces the history entry — a view switch the Back button
+  should not walk through. Its address is built by `hrefWithParams`.
+
 ### Added - Tabs and menus kept to a reader's rights (2026-12-19)
 
 - `components/tabs/helpers/pruneTabs( tabs , allow )` : the tabs a reader may see — a group left empty goes, a group

@@ -71,6 +71,8 @@ import useBusyNavigation from '../contexts/busyNavigation/useBusyNavigation' ;
 
 import { markInPlace } from '../helpers/routes/inPlaceNavigation' ;
 
+import hrefWithParams from '../core/url/hrefWithParams' ;
+
 import removeCookie from '../helpers/storage/removeCookie' ;
 import setCookie    from '../helpers/storage/setCookie' ;
 
@@ -88,6 +90,7 @@ export const RESET_PARAMS = [ 'offset' ] ;
  * @property {string}  [value]     - Value to apply ; falsy clears the criterion.
  * @property {string}  [cookieKey] - Full persistence cookie key (e.g. `colour__catalogue`). Omit to skip persistence for this entry.
  * @property {number}  [maxAge]    - Cookie lifetime in seconds (ignored when clearing). Omitted, `COOKIE_MAX_AGE` (one year).
+ * @property {string}  [defaultValue] - The value the page shows without the parameter : equal to it, the parameter leaves the address (the cookie still stores it).
  */
 
 /**
@@ -118,6 +121,7 @@ const toEntries = entries => ( Array.isArray( entries ) ? entries : [ entries ] 
  * @param {Object}  [options]
  * @param {string}   [options.pageKey]      - Persistence namespace of the page. Without it nothing is persisted.
  * @param {boolean}  [options.persist=true] - Mirror selections to their cookies.
+ * @param {boolean}  [options.replace=false] - Replace the history entry instead of adding one : a view switch the Back button should not walk through.
  * @param {string[]} [options.resetParams=RESET_PARAMS] - Parameters dropped by every change : the pagination.
  * @param {boolean}  [options.shared=true] - Push through the screen's shared transition when a `BusyNavigationProvider` is there. `false` keeps the push on the hook's own transition, so the screen's surface does not fade for it.
  *
@@ -133,6 +137,7 @@ const useFilterParams = (
 {
     pageKey ,
     persist     = true ,
+    replace     = false ,
     resetParams = RESET_PARAMS ,
     shared      = true ,
 } = {} ) =>
@@ -143,7 +148,7 @@ const useFilterParams = (
 
     // `null` on every list that has not opted in — the push below then behaves
     // exactly as it did before this existed.
-    const { busy : sharedBusy , navigate } = useBusyNavigation() ;
+    const { busy : sharedBusy , navigate , run } = useBusyNavigation() ;
 
     // The hook's own transition, for a push that does not go through the
     // screen's : `busy` then still says it is in flight.
@@ -153,37 +158,40 @@ const useFilterParams = (
 
     const pushParams = useCallback( ( entries ) =>
     {
-        const list   = toEntries( entries ) ;
-        const params = new URLSearchParams( searchParams.toString() ) ;
+        const list = toEntries( entries ) ;
 
         // Tracks whether ANY criterion of this push still carries a value —
         // that, and not the count of entries, is what decides the refresh.
         let hasValue = false ;
 
-        for ( const { name , value , cookieKey , maxAge } of list )
+        const set      = {} ;
+        const defaults = {} ;
+
+        for ( const { name , value , cookieKey , maxAge , defaultValue } of list )
         {
             if ( persist && pageKey && cookieKey )
             {
                 writeFilterCookie( cookieKey , value , maxAge ) ;
             }
 
+            set[ name ] = value || null ;
+
+            if ( defaultValue !== undefined )
+            {
+                defaults[ name ] = defaultValue ;
+            }
+
             if ( value )
             {
-                params.set( name , value ) ;
                 hasValue = true ;
-            }
-            else
-            {
-                params.delete( name ) ;
             }
         }
 
-        for ( const name of resetParams ) { params.delete( name ) ; }
+        const href = hrefWithParams( { pathname , search : searchParams.toString() , set , defaults , reset : resetParams } ) || pathname ;
 
-        const query = params.toString() ;
-        const href  = query ? `${ pathname }?${ query }` : pathname ;
+        const go = () => ( replace ? router.replace( href , { scroll : false } ) : router.push( href , { scroll : false } ) ) ;
 
-        if ( throughScreen )
+        if ( throughScreen && !replace )
         {
             navigate( href ) ;
 
@@ -196,18 +204,27 @@ const useFilterParams = (
         {
             markInPlace( href ) ;
 
-            startTransition( () =>
+            const work = () =>
             {
-                router.push( href , { scroll : false } ) ;
+                go() ;
 
                 if ( !hasValue )
                 {
                     router.refresh() ;
                 }
-            } ) ;
+            } ;
+
+            if ( throughScreen && typeof run === 'function' )
+            {
+                run( work ) ;
+            }
+            else
+            {
+                startTransition( work ) ;
+            }
         }
     } ,
-    [ navigate , pageKey , pathname , persist , resetParams , router , searchParams , throughScreen ] ) ;
+    [ navigate , pageKey , pathname , persist , replace , resetParams , router , run , searchParams , throughScreen ] ) ;
 
     const pushParam = useCallback( ( entry ) => pushParams( [ entry ] ) , [ pushParams ] ) ;
 
