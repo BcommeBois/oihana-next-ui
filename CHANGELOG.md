@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - Dependencies (2026-12-19)
+
+- **Raised floors** : `motion` `^15.0.3`, `sanitize-html` `^2.19.0`, `html-react-parser` `^6.1.13`, `flag-icons`
+  `^7.9.0`. The `peerDependencies` floors are unchanged.
+- The lab's tooling : `next` 16.5.3, `maplibre-gl` 6.23.0, `terra-draw` 1.41.0, `zxing-wasm` 3.1.9.
+
 ### Added - Reduced motion, said once and followed everywhere (2026-12-19)
 
 - **`usePrefersReducedMotion` (`themes/hooks`)** : did the reader ask the system for less motion ? Follows a change of
