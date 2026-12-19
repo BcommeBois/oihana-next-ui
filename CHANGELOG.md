@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.57.0] — 2026-12-19
+
+**Less motion when it is asked, and the device read once.** Every animation of the library follows
+`prefers-reduced-motion` — `motion`'s through `MotionConfig` in `ApplicationProviders`, the others through
+`usePrefersReducedMotion`. Three hooks join : `useFinePointer`, `useInstalledApp`, `useGridColumns`.
+
 ### Changed - Dependencies (2026-12-19)
 
 - **Raised floors** : `motion` `^15.0.3`, `sanitize-html` `^2.19.0`, `html-react-parser` `^6.1.13`, `flag-icons`
