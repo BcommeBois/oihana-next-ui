@@ -2,6 +2,7 @@
 
 import GesturesDemo     from '@/demo/lists/GesturesDemo' ;
 import ListDemo         from '@/demo/lists/ListDemo';
+import RecentListDemo   from '@/demo/lists/RecentListDemo' ;
 import SelectionDemo    from '@/demo/lists/SelectionDemo' ;
 import SortableListDemo from '@/demo/lists/SortableListDemo' ;
 import Container from '@/display/Container';
@@ -48,6 +49,14 @@ const ModalShowcase = ({ path = 'app.test' }) =>
             </Container>
 
             <SortableListDemo />
+
+            <Container className="text-center" maxWidth="max-w-4xl">
+                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
+                    Recently viewed
+                </h1>
+            </Container>
+
+            <RecentListDemo />
 
         </Page>
     ) ;

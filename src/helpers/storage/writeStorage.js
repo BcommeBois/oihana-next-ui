@@ -2,9 +2,12 @@
  * Writes a JSON value to localStorage, sets a cookie for SSR,
  * and dispatches a storage event so other tabs stay in sync.
  *
- * The cookie carries `String( value )`, encoded by
- * {@link module:helpers/storage/setCookie} — read it on the server with
- * `cookies().get( key ).value`, which is already decoded.
+ * The cookie carries the value itself when it is a string, a number or a
+ * boolean (`grid`, `true`), and its JSON when it is an object or an array —
+ * `String( value )` would write `[object Object]`. It is encoded by
+ * {@link module:helpers/storage/setCookie} ; read it on the server with
+ * `cookies().get( key ).value`, which is already decoded, and `JSON.parse` it
+ * when the value stored is an object.
  *
  * @module helpers/storage/writeStorage
  *
@@ -26,7 +29,7 @@ const writeStorage = ( key , value , { cookie = true , maxAge = COOKIE_MAX_AGE }
 
     if ( cookie )
     {
-        setCookie( key , value , { maxAge } ) ;
+        setCookie( key , value !== null && typeof value === 'object' ? json : value , { maxAge } ) ;
     }
 
     window.dispatchEvent( new StorageEvent( 'storage' , { key } ) ) ;

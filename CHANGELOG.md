@@ -8,6 +8,29 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - « Recently viewed » lists : `useRecentList`, `RecentRecorder`, `RecentChipsBar` (2026-12-19)
+
+- **`core/recent/`** — `readRecentStore`, `recentOf`, `pushRecent`, `removeRecent`, `clearRecent`, `isRecentEntry` :
+  the pure logic of a « recently viewed » store, `{ owner , scopes : { <scope> : { at , items } } }`. The newest entry
+  goes first, without duplicates, `max` per list (4) ; `maxScopes` lists at most (1), the ones written longest ago
+  leaving first ; a store written by another owner reads as empty. An entry is `{ key , name , id? }`.
+- **`useRecentList( storageKey , { owner , scope , max , maxScopes , cookie } )`** → `{ items , ready , push , remove ,
+  clear }` : that store kept in local storage for one account — given by the app —, followed across the tabs ; with
+  `cookie : true`, also written to a cookie (JSON) for a page the server renders with the list in it. Built on
+  `useStoredValue`.
+- **`RecentRecorder`** : placed in a page — even a server one —, records what it shows once its name is known, and
+  removes it when the page reports it `missing`.
+- **`RecentChipsBar`** : the list as chips, each leading back to its entry with its own remove button, and a « Clear »
+  button ; under `md`, the last entry viewed and the whole list in a bottom sheet. Two slots per entry, `before` and
+  `after` the name ; its copy under `components.recent` (`path` to name the subject).
+- A demo on the lists page of the lab : two accounts, two lists, a place that disappears.
+
+### Fixed - `writeStorage` writes the JSON of an object in the cookie (2026-12-19)
+
+- With `cookie : true` (the default), an object or an array was written to the cookie as `[object Object]` — so
+  `useStoredValue` with an object value too. The cookie now carries its JSON ; a string, a number or a boolean is
+  still written as it is, so the cookies already read on the server do not change.
+
 ### Added - `core/` : pure functions, and the day in a named time zone (2026-12-19)
 
 - **A new `core/` folder**, exported as `oihana-next-ui/core/*` : functions that know nothing of React, of the browser
