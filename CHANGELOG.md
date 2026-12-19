@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `EntityLink` : a link only for a reader allowed to open it (2026-12-19)
+
+- `components/links/EntityLink` : a cell, a label or a chip that becomes a link when `can` is true and an `href` is
+  given, and stays as it is otherwise — no `<a>`, no hover. The right is decided by the caller.
+- The floating tooltip is carried by the link itself : a link in a table cell keeps its truncation, the bubble is
+  never clipped. Demo on the table page.
+
 ### Added - `core/trees` : trees kept flat or nested (2026-12-19)
 
 - **A tree kept as a flat list** — each item names its parent (`key` and `parent` : the name of a field, or a
