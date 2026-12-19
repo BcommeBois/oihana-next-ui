@@ -4,8 +4,14 @@ import { useMemo } from 'react' ;
 
 import { motion } from 'motion/react' ;
 
+import prefersReducedMotion from '../themes/helpers/prefersReducedMotion' ;
+
 /**
  * 3D tilt effect on hover using CSS perspective.
+ *
+ * The tilt is written on the element by the mouse, not animated by `motion` :
+ * `MotionConfig` cannot reduce it, so it reads `prefersReducedMotion()` itself
+ * and stays flat for a reader who asked for less motion.
  *
  * @param {Object} props
  * @param {string} [props.as='div'] - HTML element tag name.
@@ -58,6 +64,13 @@ const Tilt =
 
     const handleMouseMove = ( e ) =>
     {
+        onMouseMoveFromProps?.( e ) ;
+
+        if ( prefersReducedMotion() )
+        {
+            return ;
+        }
+
         const rect = e.currentTarget.getBoundingClientRect() ;
 
         const x = ( e.clientX - rect.left ) / rect.width ;
@@ -68,8 +81,6 @@ const Tilt =
 
         e.currentTarget.style.transform =
             `perspective(${ perspective }px) rotateX(${ rotateX }deg) rotateY(${ rotateY }deg) scale(${ scale })` ;
-
-        onMouseMoveFromProps?.( e ) ;
     } ;
 
     const handleMouseLeave = ( e ) =>

@@ -26,6 +26,13 @@
  * someone who is already reading the page underneath. Leave `splashScreen` out
  * and no overlay is rendered at all.
  *
+ * **Every `motion` animation below follows the reader's `prefers-reduced-motion`**
+ * (`MotionConfig`, `reducedMotion='user'`) : for a reader who asked for less
+ * motion, positions, sizes and transforms jump to their value, opacity still
+ * fades — a slide becomes a fade, a sheet appears without sliding. `motion`
+ * alone ignores the setting. An application that mounts its own tree without
+ * this component sets the same `MotionConfig` itself.
+ *
  * @module display/ApplicationProviders
  *
  * @param {Object}          props
@@ -40,6 +47,7 @@
  * @param {boolean|Object}  [props.navigationPendingIndicator=false] - Every link of the menu trades its icon for an indicator while its navigation is pending : `true`, or `LinkPending`'s props. Off by default.
  * @param {string}          [props.navigationMode='auto']       - Navigation display mode.
  * @param {string}          [props.navigationStorageKey]        - Where the navigation state is persisted. Name it per application : two applications served from one origin would otherwise share it.
+ * @param {'user'|'always'|'never'} [props.reducedMotion='user'] - How the `motion` animations treat reduced motion (`MotionConfig`) : `'user'` follows the reader's setting, `'always'` reduces for everyone, `'never'` ignores the setting.
  * @param {Object}          [props.splashScreen]                - Props of {@link module:display/SplashScreen}. Omitted, no splash overlay is rendered.
  *
  * @returns {React.ReactElement}
@@ -62,7 +70,7 @@
 
 import { useEffect , useState } from 'react' ;
 
-import { AnimatePresence , motion } from 'motion/react' ;
+import { AnimatePresence , MotionConfig , motion } from 'motion/react' ;
 
 import ApplicationProvider from '../contexts/application/provider' ;
 import ConfigProvider      from '../contexts/config/provider' ;
@@ -93,6 +101,7 @@ const ApplicationProviders = (
     navigationPendingIndicator = false ,
     navigationMode = 'auto' ,
     navigationStorageKey ,
+    reducedMotion = 'user' ,
     splashScreen ,
 } ) =>
 {
@@ -109,7 +118,7 @@ const ApplicationProviders = (
     , [] ) ;
 
     return (
-    <>
+    <MotionConfig reducedMotion={ reducedMotion }>
         { splashScreen && (
             <AnimatePresence>
                 { !ready && (
@@ -155,7 +164,7 @@ const ApplicationProviders = (
                 </LocaleProvider>
             </LangProvider>
         </ConfigProvider>
-    </>
+    </MotionConfig>
     ) ;
 } ;
 

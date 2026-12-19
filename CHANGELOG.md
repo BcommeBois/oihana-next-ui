@@ -8,6 +8,32 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Reduced motion, said once and followed everywhere (2026-12-19)
+
+- **`usePrefersReducedMotion` (`themes/hooks`)** : did the reader ask the system for less motion ? Follows a change of
+  the setting ; `false` on the server and at hydration. Unlike `motion`'s own `useReducedMotion`, which reads the
+  browser at its first render only — a possible hydration mismatch — and never follows a change.
+- **`prefersReducedMotion()` (`themes/helpers`)** : the same answer at the moment of acting, outside a render ; and
+  `REDUCED_MOTION_QUERY`, the media query written once.
+- A reduced-motion demo on the motion page of the lab, in French and English.
+
+### Changed
+
+- **The `motion` animations follow `prefers-reduced-motion`** : `ApplicationProviders` wraps its tree in
+  `MotionConfig reducedMotion="user"`. For a reader who asked for less motion, positions, sizes and transforms jump to
+  their value and opacity still fades : the `Slide…`, `Jump`, the reveals, `BottomSheet`, the toasts.
+  `motion` alone ignores the setting. Its new `reducedMotion` prop (`'user'`, `'always'`, `'never'`) changes it ; an
+  application that does not mount `ApplicationProviders` sets the same `MotionConfig` itself.
+- The 12 charts, `BarList` and `StaggerList` read `usePrefersReducedMotion` instead of their own copy of the query ;
+  `SignaturePad` reads `prefersReducedMotion()`.
+- **`Tilt` stays flat under reduced motion** : its tilt is written by the mouse, out of `motion`'s reach, so it reads
+  `prefersReducedMotion()` itself. Its `onMouseMove` is still called.
+
+### Fixed
+
+- **`SwipeableListItem` no longer risks a hydration mismatch** : it read `matchMedia` during the render, so the server
+  and a browser asking for less motion drew two different classes. It reads `usePrefersReducedMotion`.
+
 ### Added - Three hooks on the device and the layout (2026-12-19)
 
 - **`useFinePointer` (`themes/hooks`)** : is the main pointer a fine one — a mouse, a trackpad — rather than a finger ?

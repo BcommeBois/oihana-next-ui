@@ -10,7 +10,7 @@ import { useCallback , useMemo } from 'react' ;
 
 import { ResponsiveBar , ResponsiveBarCanvas } from '@nivo/bar' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
@@ -145,7 +145,7 @@ const BarChart =
 
     const colors = usePalette( { palette , count : resolvedKeys.length } ) ;
 
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
 
     // The legend is drawn in HTML under the frame, so nothing is reserved for it
     // in the margin any more and the plot gets that room back.

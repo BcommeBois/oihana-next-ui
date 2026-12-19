@@ -2,7 +2,7 @@
 
 import { useEffect , useState } from 'react' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import { BAR_LIST_BAR_DURATION , getBarListClasses } from '../../themes/components/barList' ;
 
@@ -165,7 +165,7 @@ const BarList =
 {
     // The prop asks, the system decides : `prefers-reduced-motion` wins here as it does in
     // every chart of the library.
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
     const revealing    = reveal && !reduceMotion ;
 
     // What identifies one entrance. A load that just finished and a new `revealKey` are the

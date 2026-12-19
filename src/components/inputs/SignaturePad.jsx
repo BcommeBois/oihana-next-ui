@@ -101,6 +101,8 @@ import useI18n   from '../../contexts/locale/useI18n' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import prefersReducedMotion from '../../themes/helpers/prefersReducedMotion' ;
+
 /** The pause a signature carries between a stored stroke and the next one drawn, in milliseconds. */
 const PAUSE = 400 ;
 
@@ -622,7 +624,7 @@ const SignaturePad =
     {
         const duration = signatureDuration( value ) ;
 
-        if ( duration === 0 || window.matchMedia?.( '(prefers-reduced-motion: reduce)' ).matches )
+        if ( duration === 0 || prefersReducedMotion() )
         {
             setFrame( null ) ;
             return undefined ;

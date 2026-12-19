@@ -12,7 +12,7 @@ import { ArcLabelComponent } from '@nivo/arcs' ;
 
 import { ResponsivePie , ResponsivePieCanvas } from '@nivo/pie' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
@@ -182,7 +182,7 @@ const PieChart =
 
     const colors = usePalette( { palette , count : data?.length ?? 0 } ) ;
 
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
 
     // The legend is drawn in HTML under the frame, so nothing is reserved for it
     // in the margin any more and the plot gets that room back.

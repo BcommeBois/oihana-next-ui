@@ -10,7 +10,7 @@ import { useCallback , useMemo } from 'react' ;
 
 import { ResponsiveCalendar , ResponsiveCalendarCanvas } from '@nivo/calendar' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
@@ -127,7 +127,7 @@ const CalendarChart =
 
     const { empty : emptyCell , dayBorder , monthBorder } = useThemeColors( CALENDAR_COLOR_KEYS ) ?? {} ;
 
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
 
     // The scale is drawn in HTML under the frame, so nothing is reserved for it
     // in the margin any more and the plot gets that room back.

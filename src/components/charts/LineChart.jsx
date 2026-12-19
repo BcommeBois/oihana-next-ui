@@ -10,7 +10,7 @@ import { useCallback , useMemo } from 'react' ;
 
 import { ResponsiveLine , ResponsiveLineCanvas } from '@nivo/line' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
@@ -203,7 +203,7 @@ const LineChart =
 
     const colors = usePalette( { palette , count : data?.length ?? 0 } ) ;
 
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
 
     const resolvedXScale = useMemo( () => resolveXScale( xScale , data ) , [ xScale , data ] ) ;
     const resolvedYScale = useMemo( () => resolveYScale( yScale , stacked ) , [ yScale , stacked ] ) ;

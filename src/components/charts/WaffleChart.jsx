@@ -10,7 +10,7 @@ import { useCallback , useMemo } from 'react' ;
 
 import { ResponsiveWaffle , ResponsiveWaffleCanvas } from '@nivo/waffle' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
@@ -117,7 +117,7 @@ const WaffleChart =
     // nivo theme object — they need a resolved value of their own.
     const { empty : emptyCell } = useThemeColors( { empty : 'base-content/10' } ) ?? {} ;
 
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
 
     // The legend is drawn in HTML under the frame, so nothing is reserved for it
     // in the margin any more and the plot gets that room back.

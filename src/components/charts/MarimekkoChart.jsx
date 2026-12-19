@@ -10,7 +10,7 @@ import { useCallback , useMemo } from 'react' ;
 
 import { ResponsiveMarimekko } from '@nivo/marimekko' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import isMarimekkoDataValid from '../../helpers/charts/isMarimekkoDataValid' ;
 
@@ -127,7 +127,7 @@ const MarimekkoChart =
 
     const colors = usePalette( { palette , count : dimensions?.length ?? 0 } ) ;
 
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
 
     // nivo dereferences the three accessors without checking they exist, so a
     // missing one throws mid-render — caught here and shown as the empty state.

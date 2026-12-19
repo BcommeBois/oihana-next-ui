@@ -13,6 +13,7 @@ import links     from './links' ;
 import lists     from './lists' ;
 import metrics   from './metrics' ;
 import modals    from './modals' ;
+import motions   from './motions' ;
 import offline   from './offline' ;
 import passwords from './passwords' ;
 import radios    from './radios' ;
@@ -41,6 +42,7 @@ const demo =
     lists ,
     metrics ,
     modals ,
+    motions ,
     offline ,
     passwords ,
     radios ,

@@ -2,7 +2,7 @@
 
 import { Children , cloneElement , isValidElement , useEffect , useState } from 'react' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../themes/hooks/usePrefersReducedMotion' ;
 
 /**
  * Wrapper that staggers the entrance animation of its children.
@@ -61,7 +61,7 @@ const StaggerList =
     ...rest
 }) =>
 {
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
 
     // Everything is in place but held back on the first render, then released —
     // which is what gives the transition something to transition from.

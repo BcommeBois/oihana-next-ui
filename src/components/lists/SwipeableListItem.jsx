@@ -58,6 +58,8 @@ import swipeDecision from '../../helpers/gestures/swipeDecision' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
+
 const GROUND =
 {
     accent    : 'bg-accent text-accent-content' ,
@@ -104,7 +106,7 @@ const SwipeableListItem =
     const [ open   , setOpen   ] = useState( null ) ; // 'left' | 'right' | null : held on a confirm button
     const [ moving , setMoving ] = useState( false ) ;
 
-    const reduced = typeof window !== 'undefined' && window.matchMedia?.( '(prefers-reduced-motion: reduce)' ).matches ;
+    const reduced = usePrefersReducedMotion() ;
 
     const close = useCallback( () =>
     {

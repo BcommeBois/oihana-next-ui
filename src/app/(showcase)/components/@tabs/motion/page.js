@@ -4,6 +4,8 @@ import AnimationDemo from '@/demo/motions/AnimationDemo';
 import Container     from '@/display/Container' ;
 import Page          from '@/display/Page' ;
 
+import ReducedMotionDemo from '@/demo/motions/ReducedMotionDemo' ;
+
 /**
  * Motion showcase page.
  *
@@ -23,6 +25,8 @@ const MotionShowcase = ({ path = 'app.test' }) =>
             </Container>
 
             <AnimationDemo />
+
+            <ReducedMotionDemo />
 
         </Page>
     ) ;

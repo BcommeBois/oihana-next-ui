@@ -10,7 +10,7 @@ import { useCallback , useMemo } from 'react' ;
 
 import { ResponsiveChord , ResponsiveChordCanvas } from '@nivo/chord' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import isChordDataValid from '../../helpers/charts/isChordDataValid' ;
 
@@ -143,7 +143,7 @@ const ChordChart =
 
     const colors = usePalette( { palette , count : keys?.length ?? 0 } ) ;
 
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
 
     // A matrix that does not match `keys` throws while rendering rather than
     // drawing nothing, so it is caught here and shown as the empty state.

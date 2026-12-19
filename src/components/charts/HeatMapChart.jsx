@@ -10,7 +10,7 @@ import { useCallback , useMemo } from 'react' ;
 
 import { ResponsiveHeatMap , ResponsiveHeatMapCanvas } from '@nivo/heatmap' ;
 
-import { useMedia } from 'react-use' ;
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
@@ -129,7 +129,7 @@ const HeatMapChart =
 
     const { empty : emptyCell } = useThemeColors( CALENDAR_COLOR_KEYS ) ?? {} ;
 
-    const reduceMotion = useMedia( '(prefers-reduced-motion: reduce)' , false ) ;
+    const reduceMotion = usePrefersReducedMotion() ;
 
     // nivo wants a scale config here, not a list of colors.
     const colors = useMemo
