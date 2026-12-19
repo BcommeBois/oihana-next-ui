@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `InputCopy` : a read-only field and the button that copies it (2026-12-19)
+
+- `components/inputs/InputCopy` : a link to share, a public address, a key to keep — the field is read-only and
+  focusing it selects its whole text ; the button reads « Copy », or shows the icon alone with a tooltip
+  (`showLabel={ false }`) ; its icon turns to ✓ (✗ on a failure) for the time `useClipboard` keeps the outcome ; it
+  is disabled while there is nothing to copy.
+- **It does not toast** : `onCopy` / `onCopyError`, as `CopyBadge`. `buttonColor` (`primary`) and `buttonStyle`.
+- The copy texts (`components.buttons.copy`) gain `copied`. Demo on the inputs page, in the text fields.
+
 ### Added - `FieldTable` : the label / value table of a record page (2026-12-19)
 
 - `components/tables/FieldTable` : one line per field, from `rows` (`false` / `null` entries left out, so

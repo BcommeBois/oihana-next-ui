@@ -1,5 +1,6 @@
 import action     from './action' ;
 import card       from './card' ;
+import copy      from './copy' ;
 import clear      from './clear' ;
 import counter    from './counter' ;
 import currency   from './currency' ;
@@ -33,6 +34,7 @@ const inputs =
     action ,
     card ,
     clear ,
+    copy ,
     counter ,
     currency ,
     date ,

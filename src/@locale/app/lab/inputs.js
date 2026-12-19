@@ -61,6 +61,11 @@ const inputs =
                 label       : 'Action' ,
                 description : 'Un champ avec un bouton collé, qui valide la saisie au clic ou à Entrée.' ,
             } ,
+            'copy' :
+            {
+                label       : 'À copier' ,
+                description : 'Un champ en lecture seule et le bouton qui le copie.' ,
+            } ,
             'tags' :
             {
                 label       : 'Étiquettes' ,
@@ -202,6 +207,11 @@ const inputs =
             {
                 label       : 'Action' ,
                 description : 'A field with a trailing button that commits the draft on click or Enter.' ,
+            } ,
+            'copy' :
+            {
+                label       : 'Copy' ,
+                description : 'A read-only field and the button that copies it.' ,
             } ,
             'tags' :
             {

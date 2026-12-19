@@ -18,6 +18,7 @@ import I18nInputDemo       from '@/demo/inputs/I18nInputDemo' ;
 import InputActionDemo     from '@/demo/inputs/InputActionDemo' ;
 import InputCardDemo       from '@/demo/inputs/InputCardDemo' ;
 import InputClearDemo      from '@/demo/inputs/InputClearDemo' ;
+import InputCopyDemo       from '@/demo/inputs/InputCopyDemo' ;
 import InputCounterDemo    from '@/demo/inputs/InputCounterDemo' ;
 import InputCurrencyDemo   from '@/demo/inputs/InputCurrencyDemo' ;
 import InputDateDemo       from '@/demo/inputs/InputDateDemo' ;
@@ -43,6 +44,7 @@ import {
     MdCalendarToday ,
     MdClear ,
     MdColorLens ,
+    MdContentCopy ,
     MdCreditCard ,
     MdDateRange ,
     MdDialpad ,
@@ -120,6 +122,7 @@ const ROWS =
     { key : 'search'            , icon : MdSearch        , category : 'text'        , component : <InputSearchDemo /> } ,
     { key : 'sizes'             , icon : MdStraighten    , category : 'text'        , component : <InputSizesDemo /> } ,
     { key : 'action'            , icon : MdPlaylistAdd   , category : 'text'        , component : <InputActionDemo /> } ,
+    { key : 'copy'              , icon : MdContentCopy   , category : 'text'        , component : <InputCopyDemo /> } ,
     { key : 'tags'              , icon : MdLabel         , category : 'text'        , component : <InputTagsDemo /> } ,
     { key : 'i18n-input'        , icon : MdTranslate     , category : 'text'        , component : <I18nInputDemo /> } ,
 
