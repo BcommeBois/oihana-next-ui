@@ -4,9 +4,13 @@ import { fileURLToPath } from 'node:url' ;
 
 const __dirname = fileURLToPath( new URL( '.' , import.meta.url ) ) ;
 
-const SRC_DIRS = [
+/**
+ * The folders of `src/` published under their own name : `oihana-next-ui/<dir>/*`.
+ */
+export const SRC_DIRS = [
     'components',
     'contexts',
+    'core',
     'display',
     'helpers',
     'hooks',
@@ -15,35 +19,60 @@ const SRC_DIRS = [
     'themes'
 ];
 
-// Folders published under another name than their own : `src/@locale` is
-// imported as `oihana-next-ui/locale/*`.
-const ALIASED_DIRS = {
+/**
+ * Folders published under another name than their own : `src/@locale` is
+ * imported as `oihana-next-ui/locale/*`.
+ */
+export const ALIASED_DIRS = {
     locale : '@locale'
 };
 
-const exports = {
-    "./package.json": "./package.json",
-    "./README.md": "./README.md",
-    "./LICENSE": "./LICENSE",
-    "./version": "./src/version.js"
-};
+/**
+ * The folders of `src/` that stay out of the exports : the showcase and its settings.
+ * Every folder of `src/` is in one of the three lists — a test checks it, so that a
+ * new folder cannot be left out of the package by mistake.
+ */
+export const INTERNAL_DIRS = [
+    '@configs',
+    'app',
+    'demo'
+];
 
-const entries = [
-    ...SRC_DIRS.map( dir => [ dir , dir ] ),
-    ...Object.entries( ALIASED_DIRS )
-].sort( ( [ a ] , [ b ] ) => a.localeCompare( b ) );
+/**
+ * The `exports` map of the package, for the folders found under `srcRoot`.
+ *
+ * @param {string} [srcRoot] - The `src/` folder.
+ * @returns {Object<string, string>}
+ */
+export const buildExports = ( srcRoot = join( __dirname , '../src' ) ) =>
+{
+    const exports = {
+        "./package.json": "./package.json",
+        "./README.md": "./README.md",
+        "./LICENSE": "./LICENSE",
+        "./version": "./src/version.js"
+    };
 
-for (const [ name , dir ] of entries) {
-    const dirPath = join(__dirname, '../src', dir);
+    const entries = [
+        ...SRC_DIRS.map( dir => [ dir , dir ] ),
+        ...Object.entries( ALIASED_DIRS )
+    ].sort( ( [ a ] , [ b ] ) => a.localeCompare( b ) );
 
-    if (existsSync(dirPath)) {
-        exports[`./${name}/*`] = `./src/${dir}/*`;
+    for (const [ name , dir ] of entries) {
+        if (existsSync(join(srcRoot, dir))) {
+            exports[`./${name}/*`] = `./src/${dir}/*`;
+        }
     }
+
+    return exports ;
+} ;
+
+if ( import.meta.main )
+{
+    const pkgPath = join(__dirname, '../package.json');
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+    pkg.exports = buildExports();
+
+    writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+    console.log(`✓ Exports simplifiés générés.`);
 }
-
-const pkgPath = join(__dirname, '../package.json');
-const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
-pkg.exports = exports;
-
-writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
-console.log(`✓ Exports simplifiés générés.`);

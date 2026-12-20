@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The `core` folder is exported again (2026-12-19)
+
+- `oihana-next-ui/core/*` could not be imported from 0.58.0 : the folder was in the package, but the release step
+  `generate-exports` rewrites the `exports` map from a list of folders that did not name `core`, and dropped the line.
+  `core` is now in that list.
+- The generator says which folders of `src/` stay internal (`@configs`, `app`, `demo`), and a test checks that every
+  folder of `src/` is either published or internal : a new folder can no longer be left out of the package unseen.
+
 ## [0.58.0] — 2026-12-19
 
 **What a second app would need, gathered from the first.** Pure functions grow under `core/` (dates in a named time
