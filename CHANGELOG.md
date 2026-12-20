@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.58.1] — 2026-12-20
+
+**The `core` folder can be imported.** 0.58.0 shipped it without its entry in the `exports` map ; it is back, and a
+test now checks that no folder of `src/` is left out of the package.
+
 ### Fixed - The `core` folder is exported again (2026-12-19)
 
 - `oihana-next-ui/core/*` could not be imported from 0.58.0 : the folder was in the package, but the release step
