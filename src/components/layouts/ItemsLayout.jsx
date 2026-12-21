@@ -82,6 +82,7 @@ const defaultGetKey = item => item?._key ?? item?.id ?? null ;
  * @param {number|Object}     [props.gapX]                  - Horizontal gap.
  * @param {number|Object}     [props.gapY]                  - Vertical gap.
  * @param {React.ElementType} props.ItemComponent           - The component each item is rendered through.
+ * @param {Array<number>}     [props.itemHeights]           - The height of each item, for balanced masonry columns — `height / width` for an image.
  * @param {string}            [props.itemPropName='item']   - The prop an item is handed under.
  * @param {Object}            [props.itemProps]             - Spread onto EVERY item — context a row needs beyond its own value. Serializable values only : this crosses the server → client boundary.
  * @param {string}            [props.items]                 - The collection.
@@ -133,6 +134,7 @@ const ItemsLayout =
     gapY ,
     getKey            = defaultGetKey ,
     ItemComponent ,
+    itemHeights ,
     itemPropName      = ITEM_PROP_NAME ,
     itemProps ,
     items ,
@@ -238,6 +240,7 @@ const ItemsLayout =
             gap             = { gap }
             gapX            = { gapX }
             gapY            = { gapY }
+            itemHeights     = { itemHeights }
             justifyContent  = { justifyContent }
             justifyItems    = { justifyItems }
             padding         = { padding }

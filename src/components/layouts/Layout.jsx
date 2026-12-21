@@ -39,6 +39,7 @@ export const displays = [ FLEX , GRID , MASONRY , NONE ] ;
  * @param {number|string|Object} [props.gapX] - Horizontal gap between items
  * @param {number|string|Object} [props.gapY] - Vertical gap between items
  * @param {string|number|Object} [props.height] - Height utility
+ * @param {Array<number>} [props.itemHeights] - The height of each child, for balanced columns (Masonry only) — see {@link module:components/layouts/Masonry}
  * @param {'start'|'end'|'center'|'between'|'around'|'evenly'} [props.justifyContent] - Justify content along main axis (Flex/Grid)
  * @param {'start'|'end'|'center'|'stretch'} [props.justifyItems] - Justify items along main axis (Flex/Grid)
  * @param {string|number|Object} [props.margin] - Margin (all sides)
@@ -155,6 +156,7 @@ const Layout =
     gapX ,
     gapY ,
     height ,
+    itemHeights ,
     justifyContent ,
     justifyItems ,
     margin ,
@@ -232,6 +234,7 @@ const Layout =
                 { ...commonProps }
                 columnClassName = { columnClassName }
                 columns         = { columns }
+                itemHeights     = { itemHeights }
                 { ...rest }
             >
                 { children }

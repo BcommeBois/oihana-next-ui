@@ -28,6 +28,11 @@ const ImageCard = ({ src, alt, title }) => (
     </div>
 ) ;
 
+/**
+ * Heights that dealing in turn spreads badly : one tall card out of three.
+ */
+const UNEVEN = [ 260 , 80 , 110 , 240 , 90 , 120 , 280 , 70 , 100 , 250 , 105 , 95 ] ;
+
 const MasonryDemo = () =>
 (
     <div className="flex flex-col gap-8">
@@ -135,6 +140,29 @@ const MasonryDemo = () =>
                                     <p>Short text.</p>
                                 </div>
                             </div>
+                        </Masonry>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div className="card bg-base-200 shadow-xl">
+            <div className="card-body">
+                <h2 className="card-title text-2xl">Balanced Columns</h2>
+                <p className="text-sm text-base-content/70 mb-4 max-w-3xl">
+                    By default the children are dealt in turn, whatever their heights. With <code>itemHeights</code>, each goes to the column that is the shortest so far. Nothing is measured: give the proportions you know, <code>height / width</code> for an image.
+                </p>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="flex flex-col gap-3">
+                        <h3 className="text-sm font-semibold opacity-70 uppercase">Dealt in turn</h3>
+                        <Masonry className="bg-base-300 rounded-lg p-4" columns={ 3 } gap={ 3 }>
+                            { UNEVEN.map( ( height , index ) => <MasonryCard height={ height } key={ height }>{ index + 1 }</MasonryCard> ) }
+                        </Masonry>
+                    </div>
+                    <div className="flex flex-col gap-3">
+                        <h3 className="text-sm font-semibold opacity-70 uppercase">itemHeights</h3>
+                        <Masonry className="bg-base-300 rounded-lg p-4" columns={ 3 } gap={ 3 } itemHeights={ UNEVEN }>
+                            { UNEVEN.map( ( height , index ) => <MasonryCard height={ height } key={ height }>{ index + 1 }</MasonryCard> ) }
                         </Masonry>
                     </div>
                 </div>

@@ -14,6 +14,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   paths and what is under them — a page opened by a private link leaves no copy on the device. `oihana-inject-version`
   refuses a value that is not a list of paths, and a shell that would be among them. Without it, nothing changes.
 
+### Added - Masonry : balanced columns (2026-12-21)
+
+- `components/layouts/Masonry` : `itemHeights`, the height of each child — `height / width` for an image. Each child goes to
+  the column that is the shortest so far, instead of being dealt in turn : photos of mixed proportions end at about the same
+  height. Nothing is measured, and children added at the end leave the others in place. `Layout` and `ItemsLayout` pass it on.
+- `helpers/grids/distributeByHeight( heights , columns )` : the sharing alone.
+- Fixed : a `Masonry` with a single child threw.
+
 ### Added - A password that is easy to dictate (2026-12-21)
 
 - `helpers/passwords/generatePassword( { alphabet , groups , length , separator } )` : `K7mR-p4Wx-T9hd`, drawn by the

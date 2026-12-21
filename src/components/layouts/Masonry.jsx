@@ -5,9 +5,25 @@ import Grid from './Grid' ;
 import useBreakpoints, { XXL } from '../../themes/hooks/useBreakpoints' ;
 import resolveColumnCount from '../../themes/helpers/resolveColumnCount' ;
 
+import distributeByHeight from '../../helpers/grids/distributeByHeight' ;
+
+/**
+ * Whether a child renders nothing — `{ condition && <Card /> }`.
+ *
+ * @param {React.ReactNode} child
+ * @returns {boolean}
+ */
+const isNothing = child => child === null || child === undefined || typeof child === 'boolean' ;
+
 /**
  * Masonry layout component that distributes children across responsive columns.
  * Automatically adjusts column count based on viewport breakpoints.
+ *
+ * By default the children are dealt in turn, whatever their heights : the first to
+ * the first column, the second to the next one. With `itemHeights`, each goes to the
+ * column that is the shortest so far, and the columns end at about the same height —
+ * for photos of mixed proportions. Nothing is measured : the heights are given, and
+ * only their proportions count. Children added at the end leave the others in place.
  *
  * @param {Object} props
  * @param {React.ElementType} [props.as='div'] - HTML element or component to render
@@ -20,6 +36,7 @@ import resolveColumnCount from '../../themes/helpers/resolveColumnCount' ;
  * @param {number|string|Object} [props.gap=4] - Gap between columns and items
  * @param {number|string|Object} [props.gapX] - Horizontal gap between columns
  * @param {number|string|Object} [props.gapY] - Vertical gap between items in columns
+ * @param {Array<number>} [props.itemHeights] - The height of each child, in the order of `children` and in one unit — `height / width` for an image, plus the share of its caption. A height that is unknown counts as a square (`1`).
  * @param {string|number|Object} [props.margin] - Margin (all sides)
  * @param {string|number|Object} [props.marginBottom] - Bottom margin
  * @param {string|number|Object} [props.marginEnd] - End margin (RTL aware)
@@ -63,6 +80,15 @@ import resolveColumnCount from '../../themes/helpers/resolveColumnCount' ;
  * </Masonry>
  *
  * @example
+ * // Photos of mixed proportions, in balanced columns
+ * <Masonry
+ *     columns     = {{ xs: 2, md: 3, xl: 4 }}
+ *     itemHeights = { photos.map( ( { height , width } ) => height / width ) }
+ * >
+ *     { photos.map( photo => <img key={ photo.id } { ...photo } /> ) }
+ * </Masonry>
+ *
+ * @example
  * // Custom column styling
  * <Masonry
  *     columns={3}
@@ -99,6 +125,7 @@ const Masonry =
     gap = 4 ,
     gapX ,
     gapY ,
+    itemHeights ,
     margin ,
     marginBottom ,
     marginEnd ,
@@ -140,6 +167,14 @@ const Masonry =
             return children ;
         }
 
+        const balanced = Array.isArray( itemHeights ) ;
+
+        // Dealt in turn, a list given among other children stays whole, as it always did.
+        const items = balanced ? [ children ].flat( Infinity ) : [ children ].flat() ;
+
+        // A child that renders nothing takes no room.
+        const placed = balanced ? distributeByHeight( items.map( ( item , index ) => isNothing( item ) ? 0 : itemHeights[ index ] ) , currentColumns ) : null ;
+
         const columnsArray = [] ;
 
         for ( let i = 0 ; i < currentColumns ; i++ )
@@ -153,7 +188,7 @@ const Masonry =
                     gapY      = { gapY }
                     key       = { `column-${i}` }
                 >
-                    { children.filter( ( _, index ) => index % currentColumns === i ) }
+                    { placed ? placed[ i ].map( index => items[ index ] ) : items.filter( ( _, index ) => index % currentColumns === i ) }
                 </Flex>
             ) ;
         }
