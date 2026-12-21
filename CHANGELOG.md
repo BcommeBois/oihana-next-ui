@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.59.0] — 2026-12-21
+
+**Private pages leave no copy, and photos fall into balanced columns.** `pwa.excludedPaths` keeps the service worker out
+of the pages you name ; `Masonry` shares its children by height ; `generatePassword` makes a password that is easy to
+dictate. Cancelling a deletion no longer opens the row it sits in, the image viewer hears the keys as soon as it opens,
+and long lines under a field wrap.
+
 ### Added - Pages the service worker leaves no copy of (2026-12-21)
 
 - `pwa.excludedPaths` in the host's `package.json` (`[ "/share" ]`) : the caching worker neither keeps nor answers these
