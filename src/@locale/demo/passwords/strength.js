@@ -10,6 +10,8 @@ const strength =
             signUp : 'Formulaire d’inscription' ,
             twelve : 'Douze caractères' ,
             single : 'Sans confirmation' ,
+
+            generated : 'Un mot de passe à transmettre' ,
         } ,
 
         signUp :
@@ -29,6 +31,12 @@ const strength =
         } ,
 
         single : { password : 'Mot de passe' } ,
+
+        generated :
+        {
+            generate : 'Proposer un mot de passe' ,
+            note     : 'Facile à dicter : aucune lettre ni aucun chiffre qui se confonde avec un autre (0 et O, 1 et l, 5 et S).' ,
+        } ,
     } ,
 
     en :
@@ -41,6 +49,8 @@ const strength =
             signUp : 'Sign-up form' ,
             twelve : 'Twelve characters' ,
             single : 'No confirmation field' ,
+
+            generated : 'A password to hand over' ,
         } ,
 
         signUp :
@@ -60,6 +70,12 @@ const strength =
         } ,
 
         single : { password : 'Password' } ,
+
+        generated :
+        {
+            generate : 'Suggest a password' ,
+            note     : 'Easy to dictate: no letter or digit that reads as another (0 and O, 1 and l, 5 and S).' ,
+        } ,
     } ,
 } ;
 

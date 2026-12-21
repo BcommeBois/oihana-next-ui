@@ -14,6 +14,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   paths and what is under them — a page opened by a private link leaves no copy on the device. `oihana-inject-version`
   refuses a value that is not a list of paths, and a shell that would be among them. Without it, nothing changes.
 
+### Added - A password that is easy to dictate (2026-12-21)
+
+- `helpers/passwords/generatePassword( { alphabet , groups , length , separator } )` : `K7mR-p4Wx-T9hd`, drawn by the
+  platform's own generator, every character with the same chance, without those that read as another (`0 O`, `1 l`, `5 S`).
+
 ### Fixed - Cancelling a deletion no longer opens the row (2026-12-21)
 
 - `RemoveAction` and `ConfirmTypedModal` : in a row that is a `next/link`, a click in the confirmation — « Cancel » included —

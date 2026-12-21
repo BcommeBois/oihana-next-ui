@@ -7,7 +7,8 @@
  *
  * Three settings one after the other — the default policy, a stricter length,
  * and a lone field with no confirmation — because the three differ only by
- * what is passed, never by what is written.
+ * what is passed, never by what is written. Then a password made for the reader,
+ * to hand over rather than to choose.
  *
  * @module demo/passwords/PasswordStrengthDemo
  */
@@ -18,12 +19,15 @@ import Button    from '@/components/Button' ;
 import Divider   from '@/components/Divider' ;
 import Container from '@/display/Container' ;
 
+import InputCopy     from '@/components/inputs/InputCopy' ;
 import InputPassword from '@/components/inputs/InputPassword' ;
 
 import PasswordRuleList    from '@/components/passwords/PasswordRuleList' ;
 import PasswordStrengthBar from '@/components/passwords/PasswordStrengthBar' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
+
+import generatePassword from '@/helpers/passwords/generatePassword' ;
 
 import usePasswordPair from '@/hooks/usePasswordPair' ;
 
@@ -167,6 +171,33 @@ const SingleFieldExample = () =>
 } ;
 
 /**
+ * A password easy to dictate, drawn on a click — never at render : the server
+ * and the browser would draw two different ones.
+ */
+const GeneratedExample = () =>
+{
+    const t = useI18n( PATH ) ?? {} ;
+
+    const labels = t.generated ?? {} ;
+
+    const [ password , setPassword ] = useState( '' ) ;
+
+    return (
+        <div className="flex flex-col gap-4 max-w-md">
+
+            <p className="text-sm text-base-content/70">{ labels.note }</p>
+
+            <Button color="primary" onClick={ () => setPassword( generatePassword() ) } style="soft">
+                { labels.generate }
+            </Button>
+
+            { password && <InputCopy value={ password } /> }
+
+        </div>
+    ) ;
+} ;
+
+/**
  * @param {Object} props
  * @param {string} [props.path='demo.passwords.strength'] - Dot notation path to the demo locale.
  */
@@ -191,6 +222,9 @@ const PasswordStrengthDemo = ( { path = PATH } = {} ) =>
 
             <Divider>{ t.sections?.single }</Divider>
             <SingleFieldExample />
+
+            <Divider>{ t.sections?.generated }</Divider>
+            <GeneratedExample />
 
         </Container>
     ) ;
