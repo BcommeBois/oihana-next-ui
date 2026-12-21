@@ -13,7 +13,9 @@
  * an offline application gets the caching worker, any other the minimal one.
  * `pwa.offlineShell` names the page the caching worker keeps at install and
  * redirects a failed navigation to (`'/offline'`) ; without it, the worker
- * falls back on a page it writes itself.
+ * falls back on a page it writes itself. `pwa.excludedPaths` lists the paths the
+ * caching worker stays out of (`[ '/share' ]`), each with everything under it :
+ * pages that must leave no copy on the device.
  */
 
 import { execSync } from 'child_process' ;
@@ -26,9 +28,21 @@ const offline = pkg.pwa?.offline ?? false ;
 const prefix  = pkg.pwa?.cachePrefix ?? 'app' ;
 const shell   = pkg.pwa?.offlineShell ?? '' ;
 
+const excluded = pkg.pwa?.excludedPaths ?? [] ;
+
 if ( shell && !shell.startsWith( '/' ) )
 {
     throw new Error( `pwa.offlineShell must be a path of the application, starting with « / » : « ${ shell } ».` ) ;
+}
+
+if ( !Array.isArray( excluded ) || excluded.some( path => typeof path !== 'string' || !/^\/[^?#]*[^/?#]$/.test( path ) ) )
+{
+    throw new Error( `pwa.excludedPaths must be a list of paths of the application, starting with « / » and not ending with it : ${ JSON.stringify( excluded ) }.` ) ;
+}
+
+if ( shell && excluded.some( path => shell === path || shell.startsWith( `${ path }/` ) ) )
+{
+    throw new Error( `pwa.offlineShell « ${ shell } » is under pwa.excludedPaths : the worker could not serve it.` ) ;
 }
 
 // Deployed commit — stamped into version.json so a deploy healthcheck can tell
@@ -65,7 +79,8 @@ const template = offline ? 'sw.offline.template.js' : 'sw.minimal.template.js' ;
 const source   = readFileSync( new URL( template , import.meta.url ) , 'utf-8' ) ;
 const sw       = source.replace( /__CACHE_PREFIX__/g  , prefix  )
                        .replace( /__VERSION__/g       , version )
-                       .replace( /__OFFLINE_SHELL__/g , shell   ) ;
+                       .replace( /__OFFLINE_SHELL__/g , shell   )
+                       .replace( /__EXCLUDED_PATHS__/g , () => JSON.stringify( excluded ) ) ;
 
 writeFileSync( 'public/sw.js' , sw ) ;
 

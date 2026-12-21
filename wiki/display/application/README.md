@@ -185,8 +185,8 @@ export default Layout ;
 ## Offline and updates
 
 - `oihana-inject-version` writes `src/version.js`, `public/version.json` and `public/sw.js` from
-  your `package.json` — its `version`, and its `pwa` block (`offline`, `cachePrefix`). Run it
-  before `dev` and `build`.
+  your `package.json` — its `version`, and its `pwa` block (`offline`, `cachePrefix`,
+  `offlineShell`, `excludedPaths`). Run it before `dev` and `build`.
 - `<ServiceWorker />` (`display/ServiceWorker`), anywhere under the providers, registers it —
   **in production only**, by default : on a development server it registers nothing and removes
   any worker still controlling the origin (`localhost` is shared by every project), so the hot

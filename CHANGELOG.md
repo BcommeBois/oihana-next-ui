@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Pages the service worker leaves no copy of (2026-12-21)
+
+- `pwa.excludedPaths` in the host's `package.json` (`[ "/share" ]`) : the caching worker neither keeps nor answers these
+  paths and what is under them — a page opened by a private link leaves no copy on the device. `oihana-inject-version`
+  refuses a value that is not a list of paths, and a shell that would be among them. Without it, nothing changes.
+
+### Fixed - The image viewer hears the keys as soon as it opens (2026-12-21)
+
+- `ImageViewerModal` opened as it mounts (`useModal( { openOnMount : true } )`) gave the focus to its close button : the
+  arrows did nothing until the image was clicked. The viewer now takes it, as when the dialog is opened by a button.
+- `ImageViewer` : on the last image, or at the strongest zoom, the button just clicked is disabled and the focus fell out
+  of the viewer, the keys with it. The viewer takes it back.
+
 ## [0.58.1] — 2026-12-20
 
 **The `core` folder can be imported.** 0.58.0 shipped it without its entry in the `exports` map ; it is back, and a

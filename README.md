@@ -75,7 +75,7 @@ the host application :
 
 | Command | What it writes |
 |:--|:--|
-| `oihana-inject-version` | `src/version.js`, `public/version.json` (`version` and the deployed `commit`) and `public/sw.js`, from `version` and the `pwa` block of your `package.json` (`offline`, `cachePrefix`, `offlineShell`) |
+| `oihana-inject-version` | `src/version.js`, `public/version.json` (`version` and the deployed `commit`) and `public/sw.js`, from `version` and the `pwa` block of your `package.json` (`offline`, `cachePrefix`, `offlineShell`, `excludedPaths`) |
 | `oihana-cache-size` | nothing — it reports the weight of `.next` and its Turbopack caches (`--all` for the full breakdown) |
 | `oihana-generate-splash` | the iOS splash screens under `public/assets/splash` (`--bg`, `--landscape`, `--force`) ; requires `sharp` in the host |
 | `oihana-copy-maplibre-worker` | the map engine's worker under `public/maplibre/` — only needed with `maplibre-gl` 6, which loads its worker from a file ; the library stays on 5, which needs none — see the [maps guide](wiki/components/maps/README.md) |
@@ -99,7 +99,8 @@ its own. With `offline`, the worker keeps each page visited, Next's scripts and 
 barcode reader and the PDF engine, and serves them without a network. Add `"offlineShell" :
 "/offline"` and it also keeps that page at install — a page of yours — and sends any navigation
 that fails to it, the page asked for in `?from=` : a page never visited shows your words, not the
-browser's error screen.
+browser's error screen. `"excludedPaths" : [ "/share" ]` names the pages that must leave no copy on
+the device : the worker neither keeps nor answers them, nor anything under them.
 
 ### Default labels
 

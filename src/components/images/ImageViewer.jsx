@@ -80,7 +80,7 @@
  * ```
  */
 
-import { use , useCallback , useEffect , useImperativeHandle , useMemo , useRef , useState } from 'react' ;
+import { use , useCallback , useEffect , useImperativeHandle , useLayoutEffect , useMemo , useRef , useState } from 'react' ;
 import { createPortal } from 'react-dom' ;
 
 import {
@@ -855,9 +855,11 @@ const ImageViewer =
     , [ fullscreen ] ) ;
 
     // `autofocus` is read by a dialog when it opens — React's `autoFocus` focuses on mount instead,
-    // while the dialog is still closed.
+    // while the dialog is still closed. A layout effect : a dialog that opens as it mounts
+    // (`useModal( { openOnMount : true } )`) does so when its ref is attached, right after the layout
+    // effects of what it holds and before any `useEffect`.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `fullscreen` gives a new root node, which takes the attribute again.
-    useEffect( () =>
+    useLayoutEffect( () =>
     {
         const node = root.current ;
 
@@ -871,6 +873,20 @@ const ImageViewer =
         return () => node.removeAttribute( 'autofocus' ) ;
     }
     , [ autoFocus , fullscreen ] ) ;
+
+    // A button that has just disabled itself — « next » on the last image, « zoom in » at the
+    // strongest — loses the focus to the page, and the keys with it : the viewer takes it back.
+    // After every render, since each one may disable a button.
+    useLayoutEffect( () =>
+    {
+        const node    = root.current ;
+        const focused = document.activeElement ;
+
+        if ( focused !== node && focused?.disabled && node?.contains( focused ) )
+        {
+            node.focus( { preventScroll : true } ) ;
+        }
+    } ) ;
 
     const appHoldsEscape = use( FullscreenContext )?.escapeLocked ?? false ;
 

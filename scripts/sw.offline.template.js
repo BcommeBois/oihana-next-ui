@@ -3,6 +3,9 @@ const CACHE_NAME = '__CACHE_PREFIX__-v__VERSION__' ;
 // The page a failed navigation is sent to (pwa.offlineShell) ; empty when the application has none.
 const OFFLINE_SHELL = '__OFFLINE_SHELL__' ;
 
+// The paths the worker leaves to the browser (pwa.excludedPaths) — each with everything under it : never kept, never answered.
+const EXCLUDED_PATHS = __EXCLUDED_PATHS__ ;
+
 // Served under its version (oihana-copy-zxing-wasm), so a cached copy never goes stale : cache first.
 const ZXING_PATH = '/zxing/' ;
 
@@ -17,6 +20,14 @@ const OFFLINE_PAGE = '<!doctype html><html><head><meta charset="utf-8"><meta nam
     + '<body style="font-family:system-ui,sans-serif;display:grid;place-content:center;min-height:100vh;margin:0;text-align:center;gap:1rem">'
     + '<h1 style="margin:0">Hors ligne · Offline</h1><p style="margin:0">Cette page demande le réseau. · This page needs the network.</p>'
     + '<p style="margin:0"><button onclick="location.reload()" style="font:inherit;padding:.5rem 1rem">Réessayer · Retry</button></p></body></html>' ;
+
+/**
+ * Whether a path is one the worker stays out of.
+ *
+ * @param {string} pathname
+ * @returns {boolean}
+ */
+const isExcluded = pathname => EXCLUDED_PATHS.some( path => pathname === path || pathname.startsWith( `${ path }/` ) ) ;
 
 /**
  * Keeps the offline shell and the scripts, styles and images its HTML names,
@@ -66,7 +77,7 @@ const cachePage = async ( path ) =>
 {
     const url = new URL( path , self.location.origin ) ;
 
-    if ( url.origin !== self.location.origin )
+    if ( url.origin !== self.location.origin || isExcluded( url.pathname ) )
     {
         return ;
     }
@@ -157,6 +168,12 @@ const offline = async ( request ) =>
 self.addEventListener( 'fetch' , ( event ) =>
 {
     const url = new URL( event.request.url ) ;
+
+    // Not answered : the browser goes to the network as if there were no worker, and nothing is kept.
+    if ( url.origin === self.location.origin && isExcluded( url.pathname ) )
+    {
+        return ;
+    }
 
     // Versioned files — the barcode reader, the PDF engine, Next's scripts and styles : kept after their first fetch, cache first.
     if ( event.request.method === 'GET' && url.origin === self.location.origin && ( url.pathname.startsWith( ZXING_PATH ) || url.pathname.startsWith( PDFJS_PATH ) || url.pathname.startsWith( NEXT_STATIC ) ) )

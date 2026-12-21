@@ -344,5 +344,19 @@ for needs the network (with **Retry**), lists what waits to be sent (`OutboxList
 what can still be read (the reserve). Read `?from=` as a path of the application only — never
 send the reader to an address taken from the URL.
 
+### Pages that leave no copy
+
+A page opened by a private link, a one-time document : a copy kept on the device would outlive the
+right to read it. Name the paths the worker stays out of :
+
+```json
+"pwa" : { "offline" : true , "cachePrefix" : "wms" , "excludedPaths" : [ "/share" ] }
+```
+
+`/share` and everything under it (`/share/abc`, its images and its files served there) go straight to
+the network : nothing is kept, and without a network the browser shows its own error screen.
+`/shared` is another path, and is kept as usual. The scripts and styles of the page, served elsewhere,
+are kept too : they say nothing of what it shows. The shell may not be among the excluded paths.
+
 The worker is registered in production builds only : try it on `next build && next start`, then
 developer tools → Network → Offline.
