@@ -4,6 +4,8 @@ import { useRef, useState, useEffect } from 'react'
 
 import cn from '../../themes/helpers/cn'
 
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
+
 /**
  * InputPin component - Multi-field input for PIN/OTP codes.
  *
@@ -255,11 +257,11 @@ const InputPin =
 
             {
                 error ? (
-                    <p className={ cn( 'label text-xs text-error', textAlignClass ) }>
+                    <p className={ cn( FIELD_ERROR_CLASS , textAlignClass ) }>
                         { error }
                     </p>
                 ) : helper ? (
-                    <p className={ cn( 'label text-xs text-base-content/70', textAlignClass ) }>
+                    <p className={ cn( FIELD_HELPER_CLASS , textAlignClass ) }>
                         { helper }
                     </p>
                 ) : null

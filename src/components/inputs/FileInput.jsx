@@ -6,6 +6,8 @@ import cn from '../../themes/helpers/cn' ;
 
 import getFileInputClasses from '../../themes/components/fileInput' ;
 
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage' ;
+
 /**
  * FileInput — the native file picker, styled by daisyUI.
  *
@@ -133,11 +135,11 @@ const FileInput =
 
             {
                 error ? (
-                    <p id={ helperId } className="label text-xs text-error">
+                    <p id={ helperId } className={ FIELD_ERROR_CLASS }>
                         { error }
                     </p>
                 ) : helper ? (
-                    <p id={ helperId } className="label text-xs text-base-content/70">
+                    <p id={ helperId } className={ FIELD_HELPER_CLASS }>
                         { helper }
                     </p>
                 ) : null

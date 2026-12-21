@@ -5,6 +5,8 @@ import { useEffect, useRef, useId, useState } from 'react'
 import cn from '../../themes/helpers/cn' ;
 
 import getTextareaClasses from '../../themes/components/textarea'
+
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
 import useTransformValue  from '../../hooks/useTransformValue'
 import useMergeRefs       from '../../hooks/useMergeRefs'
 
@@ -234,11 +236,11 @@ const TextArea =
 
             {
                 error ? (
-                    <p className="label text-xs text-error">
+                    <p className={ FIELD_ERROR_CLASS }>
                         { error }
                     </p>
                 ) : helper ? (
-                    <p className="label text-xs text-base-content/70">
+                    <p className={ FIELD_HELPER_CLASS }>
                         { helper }
                     </p>
                 ) : null

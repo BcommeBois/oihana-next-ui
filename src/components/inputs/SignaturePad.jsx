@@ -103,6 +103,8 @@ import cn from '../../themes/helpers/cn' ;
 
 import prefersReducedMotion from '../../themes/helpers/prefersReducedMotion' ;
 
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage' ;
+
 /** The pause a signature carries between a stored stroke and the next one drawn, in milliseconds. */
 const PAUSE = 400 ;
 
@@ -742,8 +744,8 @@ const SignaturePad =
             ) }
 
             { message
-                ? <p className="label text-xs text-error" id={ helperId }>{ message }</p>
-                : helper ? <p className="label text-xs text-base-content/70" id={ helperId }>{ helper }</p> : null }
+                ? <p className={ FIELD_ERROR_CLASS } id={ helperId }>{ message }</p>
+                : helper ? <p className={ FIELD_HELPER_CLASS } id={ helperId }>{ helper }</p> : null }
 
             <span aria-live="polite" className="sr-only">{ notice }</span>
 

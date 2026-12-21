@@ -40,6 +40,12 @@ describe( 'RemoveAction' , () =>
         expect( button( render( { color : 'error' } ) ) ).not.toContain( 'text-error/70' ) ;
     } ) ;
 
+    test( 'neither confirmation is drawn in the page, inside what holds the button' , () =>
+    {
+        expect( render( {} ) ).not.toContain( '<dialog' ) ;
+        expect( render( { expected : 'Flatland' } ) ).not.toContain( '<dialog' ) ;
+    } ) ;
+
     test( 'disabled' , () =>
     {
         expect( button( render( { disabled : true } ) ) ).toContain( 'disabled' ) ;

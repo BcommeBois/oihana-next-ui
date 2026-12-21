@@ -7,6 +7,7 @@ import useI18n   from '../../contexts/locale/useI18n' ;
 
 import ConfirmModal      from '../modals/ConfirmModal' ;
 import ConfirmTypedModal from '../modals/ConfirmTypedModal' ;
+import ModalClickBoundary from '../modals/ModalClickBoundary' ;
 
 import cn from '../../themes/helpers/cn' ;
 
@@ -30,7 +31,8 @@ export const REMOVE_ACTION_I18N_PATH = 'components.removeAction' ;
  * - `onConfirm` does the deletion and may be asynchronous : the button stays
  *   busy until it settles, and a second click does nothing meanwhile.
  * - A click on the button does not reach what holds it (`stopPropagation`,
- *   on by default) : a row that is a link is not followed.
+ *   on by default) : a row that is a link is not followed. Neither does a click
+ *   in the dialog — « Cancel », the backdrop —, which renders in a portal.
  *
  * 🚨 **It does not toast.** `onDone( result )` gets what `onConfirm` returned,
  * `onError( error )` what it threw ; the words that follow are the screen's.
@@ -64,7 +66,7 @@ export const REMOVE_ACTION_I18N_PATH = 'components.removeAction' ;
  * @param {string}          [props.path='components.removeAction'] - i18n path of the default words.
  * @param {boolean}         [props.showLabel=false] - The button with its word, rather than a round icon.
  * @param {import('../../themes/components/button').ButtonSize} [props.size='sm']
- * @param {boolean}         [props.stopPropagation=true] - Keep the click from what holds the button.
+ * @param {boolean}         [props.stopPropagation=true] - Keep the click on the button from what holds it.
  * @param {React.ReactNode} [props.title]          - The title of the dialog.
  * @param {'top'|'right'|'bottom'|'left'} [props.tooltipPosition='left']
  */
@@ -184,9 +186,11 @@ const RemoveAction =
                     />
                 )
                 : (
-                    <ConfirmModal { ...modal }>
-                        { sentence && <p className="text-sm">{ sentence }</p> }
-                    </ConfirmModal>
+                    <ModalClickBoundary>
+                        <ConfirmModal { ...modal } portal>
+                            { sentence && <p className="text-sm">{ sentence }</p> }
+                        </ConfirmModal>
+                    </ModalClickBoundary>
                 ) }
         </>
     ) ;

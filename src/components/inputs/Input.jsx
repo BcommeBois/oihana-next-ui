@@ -7,6 +7,8 @@ import getActionElements from '../../components/helpers/getActionElements'
 import useTransformValue from '../../hooks/useTransformValue'
 import getInputClasses   from '../../themes/components/input'
 
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
+
 /**
  * Input component with optional icon, action buttons, error states, transformations, and HTML5 validation.
  *
@@ -181,11 +183,11 @@ const Input =
 
             {
                 error ? (
-                    <p id={ helperId } className="label text-xs text-error">
+                    <p id={ helperId } className={ FIELD_ERROR_CLASS }>
                         { error }
                     </p>
                 ) : helper ? (
-                    <p id={ helperId } className="label text-xs text-base-content/70">
+                    <p id={ helperId } className={ FIELD_HELPER_CLASS }>
                         { helper }
                     </p>
                 ) : null

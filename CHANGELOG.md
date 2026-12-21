@@ -14,6 +14,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   paths and what is under them — a page opened by a private link leaves no copy on the device. `oihana-inject-version`
   refuses a value that is not a list of paths, and a shell that would be among them. Without it, nothing changes.
 
+### Fixed - Cancelling a deletion no longer opens the row (2026-12-21)
+
+- `RemoveAction` and `ConfirmTypedModal` : in a row that is a `next/link`, a click in the confirmation — « Cancel » included —
+  followed the link. The plain confirmation of `RemoveAction` was drawn inside the link ; the typed one was in a portal, but
+  React still handed its clicks to the link. Both are now in a portal, and `components/modals/ModalClickBoundary` stops the click.
+
+### Fixed - Long lines under a field, and the icon of a tile (2026-12-21)
+
+- The helper and the error of `Input`, `TextArea`, `Select`, `FileInput`, `InputPin` and `SignaturePad`, and `HelperLabel`,
+  `ErrorLabel`, `DescriptionLabel`, wrap : daisyUI's `label` kept them on one line, and a sentence longer than its field was cut.
+- `StatTile` : the icon keeps its size next to a title on two lines.
+
 ### Fixed - The image viewer hears the keys as soon as it opens (2026-12-21)
 
 - `ImageViewerModal` opened as it mounts (`useModal( { openOnMount : true } )`) gave the focus to its close button : the

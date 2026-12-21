@@ -18,6 +18,7 @@ describe( 'StatTile' , () =>
         expect( html.startsWith( '<div' ) ).toBe( true ) ;
         expect( html ).toContain( 'Visits' ) ;
         expect( html ).toContain( 'data-glyph' ) ;
+        expect( html ).toContain( 'shrink-0' ) ;
         expect( html ).toContain( '12 480' ) ;
         expect( html ).not.toContain( 'hover:bg-base-200/60' ) ;
     } ) ;

@@ -27,6 +27,8 @@
  * confirmation is almost always a row action, and a row is almost always a
  * link : without the portal, a click on « Cancel » or on the backdrop bubbles
  * up the DOM and navigates to the row the reader was trying not to destroy.
+ * The portal leaves the link's DOM, and `ModalClickBoundary` stops the click React
+ * would still hand to the link's own `onClick`.
  * Pass `portal={ false }` for a trigger that sits in no such place.
  *
  * 🔑 **It is a preset, not a flag on `ConfirmModal`.** `ConfirmModal` is used
@@ -79,6 +81,8 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import Input from '../inputs/Input' ;
 
 import ConfirmModal from './ConfirmModal' ;
+
+import ModalClickBoundary from './ModalClickBoundary' ;
 
 /**
  * Both sides of the comparison, reduced to what a reader can reasonably be
@@ -146,30 +150,32 @@ const ConfirmTypedModal =
     } ;
 
     return (
-        <ConfirmModal
-            ref           = { ref }
-            busy          = { busy }
-            portal        = { portal }
-            onAgree       = { handleAgree }
-            onCancel      = { handleCancel }
-            onClose       = { handleClose }
-            { ...props }
-            agreeDisabled = { blocked }
-        >
-            <div className="flex flex-col gap-3">
+        <ModalClickBoundary enabled={ portal }>
+            <ConfirmModal
+                ref           = { ref }
+                busy          = { busy }
+                portal        = { portal }
+                onAgree       = { handleAgree }
+                onCancel      = { handleCancel }
+                onClose       = { handleClose }
+                { ...props }
+                agreeDisabled = { blocked }
+            >
+                <div className="flex flex-col gap-3">
 
-                { children ?? ( description && <p className="text-sm">{ description }</p> ) }
+                    { children ?? ( description && <p className="text-sm">{ description }</p> ) }
 
-                <Input
-                    helper      = { expectedHelper ?? helperFromI18n }
-                    label       = { expectedLabel  ?? labelFromI18n }
-                    placeholder = { inputPlaceholder ?? expected ?? '' }
-                    value       = { typed }
-                    onChange    = { ( value ) => setTyped( value ) }
-                />
+                    <Input
+                        helper      = { expectedHelper ?? helperFromI18n }
+                        label       = { expectedLabel  ?? labelFromI18n }
+                        placeholder = { inputPlaceholder ?? expected ?? '' }
+                        value       = { typed }
+                        onChange    = { ( value ) => setTyped( value ) }
+                    />
 
-            </div>
-        </ConfirmModal>
+                </div>
+            </ConfirmModal>
+        </ModalClickBoundary>
     ) ;
 } ;
 

@@ -4,6 +4,8 @@ import cn                from '../../themes/helpers/cn' ;
 import getActionElements from '../helpers/getActionElements' ;
 import getSelectClasses  from '../../themes/components/select' ;
 
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage' ;
+
 /**
  * Select component with optional actions, error states, and HTML5 validation.
  *
@@ -116,11 +118,11 @@ const Select = ({
 
             {
                 error ? (
-                    <p className="label text-xs text-error">
+                    <p className={ FIELD_ERROR_CLASS }>
                         { error }
                     </p>
                 ) : helper ? (
-                    <p className="label text-xs text-base-content/70">
+                    <p className={ FIELD_HELPER_CLASS }>
                         { helper }
                     </p>
                 ) : null
