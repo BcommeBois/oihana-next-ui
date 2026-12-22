@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.59.1] — 2026-12-22
+
+**Dialogs are ready to type, and the breadcrumbs show where you are.** A field with `autoFocus` takes the focus when its
+dialog opens ; `FormModal` can save with `Enter` ; a trail too long for its place starts on its end. A weight in bytes
+reads right in English.
+
 ### Added - FormModal : save with the Enter key (2026-12-22)
 
 - `components/modals/FormModal` : `submitOnEnter`. `Enter` in a one-line field does what the save button does, and nothing
