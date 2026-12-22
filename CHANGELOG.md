@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - A weight in bytes, in English (2026-12-22)
+
+- `helpers/files/formatFileSize` : `218 bytes` instead of `218 byte`. `Intl` has no short form for bytes in English and
+  writes the word, always in the singular. The other units and the other languages do not change.
+
 ## [0.59.0] — 2026-12-21
 
 **Private pages leave no copy, and photos fall into balanced columns.** `pwa.excludedPaths` keeps the service worker out

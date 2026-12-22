@@ -134,7 +134,9 @@ describe( 'formatFileSize' , () =>
 {
     test( 'steps of 1024, whole up to kilobytes, a decimal after' , () =>
     {
-        expect( formatFileSize( 512 , 'en-US' ) ).toBe( '512 byte' ) ;
+        expect( formatFileSize( 1 , 'en' ) ).toBe( '1 byte' ) ;
+        expect( formatFileSize( 512 , 'en-US' ) ).toBe( '512 bytes' ) ;
+        expect( formatFileSize( 512 ) ).toBe( '512 bytes' ) ;
         expect( formatFileSize( 2048 , 'en-US' ) ).toBe( '2 kB' ) ;
         expect( formatFileSize( 7.2 * MB , 'en-US' ) ).toBe( '7.2 MB' ) ;
         expect( formatFileSize( 3 * 1024 * MB , 'en-US' ) ).toBe( '3 GB' ) ;
@@ -145,11 +147,12 @@ describe( 'formatFileSize' , () =>
     {
         expect( formatFileSize( 7.2 * MB , 'fr-FR' ) ).toBe( '7,2\u202fMo' ) ;
         expect( formatFileSize( 2048 , 'fr-FR' ) ).toBe( '2\u202fko' ) ;
+        expect( formatFileSize( 218 , 'fr-FR' ) ).toBe( '218\u202fo' ) ;
     } ) ;
 
     test( 'nonsense reads as nothing' , () =>
     {
-        expect( formatFileSize( -5 , 'en-US' ) ).toBe( '0 byte' ) ;
-        expect( formatFileSize( undefined , 'en-US' ) ).toBe( '0 byte' ) ;
+        expect( formatFileSize( -5 , 'en-US' ) ).toBe( '0 bytes' ) ;
+        expect( formatFileSize( undefined , 'en-US' ) ).toBe( '0 bytes' ) ;
     } ) ;
 } ) ;
