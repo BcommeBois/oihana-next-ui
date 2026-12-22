@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - FormModal : save with the Enter key (2026-12-22)
+
+- `components/modals/FormModal` : `submitOnEnter`. `Enter` in a one-line field does what the save button does, and nothing
+  while that button is disabled. Off by default. A field that keeps the key for itself, a text area and a dialog opened
+  over the form are left alone.
+- `helpers/events/isSubmitKey( event )` : the test alone, for fields that sit in no `<form>`.
+
+### Fixed - A field with `autoFocus` takes the focus in a dialog (2026-12-22)
+
+- `components/inputs/Input`, and every field built on it : `autoFocus` also works when the dialog around the field opens.
+  React gives the focus as the field mounts, while the dialog is still closed ; the dialog then gave it to its close button.
+
+### Fixed - Breadcrumbs : the current page stays in sight (2026-12-22)
+
+- `components/menus/Breadcrumbs` : a trail wider than its place starts scrolled to its end, instead of hiding the page the
+  reader is on. It moves again only when the trail changes.
+
 ### Fixed - A weight in bytes, in English (2026-12-22)
 
 - `helpers/files/formatFileSize` : `218 bytes` instead of `218 byte`. `Intl` has no short form for bytes in English and

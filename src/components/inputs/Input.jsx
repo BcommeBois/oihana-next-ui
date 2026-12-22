@@ -1,9 +1,10 @@
 'use client' ;
 
-import { useId } from 'react'
+import { useId , useLayoutEffect , useRef } from 'react'
 
 import cn                from '../../themes/helpers/cn'
 import getActionElements from '../../components/helpers/getActionElements'
+import useMergeRefs      from '../../hooks/useMergeRefs'
 import useTransformValue from '../../hooks/useTransformValue'
 import getInputClasses   from '../../themes/components/input'
 
@@ -51,6 +52,7 @@ import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/
  * @param {Function} [props.process] - Process value before sending to onChange
  * @param {Function} [props.processOnBlur] - Additional processing on blur
  * @param {boolean} [props.revertOnBlurIfInvalid=true] - Revert to previous value on blur if invalid
+ * @param {boolean} [props.autoFocus=false] - The field takes the focus when it mounts, and when the dialog it sits in opens.
  * @param {Object} props.inputProps - Additional props for the input element
  *
  * @example
@@ -113,6 +115,20 @@ const Input =
     const inputId    = id || fallbackId ;
     const helperId   = `${inputId}-helper` ;
 
+    const { autoFocus = false } = inputProps ;
+
+    const node      = useRef( null ) ;
+    const mergedRef = useMergeRefs( node , ref ) ;
+
+    // `autofocus` is read by a dialog when it opens — React's `autoFocus` focuses on mount instead,
+    // while the dialog is still closed, and the dialog then gives the focus to its close button.
+    // A layout effect : a dialog that opens as it mounts does so right after those of what it holds.
+    useLayoutEffect( () =>
+    {
+        node.current?.toggleAttribute( 'autofocus' , Boolean( autoFocus ) ) ;
+    }
+    , [ autoFocus ] ) ;
+
     const hasError       = Boolean( error ) ;
     const validatorClass = useValidator ? 'validator' : '' ;
 
@@ -160,7 +176,7 @@ const Input =
                         aria-invalid     = { hasError }
                         aria-describedby = { error || helper ? helperId : undefined } // links the help text
                         id               = { inputId }
-                        ref              = { ref }
+                        ref              = { mergedRef }
                         type             = { type }
                         className        = "grow"
                         placeholder      = { placeholder }

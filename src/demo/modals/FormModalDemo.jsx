@@ -3,10 +3,10 @@
 /**
  * FormModalDemo — a form in a dialog, and the footer it is built on.
  *
- * The form opens on mount, asks before losing a change, locks itself while it
- * saves, and closes only when the save returns truthy — « the server refuses »
- * shows the other case. `onClose` is counted : it must go up by one per
- * closing, whichever way the dialog was closed.
+ * The form opens on mount with its field focused, saves on `Enter`, asks before
+ * losing a change, locks itself while it saves, and closes only when the save
+ * returns truthy — « the server refuses » shows the other case. `onClose` is
+ * counted : it must go up by one per closing, whichever way the dialog was closed.
  *
  * The second dialog is read-only : a `ModalFooter` given `onAgree` alone is a
  * single « Close ».
@@ -23,6 +23,7 @@ import useI18n from '@/contexts/locale/useI18n' ;
 import Badge       from '@/components/Badge' ;
 import Button      from '@/components/Button' ;
 import FormModal   from '@/components/modals/FormModal' ;
+import Input       from '@/components/inputs/Input' ;
 import Modal       from '@/components/modals/Modal' ;
 import ModalFooter from '@/components/modals/ModalFooter' ;
 import useModal    from '@/components/modals/hooks/useModal' ;
@@ -79,16 +80,15 @@ const NameForm = ( { i18n , initial , onClose , onSaved , refuse } ) =>
             saveDisabled = { !valid || !dirty }
             saving       = { saving }
             statusText   = { status }
+            submitOnEnter
             title        = { i18n.formTitle }
         >
-            <label className="floating-label">
-                <span>{ i18n.nameLabel }</span>
-                <input
-                    className = "input w-full"
-                    onChange  = { event => setName( event.target.value ) }
-                    value     = { name }
-                />
-            </label>
+            <Input
+                autoFocus
+                label    = { i18n.nameLabel }
+                onChange = { setName }
+                value    = { name }
+            />
         </FormModal>
     ) ;
 } ;

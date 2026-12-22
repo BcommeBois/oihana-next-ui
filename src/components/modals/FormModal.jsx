@@ -22,6 +22,11 @@
  * truthy value on success and the dialog closes ; return nothing and it stays
  * open on its errors.
  *
+ * **`submitOnEnter`** saves from the keyboard : `Enter` in a one-line field does
+ * what the save button does, and nothing while that button is disabled. For a
+ * short form ; off by default. A field that keeps `Enter` for itself (a search,
+ * a scan) still does.
+ *
  * ⚠️ **`onClose` is called once, by the dialog itself.** Every path — cancel,
  * the header button, the exit confirmation, a successful save — ends on the
  * native `close` event, and the notification is wired there only.
@@ -59,6 +64,8 @@ import Modal        from './Modal' ;
 import ModalFooter  from './ModalFooter' ;
 import useModal     from './hooks/useModal' ;
 
+import isSubmitKey from '../../helpers/events/isSubmitKey' ;
+
 /**
  * Wording of the exit confirmation. Each key falls back to the i18n bundle,
  * then to English.
@@ -94,6 +101,7 @@ import useModal     from './hooks/useModal' ;
  * @param {string}          [props.savingLabel]                  - Save label while saving. Defaults to the i18n `form.agreeBusy`, then `'Saving…'`.
  * @param {boolean}         [props.saving=false]                 - A submit is in flight. Locks every way out.
  * @param {React.ReactNode} [props.statusText]                   - Footer status line (« Unsaved changes », « Required : … »).
+ * @param {boolean}         [props.submitOnEnter=false]          - `Enter` in a one-line field saves, as the save button does.
  * @param {React.ReactNode} props.title                          - Dialog title.
  * @returns {React.ReactElement}
  */
@@ -118,6 +126,7 @@ const FormModal =
     savingLabel ,
     saving               = false ,
     statusText ,
+    submitOnEnter        = false ,
     title ,
 }) =>
 {
@@ -145,6 +154,26 @@ const FormModal =
             closeModal() ;
         }
     } ;
+
+    const handleKeyDown = event =>
+    {
+        if ( !isSubmitKey( event ) )
+        {
+            return ;
+        }
+
+        event.preventDefault() ;
+
+        if ( !saveDisabled && !saving )
+        {
+            handleSave() ;
+        }
+    } ;
+
+    // biome-ignore lint/a11y/noStaticElementInteractions: hears the fields it holds, and takes no focus itself.
+    const listener = <div className="contents" onKeyDown={ handleKeyDown }>{ children }</div> ;
+
+    const body = submitOnEnter ? listener : children ;
 
     const close = closeLabel ?? labels.close ?? 'Close' ;
 
@@ -190,7 +219,7 @@ const FormModal =
                     />
                 }
             >
-                { children }
+                { body }
             </Modal>
 
             <ConfirmModal

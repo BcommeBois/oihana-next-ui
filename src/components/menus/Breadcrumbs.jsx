@@ -7,6 +7,9 @@
  * `items` array (the common case) or composable {@link BreadcrumbItem}
  * children for custom rendering.
  *
+ * A trail wider than its place scrolls, and starts on its end : the page the
+ * reader is on stays in sight, the way back is a swipe away.
+ *
  * @module components/menus/Breadcrumbs
  * @see https://daisyui.com/components/breadcrumbs
  *
@@ -28,6 +31,8 @@
  * </Breadcrumbs>
  * ```
  */
+
+import { useLayoutEffect , useRef } from 'react' ;
 
 import cn                    from '../../themes/helpers/cn' ;
 import getBreadcrumbsClasses from '../../themes/components/breadcrumbs' ;
@@ -58,8 +63,32 @@ const Breadcrumbs =
 {
     const classes = getBreadcrumbsClasses({ className , maxWidth , size }) ;
 
+    const root  = useRef( null ) ;
+    const trail = useRef( null ) ;
+
+    // After every render, but it only moves for another trail : the reader may have scrolled this one.
+    useLayoutEffect( () =>
+    {
+        const node = root.current ;
+        const text = node?.textContent ?? null ;
+
+        if ( !node || text === trail.current )
+        {
+            return ;
+        }
+
+        trail.current = text ;
+
+        const overflow = node.scrollWidth - node.clientWidth ;
+
+        if ( overflow > 0 )
+        {
+            node.scrollLeft = getComputedStyle( node ).direction === 'rtl' ? -overflow : overflow ;
+        }
+    } ) ;
+
     return (
-        <nav className={ classes } aria-label="breadcrumb">
+        <nav ref={ root } className={ classes } aria-label="breadcrumb">
             <ul>
             {
                 Array.isArray( items ) && items.length > 0
