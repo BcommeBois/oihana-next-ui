@@ -22,6 +22,8 @@ const mediaViewer =
         {
             archive  : 'Un document PDF, dans une archive.' ,
             image    : 'Une image de la bande-annonce, tirée du début.' ,
+            notes    : 'Un fichier Markdown, mis en forme.' ,
+            table    : 'Un fichier CSV, en tableau.' ,
             video    : 'La bande-annonce d’un court métrage d’animation sous licence libre.' ,
         } ,
 
@@ -36,7 +38,9 @@ const mediaViewer =
             archive  : 'Archive du projet.zip' ,
             document : 'Un document PDF' ,
             image    : 'Big Buck Bunny, une image' ,
+            notes    : 'Des notes de voyage' ,
             sound    : 'Big Buck Bunny, le son' ,
+            table    : 'Un tableau de villes' ,
             video    : 'Big Buck Bunny, la bande-annonce' ,
         } ,
 
@@ -91,6 +95,8 @@ const mediaViewer =
         {
             archive  : 'A PDF document, in an archive.' ,
             image    : 'An image of the trailer, taken near the beginning.' ,
+            notes    : 'A Markdown file, laid out.' ,
+            table    : 'A CSV file, as a table.' ,
             video    : 'The trailer of a short animated film under a free licence.' ,
         } ,
 
@@ -105,7 +111,9 @@ const mediaViewer =
             archive  : 'Project archive.zip' ,
             document : 'A PDF document' ,
             image    : 'Big Buck Bunny, an image' ,
+            notes    : 'Travel notes' ,
             sound    : 'Big Buck Bunny, the sound' ,
+            table    : 'A table of cities' ,
             video    : 'Big Buck Bunny, the trailer' ,
         } ,
 

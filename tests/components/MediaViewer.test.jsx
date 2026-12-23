@@ -103,6 +103,18 @@ describe( 'MediaViewer' , () =>
         expect( show( 2 , { actions } ) ).toContain( 'href="/c.mp3"' ) ;
     } ) ;
 
+    test( 'a text has its reader, without its download button when the host gives buttons' , () =>
+    {
+        const text = [ { src : '/notes.md' , title : 'Notes' , type : 'text/plain' } ] ;
+
+        expect( render( <MediaViewer items={ text } /> ) ).toContain( 'aria-label="Download"' ) ;
+
+        const html = render( <MediaViewer actions={ () => <button type="button">Save</button> } items={ text } skipUnsupported /> ) ;
+
+        expect( html ).toContain( 'aria-label="Text tools"' ) ;
+        expect( html ).not.toContain( 'aria-label="Download"' ) ;
+    } ) ;
+
     test( 'props for a kind of file' , () =>
     {
         expect( show( 1 , { videoProps : { controls : { rate : false } } } ) ).not.toContain( 'Speed' ) ;

@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - TextViewer : a text file in the page (2026-12-23)
+
+- `components/documents/TextViewer` : a Markdown laid out, a CSV as a table with its first line in sight, a JSON in colours, any
+  other text (log, XML, YAML…) as it is. A button goes to the plain text, another wraps the lines, another copies.
+- A file somebody sent does nothing to the page : the HTML of a Markdown is left out, its images are links that load nothing, and
+  its links open in another tab. A web page shows its code.
+- No more than `maxBytes` (1 MB) is downloaded, and a table has no more than `maxRows` (1000) lines : what is missing is said. The
+  encoding of a CSV saved by Excel and its separator are found.
+- `MediaViewer` : the texts have this reader instead of a card, `textProps` sets it, ↑ ↓, Page Up / Page Down, Home and End scroll
+  it without a click in it. `skipUnsupported` no longer passes over them.
+- `helpers/files/mediaKind` answers `text` for them (`MEDIA_KINDS.TEXT`). `text/plain` is said of any text : the extension of the
+  name then tells a Markdown or a CSV.
+- `helpers/files/textFormat`, `readText`, `decodeText`, `parseCsv`, `indentJson` and `helpers/keyboard/scrollWithKey` are the parts of it.
+- Lab : a page for it, « Texts », in the « Media » menu.
+
 ### Added - MediaViewer : the list of the keys, and F for the full screen (2026-12-23)
 
 - `MediaViewer`, `MediaViewerModal` : `shortcuts` adds a button, or the « ? » key, for the keys that do something for the file shown.

@@ -6,6 +6,7 @@ import { MEDIA_KINDS } from '../../helpers/files/mediaKind' ;
 
 import EmptyState  from '../EmptyState' ;
 import PdfViewer   from '../documents/PdfViewer' ;
+import TextViewer  from '../documents/TextViewer' ;
 import AudioPlayer from '../players/AudioPlayer' ;
 import VideoPlayer from '../players/VideoPlayer' ;
 
@@ -20,7 +21,7 @@ const OWN_POINTER = Object.freeze( { [ OWN_POINTER_ATTRIBUTE ] : '' } ) ;
  * @module components/media/MediaSlide
  *
  * @param {Object} props
- * @param {React.ReactNode} [props.actions] - The host's buttons, offered again with a file that has no viewer. With them, a PDF leaves its own download button out.
+ * @param {React.ReactNode} [props.actions] - The host's buttons, offered again with a file that has no viewer. With them, a PDF and a text leave their own download button out.
  * @param {Object} [props.audioProps]
  * @param {import('./MediaViewer').MediaViewerItem} props.item
  * @param {string} props.kind - One of `MEDIA_KINDS`, except `image`.
@@ -28,10 +29,12 @@ const OWN_POINTER = Object.freeze( { [ OWN_POINTER_ATTRIBUTE ] : '' } ) ;
  * @param {Object} [props.pdfProps]
  * @param {React.Ref} [props.playerRef] - The handle of the video or of the sound.
  * @param {React.Ref} [props.pdfRef] - The handle of the PDF reader.
+ * @param {Object} [props.textProps]
+ * @param {React.Ref} [props.textRef] - The handle of the text reader.
  * @param {Object} [props.videoProps]
  * @returns {React.JSX.Element}
  */
-const MediaSlide = ( { actions , audioProps , item , kind , labels , pdfProps , pdfRef , playerRef , videoProps } ) =>
+const MediaSlide = ( { actions , audioProps , item , kind , labels , pdfProps , pdfRef , playerRef , textProps , textRef , videoProps } ) =>
 {
     const { description , duration , fileName , peaks , poster , resumeKey , source , src , startTime , title , tracks , type } = item ;
 
@@ -89,6 +92,23 @@ const MediaSlide = ( { actions , audioProps , item , kind , labels , pdfProps , 
                         ref          = { pdfRef }
                         // The full screen is the one of the viewer around, and so is the download when the host has its buttons there.
                         toolbarProps = { { showDownload : !actions , showFullscreen : false , ...pdfProps?.toolbarProps } }
+                    />
+                </div>
+            ) ;
+        }
+
+        case MEDIA_KINDS.TEXT :
+        {
+            return (
+                <div className="flex size-full select-text" { ...OWN_POINTER }>
+                    <TextViewer
+                        fileName     = { fileName ?? title }
+                        showDownload = { !actions }
+                        source       = { source ?? src }
+                        type         = { type }
+                        { ...textProps }
+                        className    = "min-w-0 flex-1"
+                        ref          = { textRef }
                     />
                 </div>
             ) ;

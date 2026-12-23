@@ -45,24 +45,25 @@ const { modalRef , open } = useModal() ;
 ```
 
 `MediaViewer` is the same in the page : set its height. The `type` decides, else the extension of `fileName` or of `src` ;
-`kind` when you know better (`helpers/files/mediaKind`). An image goes to `ImageViewer`, a PDF to `PdfViewer`, a video and a
-sound to [their players](../players/README.md) ; anything else has a card with its name and your `actions`.
+`kind` when you know better (`helpers/files/mediaKind`). An image goes to `ImageViewer`, a PDF to `PdfViewer`, a text
+(Markdown, CSV, JSON, log…) to [`TextViewer`](../documents/README.md#a-text-file), a video and a sound to
+[their players](../players/README.md) ; anything else has a card with its name and your `actions`.
 
-- **Per file** : `poster`, `tracks`, `duration`, `startTime`, `resumeKey`, `caption`, and `source` for a PDF that needs headers.
-  **For all of them** : `videoProps`, `audioProps`, `pdfProps`. The rest goes to `ImageViewer`.
+- **Per file** : `poster`, `tracks`, `duration`, `startTime`, `resumeKey`, `caption`, and `source` for a PDF or a text that needs headers.
+  **For all of them** : `videoProps`, `audioProps`, `pdfProps`, `textProps`. The rest goes to `ImageViewer`.
 - **Only the file shown is mounted.** Leaving a video stops it. The images next to the one shown are read ahead ; when
   the server writes down who opened a file, `preload={ 0 }` keeps it true.
 - **← and → always change the file** in an album, a video being played included : J and L skip in it, and the time bar has
   its arrows once it has the focus. In the browser's full screen, the video is alone and takes them back. A file shown
   alone keeps its own.
 - **The keys of a player need no click in it** : Space, K, M, F, C work once the viewer has the focus. So do those of
-  a PDF : its pages, + and −, R, and Ctrl or ⌘ F, which searches the document.
-- **Previous and next are in the toolbar**, around the counter, and large ones are on the sides, except over a PDF, whose
-  text they would hide. `navigationPosition="toolbar"` takes the large ones away, `"sides"` leaves them alone.
+  a PDF : its pages, + and −, R, and Ctrl or ⌘ F, which searches the document. A text scrolls with ↑ and ↓, Page Up and Page Down, Home and End.
+- **Previous and next are in the toolbar**, around the counter, and large ones are on the sides, except over a PDF
+  or a text, whose words they would hide. `navigationPosition="toolbar"` takes the large ones away, `"sides"` leaves them alone.
 - **`skipUnsupported` passes over the files that only have a card.** The counter knows the others alone, but `index` and
   `onIndexChange` stay those of `items`.
-- **A PDF leaves its own download button out** when you give `actions`, whose place is the same for every file.
-  `pdfProps={ { toolbarProps : { showDownload : true } } }` puts it back.
+- **A PDF and a text leave their own download button out** when you give `actions`, whose place is the same for every file.
+  `pdfProps={ { toolbarProps : { showDownload : true } } }` and `textProps={ { showDownload : true } }` put it back.
 - **An address without an extension nor a type** cannot be told : the file gets the card. Give the `type`.
 
 ### The medias of an API
@@ -95,7 +96,7 @@ for a panel with the rest : beside the file, below it where there is no room. It
 />
 ```
 
-- `fields` replaces the list of a kind of file (`audio`, `file`, `image`, `pdf`, `video`). A field of your own is
+- `fields` replaces the list of a kind of file (`audio`, `file`, `image`, `pdf`, `text`, `video`). A field of your own is
   `{ key , label , value : item => … }`. What is not known has no row.
 - `render : item => …` draws the whole panel ; `strip : false`, `panel : false` take one of the two away. In a dialog the name is
   in the title, not in the band.

@@ -12,7 +12,11 @@ describe( 'mediaKind' , () =>
         [ { type : 'Video/MP4; codecs="avc1"' } , 'video' ] ,
         [ { type : 'application/pdf' } , 'pdf' ] ,
         [ { type : 'application/zip' } , 'file' ] ,
-        [ { type : 'text/plain' } , 'file' ] ,
+        [ { type : 'text/plain' } , 'text' ] ,
+        [ { type : 'text/csv; charset=utf-8' } , 'text' ] ,
+        [ { type : 'application/ld+json' } , 'text' ] ,
+        [ { type : 'text/html' } , 'text' ] ,
+        [ { type : 'image/svg+xml' } , 'image' ] ,
     ] )( 'the type : %p is %p' , ( item , expected ) =>
     {
         expect( mediaKind( item ) ).toBe( expected ) ;
@@ -27,6 +31,7 @@ describe( 'mediaKind' , () =>
         [ { fileName : 'film.mov' , type : 'application/octet-stream' } , 'video' ] ,
         [ { src : '/files/12' } , 'file' ] ,
         [ { src : '/a.docx' } , 'file' ] ,
+        [ { src : '/a.md' } , 'text' ] ,
         [ {} , 'file' ] ,
         [ null , 'file' ] ,
     ] )( 'without a type that says something, the extension : %p is %p' , ( item , expected ) =>

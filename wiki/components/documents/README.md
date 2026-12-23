@@ -12,6 +12,7 @@ document installs nothing, one that only reads installs one.
 | | |
 |---|---|
 | `PdfViewer` | the viewer : a document, its pages, its toolbar |
+| `TextViewer` | a text file : Markdown, CSV, JSON, log… — [no engine to install](#a-text-file) |
 | `PdfToolbar` | the controls, drawn by the viewer or by you inside it |
 | `PdfPanel` | the viewer in a side panel — full screen on a phone |
 | `PdfThumbnails`, `PdfSearch` | the column of miniatures and the search field, drawn by the viewer when opened |
@@ -177,6 +178,33 @@ Where `react-pdf` is not installed, the viewer says so and offers « Open in a t
 source is a url — the browser's reader needs no engine. `preloadPdf()` from the engine module
 warms the engine up on a page that lists documents, so the first one opens without waiting,
 and says `false` where there is no engine.
+
+## A text file
+
+```jsx
+import TextViewer from 'oihana-next-ui/components/documents/TextViewer'
+
+<TextViewer className="h-96" source="/notes.md" />
+<TextViewer className="h-96" fileName={ file.name } source={ file } type={ file.type } />
+<TextViewer className="h-96" fileName="prices.csv" source={ { url , headers : { Authorization } } } />
+```
+
+Nothing to install. A Markdown is laid out, a CSV is a table whose first line stays in sight, a JSON is laid out and
+coloured, any other text is shown as it is. The code that draws a Markdown or a JSON is loaded with the first one opened.
+
+- **The type decides, else the name.** `text/plain`, which a server says of any text, lets the extension of `fileName` or
+  of the address tell a Markdown or a CSV. `format` (`csv`, `json`, `markdown`, `text`) when you know better.
+- **Nothing in the file acts on the page.** The HTML of a Markdown is left out, its images are links : a picture on another
+  server would tell it who reads the file. The links open in another tab, and those that lead nowhere from here are words.
+  An HTML file shows its code. `typography/Markdown`, for a text of your own, keeps its HTML.
+- **A long file** : `maxBytes` (1 MB) is what is downloaded, `maxRows` (1000) what a table draws. Past them, a sentence says so.
+  A file cut short is shown plain.
+- **A CSV saved by Excel** has its accents, whatever the encoding, and its separator is found among `;`, `,`, tab and `|`.
+- **What is not well formed is plain from the start**, without an error : a JSON that does not parse, a quote never closed.
+- A JSON keeps its values as they are written : a long identifier is not rounded.
+- **The keys**, with the focus on the text : ↑ ↓, Page Up / Page Down, Home, End. `ref` gives `{ scroller }`, for a viewer around it.
+
+The parts, pure and tested : `helpers/files/textFormat`, `readText`, `decodeText`, `parseCsv`, `indentJson`.
 
 ## Creating a document
 

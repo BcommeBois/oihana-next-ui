@@ -1,6 +1,7 @@
 import { describe , expect , test } from 'bun:test' ;
 
 import albumKey       from '../../../src/helpers/keyboard/albumKey' ;
+import scrollWithKey  from '../../../src/helpers/keyboard/scrollWithKey' ;
 import handlePdfKey   from '../../../src/helpers/pdf/handlePdfKey' ;
 import playerKeyAction from '../../../src/helpers/players/playerKeyAction' ;
 
@@ -18,7 +19,11 @@ const reader = { goTo : noop , openSearch : noop , page : 1 , rotate : noop , to
 
 const PLAYER = [ 'bounds' , 'captions' , 'mute' , 'play' , 'skip' , 'skipMore' , 'tenths' , 'volume' ] ;
 
+const SCROLLER = { clientHeight : 100 , scrollHeight : 500 , scrollTo : noop , scrollTop : 0 } ;
+
 const READER = [ 'pageEnds' , 'pages' , 'rotate' , 'zoom' ] ;
+
+const TEXT = [ 'bounds' , 'scroll' , 'scrollPages' ] ;
 
 describe( 'viewerShortcuts' , () =>
 {
@@ -39,9 +44,10 @@ describe( 'viewerShortcuts' , () =>
         expect( namesOf( 'video' , ALL ) ).not.toContain( 'skip' ) ;
         expect( namesOf( 'video' ) ).toEqual( expect.arrayContaining( [ 'skip' , 'bounds' ] ) ) ;
         expect( namesOf( 'pdf' , ALL ) ).not.toContain( 'ends' ) ;
+        expect( namesOf( 'text' , ALL ) ).toEqual( [ 'files' , 'scroll' , 'scrollPages' , 'bounds' , 'info' , 'fullscreen' , 'exit' , 'help' ] ) ;
     } ) ;
 
-    test.each( [ 'audio' , 'video' , 'pdf' , 'image' ] )( 'no key said for a %s does nothing' , kind =>
+    test.each( [ 'audio' , 'video' , 'pdf' , 'image' , 'text' ] )( 'no key said for a %s does nothing' , kind =>
     {
         for ( const options of [ ALL , { captions : true } ] )
         {
@@ -52,6 +58,10 @@ describe( 'viewerShortcuts' , () =>
                     if ( name === 'files' || name === 'ends' )
                     {
                         expect( albumKey( eventOf( key ) ) ).not.toBeNull() ;
+                    }
+                    else if ( kind === 'text' && TEXT.includes( name ) )
+                    {
+                        expect( scrollWithKey( eventOf( key ) , SCROLLER ) ).toBe( true ) ;
                     }
                     else if ( PLAYER.includes( name ) )
                     {

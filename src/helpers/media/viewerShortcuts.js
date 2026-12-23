@@ -6,7 +6,7 @@ import { MEDIA_KINDS } from '../files/mediaKind' ;
  */
 export const COMMAND_KEY = 'Command' ;
 
-const { AUDIO , IMAGE , PDF , VIDEO } = MEDIA_KINDS ;
+const { AUDIO , IMAGE , PDF , TEXT , VIDEO } = MEDIA_KINDS ;
 
 /**
  * The keys that do something in the viewer of every file, for the file shown :
@@ -38,10 +38,11 @@ const viewerShortcuts = ( kind , { album = false , captions = false , fullscreen
 {
     const isPlayer = kind === AUDIO || kind === VIDEO ;
     const isPdf    = kind === PDF ;
+    const isText   = kind === TEXT ;
 
     return [
         album && { name : 'files' , keys : [ 'ArrowLeft' , 'ArrowRight' ] } ,
-        album && !isPdf && { name : 'ends' , keys : [ 'Home' , 'End' ] } ,
+        album && !isPdf && !isText && { name : 'ends' , keys : [ 'Home' , 'End' ] } ,
 
         isPlayer && { name : 'play' , keys : [ ' ' , 'k' ] } ,
         isPlayer && !album && { name : 'skip' , keys : [ 'ArrowLeft' , 'ArrowRight' ] } ,
@@ -56,6 +57,10 @@ const viewerShortcuts = ( kind , { album = false , captions = false , fullscreen
         isPdf && { name : 'pageEnds' , keys : [ 'Home' , 'End' ] } ,
         isPdf && { name : 'search' , keys : [ COMMAND_KEY , 'f' ] , combination : true } ,
         isPdf && { name : 'rotate' , keys : [ 'r' ] } ,
+
+        isText && { name : 'scroll' , keys : [ 'ArrowUp' , 'ArrowDown' ] } ,
+        isText && { name : 'scrollPages' , keys : [ 'PageUp' , 'PageDown' ] } ,
+        isText && { name : 'bounds' , keys : [ 'Home' , 'End' ] } ,
 
         ( isPdf || ( kind === IMAGE && zoom ) ) && { name : 'zoom' , keys : [ '+' , '-' ] } ,
         kind === IMAGE && zoom && { name : 'fit' , keys : [ '0' ] } ,

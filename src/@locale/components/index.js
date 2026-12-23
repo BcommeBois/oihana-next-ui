@@ -11,6 +11,7 @@ import pullToRefresh from './pullToRefresh'
 import outbox from './outbox'
 import scanList   from './scanList'
 import signature  from './signature'
+import textViewer from './textViewer'
 import timeline   from './timeline'
 import dropdowns  from './dropdowns'
 import fab        from './fab'
@@ -52,6 +53,7 @@ const components =
     outbox ,
     scanList ,
     signature ,
+    textViewer ,
     timeline ,
     dropdowns,
     fab ,

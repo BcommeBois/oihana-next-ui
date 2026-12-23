@@ -1,7 +1,9 @@
+import textFormat , { TEXT_EXTENSIONS } from './textFormat' ;
+
 /**
  * What a file is shown with.
  *
- * @type {Readonly<{ AUDIO : string , FILE : string , IMAGE : string , PDF : string , VIDEO : string }>}
+ * @type {Readonly<{ AUDIO : string , FILE : string , IMAGE : string , PDF : string , TEXT : string , VIDEO : string }>}
  */
 export const MEDIA_KINDS = Object.freeze(
 {
@@ -9,10 +11,11 @@ export const MEDIA_KINDS = Object.freeze(
     FILE  : 'file' ,
     IMAGE : 'image' ,
     PDF   : 'pdf' ,
+    TEXT  : 'text' ,
     VIDEO : 'video' ,
 } ) ;
 
-const { AUDIO , FILE , IMAGE , PDF , VIDEO } = MEDIA_KINDS ;
+const { AUDIO , FILE , IMAGE , PDF , TEXT , VIDEO } = MEDIA_KINDS ;
 
 const PDF_TYPE = 'application/pdf' ;
 
@@ -37,6 +40,7 @@ const EXTENSIONS = Object.freeze(
     [ AUDIO ] : [ 'aac' , 'flac' , 'm4a' , 'mp3' , 'oga' , 'ogg' , 'opus' , 'wav' ] ,
     [ IMAGE ] : [ 'avif' , 'bmp' , 'gif' , 'ico' , 'jpeg' , 'jpg' , 'png' , 'svg' , 'webp' ] ,
     [ PDF   ] : [ 'pdf' ] ,
+    [ TEXT  ] : Object.keys( TEXT_EXTENSIONS ) ,
     [ VIDEO ] : [ 'm4v' , 'mkv' , 'mov' , 'mp4' , 'ogv' , 'webm' ] ,
 } ) ;
 
@@ -107,7 +111,12 @@ const mediaKind = item =>
 
         const [ family ] = type.split( '/' ) ;
 
-        return FAMILIES.includes( family ) ? family : FILE ;
+        if ( FAMILIES.includes( family ) )
+        {
+            return family ;
+        }
+
+        return textFormat( { type } ) ? TEXT : FILE ;
     }
 
     return kindOfName( fileName ) ?? kindOfName( source?.src ) ?? FILE ;

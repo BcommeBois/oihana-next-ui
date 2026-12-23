@@ -38,6 +38,7 @@ import signals        from './signals'
 import sounds         from './sounds'
 import textareas      from './textareas'
 import tree           from './tree'
+import texts          from './texts'
 import typography     from './typography'
 
 const lab =
@@ -82,6 +83,7 @@ const lab =
     signals        ,
     textareas      ,
     tree           ,
+    texts          ,
     typography     ,
 };
 

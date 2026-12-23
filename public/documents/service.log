@@ -1,0 +1,7 @@
+2026-12-23T08:00:00Z INFO  service started, version 1.4.0
+2026-12-23T08:00:01Z INFO  listening on port 8080
+2026-12-23T08:04:12Z INFO  GET /health 200 3ms
+2026-12-23T08:17:45Z WARN  the cache is 91% full, the oldest entries are leaving : 1204 entries removed, 88 MB given back, the next check is in ten minutes
+2026-12-23T08:21:09Z ERROR the queue did not answer, a second try in 5s
+2026-12-23T08:21:14Z INFO  the queue answered
+2026-12-23T09:00:00Z INFO  the hourly report was sent

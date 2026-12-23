@@ -4,6 +4,8 @@
  */
 const NAMES = Object.freeze(
 {
+    'application/geo+json'                                                      : 'JSON' ,
+    'application/ld+json'                                                       : 'JSON' ,
     'application/msword'                                                        : 'DOC' ,
     'application/vnd.ms-excel'                                                  : 'XLS' ,
     'application/vnd.ms-powerpoint'                                             : 'PPT' ,
@@ -18,7 +20,9 @@ const NAMES = Object.freeze(
     'application/x-zip-compressed'                                              : 'ZIP' ,
     'audio/mp4'                                                                 : 'M4A' ,
     'audio/mpeg'                                                                : 'MP3' ,
+    'text/markdown'                                                             : 'MD' ,
     'text/plain'                                                                : 'TXT' ,
+    'text/tab-separated-values'                                                 : 'TSV' ,
     'video/matroska'                                                            : 'MKV' ,
     'video/quicktime'                                                           : 'MOV' ,
 } ) ;
@@ -28,6 +32,12 @@ const NAMES = Object.freeze(
  * @type {string}
  */
 const UNKNOWN_TYPE = 'application/octet-stream' ;
+
+/**
+ * The type said of any text : its name may tell more.
+ * @type {string}
+ */
+const PLAIN_TYPE = 'text/plain' ;
 
 /**
  * What a type may have before its name.
@@ -63,6 +73,13 @@ const fileFormat = ( type , name ) =>
 {
     const known = String( type ?? '' ).split( ';' )[ 0 ].trim().toLowerCase() ;
 
+    const extension = EXTENSION.exec( String( name ?? '' ) )?.[ 1 ].toUpperCase() ;
+
+    if ( known === PLAIN_TYPE && extension )
+    {
+        return extension ;
+    }
+
     if ( NAMES[ known ] )
     {
         return NAMES[ known ] ;
@@ -78,7 +95,7 @@ const fileFormat = ( type , name ) =>
         }
     }
 
-    return EXTENSION.exec( String( name ?? '' ) )?.[ 1 ].toUpperCase() ?? '' ;
+    return extension ?? '' ;
 } ;
 
 export default fileFormat ;

@@ -1,14 +1,15 @@
 'use client' ;
 
 /**
- * MediaViewer — one viewer for every file : an image, a PDF, a video, a sound,
- * alone or in an album that mixes them. It fills the box it is given ; the host
+ * MediaViewer — one viewer for every file : an image, a PDF, a text, a video, a
+ * sound, alone or in an album that mixes them. It fills the box it is given ; the host
  * sets the height. `MediaViewerModal` is the same in a dialog.
  *
  * | File | Shown by |
  * |:--|:--|
  * | image | {@link module:components/images/ImageViewer} : zoom, drag, double tap |
  * | PDF | {@link module:components/documents/PdfViewer} |
+ * | text | {@link module:components/documents/TextViewer} : Markdown, CSV, JSON, log… |
  * | video | {@link module:components/players/VideoPlayer} |
  * | sound | {@link module:components/players/AudioPlayer} |
  * | anything else | its icon, its name, and the host's `actions` |
@@ -25,18 +26,19 @@
  * In an album (`navigation`), ← and → always change the file, a video being
  * played included : there, J and L skip 10 seconds, and the arrows move the time
  * bar once it has the focus. Home and End go to the first and the last file.
- * In a PDF, they go to its first and last page. In the browser's full screen,
- * the video is alone on the screen : the arrows are its own again.
+ * In a PDF, they go to its first and last page, and in a text to its beginning
+ * and its end. In the browser's full screen, the video is alone on the screen :
+ * the arrows are its own again.
  *
  * A file shown alone keeps its own arrows. The keys of the player — Space, K, M,
- * F, C… — and Page Up / Page Down in a PDF work as soon as the viewer has the
- * focus, without a click in the file.
+ * F, C… — and Page Up / Page Down in a PDF or a text, whose ↑ and ↓ scroll it
+ * — work as soon as the viewer has the focus, without a click in the file.
  *
  * ### The buttons
  *
  * Previous and next are in the toolbar, around the counter, and large ones are on
- * the sides — except over a PDF, whose text they would hide. `navigationPosition`
- * keeps only the ones of the toolbar, or only the large ones.
+ * the sides — except over a PDF or a text, whose words they would hide.
+ * `navigationPosition` keeps only the ones of the toolbar, or only the large ones.
  *
  * ### Files nothing can show
  *
@@ -106,6 +108,7 @@ import mediaKind , { MEDIA_KINDS } from '../../helpers/files/mediaKind' ;
 import viewableRanks               from '../../helpers/files/viewableRanks' ;
 import albumKey , { ALBUM_MOVES }  from '../../helpers/keyboard/albumKey' ;
 import isEditableTarget            from '../../helpers/keyboard/isEditableTarget' ;
+import scrollWithKey               from '../../helpers/keyboard/scrollWithKey' ;
 import nearestPosition             from '../../helpers/lists/nearestPosition' ;
 
 import getFullscreenElement from '../../helpers/fullscreen/getFullscreenElement' ;
@@ -218,7 +221,7 @@ const PanelButton = ( { label , open , ...rest } ) => (
  * @param {boolean|MediaViewerInfo} [props.info=false] - What is known of the file : a band under it, and a panel. An object chooses.
  * @param {Array<MediaViewerItem|Object>} [props.items=[]] - The files, or schema.org medias with `schema`.
  * @param {boolean} [props.navigation=false] - Previous / next : buttons, ← / →, a swipe, and the counter.
- * @param {'both'|'toolbar'|'sides'} [props.navigationPosition='both'] - Where the previous and next buttons sit : `'toolbar'` takes the large ones off the sides. Over a PDF, always in the toolbar.
+ * @param {'both'|'toolbar'|'sides'} [props.navigationPosition='both'] - Where the previous and next buttons sit : `'toolbar'` takes the large ones off the sides. Over a PDF or a text, always in the toolbar.
  * @param {Function} [props.onIndexChange] - `( index , item ) => void` when another file is shown.
  * @param {Function} [props.onReachEnd] - `( index ) => void` once the last file is shown : the host may load more.
  * @param {string} [props.path='components.mediaViewer'] - i18n path the labels are read from.
@@ -227,6 +230,7 @@ const PanelButton = ( { label , open , ...rest } ) => (
  * @param {boolean|{ addressOf : Function , prefer : string }} [props.schema=false] - Read the items as schema.org medias. An object gives the options of {@link module:helpers/media/fromSchema} : declare its functions outside the component.
  * @param {boolean} [props.shortcuts=false] - The list of the keys, opened by a button or by « ? ». No button on a touch screen.
  * @param {boolean} [props.skipUnsupported=false] - Pass over the files nothing here can show, instead of showing their card.
+ * @param {Object} [props.textProps] - Props of every `TextViewer` : `maxBytes`, `maxRows`… Its download button is left out like that of a PDF ; `showDownload : true` puts it back.
  * @param {Object} [props.videoProps] - Props of every `VideoPlayer` : `autoPlay`, `controls`…
  * @param {Object} [props.rest] - Every other prop goes to {@link module:components/images/ImageViewer} : `className`, `caption`, `loop`, `preload`, `toolbar`, `zoom`…
  * @returns {React.JSX.Element}
@@ -249,6 +253,7 @@ const MediaViewer =
     schema = false ,
     shortcuts = false ,
     skipUnsupported = false ,
+    textProps ,
     videoProps ,
     ...rest
 }) =>
@@ -260,6 +265,7 @@ const MediaViewer =
     const viewer = useRef( null ) ;
     const player = useRef( null ) ;
     const pdf    = useRef( null ) ;
+    const reader = useRef( null ) ;
     const page   = useRef( 1 ) ;
 
     const hostRef = useMergeRefs( ref ) ;
@@ -344,6 +350,7 @@ const MediaViewer =
     // --------- The keyboard
 
     const isPdf    = kind === MEDIA_KINDS.PDF ;
+    const isText   = kind === MEDIA_KINDS.TEXT ;
     const isVideo  = kind === MEDIA_KINDS.VIDEO ;
     const isPlayer = kind === MEDIA_KINDS.AUDIO || isVideo ;
 
@@ -390,7 +397,7 @@ const MediaViewer =
             return ;
         }
 
-        if ( event.defaultPrevented || ( album && albumKey( event , { ends : !isPdf } ) ) )
+        if ( event.defaultPrevented || ( album && albumKey( event , { ends : !isPdf && !isText } ) ) )
         {
             return ;
         }
@@ -402,6 +409,10 @@ const MediaViewer =
         else if ( isPdf && pdf.current )
         {
             handlePdfKey( event , { ...pdf.current , page : page.current } , { fullscreen : false } ) ;
+        }
+        else if ( isText )
+        {
+            scrollWithKey( event , reader.current?.scroller ) ;
         }
     } ;
 
@@ -437,6 +448,8 @@ const MediaViewer =
                     pdfProps   = { { ...pdfProps , onPageChange } }
                     pdfRef     = { pdf }
                     playerRef  = { player }
+                    textProps  = { textProps }
+                    textRef    = { reader }
                     videoProps = { videoProps }
                 />
             </div>
@@ -472,7 +485,7 @@ const MediaViewer =
             index              = { current }
             items              = { slides }
             navigation         = { navigation }
-            navigationPosition = { isPdf ? NAVIGATION_POSITIONS.TOOLBAR : navigationPosition }
+            navigationPosition = { isPdf || isText ? NAVIGATION_POSITIONS.TOOLBAR : navigationPosition }
             onIndexChange      = { next =>
             {
                 const rank = ranks[ next ] ;

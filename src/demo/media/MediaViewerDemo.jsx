@@ -89,6 +89,22 @@ const MEDIAS =
     } ,
     {
         '@type'         : 'MediaObject' ,
+        _key            : 'notes' ,
+        contentSize     : 1020 ,
+        contentUrl      : '/documents/notes.md' ,
+        created         : '2026-12-23T10:00:00Z' ,
+        encodingFormat  : 'text/markdown' ,
+    } ,
+    {
+        '@type'         : 'MediaObject' ,
+        _key            : 'table' ,
+        contentSize     : 420 ,
+        contentUrl      : '/documents/cities.csv' ,
+        created         : '2026-12-23T10:00:00Z' ,
+        encodingFormat  : 'text/csv' ,
+    } ,
+    {
+        '@type'         : 'MediaObject' ,
         _key            : 'archive' ,
         contentSize     : 776 ,
         contentUrl      : '/documents/sample.zip' ,
