@@ -1,3 +1,6 @@
+import NO_LOCALE from '../../../contexts/locale/noLocale' ;
+import useI18n   from '../../../contexts/locale/useI18n' ;
+
 import { MdChevronLeft as PrevIcon , MdChevronRight as NextIcon } from 'react-icons/md' ;
 
 /**
@@ -40,31 +43,36 @@ const NavButton = ({ Icon , onClick , label , hidden , disabled }) =>
  * @param {boolean} [props.interactive=false] - Make the label clickable (quick month/year nav).
  * @param {() => void} [props.onMonthClick] - Open the months grid (interactive only).
  * @param {() => void} [props.onYearClick] - Open the years grid (interactive only).
+ * @param {string} [props.path='components.calendar'] - i18n path of the labels.
  */
-const Header = ({ month , lang , onPrev , onNext , showPrev = true , showNext = true , prevDisabled = false , nextDisabled = false , interactive = false , onMonthClick , onYearClick }) =>
-(
-    <div className="flex items-center justify-between gap-2 pb-2">
-        <NavButton Icon={ PrevIcon } onClick={ onPrev } label="Previous month" hidden={ !showPrev } disabled={ prevDisabled } />
-        { interactive
-            ? (
-                <span className="flex items-center gap-1">
-                    <button type="button" className="btn btn-ghost btn-sm font-semibold capitalize" onClick={ onMonthClick }>
-                        { month.locale( lang ).format( 'MMMM' ) }
-                    </button>
-                    <button type="button" className="btn btn-ghost btn-sm font-semibold" onClick={ onYearClick }>
-                        { month.format( 'YYYY' ) }
-                    </button>
-                </span>
-            )
-            : (
-                <span className="font-semibold capitalize">
-                    { month.locale( lang ).format( 'MMMM YYYY' ) }
-                </span>
-            )
-        }
-        <NavButton Icon={ NextIcon } onClick={ onNext } label="Next month" hidden={ !showNext } disabled={ nextDisabled } />
-    </div>
-) ;
+const Header = ({ month , lang , onPrev , onNext , showPrev = true , showNext = true , prevDisabled = false , nextDisabled = false , interactive = false , onMonthClick , onYearClick , path = 'components.calendar' }) =>
+{
+    const { nextMonth = 'Next month' , previousMonth = 'Previous month' } = useI18n( path , NO_LOCALE , false ) ;
+
+    return (
+        <div className="flex items-center justify-between gap-2 pb-2">
+            <NavButton Icon={ PrevIcon } onClick={ onPrev } label={ previousMonth } hidden={ !showPrev } disabled={ prevDisabled } />
+            { interactive
+                ? (
+                    <span className="flex items-center gap-1">
+                        <button type="button" className="btn btn-ghost btn-sm font-semibold capitalize" onClick={ onMonthClick }>
+                            { month.locale( lang ).format( 'MMMM' ) }
+                        </button>
+                        <button type="button" className="btn btn-ghost btn-sm font-semibold" onClick={ onYearClick }>
+                            { month.format( 'YYYY' ) }
+                        </button>
+                    </span>
+                )
+                : (
+                    <span className="font-semibold capitalize">
+                        { month.locale( lang ).format( 'MMMM YYYY' ) }
+                    </span>
+                )
+            }
+            <NavButton Icon={ NextIcon } onClick={ onNext } label={ nextMonth } hidden={ !showNext } disabled={ nextDisabled } />
+        </div>
+    ) ;
+} ;
 
 Header.displayName = 'Header' ;
 

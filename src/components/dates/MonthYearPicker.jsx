@@ -2,7 +2,10 @@
 
 import { useEffect , useMemo , useState } from 'react' ;
 
-import useLang  from '../../contexts/lang/useLang' ;
+import useLang   from '../../contexts/lang/useLang' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+import useI18n   from '../../contexts/locale/useI18n' ;
+
 import useValue from '../../hooks/useValue' ;
 
 import getCalendarClasses from '../../themes/components/calendar' ;
@@ -40,7 +43,7 @@ const PAGE = 12 ;
  * @module components/dates/MonthYearPicker
  *
  * @param {Object} props
- * @param {string} [props.ariaLabel='Month and year picker'] - Accessible name of the panel.
+ * @param {string} [props.ariaLabel] - Accessible name of the panel. Defaults to the i18n `monthYear` key read at `path`.
  * @param {string} [props.className] - Extra classes for the panel.
  * @param {boolean} [props.clearable=false] - Re-clicking the selected month clears the selection; `Escape` also clears.
  * @param {2|3|4|6} [props.columns=4] - Cells per row, in both grids.
@@ -52,6 +55,7 @@ const PAGE = 12 ;
  * @param {Date|number} [props.max] - Latest selectable month (a `Date`, or a year — inclusive).
  * @param {Date|number} [props.min] - Earliest selectable month (same).
  * @param {(value: Date|null) => void} [props.onChange] - Selection handler.
+ * @param {string} [props.path='components.calendar'] - i18n path of the labels.
  * @param {Date|null} [props.value] - Controlled value.
  *
  * @example
@@ -63,7 +67,7 @@ const PAGE = 12 ;
  */
 const MonthYearPicker =
 ({
-    ariaLabel = 'Month and year picker' ,
+    ariaLabel ,
     className ,
     clearable = false ,
     columns = 4 ,
@@ -75,11 +79,14 @@ const MonthYearPicker =
     max ,
     min ,
     onChange : onChangeFromProps ,
+    path = 'components.calendar' ,
     value : valueFromProps ,
     ...rest
 }) =>
 {
     const { lang } = useLang() ;
+
+    const { monthYear : monthYearLabel = 'Month and year picker' } = useI18n( path , NO_LOCALE , false ) ;
 
     const [ value , setValue ] = useValue( defaultValue , valueFromProps , onChangeFromProps ) ;
     const selected = value ?? null ;
@@ -178,13 +185,14 @@ const MonthYearPicker =
         <div
             className  = { getCalendarClasses({ className }) }
             role       = "group"
-            aria-label = { ariaLabel }
+            aria-label = { ariaLabel ?? monthYearLabel }
             onKeyDown  = { handleKeyDown }
             { ...rest }
         >
             { view === YEARS_VIEW
                 ? (
                     <YearsGrid
+                        path          = { path }
                         pageStart     = { yearPageStart }
                         currentYear   = { selectedYear }
                         columns       = { columns }
@@ -198,6 +206,7 @@ const MonthYearPicker =
                 )
                 : (
                     <MonthsGrid
+                        path           = { path }
                         year           = { viewYear }
                         currentMonth   = { selectedMonth ?? -1 }
                         currentYear    = { selectedYear ?? -1 }

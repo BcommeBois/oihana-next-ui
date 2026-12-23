@@ -1,5 +1,8 @@
 import { MdKeyboardDoubleArrowLeft as PrevIcon , MdKeyboardDoubleArrowRight as NextIcon } from 'react-icons/md' ;
 
+import NO_LOCALE from '../../../contexts/locale/noLocale' ;
+import useI18n   from '../../../contexts/locale/useI18n' ;
+
 import { getCalendarCellClasses , getCalendarGridClasses } from '../../../themes/components/calendar' ;
 
 /**
@@ -22,6 +25,7 @@ import { getCalendarCellClasses , getCalendarGridClasses } from '../../../themes
  * @param {(year: number) => void} props.onPick - Year click.
  * @param {() => void} props.onPrevPage - Page back 12 years.
  * @param {() => void} props.onNextPage - Page forward 12 years.
+ * @param {string} [props.path='components.calendar'] - i18n path of the labels.
  */
 const YearsGrid =
 ({
@@ -34,8 +38,11 @@ const YearsGrid =
     onPick ,
     onPrevPage ,
     onNextPage ,
+    path = 'components.calendar' ,
 }) =>
 {
+    const { nextYears = 'Next years' , previousYears = 'Previous years' } = useI18n( path , NO_LOCALE , false ) ;
+
     const years = Array.from( { length : 12 } , ( _ , i ) => pageStart + i ) ;
 
     return (
@@ -43,11 +50,11 @@ const YearsGrid =
         // fixed one made that panel shrink the moment the picker opened.
         <div className="flex min-w-0 w-full flex-1 flex-col gap-2">
             <div className="flex items-center justify-between gap-2 pb-1">
-                <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label="Previous years" disabled={ prevDisabled } onClick={ onPrevPage }>
+                <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label={ previousYears } disabled={ prevDisabled } onClick={ onPrevPage }>
                     <PrevIcon className="size-5" />
                 </button>
                 <span className="font-semibold">{ years[ 0 ] } – { years[ 11 ] }</span>
-                <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label="Next years" disabled={ nextDisabled } onClick={ onNextPage }>
+                <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label={ nextYears } disabled={ nextDisabled } onClick={ onNextPage }>
                     <NextIcon className="size-5" />
                 </button>
             </div>

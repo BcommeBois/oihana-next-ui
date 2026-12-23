@@ -4,6 +4,7 @@ import badges     from './badges'
 import barcode    from './barcode'
 import buttons    from './buttons'
 import dates      from './dates'
+import calendar   from './calendar'
 import cellGrid   from './cellGrid'
 import connection from './connection'
 import document   from './document'
@@ -53,6 +54,7 @@ const components =
     barcode ,
     buttons ,
     dates ,
+    calendar ,
     cellGrid ,
     connection ,
     document ,

@@ -3,6 +3,8 @@
 import { Fragment , startTransition , useEffect , useMemo , useState } from 'react' ;
 
 import useLang       from '../../contexts/lang/useLang' ;
+import NO_LOCALE     from '../../contexts/locale/noLocale' ;
+import useI18n       from '../../contexts/locale/useI18n' ;
 import useValue      from '../../hooks/useValue' ;
 import useBreakpoint from '../../themes/hooks/useBreakpoint' ;
 
@@ -90,6 +92,7 @@ const toLength = ( value ) =>
  * @param {'single'|'range'} [props.mode='single'] - Selection mode.
  * @param {1|2|'auto'} [props.months=1] - Number of months shown. `'auto'` = 2 on `md`+ screens, 1 below.
  * @param {(value: Date|{from:Date|null,to:Date|null}) => void} [props.onChange] - Selection handler.
+ * @param {string} [props.path='components.calendar'] - i18n path of the labels : the arrows, and the default shortcuts.
  * @param {boolean|{id?:string,label?:string,value?:Function,Icon?:Function,divider?:boolean}[]} [props.shortcuts=false] - `true` for the default presets (Today, Last 7 days, This month… in range mode; Today / Yesterday / Tomorrow in single mode), or a custom array. Items may carry an `Icon` and `{ divider: true }` separators are supported.
  * @param {Date|{from:Date|null,to:Date|null}|null} [props.value] - Controlled value.
  * @param {number|string} [props.weekStartsOn] - Force the first day of week (0–6, 0=Sunday, or 'sun'…'sat'); defaults to the locale.
@@ -129,6 +132,7 @@ const Calendar =
     mode = SINGLE ,
     months = 1 ,
     onChange : onChangeFromProps ,
+    path = 'components.calendar' ,
     shortcuts = false ,
     value : valueFromProps ,
     weekStartsOn ,
@@ -136,6 +140,9 @@ const Calendar =
 }) =>
 {
     const { lang } = useLang() ;
+
+    const { shortcuts : shortcutLabels } = useI18n( path , NO_LOCALE , false ) ;
+
     const isRange = mode === RANGE ;
 
     // Responsive month count (auto: 2 on md+, 1 below).
@@ -261,11 +268,11 @@ const Calendar =
     {
         if ( shortcuts === true )
         {
-            return isRange ? getRangeShortcuts() : getSingleShortcuts() ;
+            return isRange ? getRangeShortcuts( shortcutLabels ) : getSingleShortcuts( shortcutLabels ) ;
         }
         return Array.isArray( shortcuts ) ? shortcuts : [] ;
     }
-    , [ shortcuts , isRange ] ) ;
+    , [ shortcuts , shortcutLabels , isRange ] ) ;
 
     const applyShortcut = ( item ) =>
     {
@@ -456,6 +463,7 @@ const Calendar =
                                     onPrevYear     = { () => setPickerYear( ( y ) => y - 1 ) }
                                     onNextYear     = { () => setPickerYear( ( y ) => y + 1 ) }
                                     onYearClick    = { () => openYears( i , pickerYear ) }
+                                    path           = { path }
                                 />
                             ) ;
                         }
@@ -473,6 +481,7 @@ const Calendar =
                                     onPick        = { pickYear }
                                     onPrevPage    = { () => setYearPageStart( ( s ) => s - 12 ) }
                                     onNextPage    = { () => setYearPageStart( ( s ) => s + 12 ) }
+                                    path          = { path }
                                 />
                             ) ;
                         }
@@ -495,6 +504,7 @@ const Calendar =
                                     headerInteractive = { true }
                                     onMonthClick = { () => openMonths( i ) }
                                     onYearClick  = { () => openYears( i ) }
+                                    path         = { path }
                                     weekStartsOn = { weekStartsOn }
                                 />
                         ) ;

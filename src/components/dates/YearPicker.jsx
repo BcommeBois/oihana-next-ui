@@ -2,6 +2,9 @@
 
 import { useEffect , useMemo , useState } from 'react' ;
 
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+import useI18n   from '../../contexts/locale/useI18n' ;
+
 import useValue from '../../hooks/useValue' ;
 
 import getCalendarClasses from '../../themes/components/calendar' ;
@@ -28,7 +31,7 @@ const PAGE = 12 ;
  * @module components/dates/YearPicker
  *
  * @param {Object} props
- * @param {string} [props.ariaLabel='Year picker'] - Accessible name of the grid.
+ * @param {string} [props.ariaLabel] - Accessible name of the grid. Defaults to the i18n `year` key read at `path`.
  * @param {string} [props.className] - Extra classes for the panel.
  * @param {boolean} [props.clearable=false] - Re-clicking the selected year clears the selection; `Escape` also clears.
  * @param {2|3|4|6} [props.columns=4] - Years per row.
@@ -38,6 +41,7 @@ const PAGE = 12 ;
  * @param {Date|number} [props.max] - Latest selectable year (a `Date`, or a year — inclusive).
  * @param {Date|number} [props.min] - Earliest selectable year (same).
  * @param {(value: number|null) => void} [props.onChange] - Selection handler.
+ * @param {string} [props.path='components.calendar'] - i18n path of the labels.
  * @param {number|null} [props.value] - Controlled year.
  *
  * @example
@@ -51,7 +55,7 @@ const PAGE = 12 ;
  */
 const YearPicker =
 ({
-    ariaLabel = 'Year picker' ,
+    ariaLabel ,
     className ,
     clearable = false ,
     columns = 4 ,
@@ -61,10 +65,13 @@ const YearPicker =
     max ,
     min ,
     onChange : onChangeFromProps ,
+    path = 'components.calendar' ,
     value : valueFromProps ,
     ...rest
 }) =>
 {
+    const { year : yearLabel = 'Year picker' } = useI18n( path , NO_LOCALE , false ) ;
+
     const [ value , setValue ] = useValue( defaultValue , valueFromProps , onChangeFromProps ) ;
     const selected = value ?? null ;
 
@@ -127,11 +134,12 @@ const YearPicker =
         <div
             className  = { getCalendarClasses({ className }) }
             role       = "group"
-            aria-label = { ariaLabel }
+            aria-label = { ariaLabel ?? yearLabel }
             onKeyDown  = { handleKeyDown }
             { ...rest }
         >
             <YearsGrid
+                path          = { path }
                 pageStart     = { pageStart }
                 currentYear   = { selected }
                 columns       = { columns }

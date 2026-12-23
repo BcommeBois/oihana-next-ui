@@ -2,6 +2,9 @@ import { useMemo } from 'react' ;
 
 import { MdChevronLeft as PrevIcon , MdChevronRight as NextIcon } from 'react-icons/md' ;
 
+import NO_LOCALE from '../../../contexts/locale/noLocale' ;
+import useI18n   from '../../../contexts/locale/useI18n' ;
+
 import dayjs from '../../../helpers/date/configureDayjs' ;
 
 import { getCalendarCellClasses , getCalendarGridClasses } from '../../../themes/components/calendar' ;
@@ -35,6 +38,7 @@ const MONTHS = Array.from( { length : 12 } , ( _ , i ) => i ) ; // 0 → 11
  * @param {() => void} [props.onPrevYear] - Go to the previous year.
  * @param {() => void} [props.onNextYear] - Go to the next year.
  * @param {() => void} [props.onYearClick] - Open the years grid. Omitted, the year stays a plain label.
+ * @param {string} [props.path='components.calendar'] - i18n path of the labels.
  */
 const MonthsGrid =
 ({
@@ -52,8 +56,11 @@ const MonthsGrid =
     onPrevYear ,
     onNextYear ,
     onYearClick ,
+    path = 'components.calendar' ,
 }) =>
 {
+    const { nextYear = 'Next year' , previousYear = 'Previous year' } = useI18n( path , NO_LOCALE , false ) ;
+
     const labels = useMemo
     (
         () => MONTHS.map( ( m ) => dayjs( new Date( 2021 , m , 1 ) ).locale( lang ).format( labelFormat ) ) ,
@@ -66,7 +73,7 @@ const MonthsGrid =
         <div className="flex min-w-0 w-full flex-1 flex-col gap-2">
             { showHeader && (
                 <div className="flex items-center justify-between gap-2 pb-1">
-                    <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label="Previous year" disabled={ prevDisabled } onClick={ onPrevYear }>
+                    <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label={ previousYear } disabled={ prevDisabled } onClick={ onPrevYear }>
                         <PrevIcon className="size-5" />
                     </button>
                     { onYearClick
@@ -77,7 +84,7 @@ const MonthsGrid =
                         )
                         : <span className="font-semibold">{ year }</span>
                     }
-                    <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label="Next year" disabled={ nextDisabled } onClick={ onNextYear }>
+                    <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label={ nextYear } disabled={ nextDisabled } onClick={ onNextYear }>
                         <NextIcon className="size-5" />
                     </button>
                 </div>

@@ -102,9 +102,12 @@ const picker =
 
         time :
         {
-            clear : 'Effacer l’heure' ,
-            now   : 'Maintenant' ,
-            open  : 'Ouvrir le sélecteur d’heure' ,
+            clear  : 'Effacer l’heure' ,
+            hour   : 'H' ,
+            minute : 'Min' ,
+            now    : 'Maintenant' ,
+            open   : 'Ouvrir le sélecteur d’heure' ,
+            second : 'Sec' ,
         } ,
 
         year :
@@ -197,9 +200,12 @@ const picker =
 
         time :
         {
-            clear : 'Clear time' ,
-            now   : 'Now' ,
-            open  : 'Open time picker' ,
+            clear  : 'Clear time' ,
+            hour   : 'Hr' ,
+            minute : 'Min' ,
+            now    : 'Now' ,
+            open   : 'Open time picker' ,
+            second : 'Sec' ,
         } ,
 
         year :

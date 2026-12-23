@@ -2,7 +2,10 @@
 
 import { useMemo } from 'react' ;
 
-import useLang  from '../../contexts/lang/useLang' ;
+import useLang   from '../../contexts/lang/useLang' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+import useI18n   from '../../contexts/locale/useI18n' ;
+
 import useValue from '../../hooks/useValue' ;
 
 import getCalendarClasses from '../../themes/components/calendar' ;
@@ -26,7 +29,7 @@ import MonthsGrid from './calendar/MonthsGrid' ;
  * @module components/dates/MonthPicker
  *
  * @param {Object} props
- * @param {string} [props.ariaLabel='Month picker'] - Accessible name of the grid.
+ * @param {string} [props.ariaLabel] - Accessible name of the grid. Defaults to the i18n `month` key read at `path`.
  * @param {string} [props.className] - Extra classes for the panel.
  * @param {boolean} [props.clearable=false] - Re-clicking the selected month clears the selection; `Escape` also clears.
  * @param {2|3|4|6} [props.columns=4] - Months per row.
@@ -34,6 +37,7 @@ import MonthsGrid from './calendar/MonthsGrid' ;
  * @param {number|{year?:number,month:number}|Array|((year:number,month:number)=>boolean)} [props.disabledMonths] - Blocked months : `0`–`11`, a `{year,month}` pair, an array of those, or a predicate.
  * @param {'MMM'|'MMMM'} [props.labelFormat='MMM'] - Abbreviated or full month names.
  * @param {(value: number|null) => void} [props.onChange] - Selection handler (month index).
+ * @param {string} [props.path='components.calendar'] - i18n path of the labels.
  * @param {number} [props.referenceYear] - The year `disabledMonths` is evaluated against. Only matters when a rule names a year; defaults to the current one.
  * @param {number|null} [props.value] - Controlled month index (0–11).
  *
@@ -48,7 +52,7 @@ import MonthsGrid from './calendar/MonthsGrid' ;
  */
 const MonthPicker =
 ({
-    ariaLabel = 'Month picker' ,
+    ariaLabel ,
     className ,
     clearable = false ,
     columns = 4 ,
@@ -56,12 +60,15 @@ const MonthPicker =
     disabledMonths ,
     labelFormat = 'MMM' ,
     onChange : onChangeFromProps ,
+    path = 'components.calendar' ,
     referenceYear ,
     value : valueFromProps ,
     ...rest
 }) =>
 {
     const { lang } = useLang() ;
+
+    const { month : monthLabel = 'Month picker' } = useI18n( path , NO_LOCALE , false ) ;
 
     const [ value , setValue ] = useValue( defaultValue , valueFromProps , onChangeFromProps ) ;
     const selected = value ?? null ;
@@ -102,11 +109,12 @@ const MonthPicker =
         <div
             className  = { getCalendarClasses({ className }) }
             role       = "group"
-            aria-label = { ariaLabel }
+            aria-label = { ariaLabel ?? monthLabel }
             onKeyDown  = { handleKeyDown }
             { ...rest }
         >
             <MonthsGrid
+                path           = { path }
                 year           = { year }
                 currentMonth   = { selected ?? -1 }
                 currentYear    = { year }

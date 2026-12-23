@@ -28,6 +28,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `TimeColumns` : `onNow` receives the moment, for a host that holds a day too, and `isNowDisabled` turns the button off. Without them, it
   sets the hour as before.
 
+### Fixed - The calendar and the hour columns spoke English in every language (2026-12-23)
+
+- The default shortcuts of `Calendar` (« Today », « Last 7 days »…), the names of its arrows, and the names of the `MonthPicker`,
+  `YearPicker` and `MonthYearPicker` grids are now read at `components.calendar`, or at another `path`.
+- The titles of `TimeColumns` (« Hr », « Min », « Sec ») are read at `components.picker.time`, beside « Now ». `labels` still wins.
+- `getRangeShortcuts` and `getSingleShortcuts` accept the labels by id, for a list of one's own built on the default one.
+
 ### Fixed - `TimeColumns` read a `Date` bound as midnight (2026-12-23)
 
 - `min` and `max` accept a `Date`, a text or a `Time`. A `Date` was read as 00:00 : `min` blocked nothing, and `max` blocked every hour but

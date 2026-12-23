@@ -31,6 +31,7 @@ import Day      from './Day' ;
  * @param {boolean} [props.headerInteractive=false] - Make the header label open the quick month/year grids.
  * @param {() => void} [props.onMonthClick] - Open the months grid.
  * @param {() => void} [props.onYearClick] - Open the years grid.
+ * @param {string} [props.path='components.calendar'] - i18n path of the labels.
  * @param {number|string} [props.weekStartsOn] - Force the first day of week (0–6 or 'sun'…'sat').
  */
 const MonthGrid =
@@ -50,6 +51,7 @@ const MonthGrid =
     headerInteractive = false ,
     onMonthClick ,
     onYearClick ,
+    path ,
     weekStartsOn ,
 }) =>
 {
@@ -73,6 +75,7 @@ const MonthGrid =
                 interactive = { headerInteractive }
                 onMonthClick = { onMonthClick }
                 onYearClick  = { onYearClick }
+                path         = { path }
             />
             <Weekdays labels={ weekdays } />
             <div className={ CALENDAR_WEEK } onMouseLeave={ onLeave }>
