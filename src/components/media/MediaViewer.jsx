@@ -229,7 +229,7 @@ const PanelButton = ( { label , open , ...rest } ) => (
  * @param {Array<MediaViewerItem|Object>} [props.items=[]] - The files, or schema.org medias with `schema`.
  * @param {boolean} [props.navigation=false] - Previous / next : buttons, ← / →, a swipe, and the counter.
  * @param {'both'|'toolbar'|'sides'} [props.navigationPosition='both'] - Where the previous and next buttons sit : `'toolbar'` takes the large ones off the sides. Over a PDF, a text or the player of another site, always in the toolbar.
- * @param {Function} [props.onIndexChange] - `( index , item ) => void` when another file is shown.
+ * @param {Function} [props.onIndexChange] - `( index , item ) => void` when another file is shown. {@link module:helpers/files/mediaKind} tells its kind.
  * @param {Function} [props.onReachEnd] - `( index ) => void` once the last file is shown : the host may load more.
  * @param {string} [props.path='components.mediaViewer'] - i18n path the labels are read from.
  * @param {Object} [props.pdfProps] - Props of every `PdfViewer`. Its download button is left out when there are `actions` ; `toolbarProps : { showDownload : true }` puts it back.

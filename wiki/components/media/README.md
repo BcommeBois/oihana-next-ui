@@ -68,6 +68,8 @@ A video or a sound of another site has a `url` in place of `src` — `{ poster ,
   `onIndexChange` stay those of `items`.
 - **A PDF and a text leave their own download button out** when you give `actions`, whose place is the same for every file.
   `pdfProps={ { toolbarProps : { showDownload : true } } }` and `textProps={ { showDownload : true } }` put it back.
+- **What is being shown** : `onIndexChange( index , item )` is called for each file, and `mediaKind( item )` tells which viewer it has —
+  `image`, `pdf`, `text`, `video`, `audio`, `embed`, or `file` for a card. It is not called for the first one.
 - **An address without an extension nor a type** cannot be told : the file gets the card. Give the `type`.
 
 ### The medias of an API

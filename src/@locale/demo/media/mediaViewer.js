@@ -46,6 +46,17 @@ const mediaViewer =
             video    : 'Big Buck Bunny, la bande-annonce' ,
         } ,
 
+        kinds :
+        {
+            audio : 'Son' ,
+            embed : 'Média externe' ,
+            file  : 'Fichier sans lecteur' ,
+            image : 'Image' ,
+            pdf   : 'PDF' ,
+            text  : 'Texte' ,
+            video : 'Vidéo' ,
+        } ,
+
         sections :
         {
             album         : 'Un album mêlé' ,
@@ -56,7 +67,7 @@ const mediaViewer =
 
         album :
         {
-            description : 'Les flèches ← et → passent toujours au fichier suivant ou précédent, même sur une vidéo ; J et L y avancent de 10 secondes. Quitter une vidéo l’arrête. Le bouton Télécharger suit le fichier affiché, et l’archive, qui ne peut pas être montrée, a sa fiche et se télécharge comme les autres. Sous le fichier, son nom et l’essentiel ; le bouton « i », ou la touche I, ouvre le reste. La touche « ? » montre les raccourcis du fichier affiché.' ,
+            description : 'Les flèches ← et → passent toujours au fichier suivant ou précédent, même sur une vidéo ; J et L y avancent de 10 secondes. Quitter une vidéo l’arrête. Le bouton Télécharger suit le fichier affiché, et l’archive, qui ne peut pas être montrée, a sa fiche et se télécharge comme les autres. Sous le fichier, son nom et l’essentiel ; le bouton « i », ou la touche I, ouvre le reste. La touche « ? » montre les raccourcis du fichier affiché. Le badge suit le fichier avec onIndexChange, et dit son type et le composant qui le montre.' ,
             info        : 'Informations du fichier' ,
             large       : 'Grands boutons sur les côtés' ,
             skip        : 'Passer les fichiers qui ne peuvent pas être montrés' ,
@@ -121,6 +132,17 @@ const mediaViewer =
             video    : 'Big Buck Bunny, the trailer' ,
         } ,
 
+        kinds :
+        {
+            audio : 'Sound' ,
+            embed : 'External media' ,
+            file  : 'File without a viewer' ,
+            image : 'Image' ,
+            pdf   : 'PDF' ,
+            text  : 'Text' ,
+            video : 'Video' ,
+        } ,
+
         sections :
         {
             album         : 'A mixed album' ,
@@ -131,7 +153,7 @@ const mediaViewer =
 
         album :
         {
-            description : 'The arrows ← and → always go to the next or the previous file, on a video too ; J and L skip 10 seconds there. Leaving a video stops it. The Download button follows the file shown, and the archive, which cannot be shown, has its card and downloads like the others. Under the file, its name and the essentials ; the « i » button, or the I key, opens the rest. The « ? » key shows the shortcuts of the file shown.' ,
+            description : 'The arrows ← and → always go to the next or the previous file, on a video too ; J and L skip 10 seconds there. Leaving a video stops it. The Download button follows the file shown, and the archive, which cannot be shown, has its card and downloads like the others. Under the file, its name and the essentials ; the « i » button, or the I key, opens the rest. The « ? » key shows the shortcuts of the file shown. The badge follows the file with onIndexChange, and says its kind and the component that shows it.' ,
             info        : 'Information on the file' ,
             large       : 'Large buttons on the sides' ,
             skip        : 'Pass over the files that cannot be shown' ,

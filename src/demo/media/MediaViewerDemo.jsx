@@ -4,6 +4,7 @@ import { useState } from 'react' ;
 
 import { MdDownload } from 'react-icons/md' ;
 
+import Badge  from '@/components/Badge' ;
 import Button from '@/components/Button' ;
 
 import { NAVIGATION_POSITIONS } from '@/components/images/ImageViewer' ;
@@ -17,6 +18,11 @@ import useModal from '@/components/modals/hooks/useModal' ;
 import Toggle from '@/components/checkboxes/Toggle' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
+
+import mediaKind , { MEDIA_KINDS } from '@/helpers/files/mediaKind' ;
+import fromSchema                  from '@/helpers/media/fromSchema' ;
+import { EMBED_SERVICES }          from '@/helpers/players/embedServices' ;
+import readEmbed                   from '@/helpers/players/readEmbed' ;
 
 import Container from '@/display/Container' ;
 
@@ -122,6 +128,20 @@ const MEDIAS =
     } ,
 ] ;
 
+/**
+ * What shows each kind of file : the component, and the colour of its badge.
+ */
+const READERS = Object.freeze(
+{
+    [ MEDIA_KINDS.AUDIO ] : { color : 'secondary' , name : 'AudioPlayer' } ,
+    [ MEDIA_KINDS.EMBED ] : { color : 'accent'    , name : 'MediaEmbed'  } ,
+    [ MEDIA_KINDS.FILE  ] : { color : 'neutral'   , name : 'EmptyState'  } ,
+    [ MEDIA_KINDS.IMAGE ] : { color : 'success'   , name : 'ImageViewer' } ,
+    [ MEDIA_KINDS.PDF   ] : { color : 'error'     , name : 'PdfViewer'   } ,
+    [ MEDIA_KINDS.TEXT  ] : { color : 'info'      , name : 'TextViewer'  } ,
+    [ MEDIA_KINDS.VIDEO ] : { color : 'primary'   , name : 'VideoPlayer' } ,
+} ) ;
+
 const IMAGE = 'image' ;
 
 const VIDEO = 'video' ;
@@ -149,6 +169,31 @@ const Section = ( { children , description , title } ) => (
         { children }
     </div>
 ) ;
+
+/**
+ * What shows the file : its kind, the service for one of another site, and the component.
+ *
+ * @param {Object} props
+ * @param {Object} props.file - A file of the viewer.
+ * @param {Object} [props.labels] - The name of each kind.
+ * @returns {JSX.Element}
+ */
+const KindBadge = ( { file , labels } ) =>
+{
+    const kind = mediaKind( file ) ;
+
+    const { color , name } = READERS[ kind ] ;
+
+    const site    = readEmbed( file.url )?.service ;
+    const service = EMBED_SERVICES.find( entry => entry.name === site )?.label ;
+
+    return (
+        <p className="flex flex-wrap items-center gap-2" role="status">
+            <Badge color={ color }>{ [ labels?.[ kind ] ?? kind , service ].filter( Boolean ).join( ' · ' ) }</Badge>
+            <code className="text-sm text-base-content/70">{ name }</code>
+        </p>
+    ) ;
+} ;
 
 /**
  * A button opening the album in one presentation of `MediaViewerModal`.
@@ -189,6 +234,7 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
     const [ large , setLarge ]     = useState( true ) ;
     const [ told , setTold ]       = useState( true ) ;
     const [ skipped , setSkipped ] = useState( false ) ;
+    const [ shown , setShown ]     = useState( 0 ) ;
 
     const presentations = t.presentations ?? {} ;
 
@@ -201,6 +247,19 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
         name        : t.files?.[ media._key ] ,
         ...media ,
     } ) ) ;
+
+    const file = fromSchema( items[ shown ] ) ;
+
+    const skip = event =>
+    {
+        setSkipped( event.target.checked ) ;
+
+        // The file shown is one of those passed over.
+        if ( event.target.checked && mediaKind( file ) === MEDIA_KINDS.FILE )
+        {
+            setShown( 0 ) ;
+        }
+    } ;
 
     const only = ( ...keys ) => items.filter( ( { _key } ) => keys.includes( _key ) ) ;
 
@@ -235,15 +294,18 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
                 <div className="flex flex-wrap gap-x-8 gap-y-2">
                     <Toggle checked={ large } color="primary" label={ t.album?.large } onChange={ event => setLarge( event.target.checked ) } />
                     <Toggle checked={ told } color="primary" label={ t.album?.info } onChange={ event => setTold( event.target.checked ) } />
-                    <Toggle checked={ skipped } color="primary" label={ t.album?.skip } onChange={ event => setSkipped( event.target.checked ) } />
+                    <Toggle checked={ skipped } color="primary" label={ t.album?.skip } onChange={ skip } />
                 </div>
+                <KindBadge file={ file } labels={ t.kinds } />
                 <MediaViewer
                     actions            = { actions }
                     className          = "h-[70vh] rounded-box border border-base-300"
+                    index              = { shown }
                     info               = { told }
                     items              = { items }
                     navigation
                     navigationPosition = { large ? NAVIGATION_POSITIONS.BOTH : NAVIGATION_POSITIONS.TOOLBAR }
+                    onIndexChange      = { setShown }
                     schema
                     shortcuts
                     skipUnsupported    = { skipped }
