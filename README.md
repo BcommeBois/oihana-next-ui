@@ -58,6 +58,7 @@ several of them. Start with [**setting up an application**](wiki/display/applica
 then the groups :
 [`components/barcodes`](wiki/components/barcodes/README.md),
 [`components/charts`](wiki/components/charts/README.md),
+[`components/filters`](wiki/components/filters/README.md),
 [`components/maps`](wiki/components/maps/README.md),
 [`components/documents`](wiki/components/documents/README.md),
 [`components/media`](wiki/components/media/README.md),

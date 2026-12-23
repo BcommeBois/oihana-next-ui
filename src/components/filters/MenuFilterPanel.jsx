@@ -109,6 +109,7 @@ const MenuFilterPanel =
         {
             onSelect?.( id === '' ? null : id ) ;
         }
+
         onClose?.() ;
     } ;
 

@@ -82,6 +82,7 @@ const SingleOptionFilter =
     searchThreshold = 0 ,
     selectedId  = '' ,
     showSearch  = true ,
+    title ,
 }) =>
 {
     const labels = useFilterLabels( path ) ;
@@ -203,7 +204,7 @@ const SingleOptionFilter =
             onClose     = { onClose }
             panelHeight = { panelHeight ?? 420 }
             panelWidth  = { 288 }
-            title       = { labels.title }
+            title       = { title ?? labels.title }
             sheetFooter = { <ModalFooter agree={ labels.close } agreeColor="neutral" size="md" onAgree={ () => onClose?.() } /> }
         >
             { searchable && searchBox }
@@ -235,6 +236,7 @@ SingleOptionFilter.displayName = 'SingleOptionFilter' ;
  * @param {?string}             [props.selectedId='']    - `single` : the applied id.
  * @param {string[]}            [props.selectedIds=[]]   - `multiple` : the applied ids.
  * @param {boolean}             [props.showSearch=true]  - `false` never shows the search.
+ * @param {string}              [props.title]            - The title of the panel, over the bundle's.
  *
  * @example
  * ```jsx

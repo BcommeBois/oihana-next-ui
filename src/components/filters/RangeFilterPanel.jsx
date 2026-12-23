@@ -83,6 +83,7 @@ const seed = ( fields , selected ) =>
  * @param {number}                   [props.panelHeight]   - Estimated full dropdown height.
  * @param {string}                   [props.path]          - The criterion's own i18n bundle.
  * @param {Object<string, { min : ?number , max : ?number }>} [props.selected={}] - The applied ranges.
+ * @param {string} [props.title] - The title of the panel, over the bundle's.
  *
  * @example
  * ```jsx
@@ -108,6 +109,7 @@ const RangeFilterPanel =
     panelHeight ,
     path ,
     selected = {} ,
+    title ,
 }) =>
 {
     const labels = useFilterLabels( path ) ;
@@ -175,7 +177,7 @@ const RangeFilterPanel =
             panelClassName = { panelClassName ?? ( several ? 'w-80 max-w-[90vw]' : 'w-72 max-w-[85vw]' ) }
             panelHeight    = { panelHeight ?? ( several ? 430 : 260 ) }
             panelWidth     = { several ? 320 : 288 }
-            title          = { labels.title }
+            title          = { title ?? labels.title }
         >
             <div className="min-h-0 flex-1 overflow-y-auto">
                 { fields.map( ( field , index ) => (

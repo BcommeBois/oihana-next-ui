@@ -116,7 +116,7 @@ export const DROPDOWN_BUTTON_SIZE = 'btn-sm' ;
  * @param {number}                   [props.panelWidth=288]       - Estimated dropdown width, to choose its alignment.
  * @param {string}                   [props.path='components.modal'] - i18n path of the close label.
  * @param {React.ReactNode}          [props.sheetFooter]          - Replaces the sheet's footer entirely, wrapper included. Ignored on the dropdown.
- * @param {React.ReactNode}          [props.title]                - Sheet title (the dropdown has no header).
+ * @param {React.ReactNode}          [props.title]                - Sheet title ; the dropdown has no header, and takes it as its accessible name.
  *
  * @returns {React.ReactElement}
  */
@@ -192,6 +192,7 @@ const AnchoredPanel =
         <Popover
             autoPosition
             anchorRef      = { anchorRef }
+            ariaLabel      = { typeof title === 'string' ? title : undefined }
             display        = { DROPDOWN }
             isOpen         = { isOpen }
             onClose        = { onClose }

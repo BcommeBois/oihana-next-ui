@@ -106,6 +106,7 @@ export const orderSelection = ( draft , ordered ) =>
  * @param {string[]}          [props.selectedIds=[]]       - The applied ids.
  * @param {boolean}           [props.showAll=false]        - An « All » row that empties the draft.
  * @param {boolean}           [props.showSearch=true]      - `false` never shows the search.
+ * @param {string} [props.title] - The title of the panel, over the bundle's.
  *
  * @example
  * ```jsx
@@ -148,6 +149,7 @@ const ChecklistPanel =
     selectedIds  = [] ,
     showAll      = false ,
     showSearch   = true ,
+    title ,
 }) =>
 {
     const labels = useFilterLabels( path ) ;
@@ -286,7 +288,7 @@ const ChecklistPanel =
             onClose     = { onClose }
             panelHeight = { panelHeight }
             panelWidth  = { panelWidth }
-            title       = { labels.title }
+            title       = { title ?? labels.title }
         >
             <div className="flex min-h-0 flex-1 flex-col">
 

@@ -155,6 +155,7 @@ const isoToMask = iso =>
  * @param {string}          [props.path]                   - The criterion's own i18n bundle.
  * @param {PeriodPreset[]}  [props.presets=PERIOD_PRESETS] - The shortcuts ; `[]` for none.
  * @param {{ from : ?string , to : ?string }} [props.selected] - The applied window, ISO days.
+ * @param {string} [props.title] - The title of the panel, over the bundle's.
  *
  * @example
  * ```jsx
@@ -176,6 +177,7 @@ const PeriodFilterPanel =
     path ,
     presets = PERIOD_PRESETS ,
     selected ,
+    title ,
 }) =>
 {
     const family = useFilterLabels() ;
@@ -274,7 +276,7 @@ const PeriodFilterPanel =
             onClose     = { onClose }
             panelHeight = { 320 }
             panelWidth  = { 288 }
-            title       = { labels.title }
+            title       = { title ?? labels.title }
         >
             <div className="min-h-0 flex-1 overflow-y-auto">
                 <div className="flex flex-col gap-4 p-3">

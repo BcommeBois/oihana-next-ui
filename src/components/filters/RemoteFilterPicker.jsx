@@ -80,9 +80,10 @@ const defaultGetLabel = item => item?.name ;
  * @param {number}         [props.limit=30]         - Rows per page.
  * @param {Function}       props.loader             - `( { search , limit , offset } ) => Promise<{ result , total }>`, bound to the reader's perimeter. Wrap it in `useCallback`.
  * @param {Function}       props.onClose            - Dismiss the panel.
- * @param {Function}       props.onSelect           - Called with the key, or `null` to clear.
+ * @param {Function}       props.onSelect           - Called with the key, or `null` to clear, then the label of the row.
  * @param {string}         [props.path]             - The criterion's own i18n bundle.
  * @param {?string}        [props.selectedId='']    - The applied key.
+ * @param {string} [props.title] - The title of the panel, over the bundle's.
  *
  * @example
  * ```jsx
@@ -113,6 +114,7 @@ const RemoteFilterPicker =
     onSelect ,
     path ,
     selectedId = '' ,
+    title ,
 }) =>
 {
     const labels = useFilterLabels( path ) ;
@@ -141,9 +143,9 @@ const RemoteFilterPicker =
         enabled : isOpen && !usesBuckets ,
     } ) ;
 
-    const select = ( id ) =>
+    const select = ( id , name ) =>
     {
-        onSelect?.( id ) ;
+        onSelect?.( id , name ) ;
         onClose?.() ;
     } ;
 
@@ -161,7 +163,7 @@ const RemoteFilterPicker =
             checked = { id === selectedId }
             count   = { count }
             label   = { name ?? format( labels.unknown , id ) }
-            onClick = { () => select( id ) }
+            onClick = { () => select( id , name ) }
         />
     ) ;
 
@@ -183,7 +185,7 @@ const RemoteFilterPicker =
             onClose     = { onClose }
             panelHeight = { 420 }
             panelWidth  = { 288 }
-            title       = { labels.title }
+            title       = { title ?? labels.title }
             sheetFooter = { <ModalFooter agree={ labels.close } agreeColor="neutral" size="md" onAgree={ () => onClose?.() } /> }
         >
             <div className="border-b border-base-300/60 p-2">

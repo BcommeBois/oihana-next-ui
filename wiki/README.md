@@ -29,6 +29,9 @@ file can say : the shape of a group, and the recipes.
   drawn in HTML under the frame, palettes, SVG against canvas, and what a page pays to carry
   the first one. Plus [adding a chart](components/charts/adding-a-chart.md) — for the
   thirteenth, and the traps that cost the most.
+- [`components/filters`](components/filters/README.md) — the filters above a list : `FilterBar`
+  draws them from their description, whatever holds their values ; the address of the page, the
+  criteria a reader hides, the filters that depend on each other, and a panel of your own.
 - [`components/maps`](components/maps/README.md) — maps on MapLibre GL, fitted to the theme :
   what to install and why version 5, markers and clusters, popups, routes and zones, searching
   an address, the user's position, and coordinates named everywhere.

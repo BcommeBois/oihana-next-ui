@@ -34,7 +34,7 @@ export const DAY_PATTERN = 'll' ;
  * @param {string} [path] - The criterion's own bundle : `between`, `since`, `until`.
  * @returns {{
  *   formatPeriod : ( period: ?{ from: ?string , to: ?string } , options?: { pattern?: string } ) => string ,
- *   formatRange  : ( range: ?{ min: ?number , max: ?number } , options?: { number?: Intl.NumberFormatOptions , unit?: string } ) => string
+ *   formatRange  : ( range: ?{ min: ?number , max: ?number } , options?: { format?: Function , number?: Intl.NumberFormatOptions , unit?: string } ) => string
  * }}
  *
  * @example
@@ -61,10 +61,10 @@ const useFilterFormat = ( path ) =>
             formatDay : day => formatDate( day , { pattern } ) ?? String( day ) ,
             texts     : { ...family , ...own } ,
         } ) ,
-        formatRange : ( range , { number , unit } = {} ) => formatRange( range ,
+        formatRange : ( range , { format , number , unit } = {} ) => formatRange( range ,
         {
             // A bound read from an address is still a text.
-            format : value => formatNumber( Number( value ) , number ) ,
+            format : format ?? ( value => formatNumber( Number( value ) , number ) ) ,
             unit ,
         } ) ,
     } ;

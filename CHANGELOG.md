@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `FilterBar` : the filters of a list, from their description (2026-12-23)
+
+- The application describes its criteria, the bar draws the rest : a button for each, the panel it opens, a chip for each applied choice, « clear
+  all » from two on, and, with `onHiddenChange`, the button that chooses the criteria to show.
+- Eight types : `choice`, `choices`, `menu`, `remote`, `period`, `range`, `toggle`, and `custom` for a panel of the application.
+- `onChange` gives only what changed, in one call : « clear all » is one step in the history. The bar writes no address and no cookie,
+  `useFilterParams` does.
+- An applied criterion always keeps its button and its chip, even hidden, no longer available, or with options that failed to load.
+- A guide : `wiki/components/filters`.
+
+### Changed - The panels of the filters (2026-12-23)
+
+- `title` on `OptionFilterPicker`, `ChecklistPanel`, `RemoteFilterPicker`, `PeriodFilterPanel` and `RangeFilterPanel`, over the one of the bundle.
+- `RemoteFilterPicker` gives `onSelect` the label of the chosen row, after its key.
+- `AnchoredPanel` : the dropdown takes its `title` as its accessible name. It had none.
+
 ### Added - The missing pieces of a filter bar (2026-12-23)
 
 - `FilterTrigger` : the button of a criterion. It takes the colour once applied, shows its number of choices from two on, and says whether its

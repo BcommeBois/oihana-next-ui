@@ -36,9 +36,11 @@ export const FILTER_LABELS =
     max       : 'Max' ,
     min       : 'Min' ,
     remove    : 'Remove filter' ,
+    removeNamed : 'Remove filter: {0}' ,
     retry     : 'Retry' ,
     search    : 'Search…' ,
     title     : 'Filter' ,
+    toolbar   : 'Filters' ,
     unknown   : '{0}' ,
 } ;
 

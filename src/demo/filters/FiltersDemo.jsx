@@ -308,7 +308,7 @@ const FiltersDemo = () =>
     } ;
 
     return (
-        <div className="card bg-base-200 shadow-xl">
+        <div className="card border border-base-300 bg-base-100 shadow-xl">
             <div className="card-body gap-4">
 
                 <h2 className="card-title">Un critère de chaque sorte</h2>
@@ -366,7 +366,7 @@ const FiltersDemo = () =>
                     Le serveur échoue (à partir de la 2ᵉ page de « Membre »)
                 </label>
 
-                <code className="rounded-box bg-base-100 p-2 text-xs">
+                <code className="rounded-box bg-base-200 p-2 text-xs">
                     { JSON.stringify( { colours , country , member , statuses , tags , sizes , fit , price , format , period , favourite , sort } ) }
                 </code>
 

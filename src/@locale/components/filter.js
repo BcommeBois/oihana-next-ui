@@ -7,10 +7,11 @@
  * OVER this one — a key the criterion leaves out falls back here. `unknown`
  * names an option that has no name : `{0}` is its id.
  *
- * `toolbar` names the toggle of `ToolbarDisclosure` — the bar itself, where
+ * `toolbar` names the toggle of `ToolbarDisclosure` and `FilterBar` — the bar itself, where
  * `title` names the act of filtering on a criterion's panel.
  *
- * `clearFilters` and `remove` are read by `ClearFiltersChip` and `FilterChip` ;
+ * `clearFilters` and `remove` are read by `ClearFiltersChip` and `FilterChip`,
+ * `removeNamed` by the chips of `FilterBar`, `{0}` being the choice removed ;
  * `min` and `max` by `RangeFilterPanel` ; the `settings` block by
  * `FilterSettingsButton` ; the `period` block by `PeriodFilterPanel`, and its
  * `between`, `since` and `until` by `useFilterFormat`, for the chips.
@@ -29,6 +30,7 @@ const filter =
         max       : 'Max' ,
         min       : 'Min' ,
         remove    : 'Retirer le filtre' ,
+        removeNamed : 'Retirer le filtre : {0}' ,
         retry     : 'Réessayer' ,
         search    : 'Rechercher…' ,
         title     : 'Filtrer' ,
@@ -85,6 +87,7 @@ const filter =
         max       : 'Max' ,
         min       : 'Min' ,
         remove    : 'Remove filter' ,
+        removeNamed : 'Remove filter: {0}' ,
         retry     : 'Retry' ,
         search    : 'Search…' ,
         title     : 'Filter' ,
