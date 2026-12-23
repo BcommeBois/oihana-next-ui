@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.59.2] — 2026-12-23
+
+**A dialog tells its whole reason.** The message at the foot of a dialog, often a refusal, wraps instead of being cut.
+
 ### Fixed - ModalFooter : the status is never cut (2026-12-23)
 
 - `components/modals/ModalFooter`, and `FormModal` through `statusText` : a status too long for its place wraps instead of
