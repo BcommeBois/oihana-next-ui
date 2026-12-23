@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - the page kept its old theme when the system changed (2026-12-23)
+
+- With no theme chosen, a system that turned dark while the page was open left `data-theme` and `data-dark` as they were, and the components
+  that read `useThemes()` drew for the dark on a light page. `ThemesProvider` now writes the attributes, and reads the colours again.
+- The same for a theme chosen in another tab.
+- Nothing is written when the page opens : that is still the work of the startup script.
+- New helper : `prefersDark` in `themes/helpers`.
+
 ### Fixed - `InputDateTimePicker` gave 14:03 on the way to 14:30, and let the hours out of `min` and `max` (2026-12-23)
 
 - `onDateTime` gives `null` while the hour is half typed. A day without its hour is still its midnight.

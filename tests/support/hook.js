@@ -99,6 +99,33 @@ export const runHook = ( hook , contexts = new Map() ) =>
 
             return [ slot.value , slot.set ] ;
         } ,
+        useSyncExternalStore : ( subscribe , getSnapshot , getServerSnapshot = getSnapshot ) =>
+        {
+            const slot = cell( () => ( { value : getServerSnapshot() } ) ) ;
+
+            // The first draw is the one of the server, then the store is read, as on a page React hydrates.
+            slot.check = () =>
+            {
+                if ( !Object.is( slot.value , getSnapshot() ) )
+                {
+                    slot.value = getSnapshot() ;
+                    update() ;
+                }
+            } ;
+
+            effects.push
+            ( {
+                deps : [ subscribe ] ,
+                run  : () =>
+                {
+                    slot.check() ;
+                    return subscribe( () => slot.check() ) ;
+                } ,
+                slot ,
+            } ) ;
+
+            return slot.value ;
+        } ,
     } ;
 
     // A state set by an effect waits for the others, as in React : one of them would run with the values of before.

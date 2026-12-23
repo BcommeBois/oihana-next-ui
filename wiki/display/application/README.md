@@ -124,6 +124,9 @@ Without it, a dark-theme reader gets a white flash on every load. `light` and `d
 names of two daisyUI themes. The script changes attributes the server did not render : hence
 `suppressHydrationWarning` on `<html>` and `<body>`.
 
+While no theme is chosen, the page keeps following the system once it is open. A theme chosen in
+another tab is followed too.
+
 **The language is agreed before React runs too.** `LangProvider` keeps the choice in a `lang`
 cookie as well as in storage. The server reads the cookie, hands it down as `initialLang`, and
 the first client render shows the same language — no flash of the default one.

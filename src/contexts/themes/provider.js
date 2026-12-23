@@ -1,10 +1,12 @@
 'use client' ;
 
-import { useEffect , useState , useSyncExternalStore } from 'react' ;
+import { useEffect , useRef , useState , useSyncExternalStore } from 'react' ;
 
+import applyTheme    from './applyTheme' ;
 import useThemeColor from './useThemeColor';
 
 import extractThemeColorsFromDOM from '../../themes/helpers/extractThemeColorsFromDom' ;
+import systemPrefersDark         from '../../themes/helpers/prefersDark' ;
 import readStorage               from '../../helpers/storage/readStorage' ;
 import subscribeStorage          from '../../helpers/storage/subscribeStorage' ;
 import writeStorage              from '../../helpers/storage/writeStorage' ;
@@ -90,7 +92,10 @@ const checkThemeDarkVariant = () =>
  * - `data-theme` — the DaisyUI theme name (e.g. `'light'`, `'dark'`).
  * - `data-dark`  — `'true'` | `'false'`, used for flash-free CSS-only dark mode switching.
  *
- * The `data-dark` attribute is set both here (on toggle) and in the inline blocking script
+ * While no theme is chosen, the page follows the system, even when it changes with the page open.
+ * A theme chosen in another tab is followed too.
+ *
+ * The `data-dark` attribute is set both here (on a change) and in the inline blocking script
  * (`oihana-next-ui/contexts/themes/getThemeScript`) to guarantee the correct value **before first paint**.
  *
  * Components like `ThemedImage` rely on the Tailwind `theme-dark:` variant to swap
@@ -187,12 +192,7 @@ const ThemesProvider =
         // sent with every request to the domain.
         writeStorage( storageKey , newIsDark , { cookie : false } ) ;
 
-        const element = document.querySelector( tag ) ;
-        if ( element )
-        {
-            element.setAttribute( attribute , newIsDark ? dark : light ) ;
-            element.setAttribute( 'data-dark' , newIsDark ? 'true' : 'false' ) ;
-        }
+        applyTheme( { attribute , dark , isDark : newIsDark , light , tag } ) ;
     } ;
 
     useEffect( () =>
@@ -204,11 +204,27 @@ const ThemesProvider =
     }
     , [] ) ;
 
+    const shown = useRef( null ) ;
+
     useEffect( () =>
     {
+        // The first render of a hydration says light, whatever the page shows : the next one is right.
+        if ( resolvedIsDark !== ( readStorage( storageKey ) ?? systemPrefersDark() ) )
+        {
+            return ;
+        }
+
+        // The page as it opens belongs to the startup script : only a change is written.
+        if ( shown.current !== null && shown.current !== resolvedIsDark )
+        {
+            applyTheme( { attribute , dark , isDark : resolvedIsDark , light , tag } ) ;
+        }
+
+        shown.current = resolvedIsDark ;
+
         setColors( extractThemeColorsFromDOM() ) ;
     }
-    , [ isDark ] ) ;
+    , [ attribute , dark , light , resolvedIsDark , storageKey , tag ] ) ;
 
     useThemeColor( colors[ themeColorKey ] ?? 'base-100' , syncThemeColor ) ;
 
