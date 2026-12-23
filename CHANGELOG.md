@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - ModalFooter : the status is never cut (2026-12-23)
+
+- `components/modals/ModalFooter`, and `FormModal` through `statusText` : a status too long for its place wraps instead of
+  ending with « … ». It may be the reason of a refusal, and its end says what to do. In a footer too narrow for the status
+  and the buttons — a phone —, it takes its own line, above them.
+
 ## [0.59.1] — 2026-12-22
 
 **Dialogs are ready to type, and the breadcrumbs show where you are.** A field with `autoFocus` takes the focus when its

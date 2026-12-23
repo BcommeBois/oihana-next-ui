@@ -14,7 +14,7 @@ const form =
         formTitle  : "Renommer l'étiquette" ,
         nameLabel  : 'Nom' ,
         initial    : 'Alpha' ,
-        refused    : 'Refusé par le serveur — la modale reste ouverte.' ,
+        refused    : 'Refusé par le serveur : ce nom est déjà pris. La modale reste ouverte, choisissez-en un autre.' ,
         required   : 'Le nom est obligatoire.' ,
         dirty      : 'Modifications non enregistrées' ,
 
@@ -37,7 +37,7 @@ const form =
         formTitle  : 'Rename the label' ,
         nameLabel  : 'Name' ,
         initial    : 'Alpha' ,
-        refused    : 'Refused by the server — the dialog stays open.' ,
+        refused    : 'Refused by the server : this name is already taken. The dialog stays open, choose another one.' ,
         required   : 'The name is required.' ,
         dirty      : 'Unsaved changes' ,
 

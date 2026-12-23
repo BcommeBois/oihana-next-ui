@@ -5,14 +5,17 @@
  * the left, the decision on the right.
  *
  * ```
- * [ start ] [ status… ]                       [ disagree ] [ agree ]
- * ←—— left, the status truncates ——→          ←—— right-aligned ——→
+ * [ start ] [ status ]                        [ disagree ] [ agree ]
+ * ←—— left, the status wraps ——→              ←—— right-aligned ——→
  * ```
  *
  * It speaks the vocabulary of `Modal` — `agree`, `disagree`, `busy` — so every
  * footer of an application reads the same way, whether it is the standard one
  * or this one.
  *
+ * - **The status is never cut.** It may be a refusal, and its end says what to
+ *   do : it wraps beside the buttons. In a footer too narrow for both — a
+ *   phone —, a status that does not fit takes its own line, above them.
  * - **A button is drawn only when its handler is given.** An informational
  *   panel passes `onAgree` alone and gets a single « Close » :
  *   `<ModalFooter agree="Close" agreeColor="neutral" onAgree={ close } />`.
@@ -66,7 +69,7 @@ import cn from '../../themes/helpers/cn' ;
  * @param {(event: MouseEvent) => void} [props.onDisagree] - Disagree handler. Omitted, no disagree button.
  * @param {string}          [props.size='sm']              - Size of both buttons.
  * @param {React.ReactNode} [props.start]                  - Content before the status : a badge, a count.
- * @param {React.ReactNode} [props.status]                 - A line of text — « Unsaved changes », « Required : … ». Truncated when too long.
+ * @param {React.ReactNode} [props.status]                 - A line of text — « Unsaved changes », « Required : … ». Wraps when too long.
  * @returns {React.ReactElement}
  */
 const ModalFooter =
@@ -85,38 +88,42 @@ const ModalFooter =
     status ,
 }) =>
 (
-    <div className={ cn( 'flex items-center gap-3 px-4 py-3' , className ) }>
+    <div className={ cn( '@container flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3' , className ) }>
 
-        <div className="flex min-w-0 flex-1 items-center gap-3 text-xs text-base-content/60">
+        <div className="flex min-w-0 flex-auto items-center gap-3 text-xs text-base-content/60 @sm:flex-1">
             { start }
-            { status ? <span className="truncate">{ status }</span> : null }
+            { status ? <span className="min-w-0 wrap-break-word">{ status }</span> : null }
         </div>
 
-        { onDisagree ? (
-            <Button
-                disabled = { busy }
-                onClick  = { onDisagree }
-                size     = { size }
-                style    = "ghost"
-                type     = "button"
-            >
-                { disagree }
-            </Button>
-        ) : null }
+        <div className="ml-auto flex items-center gap-3">
 
-        { onAgree ? (
-            <Button
-                color        = { agreeColor }
-                disabled     = { agreeDisabled && !busy }
-                loading      = { busy }
-                loadingLabel = { agreeBusyLabel }
-                onClick      = { onAgree }
-                size         = { size }
-                type         = "button"
-            >
-                { agree }
-            </Button>
-        ) : null }
+            { onDisagree ? (
+                <Button
+                    disabled = { busy }
+                    onClick  = { onDisagree }
+                    size     = { size }
+                    style    = "ghost"
+                    type     = "button"
+                >
+                    { disagree }
+                </Button>
+            ) : null }
+
+            { onAgree ? (
+                <Button
+                    color        = { agreeColor }
+                    disabled     = { agreeDisabled && !busy }
+                    loading      = { busy }
+                    loadingLabel = { agreeBusyLabel }
+                    onClick      = { onAgree }
+                    size         = { size }
+                    type         = "button"
+                >
+                    { agree }
+                </Button>
+            ) : null }
+
+        </div>
 
     </div>
 ) ;
