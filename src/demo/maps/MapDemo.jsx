@@ -1,13 +1,17 @@
 'use client' ;
 
-import Alert     from '@/components/Alert' ;
 // biome-ignore lint/suspicious/noShadowRestrictedNames: the component is named `Map`, and this file never uses the built-in.
 import Map       from '@/components/maps/Map' ;
 import MapMarker from '@/components/maps/MapMarker' ;
 
 import { OSM_ATTRIBUTION } from '@/components/maps/MapFrame' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import Note    from '@/demo/charts/Note' ;
 import Section from '@/demo/charts/Section' ;
+
+import MissingStyle from './MissingStyle' ;
 
 import { ILE_DE_FRANCE , PARIS } from './places' ;
 
@@ -31,30 +35,32 @@ const FAILING_ENGINE =
     setWorkerUrl : () => {} ,
 } ;
 
-const MapDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.maps.view'] - Dot notation path to the demo locale.
+ */
+const MapDemo = ( { path = 'demo.maps.view' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const mapStyle = config?.ui?.map?.style ;
     const paris    = fromSchema( PARIS ) ;
 
     if ( !mapStyle )
     {
-        return (
-            <Alert level="warning">
-                { `NEXT_PUBLIC_MAP_STYLE n'est pas défini. Ajoutez-le à votre .env.local — la valeur par défaut est dans .env.example — puis redémarrez le serveur de développement.` }
-            </Alert>
-        ) ;
+        return <MissingStyle /> ;
     }
 
     return (
         <div className="flex flex-col gap-8">
 
             <Section
-                title       = "Une carte, un lieu"
-                description = "Le point sort de l'adaptateur et se répand tel quel : « <Map { ...fromSchema( place ) } /> »."
+                title       = { t.place.title }
+                description = { t.place.text }
             >
                 <Map
                     { ...paris }
-                    ariaLabel = "Notre-Dame de Paris"
+                    ariaLabel = { PARIS.name }
                     mapStyle  = { mapStyle }
                     zoom      = { 14 }
                 >
@@ -63,130 +69,122 @@ const MapDemo = () =>
             </Section>
 
             <Section
-                title       = "Les contrôles"
-                description = "« true » donne le zoom et la boussole, « false » n'en donne aucun, et un objet ajoute l'échelle ou le plein écran."
+                title       = { t.controls.title }
+                description = { t.controls.text }
             >
                 <div className="grid gap-4 lg:grid-cols-3">
                     <Map
                         { ...paris }
-                        ariaLabel = "Carte sans contrôle"
+                        ariaLabel = { t.controls.none }
                         controls  = { false }
                         height    = { 240 }
                         mapStyle  = { mapStyle }
                     />
                     <Map
                         { ...paris }
-                        ariaLabel = "Carte avec les contrôles par défaut"
+                        ariaLabel = { t.controls.usual }
                         height    = { 240 }
                         mapStyle  = { mapStyle }
                     />
                     <Map
                         { ...paris }
-                        ariaLabel = "Carte avec échelle et plein écran"
+                        ariaLabel = { t.controls.more }
                         controls  = {{ fullscreen : true , scale : true }}
                         height    = { 240 }
                         mapStyle  = { mapStyle }
                     />
                 </div>
-                <p className="text-sm text-base-content/60">
-                    { `De gauche à droite : controls={ false } · controls par défaut · controls={{ fullscreen : true , scale : true }}` }
-                </p>
+                <Note>{ t.controls.note }</Note>
             </Section>
 
             <Section
-                title       = "Le cadre"
-                description = "Mêmes états que ChartFrame : squelette au chargement, état vide quand il n'y a rien à montrer. Ni l'un ni l'autre ne monte de carte."
+                title       = { t.frame.title }
+                description = { t.frame.text }
             >
                 <div className="grid gap-4 lg:grid-cols-3">
                     <Map
                         { ...paris }
-                        ariaLabel = "Carte en chargement"
+                        ariaLabel = { t.frame.loading }
                         height    = { 240 }
                         loading
                         mapStyle  = { mapStyle }
                     />
                     <Map
-                        ariaLabel = "Carte sans position"
+                        ariaLabel = { t.frame.empty }
                         height    = { 240 }
                         mapStyle  = { mapStyle }
                     />
                     <Map
                         { ...paris }
-                        ariaLabel   = "Carte non interactive"
+                        ariaLabel   = { t.frame.fixed }
                         height      = { 240 }
                         interactive = { false }
                         mapStyle    = { mapStyle }
                     />
                 </div>
-                <p className="text-sm text-base-content/60">
-                    { `De gauche à droite : loading · sans latitude ni longitude · interactive={ false } (essayez de la déplacer).` }
-                </p>
+                <Note>{ t.frame.note }</Note>
             </Section>
 
             <Section
-                title       = "Une carte qui ne peut pas démarrer"
-                description = "Sans WebGL2, le moteur lève une erreur au lieu de dessiner. Le cadre le dit au lieu de rester blanc : « failedLabel » donne le titre, « onError » reçoit l'erreur, sa « target » à null."
+                title       = { t.failed.title }
+                description = { t.failed.text }
             >
                 <div className="grid gap-4 lg:grid-cols-2">
                     <Map
                         { ...paris }
-                        ariaLabel = "Carte dont le moteur échoue"
+                        ariaLabel = { t.failed.usual }
                         height    = { 240 }
                         mapProps  = {{ mapLib : FAILING_ENGINE }}
                         mapStyle  = { mapStyle }
                     />
                     <Map
                         { ...paris }
-                        ariaLabel   = "Carte dont le moteur échoue, titre traduit"
-                        failedLabel = "Carte indisponible sur cet appareil"
+                        ariaLabel   = { t.failed.titled }
+                        failedLabel = { t.failed.label }
                         height      = { 240 }
                         mapProps    = {{ mapLib : FAILING_ENGINE }}
                         mapStyle    = { mapStyle }
                     />
                 </div>
-                <p className="text-sm text-base-content/60">
-                    { `De gauche à droite : le titre par défaut · failedLabel="Carte indisponible sur cet appareil". Les deux simulent l'échec par mapProps={{ mapLib : FAILING_ENGINE }}.` }
-                </p>
+                <Note>{ t.failed.note }</Note>
             </Section>
 
             <Section
-                title       = "La mention de source"
-                description = "Le crédit vient du moteur, qui le lit dans le style et dans le TileJSON. « compact » le replie sur un bouton, un nœud le remplace, « false » l'enlève — et l'ODbL demande alors qu'il soit ailleurs sur la page."
+                title       = { t.credit.title }
+                description = { t.credit.text }
             >
                 <div className="grid gap-4 lg:grid-cols-3">
                     <Map
                         { ...paris }
-                        ariaLabel   = "Mention repliée"
+                        ariaLabel   = { t.credit.compact }
                         attribution = "compact"
                         height      = { 240 }
                         mapStyle    = { mapStyle }
                     />
                     <Map
                         { ...paris }
-                        ariaLabel   = "Mention maison"
+                        ariaLabel   = { t.credit.own }
                         attribution = { OSM_ATTRIBUTION }
                         height      = { 240 }
                         mapStyle    = { mapStyle }
                     />
                     <Map
                         { ...paris }
-                        ariaLabel   = "Sans mention"
+                        ariaLabel   = { t.credit.none }
                         attribution = { false }
                         height      = { 240 }
                         mapStyle    = { mapStyle }
                     />
                 </div>
-                <p className="text-sm text-base-content/60">
-                    { `De gauche à droite : attribution="compact" · attribution={ OSM_ATTRIBUTION } · attribution={ false }` }
-                </p>
+                <Note>{ t.credit.note }</Note>
             </Section>
 
             <Section
-                title       = "Un cadrage plutôt qu'un centre"
-                description = "« bounds » nomme ses quatre bords — north, south, east, west — pour qu'aucune vue ne dépende d'un ordre non écrit."
+                title       = { t.bounds.title }
+                description = { t.bounds.text }
             >
                 <Map
-                    ariaLabel = "Cadrage sur Paris et sa proche couronne"
+                    ariaLabel = { t.bounds.label }
                     bounds    = { ILE_DE_FRANCE }
                     height    = { 320 }
                     mapStyle  = { mapStyle }

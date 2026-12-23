@@ -8,6 +8,7 @@ import grids     from './grids' ;
 import buttons   from './buttons' ;
 import filters   from './filters' ;
 import images    from './images' ;
+import maps      from './maps' ;
 import media     from './media' ;
 import menus     from './menus' ;
 import inputs    from './inputs' ;
@@ -46,6 +47,7 @@ const demo =
     grids ,
     filters ,
     images ,
+    maps ,
     media ,
     menus ,
     inputs ,

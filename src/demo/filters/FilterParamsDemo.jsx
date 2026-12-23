@@ -18,6 +18,8 @@ import { useSearchParams } from 'next/navigation' ;
 
 import Button from '@/components/Button' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import useFilterParams  from '@/hooks/useFilterParams' ;
 import createStorageKey from '@/helpers/storage/createStorageKey' ;
 
@@ -51,8 +53,14 @@ const PATTERNS = [ 'plain' , 'striped' , 'dotted' ] ;
  */
 const showCookie = key => readCookie( key ) ?? '—' ;
 
-const FilterParamsDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.filters.params'] - Dot notation path to the demo locale.
+ */
+const FilterParamsDemo = ( { path = 'demo.filters.params' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const searchParams = useSearchParams() ;
 
     const { pushParam , pushParams , clearParams } = useFilterParams( { pageKey : PAGE_KEY } ) ;
@@ -110,16 +118,16 @@ const FilterParamsDemo = () =>
                         onClick = { () => pushParams( [ { ...SHAPE , value : 'square' } , { ...PATTERN , value : 'dotted' } ] ) }
                         size    = "sm"
                     >
-                        Les deux : square + dotted
+                        { t.both }
                     </Button>
-                    <Button onClick={ pageThree } size="sm">Page 3 (offset=60)</Button>
-                    <Button className="text-error" onClick={ () => clearParams( [ SHAPE , PATTERN ] ) } size="sm" style="ghost">Effacer</Button>
+                    <Button onClick={ pageThree } size="sm">{ t.page }</Button>
+                    <Button className="text-error" onClick={ () => clearParams( [ SHAPE , PATTERN ] ) } size="sm" style="ghost">{ t.clear }</Button>
                 </div>
 
                 <code className="rounded-box bg-base-100 p-2 text-xs">
-                    { `URL : ?${ searchParams.toString() }` }
+                    { `${ t.url } ?${ searchParams.toString() }` }
                     <br />
-                    { `cookies : ${ JSON.stringify( cookies ) }` }
+                    { `${ t.cookies } ${ JSON.stringify( cookies ) }` }
                 </code>
 
             </div>

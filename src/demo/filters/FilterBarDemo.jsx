@@ -17,10 +17,13 @@ import { useSearchParams } from 'next/navigation' ;
 
 import FilterBar from '@/components/filters/FilterBar' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import useFilterParams from '@/hooks/useFilterParams' ;
 
-import PhotoList     from './PhotoList' ;
-import photoCriteria from './photoCriteria' ;
+import PhotoList from './PhotoList' ;
+
+import photoCriteria , { PHOTO_CRITERIA } from './photoCriteria' ;
 
 import { AUTHORS , findPhotos } from './photos' ;
 
@@ -82,23 +85,26 @@ const CODECS =
 } ;
 
 /**
- * The ids of the criteria.
- * @type {string[]}
+ * @param {Object} props
+ * @param {string} [props.path='demo.filters.bar'] - Dot notation path to the demo locale.
+ * @param {string} [props.photosPath='demo.filters.photos'] - Dot notation path to the locale of the library.
  */
-const IDS = photoCriteria( {} ).map( filter => filter.id ) ;
-
-const FilterBarDemo = () =>
+const FilterBarDemo = ( { path = 'demo.filters.bar' , photosPath = 'demo.filters.photos' } ) =>
 {
+    const { text , title } = useI18n( path ) ;
+
+    const texts = useI18n( photosPath ) ;
+
     const searchParams = useSearchParams() ;
 
     const { pushParams } = useFilterParams() ;
 
     const [ hidden , setHidden ] = useState( [] ) ;
 
-    const values = Object.fromEntries( IDS.map( id =>
+    const values = Object.fromEntries( PHOTO_CRITERIA.map( id =>
     {
-        const text = searchParams.get( `${ PREFIX }${ id }` ) ;
-        return [ id , text ? ( CODECS[ id ]?.read( text ) ?? text ) : null ] ;
+        const written = searchParams.get( `${ PREFIX }${ id }` ) ;
+        return [ id , written ? ( CODECS[ id ]?.read( written ) ?? written ) : null ] ;
     } ) ) ;
 
     const change = ( changes ) =>
@@ -119,14 +125,14 @@ const FilterBarDemo = () =>
         <div className="card border border-base-300 bg-base-100 shadow-xl">
             <div className="card-body gap-4">
 
-                <h2 className="card-title">Une barre complète</h2>
+                <h2 className="card-title">{ title }</h2>
 
                 <p className="text-sm text-base-content/70">
-                    Les filtres sont dans l’adresse de la page : elle se partage, et le bouton « Précédent » défait un geste à la fois.
+                    { text }
                 </p>
 
                 <FilterBar
-                    filters        = { photoCriteria( values ) }
+                    filters        = { photoCriteria( values , texts ) }
                     hidden         = { hidden }
                     onChange       = { change }
                     onHiddenChange = { ( ids , changes ) =>
@@ -136,7 +142,7 @@ const FilterBarDemo = () =>
                     } }
                 />
 
-                <PhotoList photos={ findPhotos( values ) } />
+                <PhotoList photos={ findPhotos( values , texts ) } />
 
                 <code className="break-all rounded-box bg-base-200 p-2 text-xs">{ `?${ searchParams.toString() }` }</code>
 

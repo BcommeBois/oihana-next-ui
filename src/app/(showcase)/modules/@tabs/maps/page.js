@@ -15,7 +15,7 @@ import Page             from '@/display/Page' ;
  */
 const MapsViewShowcase = ( { path = 'app.lab.mapsView' } ) =>
 {
-    const { description , title } = useI18n( path ) ;
+    const { description , geolocation , title } = useI18n( path ) ;
 
     return (
         <Page full className='gap-8'>
@@ -38,7 +38,7 @@ const MapsViewShowcase = ( { path = 'app.lab.mapsView' } ) =>
             <Divider />
 
             <Container className="flex flex-col gap-4">
-                <h2 className="text-2xl font-bold">Géolocalisation</h2>
+                <h2 className="text-2xl font-bold">{ geolocation }</h2>
                 <MapGeolocateDemo />
             </Container>
 

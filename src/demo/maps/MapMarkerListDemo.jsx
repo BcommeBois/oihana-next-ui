@@ -2,6 +2,8 @@
 
 import { useMemo , useRef , useState } from 'react' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import Toggle        from '@/components/checkboxes/Toggle' ;
 // biome-ignore lint/suspicious/noShadowRestrictedNames: the component is named `Map`, and this file never uses the built-in.
 import Map           from '@/components/maps/Map' ;
@@ -9,26 +11,32 @@ import MapMarkerList from '@/components/maps/MapMarkerList' ;
 import MapMarkers    from '@/components/maps/MapMarkers' ;
 import MapPopup      from '@/components/maps/MapPopup' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import fromSchema from '@/helpers/geo/fromSchema' ;
 
+import Note    from '@/demo/charts/Note' ;
 import Section from '@/demo/charts/Section' ;
 
 import { BY_TYPE , CENTRE , makeCrowd } from './places' ;
 
-const TYPE_NAMES = { CustomerSite : 'Client' , Office : 'Bureau' , Warehouse : 'Entrepôt' } ;
-
 const look = site => ( { ...BY_TYPE[ site[ '@type' ] ] , size : 'sm' , title : site.name } ) ;
-
-const typeOf = site => TYPE_NAMES[ site[ '@type' ] ] ;
 
 /**
  * The list of the markers, beside the map it moves.
  *
  * @param {Object} props
  * @param {string} props.mapStyle - The style of the map.
+ * @param {string} [props.path='demo.maps.markerList'] - Dot notation path to the demo locale.
  */
-const MapMarkerListDemo = ( { mapStyle } ) =>
+const MapMarkerListDemo = ( { mapStyle , path = 'demo.maps.markerList' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const { types } = useI18n( 'demo.maps.places' ) ;
+
+    const typeOf = site => types[ site[ '@type' ] ] ;
+
     const sites = useMemo( () => makeCrowd( 60 ) , [] ) ;
 
     const mapRef = useRef( null ) ;
@@ -38,15 +46,15 @@ const MapMarkerListDemo = ( { mapStyle } ) =>
 
     return (
         <Section
-            title       = "Les points en liste"
-            description = "« MapMarkerList » reçoit les mêmes lieux que « MapMarkers » et les montre tous, même ceux qu'une bulle regroupe ou qui sont hors du cadre. Une ligne choisie amène la carte sur son point."
+            title       = { t.title }
+            description = { t.text }
         >
-            <Toggle checked={ visible } color="primary" inline label="Liste visible" onChange={ event => setVisible( event.target.checked ) } />
+            <Toggle checked={ visible } color="primary" inline label={ t.visible } onChange={ event => setVisible( event.target.checked ) } />
 
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
                 <div className="min-w-0 lg:flex-1">
                     <Map
-                        ariaLabel = "60 sites autour de Paris"
+                        ariaLabel = { t.map }
                         height    = { 420 }
                         mapStyle  = { mapStyle }
                         ref       = { mapRef }
@@ -55,7 +63,7 @@ const MapMarkerListDemo = ( { mapStyle } ) =>
                     >
                         <MapMarkers
                             cluster
-                            clusterLabel = { count => `${ count } sites, zoomer` }
+                            clusterLabel = { count => format( t.cluster , count ) }
                             items        = { sites }
                             markerProps  = { look }
                             onSelect     = { setSite }
@@ -73,7 +81,7 @@ const MapMarkerListDemo = ( { mapStyle } ) =>
 
                 <div className="lg:w-72">
                     <MapMarkerList
-                        ariaLabel   = "Les 60 sites"
+                        ariaLabel   = { t.list }
                         className   = "max-h-[420px] rounded-box border border-base-300 bg-base-100"
                         description = { typeOf }
                         items       = { sites }
@@ -87,9 +95,7 @@ const MapMarkerListDemo = ( { mapStyle } ) =>
                 </div>
             </div>
 
-            <p className="text-sm text-base-content/60">
-                { `Au clavier, la liste est un seul arrêt de la touche Tab : les flèches, Page suivante, Début et Fin la parcourent, Entrée choisit. Sans « Liste visible », elle n'apparaît qu'au moment où le clavier y entre ; un lecteur d'écran la trouve toujours.` }
-            </p>
+            <Note>{ t.note }</Note>
         </Section>
     ) ;
 } ;

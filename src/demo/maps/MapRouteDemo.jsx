@@ -2,13 +2,19 @@
 
 import { useState } from 'react' ;
 
-import Alert  from '@/components/Alert' ;
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import Button from '@/components/Button' ;
 // biome-ignore lint/suspicious/noShadowRestrictedNames: the component is named `Map`, and this file never uses the built-in.
 import Map      from '@/components/maps/Map' ;
 import MapRoute from '@/components/maps/MapRoute' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import Note    from '@/demo/charts/Note' ;
 import Section from '@/demo/charts/Section' ;
+
+import MissingStyle from './MissingStyle' ;
 
 import { CENTRE , NORTH_PATH , ROUTES } from './places' ;
 
@@ -18,8 +24,16 @@ import fromSchema from '@/helpers/geo/fromSchema' ;
 
 const [ NORTH , SOUTH ] = ROUTES ;
 
-const MapRouteDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.maps.route'] - Dot notation path to the demo locale.
+ */
+const MapRouteDemo = ( { path = 'demo.maps.route' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const { routes } = useI18n( 'demo.maps.places' ) ;
+
     const mapStyle = config?.ui?.map?.style ;
 
     const [ selected , setSelected ] = useState( null ) ;
@@ -27,19 +41,15 @@ const MapRouteDemo = () =>
 
     if ( !mapStyle )
     {
-        return (
-            <Alert level="warning">
-                { `NEXT_PUBLIC_MAP_STYLE n'est pas défini. Ajoutez-le à votre .env.local — la valeur par défaut est dans .env.example — puis redémarrez le serveur de développement.` }
-            </Alert>
-        ) ;
+        return <MissingStyle /> ;
     }
 
     return (
         <div className="flex flex-col gap-8">
 
             <Section
-                title       = "Une tournée, dans son ordre"
-                description = "Les arrêts arrivent en désordre et portent leur rang. Le composant trie, numérote, et cadre la carte sur l'ensemble — une tournée déborde presque toujours de la vue initiale."
+                title       = { t.order.title }
+                description = { t.order.text }
             >
                 <div className="flex flex-wrap items-center gap-3">
                     <label className="label cursor-pointer gap-2 whitespace-nowrap">
@@ -49,16 +59,16 @@ const MapRouteDemo = () =>
                             onChange  = { ( event ) => setWithPath( event.target.checked ) }
                             type      = "checkbox"
                         />
-                        <span className="label-text">Avec le tracé routier</span>
+                        <span className="label-text">{ t.order.path }</span>
                     </label>
 
                     <p className="text-sm text-base-content/60">
-                        { selected ? `Arrêt choisi : ${ selected }` : `Cliquez un arrêt.` }
+                        { selected ? format( t.order.selected , selected ) : t.order.hint }
                     </p>
                 </div>
 
                 <Map
-                    ariaLabel = { NORTH.name }
+                    ariaLabel = { routes[ NORTH.id ] }
                     aspect    = "16/9"
                     mapStyle  = { mapStyle }
                     maxHeight = { 520 }
@@ -68,22 +78,20 @@ const MapRouteDemo = () =>
                     <MapRoute
                         color    = { NORTH.color }
                         geometry = { withPath ? NORTH_PATH : undefined }
-                        onSelect = { ( item , _ , rank ) => setSelected( `${ rank } — ${ item.name }` ) }
+                        onSelect = { ( item , _ , rank ) => setSelected( `${ rank }. ${ item.name }` ) }
                         stops    = { NORTH.stops }
                     />
                 </Map>
 
-                <p className="text-sm text-base-content/60">
-                    { `Éteint, les arrêts sont reliés par des segments droits en pointillés : c'est un ordre de passage, pas une route. Allumé, le tracé fourni est dessiné plein — parce que celui-là est une route. Le composant n'a rien calculé dans les deux cas.` }
-                </p>
+                <Note>{ t.order.note }</Note>
             </Section>
 
             <Section
-                title       = "Deux tournées, deux couleurs venues de la donnée"
-                description = "« DeliveryRouteTerm » compose HasColor : la couleur est déjà dans la charge utile, en hexadécimal. Elle traverse jusqu'à la ligne et jusqu'au fond des pastilles, dont le texte est calculé par contraste."
+                title       = { t.colors.title }
+                description = { t.colors.text }
             >
                 <Map
-                    ariaLabel = "Deux tournées"
+                    ariaLabel = { t.colors.label }
                     aspect    = "16/9"
                     mapStyle  = { mapStyle }
                     maxHeight = { 560 }
@@ -97,28 +105,26 @@ const MapRouteDemo = () =>
                 <div className="flex flex-wrap gap-4">
                     {
                         ROUTES.map( ( route ) => (
-                            <span className="flex items-center gap-2 text-sm" key={ route.name }>
+                            <span className="flex items-center gap-2 text-sm" key={ route.id }>
                                 <span
                                     className = "size-3 rounded-full"
                                     style     = {{ background : route.color }}
                                 />
-                                { `${ route.name } · ${ route.stops.length } arrêts` }
+                                { format( t.colors.stops , routes[ route.id ] , route.stops.length ) }
                             </span>
                         ) )
                     }
                 </div>
 
-                <p className="text-sm text-base-content/60">
-                    { `Une seule des deux cadre la carte : deux « fit » sur la même carte se disputeraient la vue, et la dernière montée gagnerait.` }
-                </p>
+                <Note>{ t.colors.note }</Note>
             </Section>
 
             <Section
-                title       = "Sans les numéros"
-                description = "« showOrder={ false } » rend les icônes ordinaires. Utile quand l'ordre n'est pas l'information — une zone desservie plutôt qu'un circuit."
+                title       = { t.plain.title }
+                description = { t.plain.text }
             >
                 <Map
-                    ariaLabel = "Tournée sans numéros"
+                    ariaLabel = { t.plain.label }
                     height    = { 360 }
                     mapStyle  = { mapStyle }
                     zoom      = { 11 }
@@ -128,7 +134,7 @@ const MapRouteDemo = () =>
                 </Map>
 
                 <Button onClick={ () => setSelected( null ) } size="sm" style="outline">
-                    Réinitialiser la sélection
+                    { t.plain.reset }
                 </Button>
             </Section>
 

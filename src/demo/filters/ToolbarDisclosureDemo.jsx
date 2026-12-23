@@ -20,6 +20,8 @@ import Button            from '@/components/Button' ;
 import UrlSearch         from '@/components/inputs/UrlSearch' ;
 import ToolbarDisclosure from '@/components/panels/ToolbarDisclosure' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import useFilterParams from '@/hooks/useFilterParams' ;
 
 import createStorageKey    from '@/helpers/storage/createStorageKey' ;
@@ -54,8 +56,14 @@ const SHAPES = [ 'circle' , 'square' , 'triangle' ] ;
  */
 const showCookie = key => readCookie( key ) ?? '—' ;
 
-const ToolbarDisclosureDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.filters.toolbar'] - Dot notation path to the demo locale.
+ */
+const ToolbarDisclosureDemo = ( { path = 'demo.filters.toolbar' } ) =>
 {
+    const { text } = useI18n( path ) ;
+
     const searchParams = useSearchParams() ;
 
     const { pushParam } = useFilterParams( { pageKey : PAGE_KEY } ) ;
@@ -86,8 +94,7 @@ const ToolbarDisclosureDemo = () =>
                 <div className="flex flex-col gap-1">
                     <h2 className="card-title text-2xl">ToolbarDisclosure + UrlSearch</h2>
                     <p className="text-sm text-base-content/60">
-                        Le champ reste, les critères se replient. Le texte cherché et l'état du repli
-                        survivent à une navigation — l'un dans l'URL et un cookie, l'autre dans un cookie.
+                        { text }
                     </p>
                 </div>
 

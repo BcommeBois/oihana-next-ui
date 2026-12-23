@@ -20,17 +20,17 @@ export const CENTRE = { latitude : 48.8566 , longitude : 2.3522 } ;
 export const ILE_DE_FRANCE = { north : 48.95 , south : 48.75 , east : 2.45 , west : 2.20 } ;
 
 /**
- * A handful of sites around Paris, typed the way the back office types them —
- * the subtype is what gives each marker its colour, with nothing chosen by hand.
+ * A handful of sites around Paris. The subtype is what gives each marker its
+ * colour, with nothing chosen by hand. Their names are in the locale.
  */
 export const SITES =
 [
-    { '@type' : 'Warehouse'    , name : 'Entrepôt de Rungis' , latitude : 48.7489 , longitude : 2.3606 } ,
-    { '@type' : 'Warehouse'    , name : 'Entrepôt de Gennevilliers' , latitude : 48.9330 , longitude : 2.2940 } ,
-    { '@type' : 'CustomerSite' , name : 'Client — Bastille' , latitude : 48.8532 , longitude : 2.3692 } ,
-    { '@type' : 'CustomerSite' , name : 'Client — Montmartre' , latitude : 48.8867 , longitude : 2.3431 } ,
-    { '@type' : 'CustomerSite' , name : 'Client — Bercy' , latitude : 48.8331 , longitude : 2.3866 } ,
-    { '@type' : 'Office'       , name : 'Bureau — Opéra' , latitude : 48.8709 , longitude : 2.3317 } ,
+    { '@type' : 'Warehouse'    , _key : 'rungis' , latitude : 48.7489 , longitude : 2.3606 } ,
+    { '@type' : 'Warehouse'    , _key : 'gennevilliers' , latitude : 48.9330 , longitude : 2.2940 } ,
+    { '@type' : 'CustomerSite' , _key : 'bastille' , latitude : 48.8532 , longitude : 2.3692 } ,
+    { '@type' : 'CustomerSite' , _key : 'montmartre' , latitude : 48.8867 , longitude : 2.3431 } ,
+    { '@type' : 'CustomerSite' , _key : 'bercy' , latitude : 48.8331 , longitude : 2.3866 } ,
+    { '@type' : 'Office'       , _key : 'opera' , latitude : 48.8709 , longitude : 2.3317 } ,
 ] ;
 
 /**
@@ -112,7 +112,7 @@ export const ROUTES =
     {
         '@type' : 'DeliveryRouteTerm' ,
         color   : '#b45309' ,
-        name    : 'Tournée Nord' ,
+        id      : 'north' ,
         stops   :
         [
             { '@type' : 'CustomerSite' , name : 'Saint-Ouen'      , position : 3 , latitude : 48.9057 , longitude : 2.3336 } ,
@@ -125,7 +125,7 @@ export const ROUTES =
     {
         '@type' : 'DeliveryRouteTerm' ,
         color   : '#0f766e' ,
-        name    : 'Tournée Sud' ,
+        id      : 'south' ,
         stops   :
         [
             { '@type' : 'Warehouse'    , name : 'Rungis'          , position : 1 , latitude : 48.7489 , longitude : 2.3606 } ,
@@ -172,18 +172,18 @@ export const ZONES =
         '@type' : 'Place' ,
         color   : '#7c3aed' ,
         geo     : { '@type' : 'GeoShape' , polygon : '48.895 2.28 48.900 2.36 48.870 2.40 48.845 2.35 48.855 2.29' } ,
-        name    : 'Secteur Nord-Ouest' ,
+        id      : 'northWest' ,
     } ,
     {
         '@type' : 'Place' ,
         color   : '#0f766e' ,
         geo     : { '@type' : 'GeoShape' , box : '48.815 2.33 48.845 2.40' } ,
-        name    : 'Secteur Sud-Est' ,
+        id      : 'southEast' ,
     } ,
     {
         '@type' : 'Place' ,
         color   : 'warning' ,
         geo     : { '@type' : 'GeoShape' , circle : '48.7489 2.3606 4000' } ,
-        name    : 'Rayon de Rungis — 4 km' ,
+        id      : 'rungis' ,
     } ,
 ] ;

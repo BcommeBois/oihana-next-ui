@@ -4,17 +4,13 @@
  * @module demo/filters/photos
  */
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 /**
- * The fake colours.
+ * The fake colours. Their names are in the locale.
  * @type {Object[]}
  */
-export const COLOURS =
-[
-    { id : 'red'   , name : 'Rouge' } ,
-    { id : 'green' , name : 'Vert'  } ,
-    { id : 'blue'  , name : 'Bleu'  } ,
-    { id : 'grey'  , name : 'Gris'  } ,
-] ;
+export const COLOURS = [ { id : 'red' } , { id : 'green' } , { id : 'blue' } , { id : 'grey' } ] ;
 
 /**
  * The fake statuses, with the colour of their badge.
@@ -22,9 +18,9 @@ export const COLOURS =
  */
 export const STATUSES =
 [
-    { id : 'draft'     , name : 'Brouillon' , color : '#94a3b8' } ,
-    { id : 'review'    , name : 'À valider' , color : '#fbbf24' } ,
-    { id : 'published' , name : 'Publiée'   , color : '#34d399' } ,
+    { id : 'draft'     , color : '#94a3b8' } ,
+    { id : 'review'    , color : '#fbbf24' } ,
+    { id : 'published' , color : '#34d399' } ,
 ] ;
 
 /**
@@ -35,10 +31,10 @@ export const AUTHORS = [ 'Ada Lovelace' , 'Alan Turing' , 'Grace Hopper' , 'Hedy
     .map( ( name , index ) => ( { _key : String( index + 1 ) , name } ) ) ;
 
 /**
- * The subjects the names are made from.
- * @type {string[]}
+ * How many subjects the names are made from : the locale has as many.
+ * @type {number}
  */
-const SUBJECTS = [ 'Le port' , 'La forêt' , 'Le marché' , 'La falaise' , 'Le phare' , 'La gare' , 'Le pont' , 'La place' ] ;
+const SUBJECTS = 8 ;
 
 /**
  * The widths, in pixels.
@@ -53,13 +49,14 @@ const WIDTHS = [ 800 , 1600 , 2400 , 4000 , 6000 ] ;
 export const PHOTOS = Array.from( { length : 24 } , ( _ , index ) => (
 {
     id        : `p${ index + 1 }` ,
-    name      : `${ SUBJECTS[ index % SUBJECTS.length ] } n° ${ Math.floor( index / SUBJECTS.length ) + 1 }` ,
     author    : AUTHORS[ ( index * 5 + Math.floor( index / 6 ) ) % AUTHORS.length ]._key ,
     colour    : COLOURS[ index * 3 % COLOURS.length ].id ,
     day       : `2026-${ String( index % 12 + 1 ).padStart( 2 , '0' ) }-${ String( index + 3 ).padStart( 2 , '0' ) }` ,
     favourite : index % 7 < 2 ,
+    number    : Math.floor( index / SUBJECTS ) + 1 ,
     rating    : index % 5 + 1 ,
     status    : STATUSES[ ( index * 2 + Math.floor( index / 4 ) ) % STATUSES.length ].id ,
+    subject   : index % SUBJECTS ,
     width     : WIDTHS[ ( index * 7 + Math.floor( index / 3 ) ) % WIDTHS.length ] ,
 } ) ) ;
 
@@ -70,12 +67,21 @@ export const PHOTOS = Array.from( { length : 24 } , ( _ , index ) => (
 export const RECENT = 'recent' ;
 
 /**
+ * The name of a photo.
+ *
+ * @param {Object} photo
+ * @param {Object} texts - The locale of the library.
+ * @returns {string}
+ */
+export const namePhoto = ( { number , subject } , texts ) => format( texts.name , texts.subjects[ subject ] , number ) ;
+
+/**
  * How each sort compares two photos.
  * @type {Object<string, Function>}
  */
 const COMPARE =
 {
-    name   : ( a , b ) => a.name.localeCompare( b.name , 'fr' ) ,
+    name   : ( a , b , texts ) => namePhoto( a , texts ).localeCompare( namePhoto( b , texts ) ) ,
     oldest : ( a , b ) => a.day.localeCompare( b.day ) ,
     recent : ( a , b ) => b.day.localeCompare( a.day ) ,
 } ;
@@ -84,9 +90,10 @@ const COMPARE =
  * The photos a set of values leaves, in the chosen order.
  *
  * @param {Object} values - One entry by criterion ; an absent one filters nothing.
+ * @param {Object} texts  - The locale of the library, for the sort by name.
  * @returns {Object[]}
  */
-export const findPhotos = ( { author , colour , favourite , period , rating , size , sort , status } ) => PHOTOS
+export const findPhotos = ( { author , colour , favourite , period , rating , size , sort , status } , texts ) => PHOTOS
     .filter( photo =>
         ( !author || photo.author === author.id ) &&
         ( !colour || photo.colour === colour ) &&
@@ -97,4 +104,4 @@ export const findPhotos = ( { author , colour , favourite , period , rating , si
         photo.width >= ( size?.width?.min ?? 0 ) &&
         photo.width <= ( size?.width?.max ?? Number.POSITIVE_INFINITY ) &&
         ( !status?.length || status.includes( photo.status ) ) )
-    .sort( COMPARE[ sort ] ?? COMPARE[ RECENT ] ) ;
+    .sort( ( a , b ) => ( COMPARE[ sort ] ?? COMPARE[ RECENT ] )( a , b , texts ) ) ;

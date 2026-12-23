@@ -3,32 +3,32 @@
 /**
  * FiltersDemo — three criteria of a filter bar.
  *
- *  - « Couleur » — `OptionFilterPicker multiple` : a draft, « Appliquer (n) »,
+ *  - « Colour » — `OptionFilterPicker multiple` : a draft, « Apply (n) »,
  *    the values emitted in the options' order, a count caption ;
- *  - « Pays » — `OptionFilterPicker`, single : a click applies and closes ;
+ *  - « Country » — `OptionFilterPicker`, single : a click applies and closes ;
  *    accents folded (`bresil` finds « Brésil ») ;
- *  - « Membre » — `RemoteFilterPicker` : five counted buckets open it, typing
+ *  - « Member » — `RemoteFilterPicker` : five counted buckets open it, typing
  *    searches a fake server of 240 members page by page, « the server fails »
  *    breaks the second page.
  *
- *  - « Statut » — `ChecklistPanel` without a search (seven values one reads
+ *  - « Status » — `ChecklistPanel` without a search (seven values one reads
  *    whole), each with the colour dot of its badge ;
- *  - « Étiquette » — `ChecklistPanel` over 120 labels shown 25 at a time, and
+ *  - « Label » — `ChecklistPanel` over 120 labels shown 25 at a time, and
  *    a « No label » value pinned under the list ;
- *  - « Taille » — `ChecklistPanel` whose `header` (a fit) belongs to
- *    the same draft : « Effacer » resets it, closing without applying forgets it.
+ *  - « Size » — `ChecklistPanel` whose `header` (a fit) belongs to
+ *    the same draft : « Clear » resets it, closing without applying forgets it.
  *
- *  - « Prix » — `RangeFilterPanel`, one field, open bounds, `0` a real bound ;
+ *  - « Price » — `RangeFilterPanel`, one field, open bounds, `0` a real bound ;
  *  - « Format » — `RangeFilterPanel`, three fields of an image with units and
  *    decimals, `0` meaning « not filled in » ;
  *  - « Date » — `PeriodFilterPanel` : shortcuts, and « From » / « To » each
  *    optional ;
- *  - « Favoris » — a `toggle` : on or off, with no panel ;
- *  - « Trier » — `MenuFilterPanel` : a short menu with icons. A sort removes
+ *  - « Favourites » — a `toggle` : on or off, with no panel ;
+ *  - « Sort » — `MenuFilterPanel` : a short menu with icons. A sort removes
  *    no row : it is not counted, and « clear all » leaves it.
  *
  * Each button is a `FilterTrigger` : it says whether its panel is open, and
- * shows its number of choices from two on. The texts of the « Date », « Prix »
+ * shows its number of choices from two on. The texts of the « Date », « Price »
  * and « Format » chips come from `useFilterFormat`.
  *
  * Under the bar, one `FilterChip` per applied value — the label reopens the
@@ -36,7 +36,7 @@
  * `FilterSettingsButton` at the head of the bar hides criteria ; an applied one
  * stays visible (`resolveVisibleFilters`), and unticking it clears it.
  *
- * Each criterion names itself through `path` (`demo.filters.*`) and takes the
+ * Each criterion names itself through `path` (`demo.filters.criteria.*`) and takes the
  * rest from `components.filter`. The line under the bar shows what each one
  * emitted.
  *
@@ -44,6 +44,8 @@
  */
 
 import { useCallback , useRef , useState } from 'react' ;
+
+import fastformat from 'vegas-js-core/src/strings/fastformat' ;
 
 import { MdAspectRatio , MdBookmark , MdEvent , MdEuro , MdLabel , MdNorth , MdPalette , MdPeople , MdPublic , MdSortByAlpha , MdSouth , MdStar , MdStraighten , MdSwapVert } from 'react-icons/md' ;
 
@@ -58,6 +60,8 @@ import PeriodFilterPanel  from '@/components/filters/PeriodFilterPanel' ;
 import RangeFilterPanel   from '@/components/filters/RangeFilterPanel' ;
 import RemoteFilterPicker from '@/components/filters/RemoteFilterPicker' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import useFilterFormat from '@/components/filters/useFilterFormat' ;
 
 import countActiveFilters from '@/helpers/filters/countActiveFilters' ;
@@ -71,27 +75,20 @@ import { resolveVisibleFilters } from '@/helpers/filters/hiddenFilters' ;
 import niceCeil from '@/helpers/numbers/niceCeil' ;
 
 /**
- * The fake colours, with how many items carry each.
+ * The fake colours, with how many items carry each. The last one has no name.
  * @type {Object[]}
  */
 const COLOURS =
 [
-    { id : 'red'    , name : 'Rouge'  , count : 1284 } ,
-    { id : 'orange' , name : 'Orange' , count : 932  } ,
-    { id : 'yellow' , name : 'Jaune'  , count : 611  } ,
-    { id : 'green'  , name : 'Vert'   , count : 540  } ,
-    { id : 'blue'   , name : 'Bleu'   , count : 377  } ,
-    { id : 'indigo' , name : 'Indigo' , count : 96   } ,
-    { id : 'violet' , name : 'Violet' , count : 41   } ,
-    { id : 'x-17'   , name : null     , count : 3    } ,
+    { id : 'red'    , count : 1284 } ,
+    { id : 'orange' , count : 932  } ,
+    { id : 'yellow' , count : 611  } ,
+    { id : 'green'  , count : 540  } ,
+    { id : 'blue'   , count : 377  } ,
+    { id : 'indigo' , count : 96   } ,
+    { id : 'violet' , count : 41   } ,
+    { id : 'x-17'   , count : 3    } ,
 ] ;
-
-/**
- * The fake countries.
- * @type {Object[]}
- */
-const COUNTRIES = [ 'Allemagne' , 'Brésil' , 'Canada' , 'Colombie' , 'Croatie' , 'Espagne' , 'Féroé' , 'Islande' , 'Norvège' , 'Pérou' , 'Pologne' , 'Suède' , 'Tchéquie' , 'Viêt Nam' ]
-    .map( ( name , index ) => ( { id : `c${ index + 1 }` , name , count : 10 + ( ( index * 37 ) % 90 ) } ) ) ;
 
 /**
  * The first names of the fake members.
@@ -106,7 +103,7 @@ const FIRST_NAMES = [ 'Amélie' , 'Björn' , 'Chloé' , 'Dário' , 'Éloïse' , 
 const MEMBERS = Array.from( { length : 240 } , ( _ , index ) => ( { _key : `m${ index + 1 }` , name : `${ FIRST_NAMES[ index % FIRST_NAMES.length ] } ${ index + 1 }` } ) ) ;
 
 /**
- * The counted opening listing of « Membre ».
+ * The counted opening listing of « Member ».
  * @type {Object[]}
  */
 const BUCKETS = MEMBERS.slice( 0 , 5 ).map( ( member , index ) => ( { value : member._key , label : member.name , count : 80 - index * 13 } ) ) ;
@@ -117,20 +114,20 @@ const BUCKETS = MEMBERS.slice( 0 , 5 ).map( ( member , index ) => ( { value : me
  */
 const STATUSES =
 [
-    { id : 'todo'      , name : 'À faire'    , count : 12 , color : '#94a3b8' } ,
-    { id : 'doing'     , name : 'En cours'   , count : 48 , color : '#38bdf8' } ,
-    { id : 'review'    , name : 'En revue'   , count : 31 , color : '#818cf8' } ,
-    { id : 'done'      , name : 'Terminé'    , count : 27 , color : '#34d399' } ,
-    { id : 'blocked'   , name : 'Bloqué'     , count : 9  , color : '#f87171' } ,
-    { id : 'paused'    , name : 'En pause'   , count : 5  , color : '#fbbf24' } ,
-    { id : 'archived'  , name : 'Archivé'    , count : 64 , color : '#a8a29e' } ,
+    { id : 'todo'      , count : 12 , color : '#94a3b8' } ,
+    { id : 'doing'     , count : 48 , color : '#38bdf8' } ,
+    { id : 'review'    , count : 31 , color : '#818cf8' } ,
+    { id : 'done'      , count : 27 , color : '#34d399' } ,
+    { id : 'blocked'   , count : 9  , color : '#f87171' } ,
+    { id : 'paused'    , count : 5  , color : '#fbbf24' } ,
+    { id : 'archived'  , count : 64 , color : '#a8a29e' } ,
 ] ;
 
 /**
  * The fake labels : enough of them to be shown by slices.
  * @type {Object[]}
  */
-const LABELS = Array.from( { length : 120 } , ( _ , index ) => ( { id : `l${ index + 1 }` , name : `Étiquette n° ${ index + 1 }` , count : 500 - index * 4 } ) ) ;
+const LABELS = Array.from( { length : 120 } , ( _ , index ) => ( { id : `l${ index + 1 }` , count : 500 - index * 4 } ) ) ;
 
 /**
  * The value of « no label ».
@@ -145,11 +142,10 @@ const NO_LABEL = 'none' ;
 const SIZES = [ 'XS' , 'S' , 'M' , 'L' , 'XL' ].map( ( name , index ) => ( { id : name.toLowerCase() , name , count : 20 + index * 7 } ) ) ;
 
 /**
- * The fits of « Taille », and the default one.
- * @type {Object[]}
+ * The default fit of « Size », and the three of them.
  */
-const FITS = [ { id : 'any' , name : 'Toutes' } , { id : 'slim' , name : 'Ajustée' } , { id : 'loose' , name : 'Ample' } ] ;
-const ANY            = 'any' ;
+const ANY  = 'any' ;
+const FITS = [ ANY , 'slim' , 'loose' ] ;
 
 /**
  * The highest fake price : the slider's ceiling is taken from it.
@@ -163,9 +159,9 @@ const HIGHEST_PRICE = 4200.49 ;
  */
 const FORMAT_FIELDS =
 [
-    { id : 'width'  , label : 'Largeur' , unit : 'px' , max : 8000 , step : 10  , includeFloor : false , note : '412 images renseignées' } ,
-    { id : 'height' , label : 'Hauteur' , unit : 'px' , max : 6000 , step : 10  , includeFloor : false , note : '398 images renseignées' } ,
-    { id : 'size'   , label : 'Poids'   , unit : 'Mo' , max : 25   , step : 0.1 , includeFloor : false , note : '377 images renseignées' } ,
+    { id : 'width'  , unit : 'px' , max : 8000 , step : 10  , includeFloor : false , filled : 412 } ,
+    { id : 'height' , unit : 'px' , max : 6000 , step : 10  , includeFloor : false , filled : 398 } ,
+    { id : 'size'   , max : 25 , step : 0.1 , includeFloor : false , filled : 377 } ,
 ] ;
 
 /**
@@ -174,9 +170,9 @@ const FORMAT_FIELDS =
  */
 const SORTS =
 [
-    { id : 'recent' , name : 'Du plus récent au plus ancien' , icon : MdSouth } ,
-    { id : 'oldest' , name : 'Du plus ancien au plus récent' , icon : MdNorth } ,
-    { id : 'name'   , name : 'Par nom'                       , icon : MdSortByAlpha } ,
+    { id : 'recent' , icon : MdSouth } ,
+    { id : 'oldest' , icon : MdNorth } ,
+    { id : 'name'   , icon : MdSortByAlpha } ,
 ] ;
 const RECENT = 'recent' ;
 
@@ -192,8 +188,26 @@ const EUROS = { style : 'currency' , currency : 'EUR' , maximumFractionDigits : 
  */
 const LATENCY = 500 ;
 
-const FiltersDemo = () =>
+/** The same options, with their names. */
+const named = ( options , names ) => options.map( option => ( { ...option , name : names[ option.id ] ?? null } ) ) ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.filters.criteria'] - Dot notation path to the demo locale.
+ */
+const FiltersDemo = ( { path = 'demo.filters.criteria' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const colourOptions = named( COLOURS , t.colours ) ;
+    const statusOptions = named( STATUSES , t.statuses ) ;
+    const sortOptions   = named( SORTS , t.sorts ) ;
+
+    const countries = t.countries.map( ( name , index ) => ( { id : `c${ index + 1 }` , name , count : 10 + ( ( index * 37 ) % 90 ) } ) ) ;
+    const labels    = LABELS.map( ( label , index ) => ( { ...label , name : fastformat( t.label.item , index + 1 ) } ) ) ;
+
+    const formatFields = FORMAT_FIELDS.map( ( { filled , ...field } ) => ( { unit : t.format.unit , ...field , label : t.format[ field.id ] , note : fastformat( t.format.note , filled ) } ) ) ;
+
     const colourRef  = useRef( null ) ;
     const countryRef = useRef( null ) ;
     const memberRef  = useRef( null ) ;
@@ -261,17 +275,17 @@ const FiltersDemo = () =>
 
     const criteria =
     [
-        { id : 'colour'    , type : CHOICES , label : 'Couleur'   , icon : MdPalette     , ref : colourRef  , value : colours } ,
-        { id : 'country'   , type : CHOICE  , label : 'Pays'      , icon : MdPublic      , ref : countryRef , value : country } ,
-        { id : 'member'    , type : REMOTE  , label : 'Membre'    , icon : MdPeople      , ref : memberRef  , value : member } ,
-        { id : 'status'    , type : CHOICES , label : 'Statut'    , icon : MdBookmark    , ref : statusRef  , value : statuses } ,
-        { id : 'label'     , type : CHOICES , label : 'Étiquette' , icon : MdLabel       , ref : labelRef   , value : tags } ,
-        { id : 'price'     , type : RANGE   , label : 'Prix'      , icon : MdEuro        , ref : priceRef   , value : { price } } ,
-        { id : 'format'    , type : RANGE   , label : 'Format'    , icon : MdAspectRatio , ref : formatRef  , value : format } ,
-        { id : 'period'    , type : PERIOD  , label : 'Date'      , icon : MdEvent       , ref : periodRef  , value : period } ,
-        { id : 'size'      , type : CUSTOM  , label : 'Taille'    , icon : MdStraighten  , ref : sizeRef    , value : fit === ANY ? sizes : [ ...sizes , fit ] } ,
-        { id : 'favourite' , type : TOGGLE  , label : 'Favoris'   , icon : MdStar        , value : favourite } ,
-        { id : 'sort'      , type : MENU    , label : 'Trier'     , icon : MdSwapVert    , ref : sortRef    , value : sort , defaultValue : RECENT , counted : false } ,
+        { id : 'colour'    , type : CHOICES , label : t.colour.title    , icon : MdPalette     , ref : colourRef  , value : colours } ,
+        { id : 'country'   , type : CHOICE  , label : t.country.title   , icon : MdPublic      , ref : countryRef , value : country } ,
+        { id : 'member'    , type : REMOTE  , label : t.member.title    , icon : MdPeople      , ref : memberRef  , value : member } ,
+        { id : 'status'    , type : CHOICES , label : t.status.title    , icon : MdBookmark    , ref : statusRef  , value : statuses } ,
+        { id : 'label'     , type : CHOICES , label : t.label.title     , icon : MdLabel       , ref : labelRef   , value : tags } ,
+        { id : 'price'     , type : RANGE   , label : t.price.title     , icon : MdEuro        , ref : priceRef   , value : { price } } ,
+        { id : 'format'    , type : RANGE   , label : t.format.title    , icon : MdAspectRatio , ref : formatRef  , value : format } ,
+        { id : 'period'    , type : PERIOD  , label : t.period.title    , icon : MdEvent       , ref : periodRef  , value : period } ,
+        { id : 'size'      , type : CUSTOM  , label : t.size.title      , icon : MdStraighten  , ref : sizeRef    , value : fit === ANY ? sizes : [ ...sizes , fit ] } ,
+        { id : 'favourite' , type : TOGGLE  , label : t.favourite.title , icon : MdStar        , value : favourite } ,
+        { id : 'sort'      , type : MENU    , label : t.sort.title      , icon : MdSwapVert    , ref : sortRef    , value : sort , defaultValue : RECENT , counted : false } ,
     ] ;
 
     const active  = criteria.filter( isFilterActive ).map( item => item.id ) ;
@@ -281,18 +295,18 @@ const FiltersDemo = () =>
 
     const chips =
     [
-        ...colours.map( id => ( { key : `colour:${ id }` , label : nameOf( COLOURS , id ) , icon : MdPalette , onOpen : () => setOpen( 'colour' ) , onClear : () => setColours( list => list.filter( item => item !== id ) ) } ) ) ,
-        ...( country ? [ { key : `country:${ country }` , label : nameOf( COUNTRIES , country ) , icon : MdPublic , onOpen : () => setOpen( 'country' ) , onClear : clearers.country } ] : [] ) ,
+        ...colours.map( id => ( { key : `colour:${ id }` , label : nameOf( colourOptions , id ) , icon : MdPalette , onOpen : () => setOpen( 'colour' ) , onClear : () => setColours( list => list.filter( item => item !== id ) ) } ) ) ,
+        ...( country ? [ { key : `country:${ country }` , label : nameOf( countries , country ) , icon : MdPublic , onOpen : () => setOpen( 'country' ) , onClear : clearers.country } ] : [] ) ,
         ...( member ? [ { key : `member:${ member }` , label : MEMBERS.find( item => item._key === member )?.name , icon : MdPeople , onOpen : () => setOpen( 'member' ) , onClear : clearers.member } ] : [] ) ,
-        ...statuses.map( id => ( { key : `status:${ id }` , label : nameOf( STATUSES , id ) , color : STATUSES.find( item => item.id === id )?.color , count : STATUSES.find( item => item.id === id )?.count , onOpen : () => setOpen( 'status' ) , onClear : () => setStatuses( list => list.filter( item => item !== id ) ) } ) ) ,
-        ...tags.map( id => ( { key : `label:${ id }` , label : id === NO_LABEL ? 'Sans étiquette' : nameOf( LABELS , id ) , icon : MdLabel , onOpen : () => setOpen( 'label' ) , onClear : () => setTags( list => list.filter( item => item !== id ) ) } ) ) ,
+        ...statuses.map( id => ( { key : `status:${ id }` , label : t.statuses[ id ] , color : STATUSES.find( item => item.id === id )?.color , count : STATUSES.find( item => item.id === id )?.count , onOpen : () => setOpen( 'status' ) , onClear : () => setStatuses( list => list.filter( item => item !== id ) ) } ) ) ,
+        ...tags.map( id => ( { key : `label:${ id }` , label : id === NO_LABEL ? t.label.none : nameOf( labels , id ) , icon : MdLabel , onOpen : () => setOpen( 'label' ) , onClear : () => setTags( list => list.filter( item => item !== id ) ) } ) ) ,
         ...sizes.map( id => ( { key : `size:${ id }` , label : nameOf( SIZES , id ) , icon : MdStraighten , onOpen : () => setOpen( 'size' ) , onClear : () => setSizes( list => list.filter( item => item !== id ) ) } ) ) ,
         ...( price ? [ { key : 'price' , label : formatRange( price , { number : EUROS } ) , icon : MdEuro , onOpen : () => setOpen( 'price' ) , onClear : clearers.price } ] : [] ) ,
-        ...FORMAT_FIELDS.filter( field => format[ field.id ] ).map( field => ( { key : `format:${ field.id }` , label : `${ field.label } ${ formatRange( format[ field.id ] , { unit : field.unit } ) }` , icon : MdAspectRatio , onOpen : () => setOpen( 'format' ) , onClear : () => setFormat( ( { [ field.id ] : _ , ...rest } ) => rest ) } ) ) ,
+        ...formatFields.filter( field => format[ field.id ] ).map( field => ( { key : `format:${ field.id }` , label : `${ field.label } ${ formatRange( format[ field.id ] , { unit : field.unit } ) }` , icon : MdAspectRatio , onOpen : () => setOpen( 'format' ) , onClear : () => setFormat( ( { [ field.id ] : _ , ...rest } ) => rest ) } ) ) ,
         ...( period.from || period.to ? [ { key : 'period' , label : formatPeriod( period ) , icon : MdEvent , onOpen : () => setOpen( 'period' ) , onClear : clearers.period } ] : [] ) ,
-        ...( fit !== ANY ? [ { key : `fit:${ fit }` , label : FITS.find( item => item.id === fit )?.name , icon : MdStraighten , onOpen : () => setOpen( 'size' ) , onClear : () => setFit( ANY ) } ] : [] ) ,
-        ...( favourite ? [ { key : 'favourite' , label : 'Favoris' , icon : MdStar , onClear : clearers.favourite } ] : [] ) ,
-        ...( sort !== RECENT ? [ { key : `sort:${ sort }` , label : nameOf( SORTS , sort ) , icon : MdSwapVert , onOpen : () => setOpen( 'sort' ) , onClear : clearers.sort } ] : [] ) ,
+        ...( fit !== ANY ? [ { key : `fit:${ fit }` , label : t.fits[ fit ] , icon : MdStraighten , onOpen : () => setOpen( 'size' ) , onClear : () => setFit( ANY ) } ] : [] ) ,
+        ...( favourite ? [ { key : 'favourite' , label : t.favourite.title , icon : MdStar , onClear : clearers.favourite } ] : [] ) ,
+        ...( sort !== RECENT ? [ { key : `sort:${ sort }` , label : t.sorts[ sort ] , icon : MdSwapVert , onOpen : () => setOpen( 'sort' ) , onClear : clearers.sort } ] : [] ) ,
     ] ;
 
     // A sort removes no row : « clear all » leaves it.
@@ -311,7 +325,7 @@ const FiltersDemo = () =>
         <div className="card border border-base-300 bg-base-100 shadow-xl">
             <div className="card-body gap-4">
 
-                <h2 className="card-title">Un critère de chaque sorte</h2>
+                <h2 className="card-title">{ t.heading }</h2>
 
                 <div className="flex flex-wrap items-center gap-2">
                     <FilterSettingsButton
@@ -363,7 +377,7 @@ const FiltersDemo = () =>
 
                 <label className="flex items-center gap-2 text-sm">
                     <input checked={ fail } className="toggle toggle-sm" onChange={ event => setFail( event.target.checked ) } type="checkbox" />
-                    Le serveur échoue (à partir de la 2ᵉ page de « Membre »)
+                    { t.fails }
                 </label>
 
                 <code className="rounded-box bg-base-200 p-2 text-xs">
@@ -373,10 +387,10 @@ const FiltersDemo = () =>
                 <OptionFilterPicker
                     multiple
                     anchorRef    = { colourRef }
-                    countCaption = "Articles"
+                    countCaption = { t.colour.count }
                     isOpen       = { open === 'colour' }
-                    options      = { COLOURS }
-                    path         = "demo.filters.colour"
+                    options      = { colourOptions }
+                    path         = { `${ path }.colour` }
                     selectedIds  = { colours }
                     onApply      = { setColours }
                     onClose      = { close }
@@ -385,8 +399,8 @@ const FiltersDemo = () =>
                 <OptionFilterPicker
                     anchorRef  = { countryRef }
                     isOpen     = { open === 'country' }
-                    options    = { COUNTRIES }
-                    path       = "demo.filters.country"
+                    options    = { countries }
+                    path       = { `${ path }.country` }
                     selectedId = { country }
                     onClose    = { close }
                     onSelect   = { setCountry }
@@ -395,9 +409,9 @@ const FiltersDemo = () =>
                 <ChecklistPanel
                     anchorRef   = { statusRef }
                     isOpen      = { open === 'status' }
-                    options     = { STATUSES }
+                    options     = { statusOptions }
                     panelHeight = { 360 }
-                    path        = "demo.filters.status"
+                    path        = { `${ path }.status` }
                     selectedIds = { statuses }
                     showSearch  = { false }
                     onApply     = { setStatuses }
@@ -406,12 +420,12 @@ const FiltersDemo = () =>
 
                 <ChecklistPanel
                     anchorRef     = { labelRef }
-                    extraOptions  = { [ { id : NO_LABEL , name : 'Sans étiquette' , count : 17 } ] }
+                    extraOptions  = { [ { id : NO_LABEL , name : t.label.none , count : 17 } ] }
                     isOpen        = { open === 'label' }
                     listClassName = "md:max-h-64"
-                    options       = { LABELS }
+                    options       = { labels }
                     pageSize      = { 25 }
-                    path          = "demo.filters.label"
+                    path          = { `${ path }.label` }
                     selectedIds   = { tags }
                     onApply       = { setTags }
                     onClose       = { close }
@@ -424,22 +438,22 @@ const FiltersDemo = () =>
                     listClassName = "md:max-h-56"
                     options       = { SIZES }
                     panelHeight   = { 460 }
-                    path          = "demo.filters.size"
+                    path          = { `${ path }.size` }
                     selectedIds   = { sizes }
                     showSearch    = { false }
                     header        = {
                         <div className="flex flex-col gap-0.5 border-b border-base-300/60 p-2">
-                            <p className="px-1 pb-1 text-xs font-medium text-base-content/50">Coupe</p>
-                            { FITS.map( item => (
-                                <label key={ item.id } className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-base-200/50">
+                            <p className="px-1 pb-1 text-xs font-medium text-base-content/50">{ t.size.fit }</p>
+                            { FITS.map( id => (
+                                <label key={ id } className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-base-200/50">
                                     <input
-                                        checked   = { draftFit === item.id }
+                                        checked   = { draftFit === id }
                                         className = "radio radio-sm radio-primary"
                                         name      = "demo-fit"
                                         type      = "radio"
-                                        onChange  = { () => setDraftFit( item.id ) }
+                                        onChange  = { () => setDraftFit( id ) }
                                     />
-                                    { item.name }
+                                    { t.fits[ id ] }
                                 </label>
                             ) ) }
                         </div>
@@ -454,7 +468,7 @@ const FiltersDemo = () =>
                     anchorRef = { priceRef }
                     fields    = { [ { id : 'price' , max : niceCeil( HIGHEST_PRICE ) , step : 50 } ] }
                     isOpen    = { open === 'price' }
-                    path      = "demo.filters.price"
+                    path      = { `${ path }.price` }
                     selected  = { { price } }
                     onApply   = { ranges => setPrice( ranges.price ?? null ) }
                     onClose   = { close }
@@ -462,9 +476,9 @@ const FiltersDemo = () =>
 
                 <RangeFilterPanel
                     anchorRef = { formatRef }
-                    fields    = { FORMAT_FIELDS }
+                    fields    = { formatFields }
                     isOpen    = { open === 'format' }
-                    path      = "demo.filters.format"
+                    path      = { `${ path }.format` }
                     selected  = { format }
                     onApply   = { setFormat }
                     onClose   = { close }
@@ -481,9 +495,9 @@ const FiltersDemo = () =>
                 <MenuFilterPanel
                     anchorRef  = { sortRef }
                     isOpen     = { open === 'sort' }
-                    options    = { SORTS }
+                    options    = { sortOptions }
                     selectedId = { sort }
-                    title      = "Trier"
+                    title      = { t.sort.title }
                     onClose    = { close }
                     onSelect   = { setSort }
                 />
@@ -493,7 +507,7 @@ const FiltersDemo = () =>
                     buckets    = { BUCKETS }
                     isOpen     = { open === 'member' }
                     loader     = { loader }
-                    path       = "demo.filters.member"
+                    path       = { `${ path }.member` }
                     selectedId = { member }
                     onClose    = { close }
                     onSelect   = { setMember }

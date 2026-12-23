@@ -1,5 +1,7 @@
 'use client' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import Alert     from '@/components/Alert' ;
 import Button    from '@/components/Button' ;
 // biome-ignore lint/suspicious/noShadowRestrictedNames: the component is named `Map`, and this file never uses the built-in.
@@ -9,7 +11,11 @@ import MapMarker  from '@/components/maps/MapMarker' ;
 
 import { MdCenterFocusStrong , MdLayers } from 'react-icons/md' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import Section from '@/demo/charts/Section' ;
+
+import MissingStyle from './MissingStyle' ;
 
 import { CENTRE } from './places' ;
 
@@ -21,41 +27,31 @@ import fromSchema        from '@/helpers/geo/fromSchema' ;
 import useGeolocation from '@/hooks/useGeolocation' ;
 
 /**
- * What a refusal should say. A map that does nothing when the button is
- * pressed is the worst of the three outcomes, so each one gets a sentence.
+ * @param {Object} props
+ * @param {string} [props.path='demo.maps.geolocate'] - Dot notation path to the demo locale.
  */
-const MESSAGES =
+const MapGeolocateDemo = ( { path = 'demo.maps.geolocate' } ) =>
 {
-    refused     : `Vous avez refusé l'accès à votre position. Réautorisez-le dans les réglages du site de votre navigateur, puis rechargez.` ,
-    timeout     : `Aucune position n'est revenue dans le temps imparti. Réessayez, ou activez la haute précision.` ,
-    unavailable : `Votre appareil n'a pas de position à donner — pas de signal, ou aucun fournisseur disponible.` ,
-    unsupported : `Ce navigateur n'a pas d'API de géolocalisation.` ,
-} ;
+    const t = useI18n( path ) ;
 
-const MapGeolocateDemo = () =>
-{
     const mapStyle = config?.ui?.map?.style ;
 
     const { error , permissionState , position , request , stop , watching } = useGeolocation({ watch : true }) ;
 
     if ( !mapStyle )
     {
-        return (
-            <Alert level="warning">
-                { `NEXT_PUBLIC_MAP_STYLE n'est pas défini. Ajoutez-le à votre .env.local — la valeur par défaut est dans .env.example — puis redémarrez le serveur de développement.` }
-            </Alert>
-        ) ;
+        return <MissingStyle /> ;
     }
 
     return (
         <div className="flex flex-col gap-8">
 
             <Section
-                title       = "Le bouton, et ce qu'il dessine"
-                description = "« controls={{ geolocate : true }} » pose notre bouton, pas celui du moteur : un Button de la maison, aux jetons daisyUI, dans un MapControl. Le disque translucide est la marge d'erreur que le navigateur annonce, en mètres réels — il grandit et rétrécit avec le zoom."
+                title       = { t.button.title }
+                description = { t.button.text }
             >
                 <Map
-                    ariaLabel = "Carte avec le bouton de géolocalisation"
+                    ariaLabel = { t.button.label }
                     controls  = {{ geolocate : true }}
                     height    = { 360 }
                     mapStyle  = { mapStyle }
@@ -65,11 +61,11 @@ const MapGeolocateDemo = () =>
             </Section>
 
             <Section
-                title       = "Le suivi, et le coin"
-                description = "« track » transforme le bouton en bascule : il suit tant qu'il est allumé. « position » choisit le coin — ici en bas à gauche, pour ne pas croiser les contrôles du moteur ni la mention de source."
+                title       = { t.track.title }
+                description = { t.track.text }
             >
                 <Map
-                    ariaLabel = "Carte avec suivi de position"
+                    ariaLabel = { t.track.label }
                     controls  = {{ geolocate : { position : 'bottom-left' , track : true } }}
                     height    = { 360 }
                     mapStyle  = { mapStyle }
@@ -79,38 +75,38 @@ const MapGeolocateDemo = () =>
             </Section>
 
             <Section
-                title       = "Un contrôle à nous, sans rapport avec la position"
-                description = "« MapControl » est la primitive : une boîte dans un coin, au-dessus du canvas, dans laquelle on met ce qu'on veut. Ce qu'on y met doit être opaque — sur des tuiles, un bouton fantôme ne laisse qu'une icône flottante."
+                title       = { t.control.title }
+                description = { t.control.text }
             >
                 <Map
-                    ariaLabel = "Carte avec un contrôle maison"
+                    ariaLabel = { t.control.label }
                     height    = { 320 }
                     mapStyle  = { mapStyle }
                     zoom      = { 11 }
                     { ...fromSchema( CENTRE ) }
                 >
                     <MapControl position="top-left">
-                        <Button color="primary" icon={ MdLayers } shape="square" size="sm" title="Calques" />
-                        <Button icon={ MdCenterFocusStrong } shape="square" size="sm" title="Recadrer" />
+                        <Button color="primary" icon={ MdLayers } shape="square" size="sm" title={ t.control.layers } />
+                        <Button icon={ MdCenterFocusStrong } shape="square" size="sm" title={ t.control.frame } />
                     </MapControl>
                 </Map>
             </Section>
 
             <Section
-                title       = "Le hook, sans carte"
-                description = "« useGeolocation » vit hors de components/maps : un formulaire d'adresse veut « me localiser » sans rien afficher. Rien ne se déclenche au montage — l'autorisation n'est demandée qu'au clic."
+                title       = { t.hook.title }
+                description = { t.hook.text }
             >
                 <div className="flex flex-col gap-4 rounded-box bg-base-100 p-4">
 
                     <div className="flex flex-wrap items-center gap-3">
                         <Button color="primary" onClick={ request }>
-                            { watching ? 'Relancer le suivi' : 'Me localiser' }
+                            { watching ? t.hook.again : t.hook.start }
                         </Button>
 
-                        { watching && <Button onClick={ stop } style="outline">Arrêter</Button> }
+                        { watching && <Button onClick={ stop } style="outline">{ t.hook.stop }</Button> }
 
                         <span className="font-mono text-xs text-base-content/60">
-                            { `permission : ${ permissionState }${ watching ? ' · suivi actif' : '' }` }
+                            { `${ format( t.hook.permission , permissionState ) }${ watching ? ` · ${ t.hook.watching }` : '' }` }
                         </span>
                     </div>
 
@@ -121,8 +117,8 @@ const MapGeolocateDemo = () =>
                                     { formatCoordinates( position ) }
                                 </p>
                                 <p className="text-xs text-base-content/50">
-                                    { `précision ${ Math.round( position.accuracy ) } m` }
-                                    { position.altitude !== null && ` · altitude ${ Math.round( position.altitude ) } m` }
+                                    { format( t.hook.accuracy , Math.round( position.accuracy ) ) }
+                                    { position.altitude !== null && ` · ${ format( t.hook.altitude , Math.round( position.altitude ) ) }` }
                                 </p>
                             </div>
                         )
@@ -131,7 +127,7 @@ const MapGeolocateDemo = () =>
                     {
                         error && (
                             <Alert level="warning" showCloseButton={ false }>
-                                { MESSAGES[ error.kind ] ?? error.message }
+                                { t.errors[ error.kind ] ?? error.message }
                             </Alert>
                         )
                     }
@@ -141,17 +137,17 @@ const MapGeolocateDemo = () =>
             {
                 position && (
                     <Section
-                        title       = "La position se répand comme n'importe quel point"
-                        description = "Le hook rend « latitude » et « longitude » à plat, les mêmes noms que l'adaptateur — donc une position entre dans une carte sans rien convertir."
+                        title       = { t.point.title }
+                        description = { t.point.text }
                     >
                         <Map
                             { ...position }
-                            ariaLabel = "Votre position"
+                            ariaLabel = { t.point.label }
                             height    = { 320 }
                             mapStyle  = { mapStyle }
                             zoom      = { 15 }
                         >
-                            <MapMarker { ...position } color="success" title="Vous êtes ici" />
+                            <MapMarker { ...position } color="success" title={ t.point.here } />
                         </Map>
                     </Section>
                 )

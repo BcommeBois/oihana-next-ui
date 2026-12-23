@@ -1,7 +1,13 @@
 'use client' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import CodeBlock from '@/components/typography/CodeBlock' ;
-import Section   from '@/demo/charts/Section' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import Section  from '@/demo/charts/Section' ;
+import RichText from '@/demo/RichText' ;
 
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism' ;
 
@@ -29,7 +35,6 @@ const NOTRE_DAME =
 const RUNGIS =
 {
     '@type'   : 'Warehouse' ,
-    name      : 'Entrepôt de Rungis' ,
     latitude  : 48.748900 ,
     longitude : 2.360600 ,
 } ;
@@ -45,7 +50,6 @@ const BORDEAUX =
 const OUT_OF_RANGE =
 {
     '@type'   : 'Place' ,
-    name      : 'Coordonnée impossible' ,
     latitude  : 148.5 ,
     longitude : 2.35 ,
 } ;
@@ -53,7 +57,6 @@ const OUT_OF_RANGE =
 const DISAGREEING =
 {
     '@type'   : 'Place' ,
-    name      : 'Deux sources qui divergent' ,
     geo       : { latitude : 48.852968 , longitude : 2.349902 } ,
     latitude  : 44.837789 ,
     longitude : -0.579180 ,
@@ -90,8 +93,9 @@ const Row = ( { children , label , source } ) => (
  *
  * @param {Object} props
  * @param {Object|null} props.point - What `fromSchema` returned.
+ * @param {Object} props.texts - The words around the figures.
  */
-const Point = ( { point } ) => point
+const Point = ( { point , texts } ) => point
     ? (
         <>
             <p className="font-mono text-lg tabular-nums">
@@ -101,8 +105,8 @@ const Point = ( { point } ) => point
                 { formatCoordinates( point , { format : 'dms' , digits : 1 } ) }
             </p>
             <p className="text-xs text-base-content/50">
-                { `latitude ${ point.latitude } · longitude ${ point.longitude }` }
-                { point.elevation !== null && ` · altitude ${ point.elevation } m` }
+                { format( texts.coordinates , point.latitude , point.longitude ) }
+                { point.elevation !== null && ` · ${ format( texts.altitude , point.elevation ) }` }
             </p>
         </>
     )
@@ -122,11 +126,21 @@ const Geometry = ( { feature } ) => feature
     )
     : <p className="font-mono text-sm text-warning">null</p> ;
 
-const GeoSchemaDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.maps.schema'] - Dot notation path to the demo locale.
+ */
+const GeoSchemaDemo = ( { path = 'demo.maps.schema' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const rungis      = { ...RUNGIS       , name : t.names.rungis  } ;
+    const outside     = { ...OUT_OF_RANGE , name : t.names.outside } ;
+    const disagreeing = { ...DISAGREEING  , name : t.names.both    } ;
+
     const collection = toGeoJSON
     (
-        [ NOTRE_DAME , RUNGIS , OUT_OF_RANGE ] ,
+        [ NOTRE_DAME , rungis , outside ] ,
         { properties : ( place ) => ({ name : place.name }) } ,
     ) ;
 
@@ -134,70 +148,70 @@ const GeoSchemaDemo = () =>
         <div className="flex flex-col gap-8">
 
             <Section
-                title       = "Un point, quelle que soit la forme de la source"
-                description = "L'adaptateur lit les propriétés, jamais « @type » — un objet qui porte une latitude et une longitude est un point, quel que soit son nom."
+                title       = { t.point.title }
+                description = { t.point.text }
             >
                 <div className="flex flex-col gap-3">
-                    <Row label="Place avec geo" source={ NOTRE_DAME }>
-                        <Point point={ fromSchema( NOTRE_DAME ) } />
+                    <Row label={ t.point.geo } source={ NOTRE_DAME }>
+                        <Point point={ fromSchema( NOTRE_DAME ) } texts={ t.point } />
                     </Row>
-                    <Row label="Warehouse à plat" source={ RUNGIS }>
-                        <Point point={ fromSchema( RUNGIS ) } />
+                    <Row label={ t.point.flat } source={ rungis }>
+                        <Point point={ fromSchema( rungis ) } texts={ t.point } />
                     </Row>
-                    <Row label="GeoCoordinates, valeurs en chaînes" source={ BORDEAUX }>
-                        <Point point={ fromSchema( BORDEAUX ) } />
+                    <Row label={ t.point.strings } source={ BORDEAUX }>
+                        <Point point={ fromSchema( BORDEAUX ) } texts={ t.point } />
                     </Row>
-                    <Row label="Latitude hors bornes" source={ OUT_OF_RANGE }>
-                        <Point point={ fromSchema( OUT_OF_RANGE ) } />
+                    <Row label={ t.point.outside } source={ outside }>
+                        <Point point={ fromSchema( outside ) } texts={ t.point } />
                         <p className="text-xs text-base-content/50">
-                            { `Rendu « null » plutôt qu'une exception : une carte à laquelle il manque un point reste une carte.` }
+                            <RichText>{ t.point.note }</RichText>
                         </p>
                     </Row>
                 </div>
             </Section>
 
             <Section
-                title       = "Quand une Place dit deux choses"
-                description = "Le même objet porte « geo » et ses propres latitude/longitude, avec des valeurs différentes. « prefer » décide laquelle gagne."
+                title       = { t.prefer.title }
+                description = { t.prefer.text }
             >
-                <Row label="Place portant les deux" source={ DISAGREEING }>
+                <Row label={ t.prefer.label } source={ disagreeing }>
                     <div className="flex flex-col gap-3">
                         <div>
                             <p className="text-xs font-semibold uppercase text-base-content/50">
-                                { `Par défaut — prefer : 'geo'` }
+                                <RichText>{ t.prefer.usual }</RichText>
                             </p>
-                            <Point point={ fromSchema( DISAGREEING ) } />
+                            <Point point={ fromSchema( disagreeing ) } texts={ t.point } />
                         </div>
                         <div>
                             <p className="text-xs font-semibold uppercase text-base-content/50">
-                                { `Forcé — prefer : 'flat'` }
+                                <RichText>{ t.prefer.forced }</RichText>
                             </p>
-                            <Point point={ fromSchema( DISAGREEING , { prefer : 'flat' } ) } />
+                            <Point point={ fromSchema( disagreeing , { prefer : 'flat' } ) } texts={ t.point } />
                         </div>
                     </div>
                 </Row>
             </Section>
 
             <Section
-                title       = "Les géométries, et l'inversion des axes"
-                description = "schema.org écrit « latitude longitude » en texte, GeoJSON écrit « [ longitude , latitude ] » en tableau. C'est ici, et nulle part ailleurs, que la bascule a lieu."
+                title       = { t.shapes.title }
+                description = { t.shapes.text }
             >
                 <div className="flex flex-col gap-3">
-                    <Row label="Polygon — l'anneau est refermé" source={ POLYGON }>
+                    <Row label={ t.shapes.polygon } source={ POLYGON }>
                         <Geometry feature={ parseGeoShape( POLYGON ) } />
                     </Row>
-                    <Row label="Circle — un Point plus un rayon" source={ CIRCLE }>
+                    <Row label={ t.shapes.circle } source={ CIRCLE }>
                         <Geometry feature={ parseGeoShape( CIRCLE ) } />
                     </Row>
-                    <Row label="Box — deux coins, quatre côtés" source={ BOX }>
+                    <Row label={ t.shapes.box } source={ BOX }>
                         <Geometry feature={ parseGeoShape( BOX ) } />
                     </Row>
                 </div>
             </Section>
 
             <Section
-                title       = "La collection GeoJSON"
-                description = "Ce qu'une source vectorielle consomme. Le point hors bornes est écarté plutôt que placé à zéro."
+                title       = { t.collection.title }
+                description = { t.collection.text }
             >
                 <CodeBlock className="text-xs!" language="json" showLineNumbers style={ oneDark }>
                     { JSON.stringify( collection , null , 2 ) }

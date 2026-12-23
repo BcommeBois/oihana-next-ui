@@ -11,6 +11,8 @@ import { useState } from 'react' ;
 
 import FilterBar from '@/components/filters/FilterBar' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import PhotoList     from './PhotoList' ;
 import photoCriteria from './photoCriteria' ;
 
@@ -22,24 +24,33 @@ import { findPhotos } from './photos' ;
  */
 const KEPT = [ 'colour' , 'status' , 'sort' ] ;
 
-const FilterBarStateDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.filters.barState'] - Dot notation path to the demo locale.
+ * @param {string} [props.photosPath='demo.filters.photos'] - Dot notation path to the locale of the library.
+ */
+const FilterBarStateDemo = ( { path = 'demo.filters.barState' , photosPath = 'demo.filters.photos' } ) =>
 {
+    const { text , title } = useI18n( path ) ;
+
+    const texts = useI18n( photosPath ) ;
+
     const [ values , setValues ] = useState( {} ) ;
 
     return (
         <div className="card border border-base-300 bg-base-100 shadow-xl">
             <div className="card-body gap-4">
 
-                <h2 className="card-title">Sans l’adresse</h2>
+                <h2 className="card-title">{ title }</h2>
 
-                <p className="text-sm text-base-content/70">La même barre avec trois filtres, gardés dans la page : recharger les oublie.</p>
+                <p className="text-sm text-base-content/70">{ text }</p>
 
                 <FilterBar
-                    filters  = { photoCriteria( values ).filter( filter => KEPT.includes( filter.id ) ) }
+                    filters  = { photoCriteria( values , texts ).filter( filter => KEPT.includes( filter.id ) ) }
                     onChange = { changes => setValues( previous => ( { ...previous , ...changes } ) ) }
                 />
 
-                <PhotoList photos={ findPhotos( values ) } />
+                <PhotoList photos={ findPhotos( values , texts ) } />
 
             </div>
         </div>

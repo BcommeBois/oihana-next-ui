@@ -12,6 +12,7 @@ import offlineStore    from './offlineStore'
 import offline         from './offline'
 import dropzone       from './dropzone'
 import fileInput      from './fileInput'
+import filters        from './filters'
 import i18n           from './i18n'
 import images         from './images'
 import inputs         from './inputs'
@@ -62,6 +63,7 @@ const lab =
     offline ,
     dropzone       ,
     fileInput      ,
+    filters        ,
     i18n           ,
     images         ,
     inputs         ,
