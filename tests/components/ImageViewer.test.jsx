@@ -92,6 +92,22 @@ describe( 'ImageViewer' , () =>
         expect( markup ).not.toContain( 'Closer' ) ;
     } ) ;
 
+    test( 'the previous and next buttons go to the toolbar when asked, and stay on the sides without one' , () =>
+    {
+        const sides   = 'top-1/2 left-2' ;
+        const toolbar = render( <ImageViewer items={ items } navigation navigationPosition="toolbar" /> ) ;
+
+        expect( toolbar ).not.toContain( sides ) ;
+        expect( toolbar.match( /aria-label="(Back|Forward)"/g ) ).toHaveLength( 2 ) ;
+        expect( render( <ImageViewer items={ items } navigation /> ) ).toContain( sides ) ;
+        expect( render( <ImageViewer items={ items } navigation navigationPosition="toolbar" toolbar={ false } /> ) ).toContain( sides ) ;
+
+        const both = render( <ImageViewer items={ items } navigation navigationPosition="both" /> ) ;
+
+        expect( both ).toContain( sides ) ;
+        expect( both.match( /aria-label="(Back|Forward)"/g ) ).toHaveLength( 4 ) ;
+    } ) ;
+
     test( 'the zoom levels are a list, held within `minZoom` and `maxZoom`, only when asked' , () =>
     {
         expect( render( <ImageViewer items={ items } /> ) ).not.toContain( '<select' ) ;

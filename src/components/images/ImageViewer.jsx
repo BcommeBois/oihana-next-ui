@@ -44,7 +44,8 @@
  *
  * `zoom`, `navigation`, the toolbar and each of its controls, the caption, the
  * host's own `actions` in the toolbar. A slide may be drawn by the host
- * (`renderItem`) — a document in an album — and is then not zoomed.
+ * (`renderItem`) — a document in an album — and is then not zoomed. For an album
+ * of images, videos, sounds and PDFs, `components/media/MediaViewer` draws them.
  *
  * With the focus on the viewer : ← / →, Home / End, `+` / `−`, `0`.
  *
@@ -143,6 +144,25 @@ const DOUBLE_TAP_ZOOM = 2 ;
  * @type {string}
  */
 export const ZOOM_ACTUAL_SIZE = 'actual' ;
+
+/**
+ * Where the previous and next buttons sit.
+ * @type {Readonly<{ BOTH : string , SIDES : string , TOOLBAR : string }>}
+ */
+export const NAVIGATION_POSITIONS = Object.freeze( { BOTH : 'both' , SIDES : 'sides' , TOOLBAR : 'toolbar' } ) ;
+
+/**
+ * The attribute of a part of a slide that keeps the pointer for itself : a
+ * drag there does not go to the next one — text to select, a map to move.
+ * @type {string}
+ */
+export const OWN_POINTER_ATTRIBUTE = 'data-viewer-own-pointer' ;
+
+/**
+ * What a press belongs to, instead of the viewer.
+ * @type {string}
+ */
+const OWN_POINTER = `button, a, input, [${ OWN_POINTER_ATTRIBUTE }]` ;
 
 /**
  * Two zooms closer than this are the same level.
@@ -284,7 +304,9 @@ const ToolButton = ( { label , ...rest } ) => (
  * @param {number} [props.maxZoom=4] - The strongest zoom, `1` being the image fitted.
  * @param {number} [props.minZoom=1] - The weakest zoom : `1` the image fitted, below `1` smaller than the frame.
  * @param {boolean} [props.navigation=false] - Previous / next : side buttons, ← / →, Home / End, a swipe, and the counter.
+ * @param {'sides'|'toolbar'|'both'} [props.navigationPosition='sides'] - Where the previous and next buttons sit : over the image, in the toolbar when they would hide what a slide shows there, or both.
  * @param {Function} [props.onIndexChange] - `( index ) => void` when another image is shown.
+ * @param {Function} [props.onKeyDown] - `( event ) => void`, before the viewer's own keys : `preventDefault()` keeps a key from it. So does a slide that has answered it.
  * @param {Function} [props.onReachEnd] - `( index ) => void` once the last image is shown : the host may load more.
  * @param {Function} [props.onZoomChange] - `( zoom ) => void`.
  * @param {string} [props.path='components.imageViewer'] - i18n path the labels are read from.
@@ -310,7 +332,9 @@ const ImageViewer =
     maxZoom = 4 ,
     minZoom = 1 ,
     navigation = false ,
+    navigationPosition = NAVIGATION_POSITIONS.SIDES ,
     onIndexChange ,
+    onKeyDown : onHostKeyDown ,
     onReachEnd ,
     onZoomChange ,
     path = 'components.imageViewer' ,
@@ -596,7 +620,7 @@ const ImageViewer =
     const onPointerDown = event =>
     {
         // A press on a control — the side buttons — is the control's : neither a drag nor a tap.
-        if ( event.button > 0 || !item || event.target.closest?.( 'button, a, input' ) )
+        if ( event.button > 0 || !item || event.target.closest?.( OWN_POINTER ) )
         {
             return ;
         }
@@ -868,21 +892,35 @@ const ImageViewer =
             return undefined ;
         }
 
+        // Mounted in a dialog already open, which has read its `autofocus`.
+        if ( node.closest( 'dialog' )?.open )
+        {
+            node.focus( { preventScroll : true } ) ;
+        }
+
         node.setAttribute( 'autofocus' , '' ) ;
 
         return () => node.removeAttribute( 'autofocus' ) ;
     }
     , [ autoFocus , fullscreen ] ) ;
 
+    // Whether the keyboard is somewhere in the viewer. What is taken off the page with the focus
+    // on it tells nobody.
+    const held = useRef( false ) ;
+
     // A button that has just disabled itself — « next » on the last image, « zoom in » at the
     // strongest — loses the focus to the page, and the keys with it : the viewer takes it back.
-    // After every render, since each one may disable a button.
+    // So does a slide that goes away with the focus in it. After every render, since each one may
+    // do either.
     useLayoutEffect( () =>
     {
         const node    = root.current ;
         const focused = document.activeElement ;
 
-        if ( focused !== node && focused?.disabled && node?.contains( focused ) )
+        const disabled = focused !== node && focused?.disabled && node?.contains( focused ) ;
+        const lost     = held.current && ( !focused || focused === document.body ) ;
+
+        if ( node && ( disabled || lost ) )
         {
             node.focus( { preventScroll : true } ) ;
         }
@@ -942,7 +980,9 @@ const ImageViewer =
 
     const onKeyDown = event =>
     {
-        if ( isEditableTarget( event.target ) || event.ctrlKey || event.metaKey || event.altKey )
+        onHostKeyDown?.( event ) ;
+
+        if ( event.defaultPrevented || isEditableTarget( event.target ) || event.ctrlKey || event.metaKey || event.altKey )
         {
             return ;
         }
@@ -1059,7 +1099,11 @@ const ImageViewer =
     // A zoom reached by the wheel or a pinch is between two levels : the list shows it as it is.
     const chosen = levels.find( ( { level } ) => Math.abs( level - zoom ) < SAME_LEVEL ) ;
 
-    const hasToolbar = toolbar !== false && ( !!counter || zoomControls || !!actions || showFullscreen ) ;
+    // Without a toolbar to sit in, the buttons stay on the sides.
+    const inToolbar = browsing && toolbar !== false && navigationPosition !== NAVIGATION_POSITIONS.SIDES ;
+    const onSides   = browsing && !( inToolbar && navigationPosition === NAVIGATION_POSITIONS.TOOLBAR ) ;
+
+    const hasToolbar = toolbar !== false && ( !!counter || inToolbar || zoomControls || !!actions || showFullscreen ) ;
 
     const bar = hasToolbar ? (
         <div
@@ -1070,10 +1114,16 @@ const ImageViewer =
             ) }
             role       = "toolbar"
         >
-            { counter && (
-                <span aria-live="polite" className="px-1 text-sm tabular-nums text-base-content/70">
-                    { counter }
-                </span>
+            { ( counter || inToolbar ) && (
+                <div className="flex items-center gap-1">
+                    { inToolbar && <ToolButton disabled={ !hasPrevious } icon={ MdChevronLeft } label={ labels.previous ?? 'Previous image' } onClick={ previous } tooltipAlign="start" /> }
+                    { counter && (
+                        <span aria-live="polite" className="px-1 text-sm tabular-nums text-base-content/70">
+                            { counter }
+                        </span>
+                    ) }
+                    { inToolbar && <ToolButton disabled={ !hasNext } icon={ MdChevronRight } label={ labels.next ?? 'Next image' } onClick={ next } /> }
+                </div>
             ) }
 
             { zoomControls && (
@@ -1140,6 +1190,8 @@ const ImageViewer =
                 className ,
                 fullscreen && 'fixed inset-0 z-[60] h-auto max-h-none w-auto max-w-none rounded-none border-0 bg-base-200' ,
             ) }
+            onBlur     = { event => { held.current = event.currentTarget.contains( event.relatedTarget ) ; } }
+            onFocus    = { () => { held.current = true ; } }
             onKeyDown  = { onKeyDown }
             ref        = { root }
             // biome-ignore lint/a11y/noNoninteractiveTabindex: the viewer answers to the keyboard — images, zoom — so it has to take the focus
@@ -1200,7 +1252,7 @@ const ImageViewer =
                     </div>
                 ) }
 
-                { browsing && (
+                { onSides && (
                     <>
                         <Button
                             className = "absolute top-1/2 left-2 -translate-y-1/2 bg-base-100/80"

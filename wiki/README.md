@@ -42,7 +42,8 @@ file can say : the shape of a group, and the recipes.
   filled — functions on pdf-lib, the result in the viewer.
 - [`components/media`](components/media/README.md) — files and photos coming in : the native file
   field, the drop zone that checks before it takes, the photo taken on the spot, and the
-  shrinking that strips the metadata — position included — without leaving a photo on its side.
+  shrinking that strips the metadata — position included — without leaving a photo on its side. And
+  `MediaViewer`, one viewer for an image, a PDF, a video or a sound, alone or in an album.
 - [`components/metrics`](components/metrics/README.md) — compact dashboard readings meant
   to sit inside a card or a table cell : category bar and bullet graph, bar list, tracker,
   sparkline, delta, legend.

@@ -19,6 +19,7 @@ import filter     from './filter'
 import input      from './input'
 import map        from './map'
 import media      from './media'
+import mediaViewer from './mediaViewer'
 import modal      from './modal'
 import pagination from './pagination'
 import picker     from './picker'
@@ -59,6 +60,7 @@ const components =
     input ,
     map ,
     media ,
+    mediaViewer ,
     modal ,
     pagination ,
     picker ,

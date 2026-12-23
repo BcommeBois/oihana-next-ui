@@ -61,6 +61,7 @@ import { FaPager                as HeaderIcon         } from "react-icons/fa6";
 import { SlPicture              as ImageIcon          } from "react-icons/sl";
 import { MdOndemandVideo        as PlayerIcon         } from "react-icons/md" ;
 import { MdMusicNote            as SoundIcon          } from "react-icons/md" ;
+import { MdPreview              as MediaViewerIcon    } from "react-icons/md" ;
 import { RiInputField           as InputIcon          } from "react-icons/ri" ;
 import { MdPermMedia            as MediaIcon          } from "react-icons/md" ;
 import { MdAttachFile           as FileInputIcon      } from "react-icons/md" ;
@@ -255,6 +256,7 @@ const navigation =
             { id : 'images'    , type : LINK , Icon : ImageIcon     , path : '/components/images'    } ,
             { id : 'players'   , type : LINK , Icon : PlayerIcon    , path : '/components/players'   } ,
             { id : 'sounds'    , type : LINK , Icon : SoundIcon     , path : '/components/sounds'    } ,
+            { id : 'mediaViewer' , type : LINK , Icon : MediaViewerIcon , path : '/components/mediaViewer' } ,
             { id : 'photo'     , type : LINK , Icon : PhotoIcon     , path : '/components/photo'     } ,
             { id : 'fileInput' , type : LINK , Icon : FileInputIcon , path : '/components/fileInput' } ,
             { id : 'dropzone'  , type : LINK , Icon : DropzoneIcon  , path : '/components/dropzone'  } ,

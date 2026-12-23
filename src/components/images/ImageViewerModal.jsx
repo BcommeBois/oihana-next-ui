@@ -38,8 +38,7 @@
 
 import { useState } from 'react' ;
 
-import Modal     from '../modals/Modal' ;
-import SidePanel from '../panels/SidePanel' ;
+import ViewerDialog , { VIEWER_PRESENTATIONS } from '../modals/ViewerDialog' ;
 
 import ImageViewer from './ImageViewer' ;
 
@@ -49,38 +48,7 @@ import cn from '../../themes/helpers/cn' ;
  * The presentations of the viewer in a dialog.
  * @type {Readonly<{ FULLSCREEN : string , MODAL : string , PANEL : string }>}
  */
-export const IMAGE_VIEWER_PRESENTATIONS = Object.freeze(
-{
-    FULLSCREEN : 'fullscreen' ,
-    MODAL      : 'modal' ,
-    PANEL      : 'panel' ,
-} ) ;
-
-/**
- * The height of the modal in the middle of the screen, from the breakpoint where
- * it stops covering the screen — literal classes, for Tailwind to see them.
- * @type {Object<string, string>}
- */
-const MODAL_HEIGHTS =
-{
-    none : 'h-[85vh]' ,
-    sm   : 'sm:h-[85vh]' ,
-    md   : 'md:h-[85vh]' ,
-    lg   : 'lg:h-[85vh]' ,
-    xl   : 'xl:h-[85vh]' ,
-} ;
-
-/**
- * The content of every presentation : a column the viewer fills.
- * @type {string}
- */
-const CONTENT_CLASS = 'flex min-h-0 flex-1 flex-col overflow-hidden p-0' ;
-
-/**
- * The box of every presentation : a column, the header above, the viewer filling the rest.
- * @type {string}
- */
-const BOX_CLASS = 'flex flex-col overflow-hidden' ;
+export const IMAGE_VIEWER_PRESENTATIONS = VIEWER_PRESENTATIONS ;
 
 /**
  * @param {Object} props
@@ -101,16 +69,16 @@ const BOX_CLASS = 'flex flex-col overflow-hidden' ;
 const ImageViewerModal =
 ({
     className ,
-    fullScreenBreakpoint = 'sm' ,
+    fullScreenBreakpoint ,
     icon ,
-    maxWidth = 'max-w-5xl' ,
+    maxWidth ,
     onClose ,
     presentation = IMAGE_VIEWER_PRESENTATIONS.MODAL ,
     ref ,
     title ,
     viewerClassName ,
     viewerRef ,
-    width = 'w-full sm:w-[36rem] lg:w-[48rem]' ,
+    width ,
     ...viewerProps
 }) =>
 {
@@ -125,57 +93,31 @@ const ImageViewerModal =
 
     const fullscreen = presentation === IMAGE_VIEWER_PRESENTATIONS.FULLSCREEN ;
 
-    const viewer = (
-        <ImageViewer
-            autoFocus
-            { ...viewerProps }
-            className     = { cn( 'min-h-0 flex-1 focus-within:outline-transparent' , viewerClassName ) }
-            onIndexChange = { next =>
-            {
-                setShown( next ) ;
-                onIndexChange?.( next ) ;
-            } }
-            ref           = { viewerRef }
-            toolbarProps  = { fullscreen ? { showFullscreen : false , ...toolbarProps } : toolbarProps }
-        />
-    ) ;
-
-    if ( presentation === IMAGE_VIEWER_PRESENTATIONS.PANEL )
-    {
-        return (
-            <SidePanel
-                className            = { className }
-                contentClassName     = { CONTENT_CLASS }
-                fullScreenBreakpoint = { fullScreenBreakpoint }
-                icon                 = { icon }
-                modalBoxClassName    = { BOX_CLASS }
-                onClose              = { onClose }
-                ref                  = { ref }
-                showFooter           = { false }
-                title                = { heading }
-                width                = { width }
-            >
-                { viewer }
-            </SidePanel>
-        ) ;
-    }
-
     return (
-        <Modal
+        <ViewerDialog
             className            = { className }
-            contentClassName     = { CONTENT_CLASS }
-            fullScreen           = { fullscreen }
-            fullScreenBreakpoint = { fullscreen ? undefined : fullScreenBreakpoint }
+            fullScreenBreakpoint = { fullScreenBreakpoint }
             icon                 = { icon }
             maxWidth             = { maxWidth }
-            modalBoxClassName    = { cn( BOX_CLASS , !fullscreen && MODAL_HEIGHTS[ fullScreenBreakpoint ?? 'none' ] ) }
             onClose              = { onClose }
+            presentation         = { presentation }
             ref                  = { ref }
-            showFooter           = { false }
             title                = { heading }
+            width                = { width }
         >
-            { viewer }
-        </Modal>
+            <ImageViewer
+                autoFocus
+                { ...viewerProps }
+                className     = { cn( 'min-h-0 flex-1 focus-within:outline-transparent' , viewerClassName ) }
+                onIndexChange = { next =>
+                {
+                    setShown( next ) ;
+                    onIndexChange?.( next ) ;
+                } }
+                ref           = { viewerRef }
+                toolbarProps  = { fullscreen ? { showFullscreen : false , ...toolbarProps } : toolbarProps }
+            />
+        </ViewerDialog>
     ) ;
 } ;
 

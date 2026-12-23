@@ -1,7 +1,8 @@
 # `media`
 
 Files and photos coming into an application : chosen, dropped from the desktop, or taken on the
-spot — checked, shrunk and stripped **before** they leave the page.
+spot — checked, shrunk and stripped **before** they leave the page. And, once they are there,
+[one viewer for all of them](#looking-at-a-file).
 
 ```jsx
 import FileInput    from 'oihana-next-ui/components/inputs/FileInput'
@@ -21,6 +22,48 @@ keeping them while the network is away, and their upload progress are the applic
 | Files dragged from the desktop, checked before they are taken | `FileDropzone` |
 | A photo taken now, on a phone | `PhotoCapture` |
 | Shrinking an image you already hold | `resizeImage` |
+| Looking at a file, whatever it is, alone or in an album | `MediaViewer`, `MediaViewerModal` |
+
+## Looking at a file
+
+```jsx
+import MediaViewerModal from 'oihana-next-ui/components/media/MediaViewerModal'
+
+const { modalRef , open } = useModal() ;
+
+<MediaViewerModal
+    actions      = { item => <Button as="a" download href={ item.src }>Download</Button> }
+    items        = { [
+        { id : 1 , src : '/a.jpg' , title : 'The harbour' , type : 'image/jpeg' } ,
+        { id : 2 , poster : '/b.jpg' , src : '/b.mp4' , title : 'The film' , type : 'video/mp4' } ,
+        { id : 3 , src : '/c.pdf' , title : 'The plan' , type : 'application/pdf' } ,
+    ] }
+    navigation
+    presentation = "fullscreen"
+    ref          = { modalRef }
+/>
+```
+
+`MediaViewer` is the same in the page : set its height. The `type` decides, else the extension of `fileName` or of `src` ;
+`kind` when you know better (`helpers/files/mediaKind`). An image goes to `ImageViewer`, a PDF to `PdfViewer`, a video and a
+sound to [their players](../players/README.md) ; anything else has a card with its name and your `actions`.
+
+- **Per file** : `poster`, `tracks`, `duration`, `startTime`, `resumeKey`, `caption`, and `source` for a PDF that needs headers.
+  **For all of them** : `videoProps`, `audioProps`, `pdfProps`. The rest goes to `ImageViewer`.
+- **Only the file shown is mounted.** Leaving a video stops it. The images next to the one shown are read ahead ; when
+  the server writes down who opened a file, `preload={ 0 }` keeps it true.
+- **← and → always change the file** in an album, a video being played included : J and L skip in it, and the time bar has
+  its arrows once it has the focus. In the browser's full screen, the video is alone and takes them back. A file shown
+  alone keeps its own.
+- **The keys of a player need no click in it** : Space, K, M, F, C work once the viewer has the focus. So do Page Up and
+  Page Down in a PDF.
+- **Previous and next are in the toolbar**, around the counter, and large ones are on the sides, except over a PDF, whose
+  text they would hide. `navigationPosition="toolbar"` takes the large ones away, `"sides"` leaves them alone.
+- **`skipUnsupported` passes over the files that only have a card.** The counter knows the others alone, but `index` and
+  `onIndexChange` stay those of `items`.
+- **An address without an extension nor a type** cannot be told : the file gets the card. Give the `type`.
+
+For another viewer of your own, `components/modals/ViewerDialog` is the dialog alone, in its three presentations.
 
 ## Taking a photo
 

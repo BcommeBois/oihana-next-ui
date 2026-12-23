@@ -17,6 +17,8 @@ state to draw from and actions that behave the same everywhere. Nothing to insta
 
 The texts are under `components.player`, in French and in English.
 
+For a video or a sound among images and PDFs, in one album, see [`MediaViewer`](../media/README.md#looking-at-a-file).
+
 To **receive** files rather than play them — a drop zone, a photo — see [`media`](../media/README.md).
 
 ## VideoPlayer

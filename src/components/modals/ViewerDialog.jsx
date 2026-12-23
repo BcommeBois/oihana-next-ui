@@ -1,0 +1,128 @@
+'use client' ;
+
+import Modal     from './Modal' ;
+import SidePanel from '../panels/SidePanel' ;
+
+import cn from '../../themes/helpers/cn' ;
+
+/**
+ * How a viewer is shown in a dialog.
+ * @type {Readonly<{ FULLSCREEN : string , MODAL : string , PANEL : string }>}
+ */
+export const VIEWER_PRESENTATIONS = Object.freeze(
+{
+    FULLSCREEN : 'fullscreen' ,
+    MODAL      : 'modal' ,
+    PANEL      : 'panel' ,
+} ) ;
+
+/**
+ * The height of the modal in the middle of the screen, from the breakpoint where
+ * it stops covering the screen — literal classes, for Tailwind to see them.
+ * @type {Object<string, string>}
+ */
+const MODAL_HEIGHTS =
+{
+    none : 'h-[85vh]' ,
+    sm   : 'sm:h-[85vh]' ,
+    md   : 'md:h-[85vh]' ,
+    lg   : 'lg:h-[85vh]' ,
+    xl   : 'xl:h-[85vh]' ,
+} ;
+
+/**
+ * The content of every presentation : a column the viewer fills.
+ * @type {string}
+ */
+const CONTENT_CLASS = 'flex min-h-0 flex-1 flex-col overflow-hidden p-0' ;
+
+/**
+ * The box of every presentation : a column, the header above, the viewer filling the rest.
+ * @type {string}
+ */
+const BOX_CLASS = 'flex flex-col overflow-hidden' ;
+
+/**
+ * The dialog around a viewer that fills it, in one of three presentations : a
+ * modal in the middle of the screen, a side panel, or the whole window.
+ *
+ * @module components/modals/ViewerDialog
+ *
+ * @param {Object} props
+ * @param {React.ReactNode} props.children - The viewer, a flex item : `min-h-0 flex-1`.
+ * @param {string} [props.className] - Classes on the dialog.
+ * @param {string} [props.fullScreenBreakpoint='sm'] - Below this breakpoint a modal or a panel covers the whole screen ; `null` never.
+ * @param {React.ReactNode} [props.icon] - The icon of the title.
+ * @param {string} [props.maxWidth='max-w-5xl'] - The width of the modal (`'modal'`).
+ * @param {Function} [props.onClose]
+ * @param {'modal'|'panel'|'fullscreen'} [props.presentation='modal']
+ * @param {React.Ref} [props.ref] - The dialog — `modalRef` from `useModal`.
+ * @param {React.ReactNode} [props.title]
+ * @param {string} [props.width='w-full sm:w-[36rem] lg:w-[48rem]'] - The width of the panel (`'panel'`).
+ * @returns {React.JSX.Element}
+ *
+ * @example
+ * ```jsx
+ * <ViewerDialog presentation={ VIEWER_PRESENTATIONS.PANEL } ref={ modalRef } title="The plan">
+ *     <PlanViewer className="min-h-0 flex-1" />
+ * </ViewerDialog>
+ * ```
+ */
+const ViewerDialog =
+({
+    children ,
+    className ,
+    fullScreenBreakpoint = 'sm' ,
+    icon ,
+    maxWidth = 'max-w-5xl' ,
+    onClose ,
+    presentation = VIEWER_PRESENTATIONS.MODAL ,
+    ref ,
+    title ,
+    width = 'w-full sm:w-[36rem] lg:w-[48rem]' ,
+}) =>
+{
+    const fullscreen = presentation === VIEWER_PRESENTATIONS.FULLSCREEN ;
+
+    if ( presentation === VIEWER_PRESENTATIONS.PANEL )
+    {
+        return (
+            <SidePanel
+                className            = { className }
+                contentClassName     = { CONTENT_CLASS }
+                fullScreenBreakpoint = { fullScreenBreakpoint }
+                icon                 = { icon }
+                modalBoxClassName    = { BOX_CLASS }
+                onClose              = { onClose }
+                ref                  = { ref }
+                showFooter           = { false }
+                title                = { title }
+                width                = { width }
+            >
+                { children }
+            </SidePanel>
+        ) ;
+    }
+
+    return (
+        <Modal
+            className            = { className }
+            contentClassName     = { CONTENT_CLASS }
+            fullScreen           = { fullscreen }
+            fullScreenBreakpoint = { fullscreen ? undefined : fullScreenBreakpoint }
+            icon                 = { icon }
+            maxWidth             = { maxWidth }
+            modalBoxClassName    = { cn( BOX_CLASS , !fullscreen && MODAL_HEIGHTS[ fullScreenBreakpoint ?? 'none' ] ) }
+            onClose              = { onClose }
+            ref                  = { ref }
+            showFooter           = { false }
+            title                = { title }
+        >
+            { children }
+        </Modal>
+    ) ;
+} ;
+
+ViewerDialog.displayName = 'ViewerDialog' ;
+
+export default ViewerDialog ;

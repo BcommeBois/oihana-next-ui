@@ -8,6 +8,30 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - MediaViewer : one viewer for every file (2026-12-23)
+
+- `components/media/MediaViewer` : an image, a PDF, a video or a sound, alone or mixed in an album. The `type` of the file
+  chooses what shows it, else its extension ; a file nothing can show has a card, with its name and your `actions`.
+  `components/media/MediaViewerModal` : the same in a dialog, in three presentations.
+- In an album, ← and → always change the file, a video being played included ; J and L skip in it. In the browser's full
+  screen the arrows are the video's again. The keys of the player work without a click in the file.
+- One file is mounted at a time : leaving a video stops it, and nothing but the images next to the one shown is read ahead.
+- The previous and next buttons are in the toolbar, around the counter, and large ones on the sides, except over a PDF.
+  `navigationPosition="toolbar"` takes the large ones away.
+- `skipUnsupported` passes over the files nothing can show, rather than showing their card. The indexes stay those of `items`.
+- `actions` may be a function of the file shown ; `videoProps`, `audioProps` and `pdfProps` set each player.
+- `helpers/files/mediaKind` : what shows a file. `helpers/files/viewableRanks` : those that have a viewer. `helpers/keyboard/albumKey` : where a key leads in an album.
+- `components/modals/ViewerDialog` : the three presentations around a viewer of your own.
+- `ImageViewer` : `onKeyDown`, before its own keys ; `navigationPosition` puts the previous and next buttons in the toolbar
+  (`'toolbar'`), or there and on the sides (`'both'`) ; `OWN_POINTER_ATTRIBUTE` marks a part of a slide where a drag does not go to the next one.
+- Lab : a page for the viewer, in the « Media » menu.
+
+### Fixed - ImageViewer : the keys and the focus of a slide drawn by the host (2026-12-23)
+
+- A key a slide has answered no longer changes the image too.
+- A slide that goes away with the focus in it gives the focus back to the viewer, whose keys went dead.
+- `autoFocus` works in a viewer mounted in a dialog that is already open.
+
 ### Added - Players : starting again where it was left, and two taps to skip (2026-12-23)
 
 - `resumeKey`, on `VideoPlayer`, `VideoPlayerModal` and `AudioPlayer` : a name for the file, which then starts again where it was

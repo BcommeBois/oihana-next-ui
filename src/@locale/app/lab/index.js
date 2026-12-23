@@ -28,6 +28,7 @@ import schedulerMonth from './schedulerMonth'
 import schedulerSlots from './schedulerSlots'
 import schedulerTimeline from './schedulerTimeline'
 import photo          from './photo'
+import mediaViewer    from './mediaViewer'
 import players        from './players'
 import rating         from './rating'
 import scanField      from './scanField'
@@ -71,6 +72,7 @@ const lab =
     schedulerSlots ,
     schedulerTimeline ,
     photo          ,
+    mediaViewer    ,
     players        ,
     sounds         ,
     rating         ,
