@@ -1,4 +1,7 @@
-import fitWithin from './fitWithin' ;
+import decodeImage  from './decodeImage' ;
+import encodeCanvas from './encodeCanvas' ;
+import fitWithin    from './fitWithin' ;
+import imageFile    from './imageFile' ;
 
 /**
  * The defaults of {@link module:helpers/images/resizeImage} : a phone photo
@@ -7,13 +10,6 @@ import fitWithin from './fitWithin' ;
  * @type {{ maxSize : number , quality : number , type : string }}
  */
 export const RESIZE_DEFAULTS = Object.freeze( { maxSize : 1600 , quality : 0.8 , type : 'image/jpeg' } ) ;
-
-const EXTENSIONS =
-{
-    'image/jpeg' : 'jpg' ,
-    'image/png'  : 'png' ,
-    'image/webp' : 'webp' ,
-} ;
 
 /**
  * Why an image could not be resized.
@@ -37,66 +33,6 @@ export class ImageResizeError extends Error
         this.file   = file ;
     }
 }
-
-/**
- * Decodes an image, upright.
- *
- * `imageOrientation : 'from-image'` applies the EXIF orientation to the
- * pixels : a phone often stores its photos unrotated and says how to turn them
- * in the EXIF — which the encoding removes, so the turn must be done first.
- * A browser that rejects the option is asked again without it (it applies the
- * orientation by default) ; one without `createImageBitmap` goes through an
- * `<img>`, which does too.
- *
- * @param {Blob} file
- * @returns {Promise<{ source : CanvasImageSource , width : number , height : number , release : Function }>}
- */
-const decode = async file =>
-{
-    if ( typeof createImageBitmap === 'function' )
-    {
-        let bitmap ;
-
-        try
-        {
-            bitmap = await createImageBitmap( file , { imageOrientation : 'from-image' } ) ;
-        }
-        catch ( error )
-        {
-            if ( !( error instanceof TypeError ) )
-            {
-                throw error ;
-            }
-            bitmap = await createImageBitmap( file ) ;
-        }
-
-        return { height : bitmap.height , release : () => bitmap.close() , source : bitmap , width : bitmap.width } ;
-    }
-
-    const url   = URL.createObjectURL( file ) ;
-    const image = new Image() ;
-
-    try
-    {
-        image.src = url ;
-        await image.decode() ;
-    }
-    catch ( error )
-    {
-        URL.revokeObjectURL( url ) ;
-        throw error ;
-    }
-
-    return { height : image.naturalHeight , release : () => URL.revokeObjectURL( url ) , source : image , width : image.naturalWidth } ;
-} ;
-
-/**
- * @param {HTMLCanvasElement} canvas
- * @param {string} type
- * @param {number} quality
- * @returns {Promise<?Blob>}
- */
-const encode = ( canvas , type , quality ) => new Promise( resolve => canvas.toBlob( resolve , type , quality ) ) ;
 
 /**
  * Shrinks a photo before it is sent, and takes its metadata out.
@@ -145,7 +81,7 @@ const resizeImage = async ( file , { maxSize = RESIZE_DEFAULTS.maxSize , quality
 
     try
     {
-        decoded = await decode( file ) ;
+        decoded = await decodeImage( file ) ;
     }
     catch ( error )
     {
@@ -173,11 +109,11 @@ const resizeImage = async ( file , { maxSize = RESIZE_DEFAULTS.maxSize , quality
 
         context.drawImage( decoded.source , 0 , 0 , width , height ) ;
 
-        let blob = await encode( canvas , type , quality ) ;
+        let blob = await encodeCanvas( canvas , type , quality ) ;
 
         if ( blob && blob.type !== type )
         {
-            blob = await encode( canvas , RESIZE_DEFAULTS.type , quality ) ;
+            blob = await encodeCanvas( canvas , RESIZE_DEFAULTS.type , quality ) ;
         }
 
         if ( !blob )
@@ -185,10 +121,8 @@ const resizeImage = async ( file , { maxSize = RESIZE_DEFAULTS.maxSize , quality
             throw new ImageResizeError( 'encode' , file ) ;
         }
 
-        const base = ( file.name ?? 'photo' ).replace( /\.[^.]*$/ , '' ) || 'photo' ;
-
         return {
-            file           : new File( [ blob ] , `${ base }.${ EXTENSIONS[ blob.type ] ?? 'jpg' }` , { type : blob.type } ) ,
+            file           : imageFile( blob , file.name ) ,
             height ,
             originalHeight : decoded.height ,
             originalSize   : file.size ,

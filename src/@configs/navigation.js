@@ -66,6 +66,7 @@ import { MdSmartDisplay         as EmbedsIcon         } from "react-icons/md" ;
 import { MdArticle              as TextsIcon          } from "react-icons/md" ;
 import { MdPhotoLibrary         as MediaGalleryIcon   } from "react-icons/md" ;
 import { MdPreview              as MediaViewerIcon    } from "react-icons/md" ;
+import { MdCrop                 as ImageCropperIcon   } from "react-icons/md" ;
 import { RiInputField           as InputIcon          } from "react-icons/ri" ;
 import { MdPermMedia            as MediaIcon          } from "react-icons/md" ;
 import { MdAttachFile           as FileInputIcon      } from "react-icons/md" ;
@@ -264,6 +265,7 @@ const navigation =
             { id : 'texts'     , type : LINK , Icon : TextsIcon     , path : '/components/texts'     } ,
             { id : 'mediaGallery' , type : LINK , Icon : MediaGalleryIcon , path : '/components/mediaGallery' } ,
             { id : 'mediaViewer' , type : LINK , Icon : MediaViewerIcon , path : '/components/mediaViewer' } ,
+            { id : 'imageCropper' , type : LINK , Icon : ImageCropperIcon , path : '/components/imageCropper' } ,
             { id : 'photo'     , type : LINK , Icon : PhotoIcon     , path : '/components/photo'     } ,
             { id : 'fileInput' , type : LINK , Icon : FileInputIcon , path : '/components/fileInput' } ,
             { id : 'dropzone'  , type : LINK , Icon : DropzoneIcon  , path : '/components/dropzone'  } ,

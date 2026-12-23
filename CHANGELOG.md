@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - ImageCropper : a part of an image, as a new file (2026-12-23)
+
+- `components/media/ImageCropper` : a frame moved over the image, pulled by its corners and its sides, with quarter turns, a mirror,
+  free or imposed proportions (`aspect`, `aspects`) and a round frame for an avatar (`round`). The original is not touched. It works
+  with the arrows, and without dragging, through four fields in pixels. No dependency added.
+- `components/media/ImageCropperModal` : the same in a dialog, with its buttons ; `onCrop` gets the new file and what was done, which
+  opens the same frame again (`defaultValue`).
+- `helpers/images/cropImage` : the same without a screen. A PNG and a WebP keep their transparency, anything else comes out as a
+  JPEG, never above 16.7 million pixels, and the metadata goes.
+- `helpers/images/crop/*` are the sums of the frame ; `decodeImage`, `encodeCanvas` and `imageFile` come out of `resizeImage`, which
+  does the same as before.
+- `components.imageCropper` : the texts, in French and in English.
+
 ### Added - Files pasted, and whole folders (2026-12-23)
 
 - `FileDropzone` : `paste` takes a screenshot or a file pasted in the page, under the same checks as a drop. A text pasted in a

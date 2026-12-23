@@ -340,6 +340,54 @@ A browser only reads WebVTT. `helpers/players/toVttFile` turns an `.srt` into a 
 be sent, and gives `null` when it holds no caption ; `srtToVtt` does it from a text. Bold, italic and
 underline stay, colours and places do not.
 
+## Cropping an image
+
+`ImageCropper` keeps a part of an image, turned and mirrored if needed, **as a new file : the original is not
+touched**. `ImageCropperModal` is the same in a dialog, with its buttons.
+
+```jsx
+import ImageCropperModal from 'oihana-next-ui/components/media/ImageCropperModal'
+
+const { modalRef , open } = useModal() ;
+
+<ImageCropperModal
+    file   = { avatar }
+    onCrop = { ( { file } ) => setAvatar( file ) }
+    ref    = { modalRef }
+    resize = { { maxSize : 512 } }
+    round
+/>
+```
+
+- **The frame moves, the image does not** : what is taken away is always seen.
+- `aspect` imposes the proportions (`1`, `16 / 9`), `aspects` gives a list to choose from in the bar :
+  `[ { label : 'Free' } , { label : '1:1' , value : 1 } ]`.
+- `round` shows a round frame, for an avatar. The file stays square, the screen rounds it.
+- `minWidth` and `minHeight`, in pixels of the image, keep the result from being too small.
+- `file`, or `src` for an address : the server of another site has to allow the page (CORS).
+- **Without dragging** : the arrows move the frame or the corner that has the focus, faster with Shift, and a
+  button of the bar opens four fields, in pixels.
+
+In a page, the button is yours : `await ref.current.crop()` gives what `onCrop` gets.
+
+| | |
+|---|---|
+| `file` | The new file. A PNG and a WebP stay what they are, anything else is a JPEG |
+| `crop` | `{ x , y , width , height }`, in the pixels of the image **once turned** |
+| `rotation`, `flip` | `0`, `90`, `180` or `270` clockwise ; mirrored, after the turn |
+| `width`, `height` | The size of the file, smaller than `crop` with `resize` |
+
+Keep `crop`, `rotation` and `flip` beside the original to open the same frame again with `defaultValue`, or
+for a server to crop by itself.
+
+- The size is the one of the original, never enlarged, and never above 16.7 million pixels : an iPhone that is
+  not up to date writes nothing past it.
+- **The metadata goes**, the position included. 🚨 When nothing was changed, the original is given as it was,
+  with its metadata : use `resizeImage` to take them out in any case.
+- An animated GIF and an SVG are refused with a sentence.
+
+`helpers/images/cropImage( file , { crop , rotation , flip , maxSize , quality , type } )` does it without a screen.
+
 ## In a form
 
 `PhotoCapture` and `FileDropzone` both take `name` : the files they hold — the **shrunk** ones —
