@@ -169,9 +169,9 @@ describe( 'useBarcodeScanner' , () =>
         asked[ 0 ].give( stream ) ;
         await wait() ;
 
-        expect( hook.current.status ).toBe( 'error' ) ;
+        expect( hook.current.status ).toBe( 'noEngine' ) ;
         expect( stream.track.stopped ).toBe( true ) ;
-        expect( calls.errors ).toEqual( [ [ 'Error' , 'error' ] ] ) ;
+        expect( calls.errors ).toEqual( [ [ 'Error' , 'noEngine' ] ] ) ;
 
         put( 'BarcodeDetector' , Detector ) ;
         hook.current.retry() ;

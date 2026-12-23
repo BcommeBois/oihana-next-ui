@@ -6,7 +6,7 @@
  * the drawing.
  *
  * The camera and the engine start together. If the engine cannot start, the camera
- * is closed. Changing `formats` or `engine` changes the engine alone : the camera
+ * is closed, and the status is `noEngine`. Changing `formats` or `engine` changes the engine alone : the camera
  * stays open.
  *
  * @module components/barcodes/hooks/useBarcodeScanner
@@ -42,7 +42,7 @@ import useMediaStream , { STREAM_STATUS } from '../../../hooks/useMediaStream' ;
 
 import { SCANNER_FORMATS , createDetector } from '../engine' ;
 
-import { DENIED , ERROR , IDLE , INSECURE , NO_CAMERA , SCANNING , STARTING } from '../scannerStatus' ;
+import { DENIED , ERROR , IDLE , INSECURE , NO_CAMERA , NO_ENGINE , SCANNING , STARTING } from '../scannerStatus' ;
 
 /** `HAVE_CURRENT_DATA` : there is a frame to read. */
 const HAS_FRAME = 2 ;
@@ -236,7 +236,7 @@ const useBarcodeScanner =
 
     if ( failure )
     {
-        status = ERROR ;
+        status = NO_ENGINE ;
     }
     else if ( stream && filmed === stream )
     {

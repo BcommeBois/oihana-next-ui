@@ -66,28 +66,48 @@ const FROM_ZXING = Object.fromEntries( Object.entries( ZXING_FORMATS ).map( ( [ 
 
 FROM_ZXING.ITF14 = 'itf' ;
 
-let reader    = null ;
-let overrides = null ;
+let reader = null ;
 
 /**
- * Loads the reader once, and points it at the binary served by the
- * application instead of its default CDN.
+ * Starts the reader, pointed at the binary served by the application instead
+ * of its default CDN.
  *
- * @returns {Promise<Object>} The `zxing-wasm/reader` module.
+ * @returns {Promise<Object>} The `zxing-wasm/reader` module, its WebAssembly loaded.
+ */
+const startReader = async () =>
+{
+    const module = await import( /* turbopackOptional: true */ 'zxing-wasm/reader' ) ;
+
+    const overrides =
+    {
+        locateFile : ( path , prefix ) => path.endsWith( '.wasm' ) ? `${ ZXING_PATH }/${ module.ZXING_WASM_VERSION }/${ path }` : prefix + path ,
+    } ;
+
+    try
+    {
+        await module.prepareZXingModule( { fireImmediately : true , overrides } ) ;
+    }
+    catch ( error )
+    {
+        // The module keeps a failed load as it keeps a good one : left there, no other try would ever fetch the file.
+        module.purgeZXingModule() ;
+        throw error ;
+    }
+
+    return module ;
+} ;
+
+/**
+ * Loads the reader once. A load that failed is forgotten : the next call tries again.
+ *
+ * @returns {Promise<Object>} The `zxing-wasm/reader` module, ready to read.
  */
 const loadReader = () =>
 {
-    reader ??= import( /* turbopackOptional: true */ 'zxing-wasm/reader' ).then( module =>
+    reader ??= startReader().catch( error =>
     {
-        // One object, kept : the module compares its overrides to decide whether to load the WebAssembly again.
-        overrides =
-        {
-            locateFile : ( path , prefix ) => path.endsWith( '.wasm' ) ? `${ ZXING_PATH }/${ module.ZXING_WASM_VERSION }/${ path }` : prefix + path ,
-        } ;
-
-        module.prepareZXingModule( { overrides } ) ;
-
-        return module ;
+        reader = null ;
+        throw error ;
     } ) ;
 
     return reader ;
@@ -195,7 +215,8 @@ const nativeReads = async formats =>
  * @param {'auto'|'native'|'zxing'} [options.engine='auto'] - `auto` prefers the native detector ; `zxing`
  *        forces the WebAssembly one — the path of every iPhone, worth trying on a device that has both.
  * @returns {Promise<{ detector : { detect : Function } , engine : 'native'|'zxing' }>}
- * @throws {Error} When `native` is forced on a browser without it.
+ * @throws {Error} When `native` is forced on a browser without it, or when the WebAssembly reader cannot be
+ *         loaded : `zxing-wasm` is not installed, its file is not served, or there is no network. Calling again tries again.
  */
 export const createDetector = async ( formats = SCANNER_FORMATS , { engine = 'auto' } = {} ) =>
 {
@@ -244,8 +265,7 @@ export const preloadScanner = async ( { formats = SCANNER_FORMATS , force = fals
 
     try
     {
-        const module = await loadReader() ;
-        await module.prepareZXingModule( { fireImmediately : true , overrides } ) ;
+        await loadReader() ;
         return true ;
     }
     catch

@@ -104,12 +104,17 @@ hidden tab keeps no camera light on. It is the camera of `useMediaStream`, as fo
 `createDetector( formats , { engine } )` (in `components/barcodes/engine`) picks the reader :
 
 - **the browser's own `BarcodeDetector`** when it reads every requested format — Chrome on
-  Android and macOS ;
+  Android ;
 - **ZXing compiled to WebAssembly** otherwise — every iPhone, Firefox, Chrome on Windows.
+
+Chrome on macOS has a detector, but it does not read `upc_a`, one of the default formats : it goes
+through ZXing, unless `formats` leaves that one out.
 
 `engine="zxing"` forces the second (the path of an iPhone, worth replaying on Android),
 `engine="native"` refuses it. The scanner draws its own states — opening, refused with how to
-allow it, no camera, no HTTPS — with a retry where one can help.
+allow it, no camera, no engine, no HTTPS — with a retry where one can help. « Aim at a code » comes
+only once the engine is loaded : when its file is missing, or the network, `onError` gets the
+status `noEngine`.
 
 ⚠️ **The camera needs HTTPS.** `localhost` counts as secure on the computer ; a phone opening
 `http://<your-ip>:3000` is refused. Test on a phone through a deployed preview, or with

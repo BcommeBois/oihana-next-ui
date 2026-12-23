@@ -2,7 +2,7 @@
 
 import { useRef } from 'react' ;
 
-import { MdFlashOff , MdFlashOn , MdLockOutline , MdNoPhotography , MdVideocamOff } from 'react-icons/md' ;
+import { MdErrorOutline , MdFlashOff , MdFlashOn , MdLockOutline , MdNoPhotography , MdVideocamOff } from 'react-icons/md' ;
 
 import cn from '../../themes/helpers/cn' ;
 
@@ -16,9 +16,9 @@ import useBarcodeScanner from './hooks/useBarcodeScanner' ;
 
 import { SCANNER_FORMATS } from './engine' ;
 
-import { DENIED , ERROR , INSECURE , NO_CAMERA , SCANNING , STARTING } from './scannerStatus' ;
+import { DENIED , ERROR , INSECURE , NO_CAMERA , NO_ENGINE , SCANNING , STARTING } from './scannerStatus' ;
 
-export { DENIED , ERROR , IDLE , INSECURE , NO_CAMERA , SCANNING , STARTING } from './scannerStatus' ;
+export { DENIED , ERROR , IDLE , INSECURE , NO_CAMERA , NO_ENGINE , SCANNING , STARTING } from './scannerStatus' ;
 
 const ICONS =
 {
@@ -26,6 +26,7 @@ const ICONS =
     [ ERROR     ] : MdVideocamOff ,
     [ INSECURE  ] : MdLockOutline ,
     [ NO_CAMERA ] : MdVideocamOff ,
+    [ NO_ENGINE ] : MdErrorOutline ,
 } ;
 
 /**
@@ -37,8 +38,9 @@ const ICONS =
  * narrows or widens that, under the names of the Barcode Detection API.
  *
  * 🔑 **Two engines, one API.** Where the browser has its own `BarcodeDetector`
- * reading every requested format — Chrome on Android and macOS — it is used ;
- * everywhere else — every iPhone, Firefox, Chrome on Windows — ZXing compiled to
+ * reading every requested format — Chrome on Android — it is used ; everywhere
+ * else — every iPhone, Firefox, Chrome on Windows, and on macOS as soon as `upc_a`
+ * is asked for, which the default formats do — ZXing compiled to
  * WebAssembly, through the optional peer `zxing-wasm`, loaded only then.
  * Its binary is served by the application (`oihana-copy-zxing-wasm`) and kept by
  * the offline service worker ; `preloadScanner()` fetches it ahead of need.
@@ -66,7 +68,7 @@ const ICONS =
  * `dedupeDelay` milliseconds. The same code read by both engines is the same
  * `value`, so it counts once.
  *
- * It draws its own states — opening, refused, no camera, no HTTPS — with a
+ * It draws its own states — opening, refused, no camera, no engine, no HTTPS — with a
  * retry where one can help. It makes no sound : pair it with
  * `useFeedbackSignal` if the screen wants one.
  *
@@ -141,7 +143,7 @@ const BarcodeScanner =
 
     const Icon     = ICONS[ status ] ;
     const failed   = Boolean( Icon ) ;
-    const message  = status === DENIED ? `${ labels.denied ?? '' } ${ labels.deniedHelp ?? '' }` : labels[ status ] ;
+    const message  = status === DENIED ? `${ labels.denied ?? '' } ${ labels.deniedHelp ?? '' }` : labels[ status ] ?? labels.error ;
     const scanning = status === SCANNING ;
 
     return (

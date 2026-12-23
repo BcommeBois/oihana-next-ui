@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - `BarcodeScanner` said « Aim at a code » without its engine (2026-12-23)
+
+- When the file of `zxing-wasm` is not served, or the network is gone, the scanner now says that its reader could not be loaded, with « Try
+  again ». It filmed for ever without reading anything. A browser with its own detector was not concerned.
+- « Try again », and `preloadScanner`, fetch the file again. A load that failed once was kept until the page was reloaded.
+- A new status, `noEngine`, with its text in `components.barcode.scanner` : an engine that cannot start was an `error` of the camera.
+
 ## [0.61.0] — 2026-12-23
 
 **Finding, and narrowing.** A page is found from the menu, or from anywhere with `⌘K`. `FilterBar` draws the filters of a list
