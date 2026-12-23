@@ -18,7 +18,9 @@
  *
  * Contents :
  *   - a search field, accent-folded (`helpers/strings/foldText`, or `fold`),
- *     matching an option's name or id ;
+ *     matching an option's name or id. It can wait for `searchThreshold`
+ *     options, or never show (`showSearch`) : a list one reads whole does not
+ *     need it, and `MenuFilterPanel` is the menu made for two or three ;
  *   - an optional `countCaption` naming what the numbers count — a bare number
  *     is read as whatever the screen around it counts ;
  *   - an « All » row that clears the filter (or empties the draft), hidden while
@@ -77,7 +79,9 @@ const SingleOptionFilter =
     options  = [] ,
     panelHeight ,
     path ,
+    searchThreshold = 0 ,
     selectedId  = '' ,
+    showSearch  = true ,
 }) =>
 {
     const labels = useFilterLabels( path ) ;
@@ -89,11 +93,15 @@ const SingleOptionFilter =
         if ( isOpen ) { setQuery( '' ) ; }
     } , [ isOpen ] ) ;
 
-    const searching = query.trim().length > 0 ;
+    const searchable = showSearch && options.length >= searchThreshold ;
+
+    // A query typed before the field went away must not keep filtering.
+    const searched  = searchable ? query : '' ;
+    const searching = searched.trim().length > 0 ;
 
     const visible = useMemo( () =>
     {
-        const folded = String( fold( query ) ?? '' ).trim() ;
+        const folded = String( fold( searched ) ?? '' ).trim() ;
 
         if ( folded.length === 0 )
         {
@@ -103,7 +111,7 @@ const SingleOptionFilter =
         return options.filter( option =>
             String( fold( option.name ?? '' ) ?? '' ).includes( folded ) ||
             String( fold( String( option.id ) ) ?? '' ).includes( folded ) ) ;
-    } , [ options , query , fold ] ) ;
+    } , [ options , searched , fold ] ) ;
 
     const select = ( id ) =>
     {
@@ -198,7 +206,7 @@ const SingleOptionFilter =
             title       = { labels.title }
             sheetFooter = { <ModalFooter agree={ labels.close } agreeColor="neutral" size="md" onAgree={ () => onClose?.() } /> }
         >
-            { searchBox }
+            { searchable && searchBox }
             { caption }
             { listArea }
         </AnchoredPanel>
@@ -223,8 +231,10 @@ SingleOptionFilter.displayName = 'SingleOptionFilter' ;
  * @param {FilterOptionEntry[]} [props.options=[]]       - The options, in the order to show and to emit.
  * @param {number}              [props.panelHeight]      - Estimated full dropdown height ; defaults to 420, 470 in `multiple` mode (the footer).
  * @param {string}              [props.path]             - The criterion's own i18n bundle.
+ * @param {number}              [props.searchThreshold=0] - The search appears from this many options on.
  * @param {?string}             [props.selectedId='']    - `single` : the applied id.
  * @param {string[]}            [props.selectedIds=[]]   - `multiple` : the applied ids.
+ * @param {boolean}             [props.showSearch=true]  - `false` never shows the search.
  *
  * @example
  * ```jsx

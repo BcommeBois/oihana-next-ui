@@ -18,6 +18,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `isFilterActive`, `countFilterChoices` and `countActiveFilters` : whether a criterion is applied, and how many choices narrow the list. A sort
   marked `counted : false` is left out.
 
+### Added - `OptionFilterPicker` without its search (2026-12-23)
+
+- `showSearch` and `searchThreshold`, as on `ChecklistPanel`, now also work in single choice : a list of three options no longer has to carry a
+  search field. Nothing changes without them. For a handful of options, `MenuFilterPanel` has no search at all.
+
 ### Added - An outbox behind Server Actions (2026-12-23)
 
 - `actionTransport( { kind : action } )` : the `send` of `OutboxProvider` for an application that calls its API from Server Actions. A network

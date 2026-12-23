@@ -60,6 +60,12 @@ const USED =
 ] ;
 
 /**
+ * From how many sales representatives their filter offers a search.
+ * @type {number}
+ */
+const REP_SEARCH_THRESHOLD = 8 ;
+
+/**
  * The CRM's customers : a list to search, filter and sort, a sheet per
  * customer in a side panel, and the form of a new one.
  *
@@ -284,6 +290,7 @@ const CustomersDemo = ( { path = 'demo.scenarios.crm' } = {} ) =>
                 options    = { STATUSES.map( id => ( { count : count( 'status' , id ) , id , name : common.statuses?.[ id ] } ) ) }
                 path       = { `${ path }.customers.filters.status` }
                 selectedId = { status }
+                showSearch = { false }
             />
 
             <OptionFilterPicker
@@ -293,6 +300,7 @@ const CustomersDemo = ( { path = 'demo.scenarios.crm' } = {} ) =>
                 onSelect   = { refilter( setRepId ) }
                 options    = { reps.map( rep => ( { count : count( 'repId' , rep.id ) , id : rep.id , name : rep.name } ) ) }
                 path       = { `${ path }.customers.filters.rep` }
+                searchThreshold = { REP_SEARCH_THRESHOLD }
                 selectedId = { repId }
             />
 
