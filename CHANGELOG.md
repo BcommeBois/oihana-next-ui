@@ -8,6 +8,26 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `MapMarkerList` : the points of a map, as a list (2026-12-23)
+
+- The same `items`, `markerProps` and `onSelect` as `MapMarkers`, one row for each place : the list holds them all, even those a bubble groups
+  or the frame leaves out. A row shows the colour, the icon and the title of its marker, and a second line with `description`.
+- With `mapRef`, choosing a row brings the map to its point, and `zoom` says how close at least. Inside a map, in a `MapControl`, it finds the
+  map by itself.
+- One stop of the keyboard however long it is : the arrows, `PageUp`, `PageDown`, `Home` and `End` walk it, `Enter` chooses.
+- `visible={ false }` hides it from sight until the keyboard enters it. A screen reader always finds it.
+- `selected` marks the row of the place on show, and scrolls to it. Its texts are in `components.map.list`.
+- The helpers behind it : `placeItems` in `helpers/geo`, `nextIndex` in `helpers/keyboard`.
+
+### Fixed - `MapPopup` scrolled the page as it opened (2026-12-23)
+
+- The focus still goes into the bubble, but the page stays where it is, even when the map is still on its way to the point.
+- `focusAfterOpen={ false }` leaves the focus where it was.
+
+### Changed - `MapPopup` gives the keyboard back (2026-12-23)
+
+- Closed from the keyboard, the bubble returns the focus to the marker, or to the row, it was opened from. It was lost.
+
 ### Added - `FilterBar` : the filters of a list, from their description (2026-12-23)
 
 - The application describes its criteria, the bar draws the rest : a button for each, the panel it opens, a chip for each applied choice, « clear

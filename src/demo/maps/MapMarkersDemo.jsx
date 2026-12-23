@@ -17,6 +17,8 @@ import ban from '@/helpers/geo/adapters/ban' ;
 
 import Section from '@/demo/charts/Section' ;
 
+import MapMarkerListDemo from './MapMarkerListDemo' ;
+
 import { BY_TYPE , CENTRE , SITES , makeCrowd } from './places' ;
 
 import config from '@/@configs' ;
@@ -154,6 +156,8 @@ const MapMarkersDemo = () =>
                     { `Sans palette, toutes les bulles portent le même jeton et seule la taille dit « plus ». Avec, la rampe est séquentielle : trois teintes pour trois paliers, donc une bulle plus grosse n'est jamais plus pâle. Le texte est calculé par contraste — une rampe rend des hex, pas des jetons, et un hex n'a pas de « -content » sur lequel s'appuyer.` }
                 </p>
             </Section>
+
+            <MapMarkerListDemo mapStyle={ mapStyle } />
 
             <Section
                 title       = "Ce que le regroupement ne fait pas"

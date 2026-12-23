@@ -125,6 +125,43 @@ to the zoom at which it comes apart.
 `cluster` also takes an object, passed straight to supercluster : `{ radius , maxZoom ,
 minPoints }`.
 
+### The same points, as a list
+
+A map cannot say everything it holds : its markers come in no order, a bubble hides the ones it
+groups, and those out of the frame are not there. `MapMarkerList` takes the props of `MapMarkers`
+and draws every point, in the order of `items` :
+
+```jsx
+const mapRef = useRef( null ) ;
+
+<Map { ...centre } mapStyle={ style } ref={ mapRef }>
+    <MapMarkers cluster items={ sites } markerProps={ look } onSelect={ setSite } />
+</Map>
+
+<MapMarkerList
+    className   = "max-h-96"
+    description = { ( site ) => site.address }
+    items       = { sites }
+    mapRef      = { mapRef }
+    markerProps = { look }
+    onSelect    = { setSite }
+    selected    = { site }
+    zoom        = { 14 }
+/>
+```
+
+- A row shows the colour, the icon and the title of its marker. Without a `title`, it reads the
+  `name` of the place.
+- Choosing a row slides the map to its point, `zoom` being the least zoom to show it at : the map
+  never zooms out. In a `MapControl`, inside the map, there is no `mapRef` to pass.
+- `selected` is the place on show, itself or its `_key` or `id` : its row is marked, and scrolled
+  to when it was chosen on the map.
+- `visible={ false }` keeps it out of sight until the keyboard enters it.
+- With neither a map nor `onSelect`, it is a plain list to read.
+
+`items` has to give each place a `_key` or an `id` when the list can change : without one, a place
+is known by its rank.
+
 ### Grading the bubbles
 
 A bubble's size already says how much it holds, in three steps. `clusterPalette` gives it a
@@ -520,6 +557,14 @@ itself, which is what lets a house subtype work without being declared on this s
   lot that needs a controlled viewport lands.
 
 ## Accessibility
+
+🔑 **Give a map its list.** The markers are buttons, but a cluster hides the ones it groups :
+`MapMarkerList` is the only place that names them all. It is one stop of the keyboard, walked with
+the arrows, and `visible={ false }` is enough where the screen has no room for it.
+
+A `MapPopup` takes the focus as it opens, without scrolling the page, and gives it back to the marker or the row it came from
+when it is closed from the keyboard. Give it a `key` when it goes from one place to another, so
+that each opening remembers its own.
 
 `ariaLabel` names the frame, which then renders as a `<section>` — a labelled region, which is
 what a map is. Without a label the frame is a plain `div`, because an unnamed region is a defect

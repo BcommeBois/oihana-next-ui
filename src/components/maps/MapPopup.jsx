@@ -6,12 +6,16 @@
  * @module components/maps/MapPopup
  */
 
+import { useEffect , useRef , useState } from 'react' ;
+
 import { MdClose } from 'react-icons/md' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import { withoutPointFields } from '../../helpers/geo/pointFields' ;
+
+import focusFirst from '../../helpers/keyboard/focusFirst' ;
 
 import cn from '../../themes/helpers/cn' ;
 
@@ -66,6 +70,11 @@ export const spreadOffset = ( distance ) => ({
  * engine's own padding is removed so the content decides its own, which is what
  * lets a `Card` sit in it without a frame inside a frame.
  *
+ * **It takes the keyboard, and gives it back.** The focus goes into the bubble as
+ * it opens, the page staying where it is — the engine's own focus scrolls it to a
+ * bubble that may still be out of the frame. Closed from there, the focus returns
+ * to the marker or the row of a list it was opened from.
+ *
  * **The close button is ours**, not the engine's : same cross, same accessible
  * name and same behaviour as `Modal` and `Popover`, rather than a third one
  * that looks almost like them.
@@ -78,6 +87,7 @@ export const spreadOffset = ( distance ) => ({
  * @param {boolean} [props.closeOnMove=false] - Close as soon as the map moves.
  * @param {string} [props.closeLabel] - Name of the cross. Defaults to the i18n `close` key read at `path`.
  * @param {string} [props.contentClassName] - Classes on the inner box.
+ * @param {boolean} [props.focusAfterOpen=true] - Move the focus into the bubble as it opens.
  * @param {number} props.latitude - Latitude in WGS 84.
  * @param {number} props.longitude - Longitude in WGS 84.
  * @param {string|number} [props.maxWidth='320px'] - Ceiling on the bubble's width.
@@ -108,6 +118,7 @@ const MapPopup =
     closeOnClick = true ,
     closeOnMove = false ,
     contentClassName ,
+    focusAfterOpen = true ,
     latitude ,
     longitude ,
     maxWidth = DEFAULT_MAX_WIDTH ,
@@ -122,6 +133,31 @@ const MapPopup =
     const { close : closeFromI18n = 'Close' } = useI18n( path , NO_LOCALE , false ) ;
 
     const closeText = closeLabel ?? closeFromI18n ;
+
+    const contentRef = useRef( null ) ;
+
+    const [ opener ] = useState( () => globalThis.document?.activeElement ?? null ) ;
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `focusAfterOpen` counts as the bubble opens, and only then
+    useEffect( () =>
+    {
+        if ( focusAfterOpen )
+        {
+            focusFirst( contentRef.current ) ;
+        }
+
+        return () =>
+        {
+            const { activeElement , body } = document ;
+
+            // Lost with the bubble : anywhere else, the reader has already moved on.
+            if ( ( !activeElement || activeElement === body ) && opener?.isConnected && opener !== body )
+            {
+                opener.focus( { preventScroll : true } ) ;
+            }
+        } ;
+    }
+    , [ opener ] ) ;
 
     if ( !Number.isFinite( latitude ) || !Number.isFinite( longitude ) )
     {
@@ -141,8 +177,9 @@ const MapPopup =
             offset       = { typeof offset === 'number' ? spreadOffset( offset ) : offset }
             onClose      = { onClose }
             { ...withoutPointFields( rest ) }
+            focusAfterOpen = { false }
         >
-            <div className={ cn( 'relative' , contentClassName ) }>
+            <div className={ cn( 'relative' , contentClassName ) } ref={ contentRef }>
                 {
                     showCloseButton && onClose && (
                         <button

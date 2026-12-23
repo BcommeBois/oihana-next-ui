@@ -30,7 +30,7 @@ import { useCallback , useEffect , useMemo , useState } from 'react' ;
 
 import Supercluster from 'supercluster' ;
 
-import fromSchema from '../helpers/geo/fromSchema' ;
+import placeItems from '../helpers/geo/placeItems' ;
 
 /** Supercluster's defaults, restated so the memo has something stable to key on. */
 const DEFAULT_OPTIONS = { maxZoom : 16 , radius : 60 } ;
@@ -68,23 +68,7 @@ const useMapCluster = ( { enabled = false , items , map , options , prefer } = {
     const [ viewport , setViewport ] = useState( null ) ;
 
     // Every item that has a position, paired with the object it came from.
-    const points = useMemo( () =>
-    {
-        const resolved = [] ;
-
-        for ( const item of Array.isArray( items ) ? items : [] )
-        {
-            const point = fromSchema( item , { prefer } ) ;
-
-            if ( point )
-            {
-                resolved.push( { item , point } ) ;
-            }
-        }
-
-        return resolved ;
-    }
-    , [ items , prefer ] ) ;
+    const points = useMemo( () => placeItems( items , { prefer } ) , [ items , prefer ] ) ;
 
     const settings = useMemo( () => ( { ...DEFAULT_OPTIONS , ...options } ) , [ options ] ) ;
 
@@ -138,10 +122,10 @@ const useMapCluster = ( { enabled = false , items , map , options , prefer } = {
     {
         if ( !enabled )
         {
-            return points.map( ( { item , point } , rank ) => ({
+            return points.map( ( { id , item , point } ) => ({
                 cluster   : false ,
                 count     : 1 ,
-                id        : item?._key ?? item?.id ?? rank ,
+                id ,
                 item ,
                 latitude  : point.latitude ,
                 longitude : point.longitude ,
@@ -171,12 +155,12 @@ const useMapCluster = ( { enabled = false , items , map , options , prefer } = {
                 } ;
             }
 
-            const { item , point } = points[ rank ] ;
+            const { id , item , point } = points[ rank ] ;
 
             return {
                 cluster   : false ,
                 count     : 1 ,
-                id        : item?._key ?? item?.id ?? `point-${ rank }` ,
+                id ,
                 item ,
                 latitude ,
                 longitude ,
