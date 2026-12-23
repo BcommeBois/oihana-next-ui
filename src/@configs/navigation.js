@@ -59,6 +59,7 @@ import { CiGrid31               as FlexIcon           } from "react-icons/ci";
 import { IoMdGrid               as GridIcon           } from "react-icons/io";
 import { FaPager                as HeaderIcon         } from "react-icons/fa6";
 import { SlPicture              as ImageIcon          } from "react-icons/sl";
+import { MdOndemandVideo        as PlayerIcon         } from "react-icons/md" ;
 import { RiInputField           as InputIcon          } from "react-icons/ri" ;
 import { MdPermMedia            as MediaIcon          } from "react-icons/md" ;
 import { MdAttachFile           as FileInputIcon      } from "react-icons/md" ;
@@ -174,7 +175,6 @@ const navigation =
                     { id : 'card'       , type : LINK  , Icon : CardIcon       , path  : '/components/card'       } ,
                     { id : 'effects'    , type : LINK  , Icon : EffectIcon     , path  : '/components/effects'    } ,
                     { id : 'emptyState' , type : LINK  , Icon : EmptyStateIcon , path  : '/components/emptyState' } ,
-                    { id : 'images'     , type : LINK  , Icon : ImageIcon      , path  : '/components/images'     } ,
                     { id : 'indicator'  , type : LINK  , Icon : IndicatorIcon  , path  : '/components/indicator'  } ,
                     { id : 'lists'      , type : LINK  , Icon : ListIcon       , path  : '/components/lists'      } ,
                     { id : 'masks'      , type : LINK  , Icon : MaskIcon       , path  : '/components/masks'      } ,
@@ -242,17 +242,20 @@ const navigation =
                     { id : 'toggles'    , type : LINK  , Icon : ToggleIcon    , path  : '/components/toggles'    } ,
                 ]
             } ,
-            {
-                id   : 'media'   ,
-                type : COLLAPSE  ,
-                Icon : MediaIcon ,
-                items :
-                [
-                    { id : 'fileInput' , type : LINK  , Icon : FileInputIcon , path  : '/components/fileInput' } ,
-                    { id : 'dropzone'  , type : LINK  , Icon : DropzoneIcon  , path  : '/components/dropzone'  } ,
-                    { id : 'photo'     , type : LINK  , Icon : PhotoIcon     , path  : '/components/photo'     } ,
-                ]
-            } ,
+        ]
+    } ,
+    {
+        id        : 'media' ,
+        type      : COLLAPSE ,
+        Icon      : MediaIcon ,
+        className : 'gap-1' ,
+        items     :
+        [
+            { id : 'images'    , type : LINK , Icon : ImageIcon     , path : '/components/images'    } ,
+            { id : 'players'   , type : LINK , Icon : PlayerIcon    , path : '/components/players'   } ,
+            { id : 'photo'     , type : LINK , Icon : PhotoIcon     , path : '/components/photo'     } ,
+            { id : 'fileInput' , type : LINK , Icon : FileInputIcon , path : '/components/fileInput' } ,
+            { id : 'dropzone'  , type : LINK , Icon : DropzoneIcon  , path : '/components/dropzone'  } ,
         ]
     } ,
     {

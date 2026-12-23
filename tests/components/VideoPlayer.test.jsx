@@ -1,0 +1,154 @@
+import '../support/react' ;
+
+import { describe , expect , test } from 'bun:test' ;
+
+import { renderToStaticMarkup } from 'react-dom/server' ;
+
+import player from '../../src/@locale/components/player' ;
+
+import VideoPlayer from '../../src/components/players/VideoPlayer' ;
+
+import MediaButton           from '../../src/components/players/controls/MediaButton' ;
+import MediaCaptionsMenu     from '../../src/components/players/controls/MediaCaptionsMenu' ;
+import MediaFullscreenButton from '../../src/components/players/controls/MediaFullscreenButton' ;
+import MediaPipButton        from '../../src/components/players/controls/MediaPipButton' ;
+import MediaPlayButton       from '../../src/components/players/controls/MediaPlayButton' ;
+import MediaRateMenu         from '../../src/components/players/controls/MediaRateMenu' ;
+import MediaTime             from '../../src/components/players/controls/MediaTime' ;
+import MediaTimeSlider       from '../../src/components/players/controls/MediaTimeSlider' ;
+import MediaVolume           from '../../src/components/players/controls/MediaVolume' ;
+
+import { IDLE_MEDIA_STATE } from '../../src/helpers/players/readMediaState' ;
+
+import { withLocale } from '../support/locale' ;
+
+const media = ( props = {} ) => ( { ...IDLE_MEDIA_STATE , ...props } ) ;
+
+const inFrench = element => renderToStaticMarkup( withLocale( { components : { player : player.fr } } , element ) ) ;
+
+describe( 'VideoPlayer' , () =>
+{
+    test( 'the tag : its address, its poster, its captions, in the page on an iPhone' , () =>
+    {
+        const html = renderToStaticMarkup(
+            <VideoPlayer
+                poster = "/a.jpg"
+                src    = "/a.mp4"
+                title  = "Harbour"
+                tracks = { [ { default : true , label : 'English' , src : '/a.vtt' , srcLang : 'en' } ] }
+            />
+        ) ;
+
+        expect( html ).toContain( 'aria-label="Harbour"' ) ;
+        expect( html ).toContain( 'src="/a.mp4"' ) ;
+        expect( html ).toContain( 'poster="/a.jpg"' ) ;
+        expect( html ).toContain( 'preload="metadata"' ) ;
+        expect( html ).toMatch( /playsinline/i ) ;
+        expect( html ).toMatch( /<track[^>]*label="English"[^>]*src="\/a.vtt"[^>]*srcLang="en"/i ) ;
+        expect( html ).toMatch( /aspect-ratio:\s*16\s*\/\s*9/ ) ;
+    } ) ;
+
+    test( 'several formats : one source each, and no address on the tag' , () =>
+    {
+        const html = renderToStaticMarkup( <VideoPlayer src={ [ { src : '/a.webm' , type : 'video/webm' } , { src : '/a.mp4' , type : 'video/mp4' } ] } /> ) ;
+
+        expect( html.match( /<source /g ) ).toHaveLength( 2 ) ;
+        expect( html ).not.toMatch( /<video[^>]* src=/ ) ;
+    } ) ;
+
+    test( 'every control has a name, in the language of the page' , () =>
+    {
+        const html = inFrench( <VideoPlayer src="/a.mp4" /> ) ;
+
+        expect( html ).toContain( 'aria-label="Lecteur"' ) ;
+        expect( html ).toContain( 'aria-label="Lecture"' ) ;
+        expect( html ).toContain( 'aria-label="Position"' ) ;
+        expect( html ).toContain( 'aria-label="Couper le son"' ) ;
+        expect( html ).toMatch( /aria-label="Vitesse/ ) ;
+    } ) ;
+
+    test( 'without a bundle, the names are in English' , () =>
+    {
+        const html = renderToStaticMarkup( <VideoPlayer src="/a.mp4" /> ) ;
+
+        expect( html ).toContain( 'aria-label="Player"' ) ;
+        expect( html ).toContain( 'aria-label="Mute"' ) ;
+    } ) ;
+
+    test( 'controls taken away, one by one or all of them' , () =>
+    {
+        const some = renderToStaticMarkup( <VideoPlayer controls={ { rate : false , time : false } } src="/a.mp4" /> ) ;
+
+        expect( some ).not.toContain( 'Speed' ) ;
+        expect( some ).not.toContain( 'Position' ) ;
+        expect( some ).toContain( 'aria-label="Mute"' ) ;
+
+        const none = renderToStaticMarkup( <VideoPlayer controls={ false } src="/a.mp4" /> ) ;
+
+        expect( none ).not.toContain( '<button' ) ;
+        expect( none ).not.toContain( 'tabindex' ) ;
+        expect( none ).toContain( '<video' ) ;
+    } ) ;
+
+    test( 'the buttons of the host are among the others' , () =>
+    {
+        const html = renderToStaticMarkup( <VideoPlayer actions={ <MediaButton as="a" download href="/a.mp4" label="Download" /> } src="/a.mp4" /> ) ;
+
+        expect( html ).toMatch( /<a[^>]*href="\/a.mp4"/ ) ;
+        expect( html ).toContain( 'aria-label="Download"' ) ;
+    } ) ;
+} ) ;
+
+describe( 'the controls of a player' , () =>
+{
+    test( 'play, pause, replay' , () =>
+    {
+        expect( renderToStaticMarkup( <MediaPlayButton media={ media() } /> ) ).toContain( 'aria-label="Play"' ) ;
+        expect( renderToStaticMarkup( <MediaPlayButton media={ media( { paused : false } ) } /> ) ).toContain( 'aria-label="Pause"' ) ;
+        expect( renderToStaticMarkup( <MediaPlayButton media={ media( { ended : true } ) } /> ) ).toContain( 'aria-label="Replay"' ) ;
+    } ) ;
+
+    test( 'the time slider says the time in words, and is off without a duration' , () =>
+    {
+        const html = renderToStaticMarkup( <MediaTimeSlider media={ media( { bufferedEnd : 50 , currentTime : 83 , duration : 100 } ) } /> ).replace( /\u00a0/g , ' ' ) ;
+
+        expect( html ).toContain( 'aria-valuetext="1 minute 23 seconds of 1 minute 40 seconds"' ) ;
+        expect( html ).toContain( 'width:50%' ) ;
+        expect( html ).not.toContain( 'disabled=""' ) ;
+
+        expect( renderToStaticMarkup( <MediaTimeSlider media={ media() } /> ) ).toContain( 'disabled=""' ) ;
+    } ) ;
+
+    test( 'the position and the duration' , () =>
+    {
+        const html = renderToStaticMarkup( <MediaTime media={ media( { currentTime : 12 , duration : 33 } ) } /> ) ;
+
+        expect( html.replace( /<[^>]+>/g , '' ) ).toBe( '0:12 / 0:33' ) ;
+    } ) ;
+
+    test( 'the volume : no slider where it cannot be set, « Unmute » at zero' , () =>
+    {
+        expect( renderToStaticMarkup( <MediaVolume media={ media() } /> ) ).not.toContain( 'type="range"' ) ;
+
+        const html = renderToStaticMarkup( <MediaVolume media={ media( { canSetVolume : true , volume : 0 } ) } /> ) ;
+
+        expect( html ).toContain( 'type="range"' ) ;
+        expect( html ).toContain( 'aria-label="Unmute"' ) ;
+    } ) ;
+
+    test( 'the speed is written on its button' , () =>
+    {
+        expect( renderToStaticMarkup( <MediaRateMenu media={ media( { rate : 1.5 } ) } /> ) ).toContain( '1.5×' ) ;
+    } ) ;
+
+    test( 'what is of no use here is not drawn' , () =>
+    {
+        expect( renderToStaticMarkup( <MediaCaptionsMenu media={ media() } /> ) ).toBe( '' ) ;
+        expect( renderToStaticMarkup( <MediaPipButton media={ media() } /> ) ).toBe( '' ) ;
+        expect( renderToStaticMarkup( <MediaFullscreenButton media={ media() } /> ) ).toBe( '' ) ;
+
+        expect( renderToStaticMarkup( <MediaCaptionsMenu media={ media( { captions : [ { label : 'English' , language : 'en' } ] } ) } /> ) ).toContain( 'aria-label="Captions"' ) ;
+        expect( renderToStaticMarkup( <MediaPipButton media={ media( { canPictureInPicture : true } ) } /> ) ).toContain( 'aria-label="Picture in picture"' ) ;
+        expect( renderToStaticMarkup( <MediaFullscreenButton media={ media( { canFullscreen : true , fullscreen : true } ) } /> ) ).toContain( 'aria-label="Leave full screen"' ) ;
+    } ) ;
+} ) ;

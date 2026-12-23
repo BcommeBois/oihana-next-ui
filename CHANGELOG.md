@@ -8,19 +8,36 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - VideoPlayer : a video in the page (2026-12-23)
+
+- `components/players/VideoPlayer` : a video with controls that follow the theme — time bar, sound, speed, captions, picture
+  in picture, full screen — and your own buttons among them (`actions`). `src` takes an address or a list of formats,
+  `tracks` the captions in WebVTT, `controls` takes some away. No dependency added.
+- The controls fade while it plays, never when it is paused, a menu is open or the keyboard is on one of them. Dragging the
+  time bar jumps once, when it is let go. What the browser cannot do is not drawn. A file that cannot be played says so,
+  with a button to try again.
+- Driven by the keyboard : Space, the arrows, J K L, M, F, C, 0 to 9, Home and End. The time slider says its time in words.
+- The volume is kept on the device and shared by the players (`volumeKey` ; `null` keeps nothing).
+- `components/players/controls` : the parts, to lay them out yourself on `useMediaElement` — `MediaPlayButton`,
+  `MediaTimeSlider`, `MediaTime`, `MediaVolume`, `MediaRateMenu`, `MediaCaptionsMenu`, `MediaPipButton`,
+  `MediaFullscreenButton` ; `MediaButton` and `MediaMenu` for your own.
+- `useMediaElement` : `captions`, `caption`, `setCaption( rank )` and `toggleCaptions()`.
+- `helpers/players` : `formatMediaTime` (`1:02:03`), `spokenMediaTime` (the same in words) and `playerKeyAction`.
+- Lab : a page for the player, with the trailer of *Big Buck Bunny* ((c) copyright 2008, Blender Foundation /
+  www.bigbuckbunny.org, CC-BY 3.0). The menu has a « Media » entry of its own, for images, videos, photos and files.
+
 ### Added - Playing a video or a sound : `useMediaElement` (2026-12-23)
 
 - `hooks/useMediaElement( ref , { container } )` : the state of a `<video>` or an `<audio>` — position, duration, loaded
   part, volume, speed, waiting, error, full screen, picture in picture — and the actions that drive it, to draw your own
-  controls. The state is read from the tag, so what it loaded before React arrived is not lost. No dependency added, and no
-  ready-made player yet.
+  controls. The state is read from the tag, so what it loaded before React arrived is not lost. No dependency added.
 - What the browser does not allow is said, not tried : `canSetVolume` (`false` on an iPhone and an iPad), `canFullscreen`,
   `canPictureInPicture`, and `blocked` when it refuses to play without a gesture. On an iPhone, `toggleFullscreen` opens
   Apple's own full screen.
 - `helpers/players/createMediaStore` : the same without React. `helpers/players/mediaErrors` : `MEDIA_ERRORS`.
 - `helpers/fullscreen` : `requestFullscreen`, `exitFullscreen`, `canRequestFullscreen`, `getFullscreenElement`,
   `subscribeFullscreen`, the older Safari included. `useFullscreenElement` reads them, and behaves as before.
-- `components.player` : the texts of the players to come, in French and in English.
+- `components.player` : the texts of the players, in French and in English.
 - `wiki/components/players` : drawing a player, what an error does not say, the iPhone, serving the files.
 
 ## [0.59.2] — 2026-12-23

@@ -47,7 +47,7 @@ file can say : the shape of a group, and the recipes.
   to sit inside a card or a table cell : category bar and bullet graph, bar list, tracker,
   sparkline, delta, legend.
 - [`components/players`](components/players/README.md) — playing a video or a sound on the browser's
-  own tag : its state and its actions in one hook, what an error does not say, the iPhone, and
+  own tag : `VideoPlayer` and its controls, the state and the actions in one hook, what an error does not say, the iPhone, and
   serving the files — by pieces, the security policy, the service worker.
 - [`components/scheduler`](components/scheduler/README.md) — events on a time axis : agenda,
   day and week grid, month, resource timeline, the panel that reads and edits one, and the

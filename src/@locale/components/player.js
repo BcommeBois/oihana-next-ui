@@ -33,6 +33,7 @@ const player =
         rateValue            : '{0} ×' ,
         region               : 'Lecteur' ,
         replay               : 'Relire' ,
+        retry                : 'Réessayer' ,
         unmute               : 'Rétablir le son' ,
         volume               : 'Volume' ,
 
@@ -65,6 +66,7 @@ const player =
         rateValue            : '{0}×' ,
         region               : 'Player' ,
         replay               : 'Replay' ,
+        retry                : 'Retry' ,
         unmute               : 'Unmute' ,
         volume               : 'Volume' ,
 

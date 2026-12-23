@@ -17,7 +17,7 @@ const createStore = () => createMediaStore() ;
  *
  * **The state** : `ready`, `paused`, `waiting`, `ended`, `currentTime`,
  * `duration`, `bufferedEnd`, `volume`, `muted`, `rate`, `error`, `blocked`,
- * `fullscreen`, `pictureInPicture`, and what this browser allows here —
+ * `fullscreen`, `pictureInPicture`, `captions`, `caption`, and what this browser allows here —
  * `canSetVolume`, `canFullscreen`, `canPictureInPicture`. Each one is described
  * in {@link module:helpers/players/readMediaState}.
  *
@@ -32,6 +32,7 @@ const createStore = () => createMediaStore() ;
  * | `setVolume( value )` | From `0` to `1`. Turning it up brings the sound back |
  * | `setMuted( muted )` , `toggleMuted()` | Out of a volume of `0`, the sound comes back at the last audible volume |
  * | `setRate( rate )` | Holds when the file changes |
+ * | `setCaption( rank )` , `toggleCaptions()` | One of `captions`, or `null` for none ; the last one shown comes back |
  * | `toggleFullscreen()` , `togglePictureInPicture()` | To call from a click or a key |
  * | `retry()` | Loads again, back where it was, and plays if it was playing |
  *

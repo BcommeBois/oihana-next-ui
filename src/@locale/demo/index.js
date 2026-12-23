@@ -20,6 +20,7 @@ import network   from './network' ;
 import offline   from './offline' ;
 import panels    from './panels' ;
 import passwords from './passwords' ;
+import players   from './players' ;
 import radios    from './radios' ;
 import rating    from './rating' ;
 import scenarios from './scenarios' ;
@@ -54,6 +55,7 @@ const demo =
     offline ,
     panels ,
     passwords ,
+    players ,
     radios ,
     rating ,
     scenarios ,

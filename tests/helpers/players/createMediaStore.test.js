@@ -6,7 +6,7 @@ import { MEDIA_ERRORS }     from '../../../src/helpers/players/mediaErrors' ;
 import { MEDIA_EVENTS }     from '../../../src/helpers/players/mediaEvents' ;
 import { IDLE_MEDIA_STATE } from '../../../src/helpers/players/readMediaState' ;
 
-import { FakeDocument , FakeMedia , ranges , refusal , settle } from '../../support/media' ;
+import { FakeDocument , FakeMedia , FakeTracks , ranges , refusal , settle , track } from '../../support/media' ;
 
 const before = globalThis.document ;
 
@@ -546,5 +546,93 @@ describe( 'createMediaStore : full screen and picture in picture' , () =>
 
         await actions.togglePictureInPicture() ;
         expect( getState().pictureInPicture ).toBe( false ) ;
+    } ) ;
+} ) ;
+
+describe( 'createMediaStore : the captions' , () =>
+{
+    const french  = () => track( 'Français' , 'fr' ) ;
+    const english = () => track( 'English' , 'en' ) ;
+
+    test( 'the list leaves the chapters out, and says which one is shown' , () =>
+    {
+        const textTracks = new FakeTracks( track( 'Parts' , 'en' , { kind : 'chapters' , mode : 'showing' } ) , french() , english() ) ;
+
+        textTracks[ 2 ].mode = 'showing' ;
+
+        const { getState } = follow( { ...READY , textTracks } ) ;
+
+        expect( getState().captions ).toEqual( [ { label : 'Français' , language : 'fr' } , { label : 'English' , language : 'en' } ] ) ;
+        expect( getState().caption ).toBe( 1 ) ;
+    } ) ;
+
+    test( 'one at a time, then none' , () =>
+    {
+        const textTracks = new FakeTracks( french() , english() ) ;
+
+        const { actions , getState } = follow( { ...READY , textTracks } ) ;
+
+        actions.setCaption( 0 ) ;
+        actions.setCaption( 1 ) ;
+
+        expect( [ textTracks[ 0 ].mode , textTracks[ 1 ].mode ] ).toEqual( [ 'disabled' , 'showing' ] ) ;
+        expect( getState().caption ).toBe( 1 ) ;
+
+        actions.setCaption( null ) ;
+
+        expect( textTracks[ 1 ].mode ).toBe( 'disabled' ) ;
+        expect( getState().caption ).toBeNull() ;
+    } ) ;
+
+    test( 'toggled, the last one shown comes back ; the first one when there was none' , () =>
+    {
+        const { actions , getState } = follow( { ...READY , textTracks : new FakeTracks( french() , english() ) } ) ;
+
+        actions.toggleCaptions() ;
+        expect( getState().caption ).toBe( 0 ) ;
+
+        actions.setCaption( 1 ) ;
+        actions.toggleCaptions() ;
+        expect( getState().caption ).toBeNull() ;
+
+        actions.toggleCaptions() ;
+        expect( getState().caption ).toBe( 1 ) ;
+    } ) ;
+
+    test( 'one added later, or chosen in the menu of the browser, is seen' , () =>
+    {
+        const textTracks = new FakeTracks() ;
+
+        const { getState } = follow( { ...READY , textTracks } ) ;
+
+        expect( getState().captions ).toHaveLength( 0 ) ;
+
+        textTracks.add( french() ) ;
+        expect( getState().captions ).toHaveLength( 1 ) ;
+
+        textTracks[ 0 ].mode = 'showing' ;
+        textTracks.dispatchEvent( new Event( 'change' ) ) ;
+        expect( getState().caption ).toBe( 0 ) ;
+    } ) ;
+
+    test( 'reading the same list again tells nobody' , () =>
+    {
+        const { element , told } = follow( { ...READY , textTracks : new FakeTracks( french() ) } ) ;
+
+        const count = told.count ;
+
+        element.emit( 'timeupdate' ) ;
+
+        expect( told.count ).toBe( count ) ;
+    } ) ;
+
+    test( 'a video without any : nothing to choose, and nothing breaks' , () =>
+    {
+        const { actions , getState } = follow( READY ) ;
+
+        actions.toggleCaptions() ;
+
+        expect( getState().captions ).toHaveLength( 0 ) ;
+        expect( getState().caption ).toBeNull() ;
     } ) ;
 } ) ;

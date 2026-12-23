@@ -5,14 +5,22 @@ import requestFullscreen    from '../fullscreen/requestFullscreen' ;
 import subscribeFullscreen  from '../fullscreen/subscribeFullscreen' ;
 
 import canPictureInPicture from './canPictureInPicture' ;
+import captionTracks , { SHOWING } from './captionTracks' ;
 import hasVolumeControl    from './hasVolumeControl' ;
 import isNativeFullscreen  from './isNativeFullscreen' ;
 import isPictureInPicture  from './isPictureInPicture' ;
+import isSameMediaState    from './isSameMediaState' ;
 import isVideoElement      from './isVideoElement' ;
 
-import { MEDIA_EVENTS } from './mediaEvents' ;
+import { CAPTION_EVENTS , MEDIA_EVENTS } from './mediaEvents' ;
 
 import readMediaState , { HAVE_METADATA , IDLE_MEDIA_STATE } from './readMediaState' ;
+
+/**
+ * The mode of the captions that are not shown, and whose file is not even read.
+ * @type {string}
+ */
+const DISABLED = 'disabled' ;
 
 /**
  * The volume below which a sound is not worth coming back to : dragged down to
@@ -34,10 +42,6 @@ const NETWORK_NO_SOURCE = 3 ;
 const NOT_ALLOWED = 'NotAllowedError' ;
 
 const clamp = ( value , min , max ) => Math.min( max , Math.max( min , value ) ) ;
-
-const isSameError = ( a , b ) => a === b || ( !!a && !!b && a.code === b.code && a.detail === b.detail ) ;
-
-const isSameState = ( a , b ) => Object.keys( a ).every( key => key === 'error' ? isSameError( a.error , b.error ) : Object.is( a[ key ] , b[ key ] ) ) ;
 
 /**
  * The state of a `<video>` or an `<audio>`, and what drives it — without React.
@@ -79,6 +83,7 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
     let canSetVolume = false ;
     let noSource     = false ;
     let pending      = null ; // a position asked for before the tag could go there
+    let lastCaption  = 0 ;    // the captions to come back to
     let audible      = 1 ;    // the last volume worth coming back to
     let controls     = null ; // the `controls` of the tag before Apple's full screen
 
@@ -89,7 +94,9 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
     {
         const next = readMediaState( element , { blocked , canSetVolume , container , noSource , pending } ) ;
 
-        if ( isSameState( state , next ) )
+        lastCaption = next.caption ?? lastCaption ;
+
+        if ( isSameMediaState( state , next ) )
         {
             return ;
         }
@@ -196,12 +203,18 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
             element.removeEventListener( type , onEvent , CAPTURE ) ;
         }
 
+        for ( const type of CAPTION_EVENTS )
+        {
+            element.textTracks?.removeEventListener( type , refresh ) ;
+        }
+
         leaveFullscreens?.() ;
         clearTimeout( sourceTimer ) ;
 
         element          = null ;
         container        = null ;
         blocked          = false ;
+        lastCaption      = 0 ;
         noSource         = false ;
         pending          = null ;
         controls         = null ;
@@ -236,6 +249,11 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
         for ( const type of Object.values( MEDIA_EVENTS ) )
         {
             element.addEventListener( type , onEvent , CAPTURE ) ;
+        }
+
+        for ( const type of CAPTION_EVENTS )
+        {
+            element.textTracks?.addEventListener( type , refresh ) ;
         }
 
         leaveFullscreens = subscribeFullscreen( refresh ) ;
@@ -323,6 +341,16 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
             refresh() ;
         } ,
 
+        setCaption : index =>
+        {
+            captionTracks( element ).forEach( ( track , rank ) =>
+            {
+                track.mode = rank === index ? SHOWING : DISABLED ;
+            } ) ;
+
+            refresh() ;
+        } ,
+
         setMuted : muted =>
         {
             if ( !element )
@@ -388,6 +416,8 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
         } ,
 
         toggle : () => element?.paused || element?.ended ? actions.play() : actions.pause() ,
+
+        toggleCaptions : () => actions.setCaption( state.caption === null ? Math.min( lastCaption , state.captions.length - 1 ) : null ) ,
 
         toggleFullscreen : () =>
         {

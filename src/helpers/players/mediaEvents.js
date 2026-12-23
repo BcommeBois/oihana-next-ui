@@ -34,3 +34,10 @@ export const MEDIA_EVENTS = Object.freeze(
     WEBKIT_BEGIN_FULL : 'webkitbeginfullscreen' ,
     WEBKIT_END_FULL   : 'webkitendfullscreen' ,
 } ) ;
+
+/**
+ * The events of the list of captions of a tag : one chosen, added or taken away.
+ *
+ * @type {ReadonlyArray<string>}
+ */
+export const CAPTION_EVENTS = Object.freeze( [ 'addtrack' , 'change' , 'removetrack' ] ) ;

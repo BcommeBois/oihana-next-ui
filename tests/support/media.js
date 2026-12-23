@@ -11,6 +11,37 @@ export const ranges = ( ...pairs ) => (
     start  : index => pairs[ index ][ 0 ] ,
 } ) ;
 
+/** The text tracks of a tag : a list that fires events. */
+export class FakeTracks extends EventTarget
+{
+    constructor( ...tracks )
+    {
+        super() ;
+
+        this.length = 0 ;
+
+        for ( const item of tracks )
+        {
+            this.push( item ) ;
+        }
+    }
+
+    push( track )
+    {
+        this[ this.length ] = track ;
+        this.length += 1 ;
+    }
+
+    add( track )
+    {
+        this.push( track ) ;
+        this.dispatchEvent( new Event( 'addtrack' ) ) ;
+    }
+}
+
+/** A text track of the tag, hidden. */
+export const track = ( label , language , props = {} ) => ( { cues : [] , kind : 'subtitles' , label , language , mode : 'disabled' , ...props } ) ;
+
 /** An error of the browser, by its name. */
 export const refusal = name => Object.assign( new Error( name ) , { name } ) ;
 

@@ -31,8 +31,8 @@ describe( 'useMediaElement' , () =>
 
         expect( actions.sort() ).toEqual(
         [
-            'pause' , 'play' , 'retry' , 'seek' , 'setMuted' , 'setRate' , 'setVolume' , 'skip' ,
-            'toggle' , 'toggleFullscreen' , 'toggleMuted' , 'togglePictureInPicture' ,
+            'pause' , 'play' , 'retry' , 'seek' , 'setCaption' , 'setMuted' , 'setRate' , 'setVolume' , 'skip' ,
+            'toggle' , 'toggleCaptions' , 'toggleFullscreen' , 'toggleMuted' , 'togglePictureInPicture' ,
         ] ) ;
     } ) ;
 } ) ;

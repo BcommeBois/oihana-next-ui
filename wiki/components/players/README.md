@@ -6,15 +6,74 @@ state to draw from and actions that behave the same everywhere. Nothing to insta
 
 | | |
 |---|---|
+| `components/players/VideoPlayer` | a video in the page, with its controls |
+| `components/players/controls` | those controls one by one, to lay them out yourself |
 | `hooks/useMediaElement` | the state of a tag and the actions that drive it, for a video as for a sound |
 | `helpers/players/createMediaStore` | the same without React, for a tag that lives outside of a component |
 | `helpers/players/mediaErrors` | `MEDIA_ERRORS`, the four reasons a tag gives |
 | `helpers/fullscreen` | the browser's full screen : `requestFullscreen`, `exitFullscreen`, `canRequestFullscreen`, `getFullscreenElement`, `subscribeFullscreen` |
 
-There is no ready-made player yet : draw your own controls on the hook. Their texts are already
-there, in French and in English, under `components.player`.
+The texts are under `components.player`, in French and in English.
 
 To **receive** files rather than play them — a drop zone, a photo — see [`media`](../media/README.md).
+
+## VideoPlayer
+
+```jsx
+import VideoPlayer from 'oihana-next-ui/components/players/VideoPlayer'
+
+<VideoPlayer
+    poster = "/films/harbour.jpg"
+    src    = "/films/harbour.mp4"
+    title  = "The harbour at dawn"
+    tracks = { [ { default : true , label : 'English' , src : '/films/harbour.en.vtt' , srcLang : 'en' } ] }
+/>
+```
+
+| Prop | Default | |
+|---|---|---|
+| `src` | | an address, or a list of `{ src , type }` : the browser takes the first it can read |
+| `title` | | the name of the video, for a screen reader |
+| `poster` | | the image before the first play |
+| `tracks` | `[]` | the captions, in WebVTT |
+| `controls` | `true` | `false`, or those to take away : `{ rate : false , pictureInPicture : false }` |
+| `actions` | | your own buttons ; `controls/MediaButton` has the look of the others |
+| `aspectRatio` | `"16/9"` | the room kept before anything is loaded |
+| `fit` | `"contain"` | `"cover"` fills the frame and crops |
+| `startTime` | | in seconds |
+| `volumeKey` | `"player__volume"` | where the volume is kept on the device ; `null` keeps nothing |
+| `ref` | | the actions of the hook, and `element`, the tag |
+
+Everything else goes to the `<video>` : `loop`, `crossOrigin`, `onEnded`…
+
+- **A control that is of no use is not drawn** : no volume slider on an iPhone, no captions button for a
+  video that has none.
+- **The time bar jumps when it is let go**, not while it is dragged : each jump asks the server for
+  another piece of the file.
+- **Captions are drawn by the browser**, so they are in Apple's full screen too. They are lifted while the
+  controls are shown, except those whose file asks for a place. A file on another domain needs `crossOrigin`.
+- **`actions` are offered again when the video cannot be played** : a download is then the way out.
+
+### The keyboard
+
+Once the player has the focus : `Space` or `K` plays, `←` `→` skip 5 seconds, `J` `L` 10, `↑` `↓` set the
+volume, `M` the sound, `F` the full screen, `C` the captions, `0` to `9` go to that tenth, `Home` and `End` to
+the ends. `Space` on a button presses that button ; in a menu and on the volume slider the arrows stay
+there ; with Ctrl, Alt or ⌘ the key is the browser's.
+
+## Laying out the controls yourself
+
+Each one takes `media`, what the hook returns, and needs nothing else.
+
+```jsx
+const media = useMediaElement( videoRef ) ;
+
+<MediaPlayButton media={ media } />
+<MediaTimeSlider className="flex-1" media={ media } />
+```
+
+They are light, for a dark background. `MediaVolume` hides its slider in a narrow place : put it in a
+`@container`.
 
 ## Drawing a player
 
