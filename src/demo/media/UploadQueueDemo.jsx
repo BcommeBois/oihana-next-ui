@@ -10,12 +10,16 @@ import Badge            from '@/components/Badge' ;
 import Button           from '@/components/Button' ;
 import FileDropzone     from '@/components/media/FileDropzone' ;
 import UploadQueue      from '@/components/media/UploadQueue' ;
+import filesViewer      from '@/components/media/preview/filesViewer' ;
 import SegmentedControl from '@/components/SegmentedControl' ;
 import Toggle           from '@/components/checkboxes/Toggle' ;
 
 import useFileDrop from '@/hooks/useFileDrop' ;
 
 import useUploadQueue , { defaultUploadSettle , UPLOAD_STATUS , UPLOAD_VERDICTS } from '@/hooks/useUploadQueue' ;
+
+import readMediaInfo from '@/helpers/media/readMediaInfo' ;
+import readPdfInfo   from '@/helpers/pdf/readPdfInfo' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
@@ -39,6 +43,11 @@ const MIXED = [ 'created' , 'created' , 'duplicate' , 'created' , 'network' ] ;
 const STATUS_OF = { created : 201 , duplicate : 409 , full : 507 } ;
 
 const REASON_OF = { duplicate : 'duplicate' , full : 'storageFull' } ;
+
+/**
+ * Reads a file before it leaves, the first page of a PDF included.
+ */
+const readFile = ( file , options ) => readMediaInfo( file , { ...options , pdf : readPdfInfo } ) ;
 
 let turn = 0 ;
 
@@ -118,6 +127,7 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
     const [ autoStart   , setAutoStart   ] = useState( false ) ;
     const [ concurrency , setConcurrency ] = useState( 3 ) ;
     const [ oneFile     , setOneFile     ] = useState( false ) ;
+    const [ prepare     , setPrepare     ] = useState( true ) ;
     const [ settled     , setSettled     ] = useState( null ) ;
 
     const queue = useUploadQueue
@@ -125,6 +135,7 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
         autoStart ,
         concurrency ,
         onSettled : ( { name , status , verdict } ) => setSettled( { name , status , verdict } ) ,
+        prepare   : prepare ? readFile : undefined ,
         send      : ( item , options ) => pretend( item , options , answer ) ,
         settle    : response => response?.status === 507 ? UPLOAD_VERDICTS.STOP : defaultUploadSettle( response ) ,
     }) ;
@@ -172,6 +183,7 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
                 />
                 <Toggle checked={ autoStart } color="primary" inline label={ t.settings?.autoStart } onChange={ event => setAutoStart( event.target.checked ) } />
                 <Toggle checked={ oneFile } color="primary" inline label={ t.settings?.oneFile } onChange={ event => setOneFile( event.target.checked ) } />
+                <Toggle checked={ prepare } color="primary" inline label={ t.settings?.prepare } onChange={ event => setPrepare( event.target.checked ) } />
             </section>
 
             <div className="relative flex flex-col gap-4 rounded-box" { ...dropProps }>
@@ -191,13 +203,13 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
                     value    = { NO_FILES }
                 />
 
-                <UploadQueue action={ action } describe={ describe } queue={ queue } />
+                <UploadQueue action={ action } describe={ describe } preview={ filesViewer } queue={ queue } />
 
                 { queue.stopped && <p className="text-sm text-error" role="alert">{ t.stopped }</p> }
 
                 <div className="flex flex-wrap gap-2">
-                    <Button color="primary" disabled={ queue.counts.ready === 0 && !queue.stopped } onClick={ queue.start }>
-                        { queue.stopped ? t.resume : format( t.start ?? '{0}' , queue.counts.ready ) }
+                    <Button color="primary" disabled={ queue.counts.ready + queue.counts.preparing === 0 && !queue.stopped } onClick={ queue.start }>
+                        { queue.stopped ? t.resume : format( t.start ?? '{0}' , queue.counts.ready + queue.counts.preparing ) }
                     </Button>
                     <Button disabled={ queue.counts.done + queue.counts.refused + queue.counts.failed + queue.counts.cancelled === 0 } onClick={ queue.clear } style="outline">
                         { t.clear }

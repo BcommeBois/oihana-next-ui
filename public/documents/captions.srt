@@ -1,0 +1,12 @@
+1
+00:00:01,000 --> 00:00:04,000
+<i>Une forêt, un matin d'été.</i>
+
+2
+00:00:04,500 --> 00:00:08,000
+<font color="#ffff00">Déjà réveillé ?</font>
+Il a l'air <b>très</b> content.
+
+3
+00:00:08,500 --> 00:00:12,000
+{\an8}Où va-t-il, à cette heure-là ?

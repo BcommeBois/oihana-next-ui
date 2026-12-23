@@ -25,6 +25,10 @@ import readImageSize from '../../helpers/images/readImageSize' ;
 import fileTypeIcon  from './fileTypeIcon' ;
 import resizeImage   from '../../helpers/images/resizeImage' ;
 
+import FileFacts       from './preview/FileFacts' ;
+import FileName        from './preview/FileName' ;
+import useFilesPreview from './preview/useFilesPreview' ;
+
 const NO_FILES = [] ;
 
 /**
@@ -80,12 +84,21 @@ const zoneLooks =
  * or on the zone itself once it is full or disabled.
  *
  * `onChange( files )` receives every file taken, each
- * `{ id , file , url? , width? , height? , originalSize? }` : `file` is what
+ * `{ id , file , info? , url? , width? , height? , originalSize? }` : `file` is what
  * to send ; `url` previews an image and lives as long as the component.
  * `resize` (off) shrinks the images through
  * {@link module:helpers/images/resizeImage} — which also takes their metadata
  * out — and sets `originalSize`. With `name`, the files go with a `<form>`.
  * `showList={ false }` leaves the list to the host.
+ *
+ * With `prepare`, each file is read before `onChange` gives it — its length, an
+ * image of it — and what was found is its `info`, the image its `url`. One
+ * file at a time, and the zone takes no other meanwhile ; a failure stops
+ * nothing. With `useUploadQueue`, give it to
+ * the queue instead : the files show at once.
+ *
+ * With `preview`, a file of the list opens in the viewer when it is pressed,
+ * the others beside it as an album. Nothing is sent for that.
  *
  * Sending the files, and their progress, are the application's.
  *
@@ -124,6 +137,8 @@ const zoneLooks =
  * @param {Function} [props.onChange] - `( files ) => void`.
  * @param {Function} [props.onReject] - `( rejections ) => void`, each `{ file , reason , message }`.
  * @param {string} [props.path='components.media.dropzone'] - i18n path of the labels.
+ * @param {Function} [props.prepare] - `( file , { signal } ) => Promise<Object>`, {@link module:helpers/media/readMediaInfo} most often.
+ * @param {Function} [props.preview] - {@link module:components/media/preview/filesViewer}, for the files to be seen. It needs `react-pdf`, as `MediaViewer` does.
  * @param {React.ReactNode} [props.prompt] - The zone's sentence. Defaults to the i18n `prompt` (a mouse) and `touch` (a finger) keys.
  * @param {boolean|{ maxSize? : ?number , quality? : number , type? : string }} [props.resize=false] - Shrink the images ; `true` for the defaults of `resizeImage`.
  * @param {boolean} [props.showList=true] - Show the files taken, under the zone.
@@ -150,6 +165,8 @@ const FileDropzone =
     onChange ,
     onReject ,
     path         = 'components.media.dropzone' ,
+    prepare ,
+    preview ,
     prompt ,
     resize       = false ,
     showList     = true ,
@@ -186,11 +203,21 @@ const FileDropzone =
 
     // The preview addresses this component made, released on unmount.
     const urlsRef = useRef( new Set() ) ;
+
+    // Aborted on unmount, for what is being read.
+    const leaving = useRef( null ) ;
+
     useEffect( () =>
     {
         const urls = urlsRef.current ;
+
+        const controller = new AbortController() ;
+        leaving.current  = controller.signal ;
+
         return () =>
         {
+            controller.abort() ;
+
             for ( const url of urls )
             {
                 URL.revokeObjectURL( url ) ;
@@ -254,6 +281,8 @@ const FileDropzone =
     const list = items ?? NO_FILES ;
     const full = maxFiles != null && list.length >= maxFiles ;
 
+    const files = useFilesPreview( list.map( ( { file , id , info , url } ) => ( { file , id , info , poster : url } ) ) , preview ) ;
+
     const rules = { accept , maxFiles , maxHeight , maxSize , maxWidth , minHeight , minSize , minWidth , validate } ;
 
     // `file` describes the refused file : its name, its weight, its dimensions written out.
@@ -285,9 +314,12 @@ const FileDropzone =
         }
     } ;
 
+    // Reading takes a while : files taken meanwhile would not count those on their way.
+    const reading = pending && Boolean( prepare ) ;
+
     const take = async files =>
     {
-        if ( disabled || files.length === 0 )
+        if ( disabled || reading || files.length === 0 )
         {
             return ;
         }
@@ -330,6 +362,28 @@ const FileDropzone =
             return { file , ...size && { height : size.height , width : size.width } } ;
         } ) ) ;
 
+        // One after the other : a video is heavy to open.
+        if ( prepare )
+        {
+            for ( const { status , value } of results )
+            {
+                if ( status === 'fulfilled' )
+                {
+                    try
+                    {
+                        value.info = await prepare( value.file , { signal : leaving.current } ) ;
+                    }
+                    catch
+                    {
+                        if ( leaving.current.aborted )
+                        {
+                            return ;
+                        }
+                    }
+                }
+            }
+        }
+
         const added = [] ;
 
         results.forEach( ( result , index ) =>
@@ -342,9 +396,11 @@ const FileDropzone =
 
             const item = { id : nextId() , ...result.value } ;
 
-            if ( item.file.type.startsWith( 'image/' ) )
+            const picture = item.file.type.startsWith( 'image/' ) ? item.file : item.info?.poster ;
+
+            if ( picture )
             {
-                item.url = URL.createObjectURL( item.file ) ;
+                item.url = URL.createObjectURL( picture ) ;
                 urlsRef.current.add( item.url ) ;
             }
 
@@ -464,16 +520,18 @@ const FileDropzone =
             { label && <span className="label" id={ labelId }>{ label }</span> }
 
             <button
+                aria-busy        = { pending || undefined }
                 aria-describedby = { [ label && labelId , helper && helperId ].filter( Boolean ).join( ' ' ) || undefined }
                 className        = { cn(
                     'flex w-full flex-col items-center justify-center gap-2 rounded-box border-2 border-dashed p-8 text-center transition-colors' ,
                     'outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary' ,
                     zoneLooks[ hover ] ,
                     error && hover === 'idle' && 'border-error' ,
-                    ( disabled || full ) && 'cursor-not-allowed opacity-50 hover:border-base-content/25 hover:bg-transparent'
+                    ( disabled || full ) && 'cursor-not-allowed opacity-50 hover:border-base-content/25 hover:bg-transparent' ,
+                    reading && 'cursor-progress' ,
                 ) }
                 disabled         = { disabled || full }
-                onClick          = { () => inputRef.current?.click() }
+                onClick          = { reading ? undefined : () => inputRef.current?.click() }
                 onDragEnter      = { onDragEnter }
                 onDragLeave      = { onDragLeave }
                 onDragOver       = { onDragOver }
@@ -520,24 +578,25 @@ const FileDropzone =
                 <ul className="flex flex-col divide-y divide-base-content/10 rounded-box bg-base-100">
                     { list.map( item =>
                     {
-                        const Icon = fileTypeIcon( item.file.type ) ;
+                        const Icon = fileTypeIcon( item.info?.kind ? `${ item.info.kind }/*` : item.file.type ) ;
                         return (
-                            <li className="flex items-center gap-3 p-2" key={ item.id }>
+                            <li className="relative flex items-center gap-3 p-2" key={ item.id }>
                                 { item.url
                                     // biome-ignore lint/performance/noImgElement: a local object URL, nothing for next/image to optimise.
                                     ? <img alt="" className="size-10 shrink-0 rounded-field bg-base-200 object-cover" src={ item.url } />
                                     : <Icon aria-hidden="true" className="size-10 shrink-0 p-1.5 text-base-content/50" /> }
                                 <span className="flex min-w-0 flex-1 flex-col">
-                                    <span className="truncate text-sm">{ item.file.name }</span>
+                                    <FileName busy={ files.loading } label={ labels.open } name={ item.file.name } onOpen={ files.open && ( () => files.open( item.id ) ) } />
                                     <span className="text-xs text-base-content/60 tabular-nums">
                                         { item.originalSize ? `${ formatFileSize( item.originalSize , locale ) } → ` : '' }
                                         { formatFileSize( item.file.size , locale ) }
                                         { item.width ? ` · ${ item.width } × ${ item.height } px` : '' }
+                                        <FileFacts info={ item.info } unplayable={ labels.unplayable } />
                                     </span>
                                 </span>
                                 <button
                                     aria-label = { format( labels.remove ?? '{0}' , item.file.name ) }
-                                    className  = { getButtonClassNames( { shape : CIRCLE , size : 'sm' , style : GHOST } ) }
+                                    className  = { cn( 'relative' , getButtonClassNames( { shape : CIRCLE , size : 'sm' , style : GHOST } ) ) }
                                     disabled   = { disabled }
                                     onClick    = { () => remove( item ) }
                                     title      = { format( labels.remove ?? '{0}' , item.file.name ) }
@@ -551,7 +610,11 @@ const FileDropzone =
                 </ul>
             ) }
 
+            { files.failed && <p className="text-xs text-error" role="alert">{ labels.previewFailed ?? 'The viewer could not open. Try again.' }</p> }
+
             { error && <p className="text-xs text-error">{ error }</p> }
+
+            { showList && files.viewer }
 
         </div>
     ) ;

@@ -7,9 +7,9 @@
  *
  * `dropzone` is the copy of `FileDropzone` : what the zone says — one sentence
  * for a mouse, one for a finger, a phone having nothing to drag — what it says
- * while files hover it, the name of each remove button (`{0}`, the file's
- * name), and a file refused, by reason : `{0}` is always its name, then
- * `type` none ; `maxSize` and `minSize` its weight and the limit ; `maxFiles`
+ * while files hover it, the names of the remove button and of a file that opens
+ * (`{0}`, the file's name), and a file refused, by reason : `{0}` is always its
+ * name, then `type` none ; `maxSize` and `minSize` its weight and the limit ; `maxFiles`
  * the limit ; `minDimensions` and `maxDimensions` its size and the limit ;
  * `decode` none. A refusal of the host's own `validate` shows its own message,
  * `custom` when it gives none.
@@ -18,7 +18,7 @@
  * the files over, `{1}` the files started, `{2}` the percent, `{3}` and `{4}`
  * the weight sent and the weight to send — the words of each state (`{0}`,
  * the percent, in `sending`), and the names of the gestures and of a file's
- * bar (`{0}`, the file's name).
+ * bars (`{0}`, the file's name).
  */
 const media =
 {
@@ -26,12 +26,15 @@ const media =
     {
         dropzone :
         {
-            prompt     : 'Glissez des fichiers ici, ou cliquez pour les choisir' ,
-            touch      : 'Touchez pour choisir des fichiers' ,
-            accept     : 'Lâchez pour ajouter' ,
-            reject     : 'Ces fichiers ne sont pas acceptés ici' ,
-            remove     : 'Retirer « {0} »' ,
-            processing : 'Vérification des fichiers…' ,
+            prompt        : 'Glissez des fichiers ici, ou cliquez pour les choisir' ,
+            touch         : 'Touchez pour choisir des fichiers' ,
+            accept        : 'Lâchez pour ajouter' ,
+            reject        : 'Ces fichiers ne sont pas acceptés ici' ,
+            remove        : 'Retirer « {0} »' ,
+            processing    : 'Vérification des fichiers…' ,
+            open          : 'Voir « {0} »' ,
+            previewFailed : 'La visionneuse n’a pas pu s’ouvrir. Réessayez.' ,
+            unplayable    : 'illisible dans ce navigateur' ,
             errors     :
             {
                 type          : '« {0} » : ce type de fichier n’est pas accepté.' ,
@@ -57,16 +60,21 @@ const media =
                 ready      : 'Prêt' ,
                 waiting    : 'En attente' ,
                 sending    : '{0} %' ,
+                preparing  : 'Préparation…' ,
                 processing : 'Traitement…' ,
                 done       : 'Envoyé' ,
                 refused    : 'Refusé' ,
                 failed     : 'L’envoi a échoué' ,
                 cancelled  : 'Annulé' ,
             } ,
-            progress : 'Envoi de « {0} »' ,
-            cancel   : 'Annuler l’envoi de « {0} »' ,
-            retry    : 'Renvoyer « {0} »' ,
-            remove   : 'Retirer « {0} »' ,
+            progress      : 'Envoi de « {0} »' ,
+            preparation   : 'Préparation de « {0} »' ,
+            open          : 'Voir « {0} »' ,
+            previewFailed : 'La visionneuse n’a pas pu s’ouvrir. Réessayez.' ,
+            unplayable    : 'illisible dans ce navigateur' ,
+            cancel        : 'Annuler l’envoi de « {0} »' ,
+            retry         : 'Renvoyer « {0} »' ,
+            remove        : 'Retirer « {0} »' ,
         } ,
 
         photo :
@@ -90,12 +98,15 @@ const media =
     {
         dropzone :
         {
-            prompt     : 'Drag files here, or click to choose them' ,
-            touch      : 'Tap to choose files' ,
-            accept     : 'Drop to add' ,
-            reject     : 'These files are not accepted here' ,
-            remove     : 'Remove “{0}”' ,
-            processing : 'Checking the files…' ,
+            prompt        : 'Drag files here, or click to choose them' ,
+            touch         : 'Tap to choose files' ,
+            accept        : 'Drop to add' ,
+            reject        : 'These files are not accepted here' ,
+            remove        : 'Remove “{0}”' ,
+            processing    : 'Checking the files…' ,
+            open          : 'See “{0}”' ,
+            previewFailed : 'The viewer could not open. Try again.' ,
+            unplayable    : 'not playable in this browser' ,
             errors     :
             {
                 type          : '“{0}” : this type of file is not accepted.' ,
@@ -121,16 +132,21 @@ const media =
                 ready      : 'Ready' ,
                 waiting    : 'Waiting' ,
                 sending    : '{0} %' ,
+                preparing  : 'Preparing…' ,
                 processing : 'Processing…' ,
                 done       : 'Sent' ,
                 refused    : 'Refused' ,
                 failed     : 'The upload failed' ,
                 cancelled  : 'Cancelled' ,
             } ,
-            progress : 'Uploading “{0}”' ,
-            cancel   : 'Cancel the upload of “{0}”' ,
-            retry    : 'Send “{0}” again' ,
-            remove   : 'Remove “{0}”' ,
+            progress      : 'Uploading “{0}”' ,
+            preparation   : 'Preparing “{0}”' ,
+            open          : 'See “{0}”' ,
+            previewFailed : 'The viewer could not open. Try again.' ,
+            unplayable    : 'not playable in this browser' ,
+            cancel        : 'Cancel the upload of “{0}”' ,
+            retry         : 'Send “{0}” again' ,
+            remove        : 'Remove “{0}”' ,
         } ,
 
         photo :

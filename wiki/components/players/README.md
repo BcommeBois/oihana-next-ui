@@ -40,7 +40,7 @@ import VideoPlayer from 'oihana-next-ui/components/players/VideoPlayer'
 | `src` | | an address, or a list of `{ src , type }` : the browser takes the first it can read |
 | `title` | | the name of the video, for a screen reader |
 | `poster` | | the image before the first play |
-| `tracks` | `[]` | the captions, in WebVTT |
+| `tracks` | `[]` | the captions, in WebVTT : [an `.srt` is converted](../media/README.md#captions) |
 | `controls` | `true` | `false`, or those to take away : `{ rate : false , pictureInPicture : false }` |
 | `actions` | | your own buttons ; `controls/MediaButton` has the look of the others |
 | `aspectRatio` | `"16/9"` | the room kept before anything is loaded |
@@ -337,7 +337,7 @@ a sound. Show the play button.
 |---|---|
 | Files of your own origin | nothing to add : it falls back on `default-src 'self'` |
 | Another domain | that domain |
-| A file chosen on the device, shown before it is sent | `blob:` |
+| A file chosen on the device, shown or read before it is sent | `blob:`, and in `img-src` for its image |
 
 A player of another site needs its origin in `frame-src` : `EMBED_ORIGINS` in `helpers/players/embedServices` has them by service.
 Only open it for those you use.

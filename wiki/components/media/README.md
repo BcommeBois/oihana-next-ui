@@ -20,6 +20,8 @@ keeping them while the network is away, and their upload progress are the applic
 |---|---|
 | A file field in a form, the native look | `FileInput` (daisyUI's `file-input`) — `onChange( files )` receives the files, not the event |
 | Files dragged from the desktop, checked before they are taken | `FileDropzone` |
+| Several files to send, each with its progress | `UploadQueue`, with `useUploadQueue` |
+| The length, an image, the waveform of a file you hold | [`readMediaInfo`](#before-a-file-is-sent) |
 | A photo taken now, on a phone | `PhotoCapture` |
 | Shrinking an image you already hold | `resizeImage` |
 | Looking at a file, whatever it is, alone or in an album | `MediaViewer`, `MediaViewerModal` |
@@ -233,6 +235,70 @@ dropped anywhere it does not take is ignored.
 The checks are pure functions, usable without the component : `helpers/files/matchAccept`,
 `checkFiles` with its reasons (`FILE_REFUSALS`), and `formatFileSize` — `7,2 Mo`, `7.2 MB`.
 
+## Before a file is sent
+
+A server often has nothing to open a video with. The browser has : `readMediaInfo` reads what it
+can of a file, on the device, to join it to the upload.
+
+```js
+const { duration , height , peaks , playable , poster , width } = await readMediaInfo( file ) ;
+```
+
+| File | What is read |
+|---|---|
+| An image | `width`, `height` |
+| A video | `duration`, `width`, `height`, `poster` |
+| A sound | `duration`, `peaks` — the waveform, up to 30 minutes of sound (`peaksMaxDuration`) |
+| A PDF | `pages`, `poster` — its first page. Give the reader : `{ pdf : readPdfInfo }` |
+
+- **What cannot be read is left out**, and nothing is thrown : only `signal` rejects. A video that
+  does not answer is given up after 15 seconds.
+- **`playable : false`** : this browser cannot show the video or play the sound. Another may.
+- **`kind : 'audio'`** : a WebM or an Ogg named as a video, that holds no image. A voice recorded by a browser is one.
+- `poster` is a JPEG `File`, 1280 px at most, taken at one second — farther while the image is
+  black — or at `posterTime`.
+- `read : [ 'duration' , 'poster' ]` asks for less. An address does in place of a file ; the one of
+  another server has to allow this page (CORS).
+
+🚨 **A server decides nothing with these facts.** They come from the reader's device, as anything a
+form sends.
+
+`helpers/pdf/readPdfInfo` needs `react-pdf`, which is why it is given and not imported.
+
+### In the queue
+
+```jsx
+import filesViewer   from 'oihana-next-ui/components/media/preview/filesViewer'
+import readMediaInfo from 'oihana-next-ui/helpers/media/readMediaInfo'
+
+const queue = useUploadQueue(
+{
+    prepare : readMediaInfo ,
+    send    : ( { file , info } , options ) => upload( file , info , options ) ,
+} ) ;
+
+<UploadQueue preview={ filesViewer } queue={ queue } />
+```
+
+`prepare` (off) reads each file before it is sent, one at a time : it is `preparing`, then `ready`,
+or it leaves if `start()` was called meanwhile. The result is `item.info` ; a failure leaves it
+empty and stops nothing, and `retry` does not read the file again. The list shows the image in
+place of the icon, and the length after the weight. `FileDropzone` takes `prepare` too, for a
+screen without a queue : `onChange` then gives `{ file , info }`, once every file is read.
+
+`preview` (off), on both, opens a file in the viewer when its line is pressed, the others beside it
+as an album. **Nothing is sent for that.** The viewer is only loaded at the first press ; it is given
+rather than built in because it brings the PDF reader, and `react-pdf` with it.
+`helpers/files/fileItem` makes the item of a `MediaViewer` from a file, for a list of your own.
+
+With a Content Security Policy, a file of the device needs `blob:` in `img-src` and `media-src`.
+
+### Captions
+
+A browser only reads WebVTT. `helpers/players/toVttFile` turns an `.srt` into a `.vtt` file ready to
+be sent, and gives `null` when it holds no caption ; `srtToVtt` does it from a text. Bold, italic and
+underline stay, colours and places do not.
+
 ## In a form
 
 `PhotoCapture` and `FileDropzone` both take `name` : the files they hold — the **shrunk** ones —
@@ -245,5 +311,6 @@ file is removed and on unmount. Keep the `file`, not the `url`.
 ## Seeing it run
 
 `/components/fileInput`, `/components/dropzone` and `/components/photo` in the demo app — the
-photo page compares an original and its shrunk copy, EXIF present then gone. In the scenarios,
+photo page compares an original and its shrunk copy, EXIF present then gone, and the drop zone page
+reads its own examples before sending them. In the scenarios,
 the CRM's customer sheet takes documents, and the receiving and picking screens take photos.

@@ -25,7 +25,11 @@ import formatFileSize from '../../helpers/files/formatFileSize' ;
 import Progress     from '../progress/Progress' ;
 import fileTypeIcon from './fileTypeIcon' ;
 
-const { CANCELLED , DONE , FAILED , PROCESSING , READY , REFUSED , SENDING , WAITING } = UPLOAD_STATUS ;
+import FileFacts       from './preview/FileFacts' ;
+import FileName        from './preview/FileName' ;
+import useFilesPreview from './preview/useFilesPreview' ;
+
+const { CANCELLED , DONE , FAILED , PREPARING , PROCESSING , READY , REFUSED , SENDING , WAITING } = UPLOAD_STATUS ;
 
 const NO_ITEMS = [] ;
 
@@ -37,6 +41,7 @@ const statusLooks =
     [ CANCELLED  ] : 'text-base-content/50' ,
     [ DONE       ] : 'text-success' ,
     [ FAILED     ] : 'text-error' ,
+    [ PREPARING  ] : 'text-base-content/70' ,
     [ PROCESSING ] : 'text-base-content/70' ,
     [ READY      ] : 'text-base-content/70' ,
     [ REFUSED    ] : 'text-error' ,
@@ -50,15 +55,16 @@ const ACTION = getButtonClassNames( { shape : CIRCLE , size : 'sm' , style : GHO
  * One file of the queue : its thumbnail or its icon, its name, its weight, its
  * state, its bar while it leaves, and its gestures.
  */
-const UploadQueueItem = ( { action , describe , disabled , item , labels , locale , onCancel , onRemove , onRetry } ) =>
+const UploadQueueItem = ( { action , busy , describe , disabled , item , labels , locale , onCancel , onOpen , onRemove , onRetry } ) =>
 {
     const [ broken , setBroken ] = useState( false ) ;
 
-    const { name , preview , ratio , size , status , type } = item ;
+    const { asked , info , name , preview , ratio , size , status , type } = item ;
 
-    const Icon    = fileTypeIcon( type ) ;
+    const Icon    = fileTypeIcon( info?.kind ? `${ info.kind }/*` : type ) ;
     const percent = Math.round( ratio * 100 ) ;
     const moving  = status === SENDING || status === PROCESSING ;
+    const read    = status === PREPARING ;
 
     const words = describe?.( item ) ?? format( labels.status?.[ status ] ?? status , percent ) ;
 
@@ -76,7 +82,7 @@ const UploadQueueItem = ( { action , describe , disabled , item , labels , local
     ) ;
 
     return (
-        <li className="flex items-center gap-3 p-2" data-status={ status }>
+        <li className="relative flex items-center gap-3 p-2" data-status={ status }>
 
             { preview && !broken
                 // biome-ignore lint/performance/noImgElement: a local object URL, nothing for next/image to optimise.
@@ -84,27 +90,30 @@ const UploadQueueItem = ( { action , describe , disabled , item , labels , local
                 : <Icon aria-hidden="true" className="size-10 shrink-0 p-1.5 text-base-content/50" /> }
 
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="truncate text-sm">{ name }</span>
+                <FileName busy={ busy } label={ labels.open } name={ name } onOpen={ onOpen } />
                 <span className="flex min-w-0 items-baseline gap-2 text-xs">
-                    <span className="shrink-0 text-base-content/60 tabular-nums">{ formatFileSize( size , locale ) }</span>
+                    <span className="shrink-0 text-base-content/60 tabular-nums">
+                        { formatFileSize( size , locale ) }
+                        <FileFacts info={ info } unplayable={ labels.unplayable } />
+                    </span>
                     <span className={ cn( 'min-w-0 truncate tabular-nums' , statusLooks[ status ] ) }>{ words }</span>
                 </span>
-                { moving && (
+                { ( moving || read ) && (
                     <Progress
-                        aria-label        = { format( labels.progress ?? '{0}' , name ) }
+                        aria-label        = { format( ( read ? labels.preparation : labels.progress ) ?? '{0}' , name ) }
                         className         = "gap-0"
                         color             = "primary"
                         progressClassName = "h-1.5"
-                        value             = { status === PROCESSING ? undefined : percent }
+                        value             = { status === SENDING ? percent : undefined }
                     />
                 ) }
             </span>
 
-            <span className="flex shrink-0 items-center gap-1">
+            <span className="relative flex shrink-0 items-center gap-1">
                 { action?.( item ) }
-                { ( moving || status === WAITING ) && onCancel && button( labels.cancel , onCancel , MdOutlineCancel ) }
+                { ( moving || status === WAITING || ( read && asked ) ) && onCancel && button( labels.cancel , onCancel , MdOutlineCancel ) }
                 { ( status === FAILED || status === CANCELLED ) && onRetry && button( labels.retry , onRetry , MdRefresh ) }
-                { ( status === READY || status === REFUSED || status === FAILED || status === CANCELLED ) && onRemove && button( labels.remove , onRemove , MdClose ) }
+                { ( status === READY || ( read && !asked ) || status === REFUSED || status === FAILED || status === CANCELLED ) && onRemove && button( labels.remove , onRemove , MdClose ) }
             </span>
 
         </li>
@@ -131,6 +140,10 @@ const UploadQueueItem = ( { action , describe , disabled , item , labels , local
  * refused a file, read from `item.response` ; `action( item )` adds a gesture
  * of the host's to a line, before the others.
  *
+ * With `preview`, a file opens in the viewer when its line is pressed, the
+ * others beside it as an album. Nothing is sent for that : the file is read on
+ * the device.
+ *
  * Starting the queue is the host's : a button calling `queue.start()`, the
  * queue showing the files `ready` until then.
  *
@@ -154,6 +167,7 @@ const UploadQueueItem = ( { action , describe , disabled , item , labels , local
  * @param {Function} [props.describe] - `( item ) => ?string`, the words of a state ; `null` keeps the default.
  * @param {boolean} [props.disabled=false] - Disable the gestures.
  * @param {string} [props.path='components.media.uploadQueue'] - i18n path of the labels.
+ * @param {Function} [props.preview] - {@link module:components/media/preview/filesViewer}, for the files to be seen. It needs `react-pdf`, as `MediaViewer` does.
  * @param {boolean|'auto'} [props.showTotal='auto'] - Show the bar of the whole : `auto` when more than one file is on the way.
  */
 const UploadQueue =
@@ -163,6 +177,7 @@ const UploadQueue =
     describe ,
     disabled  = false ,
     path      = 'components.media.uploadQueue' ,
+    preview ,
     queue ,
     showTotal = 'auto' ,
 }) =>
@@ -173,6 +188,8 @@ const UploadQueue =
 
     const items = queue?.items ?? NO_ITEMS ;
     const total = queue?.total ;
+
+    const files = useFilesPreview( items.map( ( { file , id , info , preview : poster } ) => ( { file , id , info , poster } ) ) , preview ) ;
 
     if ( items.length === 0 )
     {
@@ -198,6 +215,7 @@ const UploadQueue =
                 { items.map( item => (
                     <UploadQueueItem
                         action   = { action }
+                        busy     = { files.loading }
                         describe = { describe }
                         disabled = { disabled }
                         item     = { item }
@@ -205,11 +223,16 @@ const UploadQueue =
                         labels   = { labels }
                         locale   = { locale }
                         onCancel = { queue.cancel }
+                        onOpen   = { files.open && ( () => files.open( item.id ) ) }
                         onRemove = { queue.remove }
                         onRetry  = { queue.retry }
                     />
                 ) ) }
             </ul>
+
+            { files.failed && <p className="text-xs text-error" role="alert">{ labels.previewFailed ?? 'The viewer could not open. Try again.' }</p> }
+
+            { files.viewer }
 
         </div>
     ) ;

@@ -8,10 +8,11 @@ import Page      from '@/display/Page' ;
 
 import DropTargetDemo   from '@/demo/media/DropTargetDemo' ;
 import FileDropzoneDemo from '@/demo/media/FileDropzoneDemo' ;
+import PreparationDemo  from '@/demo/media/FilePreparationDemo' ;
 import UploadQueueDemo  from '@/demo/media/UploadQueueDemo' ;
 
 /**
- * File drop zone showcase page — the FileDropzone demo, then the upload queue it feeds.
+ * File drop zone showcase page — the FileDropzone demo, what is read of a file, then the upload queue it feeds.
  *
  * @param {Object} props
  * @param {string} [props.path='app.lab.dropzone'] - Dot notation path to the page locale.
@@ -35,6 +36,8 @@ const DropzoneShowcase = ( { path = 'app.lab.dropzone' } = {} ) =>
             </Container>
 
             <FileDropzoneDemo />
+
+            <PreparationDemo />
 
             <UploadQueueDemo />
 

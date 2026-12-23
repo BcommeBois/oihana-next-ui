@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A file known and seen before it is sent (2026-12-23)
+
+- `helpers/media/readMediaInfo` : the length of a video or of a sound, its size, an image of it, its waveform, read on the device
+  for a server that cannot open the file. What cannot be read is left out, and never stops the upload. `playable : false` when this
+  browser cannot play it. `kind : 'audio'` for a WebM that holds only a sound. No dependency added.
+- `helpers/pdf/readPdfInfo` : the pages of a PDF and an image of the first one, for the `pdf` option of `readMediaInfo`.
+- `useUploadQueue` : `prepare` reads each file before it leaves, one at a time (`UPLOAD_STATUS.PREPARING`), and `send` finds the
+  result in `item.info`. Off by default. `UploadQueue` shows the image in place of the icon, and the length.
+- `FileDropzone` : the same `prepare`, for a screen without a queue ; the result is the `info` of each file.
+- `UploadQueue`, `FileDropzone` : `preview={ filesViewer }` opens a file of the list in the viewer, the others beside it. Nothing is
+  sent for that. Off by default ; `components/media/preview/filesViewer` is imported by the application, as it needs `react-pdf`.
+- `helpers/players/toVttFile` and `srtToVtt` : `.srt` captions as WebVTT, the only format a browser reads.
+- `helpers/files/fileItem`, `helpers/events/waitForEvent`, `helpers/images/canvasToFile` and `isDark` are the parts of it.
+- `components.media.uploadQueue` has new texts : `status.preparing`, `preparation`, `open`, `previewFailed`, `unplayable`. A bundle of
+  your own without them shows the English ones, and the name of the state.
+
 ### Added - MediaGallery : the photos and the videos of a product (2026-12-23)
 
 - `components/media/MediaGallery` : a large image that a finger swipes, thumbnails under it or beside it (`thumbnails`), and

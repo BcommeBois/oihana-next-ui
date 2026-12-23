@@ -22,12 +22,20 @@
  * The defaults are the careful ones : one at a time, nothing sent before
  * `start()`.
  *
- * Each item is `{ id , file , name , size , type , preview , status , loaded ,
- * ratio , response , error , verdict }`. `preview` is an object URL of an
- * image, released when the item goes. `total` is the progress of the whole,
- * counted in BYTES — a large file weighs more than a small one — over the
- * files that were started and not cancelled : `{ files , settled , loaded ,
- * bytes , ratio }`. `counts` gives the number of items in each state.
+ * With `prepare`, each file is read before it is sent — its length, an image of
+ * it — and what was found is in `item.info`, for `send` to join to the file.
+ * One file at a time ; a failure leaves `info` empty and stops nothing.
+ *
+ * `start()` may come before the end : a file still being read is then `asked`,
+ * and leaves as soon as it is ready.
+ *
+ * Each item is `{ id , file , name , size , type , info , preview , status ,
+ * loaded , ratio , response , error , verdict }`. `preview` is an object URL of
+ * an image, or of the `poster` that `prepare` found, released when the item
+ * goes. `total` is the progress of the whole, counted in BYTES — a large file
+ * weighs more than a small one — over the files that were started and not
+ * cancelled : `{ files , settled , loaded , bytes , ratio }`. `counts` gives the
+ * number of items in each state.
  *
  * @module hooks/useUploadQueue
  *
@@ -37,6 +45,7 @@
  * @param {number} [options.concurrency=1] - How many files are on the way at once.
  * @param {boolean} [options.autoStart=false] - Send a file as soon as it is added.
  * @param {Function} [options.onSettled] - `( item ) => void`, once a file is done, refused, failed or cancelled.
+ * @param {Function} [options.prepare] - `( file , { signal } ) => Promise<Object>`, {@link module:helpers/media/readMediaInfo} most often : its result is `item.info`. Off by default.
  *
  * @returns {{ items : Array , total : Object , counts : Object , busy : boolean , stopped : boolean , add : Function , start : Function , cancel : Function , retry : Function , remove : Function , clear : Function , reset : Function }}
  *
@@ -60,16 +69,17 @@ import { useEffect , useRef , useState } from 'react' ;
 /**
  * The states of a file in the queue.
  *
- * `ready` waits for `start()` ; `waiting` for its turn ; `sending` while its
- * bytes leave ; `processing` once they all left and the answer has not come.
+ * `preparing` while `prepare` reads the file ; `ready` waits for `start()` ;
+ * `waiting` for its turn ; `sending` while its bytes leave ; `processing` once they all left and the answer has not come.
  *
- * @type {{ CANCELLED : string , DONE : string , FAILED : string , PROCESSING : string , READY : string , REFUSED : string , SENDING : string , WAITING : string }}
+ * @type {{ CANCELLED : string , DONE : string , FAILED : string , PREPARING : string , PROCESSING : string , READY : string , REFUSED : string , SENDING : string , WAITING : string }}
  */
 export const UPLOAD_STATUS = Object.freeze(
 {
     CANCELLED  : 'cancelled' ,
     DONE       : 'done' ,
     FAILED     : 'failed' ,
+    PREPARING  : 'preparing' ,
     PROCESSING : 'processing' ,
     READY      : 'ready' ,
     REFUSED    : 'refused' ,
@@ -92,7 +102,7 @@ export const UPLOAD_VERDICTS = Object.freeze(
     STOP    : 'stop' ,
 } ) ;
 
-const { CANCELLED , DONE , FAILED , PROCESSING , READY , REFUSED , SENDING , WAITING } = UPLOAD_STATUS ;
+const { CANCELLED , DONE , FAILED , PREPARING , PROCESSING , READY , REFUSED , SENDING , WAITING } = UPLOAD_STATUS ;
 
 const IN_FLIGHT = new Set( [ SENDING , PROCESSING ] ) ;
 const SETTLED   = new Set( [ CANCELLED , DONE , FAILED , REFUSED ] ) ;
@@ -131,9 +141,17 @@ let lastId = 0 ;
 const nextId = () => `upload-${ Date.now().toString( 36 ) }-${ ++lastId }` ;
 
 /**
- * An item made of a file, or of an entry that holds one (`{ file }`, as `FileDropzone` gives them).
+ * The address of an image, or none.
  *
- * @param {File|Blob|{ file : File|Blob }} entry
+ * @param {*} file
+ * @returns {?string}
+ */
+const imageAddress = file => typeof Blob !== 'undefined' && file instanceof Blob && file.type.startsWith( 'image/' ) && typeof URL.createObjectURL === 'function' ? URL.createObjectURL( file ) : null ;
+
+/**
+ * An item made of a file, or of an entry that holds one (`{ file , info }`, as `FileDropzone` gives them).
+ *
+ * @param {File|Blob|{ file : File|Blob , info? : Object }} entry
  * @param {string} status
  * @returns {?Object}
  */
@@ -146,21 +164,21 @@ const toItem = ( entry , status ) =>
         return null ;
     }
 
-    const type    = file.type ?? '' ;
-    const preview = type.startsWith( 'image/' ) && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' ? URL.createObjectURL( file ) : null ;
+    const info = file === entry ? null : entry.info ?? null ;
 
     return {
         error    : null ,
         file     ,
         id       : nextId() ,
+        info     ,
         loaded   : 0 ,
         name     : file.name ?? entry?.name ?? '' ,
-        preview  ,
+        preview  : imageAddress( file ) ?? imageAddress( info?.poster ) ,
         ratio    : 0 ,
         response : null ,
         size     : file.size ,
         status   ,
-        type     ,
+        type     : file.type ?? '' ,
         verdict  : null ,
     } ;
 } ;
@@ -185,6 +203,7 @@ const useUploadQueue =
     autoStart   = false ,
     concurrency = 1 ,
     onSettled ,
+    prepare ,
     send ,
     settle      = defaultUploadSettle ,
 } = {} ) =>
@@ -198,10 +217,13 @@ const useUploadQueue =
     const controllers = useRef( new Map() ) ;
     const mounted     = useRef( false ) ;
 
-    const latest = useRef( { autoStart , concurrency , onSettled , send , settle } ) ;
+    // The one file being read.
+    const preparing = useRef( null ) ;
+
+    const latest = useRef( { autoStart , concurrency , onSettled , prepare , send , settle } ) ;
     useEffect( () =>
     {
-        latest.current = { autoStart , concurrency , onSettled , send , settle } ;
+        latest.current = { autoStart , concurrency , onSettled , prepare , send , settle } ;
     } ) ;
 
     useEffect( () =>
@@ -216,6 +238,8 @@ const useUploadQueue =
                 controller.abort() ;
             }
             running.clear() ;
+            preparing.current?.controller.abort() ;
+            preparing.current = null ;
             release( itemsRef.current ) ;
             itemsRef.current = NO_ITEMS ;
         } ;
@@ -326,6 +350,61 @@ const useUploadQueue =
         }
     } ;
 
+    // Reads the next file : one at a time, a video is heavy to open.
+    const prepareNext = () =>
+    {
+        if ( preparing.current || !mounted.current )
+        {
+            return ;
+        }
+
+        const item = itemsRef.current.find( entry => entry.status === PREPARING ) ;
+
+        if ( !item )
+        {
+            return ;
+        }
+
+        const controller = new AbortController() ;
+
+        preparing.current = { controller , id : item.id } ;
+
+        const finish = ( info = null ) =>
+        {
+            // Cancelled, removed, or the queue was emptied : another file has its turn.
+            if ( preparing.current?.controller !== controller )
+            {
+                return ;
+            }
+
+            preparing.current = null ;
+
+            const { asked } = itemsRef.current.find( entry => entry.id === item.id ) ;
+
+            patch( item.id , { info , preview : item.preview ?? imageAddress( info?.poster ) , status : asked ? WAITING : READY } ) ;
+
+            pump() ;
+            prepareNext() ;
+        } ;
+
+        Promise.resolve()
+            .then( () => latest.current.prepare?.( item.file , { signal : controller.signal } ) )
+            .then( finish , () => finish() ) ;
+    } ;
+
+    /**
+     * Gives up reading a file.
+     * @param {string} id
+     */
+    const stopPreparing = id =>
+    {
+        if ( preparing.current?.id === id )
+        {
+            preparing.current.controller.abort() ;
+            preparing.current = null ;
+        }
+    } ;
+
     /**
      * Adds files — `File`s, or entries `{ file }` — at the end of the queue.
      * @param {Iterable} entries
@@ -334,7 +413,11 @@ const useUploadQueue =
     const add = entries =>
     {
         const status = latest.current.autoStart ? WAITING : READY ;
-        const added  = Array.from( entries ?? [] ).map( entry => toItem( entry , status ) ).filter( Boolean ) ;
+
+        const added = Array.from( entries ?? [] )
+            .map( entry => toItem( entry , status ) )
+            .filter( Boolean )
+            .map( item => latest.current.prepare && !item.info ? { ...item , asked : status === WAITING , status : PREPARING } : item ) ;
 
         if ( added.length === 0 )
         {
@@ -348,21 +431,31 @@ const useUploadQueue =
             pump() ;
         }
 
+        prepareNext() ;
+
         return added.map( item => item.id ) ;
     } ;
 
     /**
-     * Sends the items that are ready, and resumes a queue that was stopped.
+     * Sends the items that are ready, and those being prepared as soon as they are ; resumes a queue that was stopped.
      */
     const start = () =>
     {
         hold( false ) ;
-        commit( itemsRef.current.map( item => item.status === READY ? { ...item , status : WAITING } : item ) ) ;
+        commit( itemsRef.current.map( item =>
+        {
+            switch ( item.status )
+            {
+                case PREPARING : return { ...item , asked : true } ;
+                case READY     : return { ...item , status : WAITING } ;
+                default        : return item ;
+            }
+        } ) ) ;
         pump() ;
     } ;
 
     /**
-     * Cancels an item on its way, or waiting its turn.
+     * Cancels an item on its way, being prepared, or waiting its turn.
      * @param {string} id
      */
     const cancel = id =>
@@ -377,14 +470,16 @@ const useUploadQueue =
 
         const item = itemsRef.current.find( entry => entry.id === id ) ;
 
-        if ( item?.status === WAITING )
+        if ( item?.status === WAITING || item?.status === PREPARING )
         {
+            stopPreparing( id ) ;
             patch( id , { status : CANCELLED } ) ;
+            prepareNext() ;
         }
     } ;
 
     /**
-     * Sends again an item that failed, was refused or was cancelled ; resumes a stopped queue.
+     * Sends again an item that failed, was refused or was cancelled, without preparing it again ; resumes a stopped queue.
      * @param {string} id
      */
     const retry = id =>
@@ -414,8 +509,10 @@ const useUploadQueue =
             return ;
         }
 
+        stopPreparing( id ) ;
         release( [ item ] ) ;
         commit( itemsRef.current.filter( entry => entry.id !== id ) ) ;
+        prepareNext() ;
     } ;
 
     /**
@@ -437,25 +534,32 @@ const useUploadQueue =
             controller.abort() ;
         }
         controllers.current.clear() ;
+        preparing.current?.controller.abort() ;
+        preparing.current = null ;
         release( itemsRef.current ) ;
         hold( false ) ;
         commit( NO_ITEMS ) ;
     } ;
 
-    const counts = { cancelled : 0 , done : 0 , failed : 0 , processing : 0 , ready : 0 , refused : 0 , sending : 0 , waiting : 0 } ;
+    const counts = { cancelled : 0 , done : 0 , failed : 0 , preparing : 0 , processing : 0 , ready : 0 , refused : 0 , sending : 0 , waiting : 0 } ;
 
     let bytes  = 0 ;
     let loaded = 0 ;
     let files  = 0 ;
 
+    // A file to send as soon as it is read.
+    let expected = false ;
+
     for ( const item of items )
     {
         counts[ item.status ] += 1 ;
 
-        if ( item.status === READY || item.status === CANCELLED )
+        if ( item.status === READY || item.status === CANCELLED || ( item.status === PREPARING && !item.asked ) )
         {
             continue ;
         }
+
+        expected ||= item.status === PREPARING ;
 
         files += 1 ;
         bytes += item.size ;
@@ -479,7 +583,7 @@ const useUploadQueue =
         settled : counts.done + counts.refused + counts.failed ,
     } ;
 
-    const busy = counts.sending + counts.processing > 0 || ( !stopped && counts.waiting > 0 ) ;
+    const busy = counts.sending + counts.processing > 0 || ( !stopped && ( expected || counts.waiting > 0 ) ) ;
 
     return { add , busy , cancel , clear , counts , items , remove , reset , retry , start , stopped , total } ;
 } ;

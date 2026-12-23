@@ -127,7 +127,7 @@ export const preloadPdf = async () =>
  * @param {import('../../../helpers/pdf/toPdfSource').PdfSource} source - A url, a `Blob`, a `File`, a buffer, or `{ url , headers }`.
  * @param {Object} [options]
  * @param {AbortSignal} [options.signal] - Aborts the loading.
- * @returns {Promise<Object>} The pdf.js document (`numPages`, `getPage( n )`, `destroy()`).
+ * @returns {Promise<Object>} The pdf.js document (`numPages`, `getPage( n )`, and `loadingTask.destroy()` once done with it).
  */
 export const loadPdf = async ( source , { signal } = {} ) =>
 {
