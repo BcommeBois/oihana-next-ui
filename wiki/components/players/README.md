@@ -1,0 +1,113 @@
+# Players
+
+Playing a video or a sound. **The engine is the browser's own tag** : `<video>` and `<audio>` decode,
+buffer, read a file by pieces and draw the captions. The library adds what a tag does not have, a
+state to draw from and actions that behave the same everywhere. Nothing to install.
+
+| | |
+|---|---|
+| `hooks/useMediaElement` | the state of a tag and the actions that drive it, for a video as for a sound |
+| `helpers/players/createMediaStore` | the same without React, for a tag that lives outside of a component |
+| `helpers/players/mediaErrors` | `MEDIA_ERRORS`, the four reasons a tag gives |
+| `helpers/fullscreen` | the browser's full screen : `requestFullscreen`, `exitFullscreen`, `canRequestFullscreen`, `getFullscreenElement`, `subscribeFullscreen` |
+
+There is no ready-made player yet : draw your own controls on the hook. Their texts are already
+there, in French and in English, under `components.player`.
+
+To **receive** files rather than play them — a drop zone, a photo — see [`media`](../media/README.md).
+
+## Drawing a player
+
+```jsx
+import { useRef } from 'react'
+
+import useMediaElement from 'oihana-next-ui/hooks/useMediaElement'
+
+const Player = ( { src } ) =>
+{
+    const frameRef = useRef( null ) ;
+    const videoRef = useRef( null ) ;
+
+    const media = useMediaElement( videoRef , { container : frameRef } ) ;
+
+    return (
+        <div ref={ frameRef }>
+            <video ref={ videoRef } src={ src } playsInline preload="metadata" />
+
+            <button type="button" onClick={ media.toggle }>{ media.paused ? 'Play' : 'Pause' }</button>
+
+            { media.canFullscreen && (
+                <button type="button" onClick={ media.toggleFullscreen }>Full screen</button>
+            )}
+        </div>
+    ) ;
+} ;
+```
+
+- **`container` is what goes fullscreen** : the video *and* its controls. Without it, the tag goes alone.
+- **`playsInline`** : without it, an iPhone opens its own full-screen player at the first play.
+- **`preload="metadata"`** : enough for the duration and the first image. `none` for a list of sounds.
+- **Offer only what works here** : `canFullscreen`, `canPictureInPicture`, `canSetVolume`. All three
+  are `false` in the page the server sends, then the browser answers.
+
+The tag tells its state, its events only say when to read it again. So what happened before React
+arrived — a page rendered by the server starts loading at once — is not lost, and the state cannot
+disagree with what is playing.
+
+The component that calls the hook renders several times a second while it plays. Call it in the
+player, not in the page around it.
+
+## 🚨 What an error does not say
+
+| `media.error.code` | |
+|---|---|
+| `network` | the connection was lost **while playing** : `media.retry()` comes back to the same place |
+| `decode` | the file is damaged, or this browser cannot draw it |
+| `aborted` | the loading was interrupted |
+| `unsupported` | the file could not be opened |
+
+`unsupported` covers a format the browser cannot read **and** a missing file, a session that ended,
+a network down from the start : the tag gives one code for all of them. Do not blame the format in
+your message. To know, ask the server for the first bytes yourself when the error comes. `detail`
+carries the browser's own words, for a log and not for a reader.
+
+`media.blocked` is not an error : the browser refused to start without a gesture, as it does for
+a sound. Show the play button.
+
+## The iPhone
+
+- **Full screen is Apple's.** Only the `<video>` tag goes fullscreen, with Apple's controls instead of
+  yours. `toggleFullscreen` does it by itself, once the duration is known. An iPad takes your frame.
+- **The volume belongs to the buttons of the device** : a script cannot set it, on an iPad either.
+  `canSetVolume` is `false` ; keep the mute button and hide the slider.
+
+## Serving the files
+
+- **By pieces.** The server has to answer a `Range` request with `206 Partial Content`. Safari does
+  not play a video without it, and no browser can jump forward in one. A relay in between has to pass
+  on `Range` and `If-Range`, and the `206` with its `Content-Range`.
+- **In a format every browser reads** : MP4 in H.264 with AAC sound. A `.mov` recorded by a phone is
+  often in HEVC, which many browsers do not play.
+
+### Content Security Policy
+
+| Source | `media-src` |
+|---|---|
+| Files of your own origin | nothing to add : it falls back on `default-src 'self'` |
+| Another domain | that domain |
+| A file chosen on the device, shown before it is sent | `blob:` |
+
+### The service worker
+
+A cache is no place for a video : it is heavy, and a `206` cannot be kept at all. The caching worker of
+the library leaves the requests of `<video>` and `<audio>` to the network ; if you write your own, let
+`request.destination` `video` and `audio` through.
+
+Two things it does keep : a **poster**, which is an image, and a file **opened alone in a tab**, which is a
+page to it. For private files, name their path in
+[`pwa.excludedPaths`](../../offline/README.md) : it then keeps neither.
+
+## Testing
+
+`helpers/players` runs without a browser : the tests drive a fake tag, event by event
+(`tests/support/media.js`).

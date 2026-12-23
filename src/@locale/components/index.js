@@ -22,6 +22,7 @@ import media      from './media'
 import modal      from './modal'
 import pagination from './pagination'
 import picker     from './picker'
+import player     from './player'
 import pwa        from './pwa'
 import radio      from './radio'
 import rating     from './rating'
@@ -61,6 +62,7 @@ const components =
     modal ,
     pagination ,
     picker ,
+    player ,
     pwa ,
     radio ,
     rating ,

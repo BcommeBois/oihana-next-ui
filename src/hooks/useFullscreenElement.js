@@ -34,37 +34,11 @@
 
 import { useSyncExternalStore } from 'react' ;
 
-/**
- * The two spellings of the event : browsers that ship the unprefixed one fire
- * it alone, the older WebKit builds fire theirs. Listening to both costs one
- * dead listener and covers both.
- *
- * @type {Array.<string>}
- */
-const EVENTS = [ 'fullscreenchange' , 'webkitfullscreenchange' ] ;
-
-const subscribe = onStoreChange =>
-{
-    for ( const event of EVENTS )
-    {
-        document.addEventListener( event , onStoreChange ) ;
-    }
-
-    return () =>
-    {
-        for ( const event of EVENTS )
-        {
-            document.removeEventListener( event , onStoreChange ) ;
-        }
-    } ;
-} ;
-
-// Both read back the same node while nothing changes, so the snapshot is
-// stable and React does not re-render on every check.
-const getSnapshot = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null ;
+import getFullscreenElement from '../helpers/fullscreen/getFullscreenElement' ;
+import subscribeFullscreen  from '../helpers/fullscreen/subscribeFullscreen' ;
 
 const getServerSnapshot = () => null ;
 
-const useFullscreenElement = () => useSyncExternalStore( subscribe , getSnapshot , getServerSnapshot ) ;
+const useFullscreenElement = () => useSyncExternalStore( subscribeFullscreen , getFullscreenElement , getServerSnapshot ) ;
 
 export default useFullscreenElement ;

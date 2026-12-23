@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Playing a video or a sound : `useMediaElement` (2026-12-23)
+
+- `hooks/useMediaElement( ref , { container } )` : the state of a `<video>` or an `<audio>` — position, duration, loaded
+  part, volume, speed, waiting, error, full screen, picture in picture — and the actions that drive it, to draw your own
+  controls. The state is read from the tag, so what it loaded before React arrived is not lost. No dependency added, and no
+  ready-made player yet.
+- What the browser does not allow is said, not tried : `canSetVolume` (`false` on an iPhone and an iPad), `canFullscreen`,
+  `canPictureInPicture`, and `blocked` when it refuses to play without a gesture. On an iPhone, `toggleFullscreen` opens
+  Apple's own full screen.
+- `helpers/players/createMediaStore` : the same without React. `helpers/players/mediaErrors` : `MEDIA_ERRORS`.
+- `helpers/fullscreen` : `requestFullscreen`, `exitFullscreen`, `canRequestFullscreen`, `getFullscreenElement`,
+  `subscribeFullscreen`, the older Safari included. `useFullscreenElement` reads them, and behaves as before.
+- `components.player` : the texts of the players to come, in French and in English.
+- `wiki/components/players` : drawing a player, what an error does not say, the iPhone, serving the files.
+
 ## [0.59.2] — 2026-12-23
 
 **A dialog tells its whole reason.** The message at the foot of a dialog, often a refusal, wraps instead of being cut.
