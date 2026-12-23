@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.60.0] — 2026-12-23
+
+**Everything around a media : played, shown, prepared, made.** `VideoPlayer` and `AudioPlayer` play a file with controls
+that follow the theme, a waveform and the place where it was left ; `MediaViewer` shows any file, alone or in an album,
+and `MediaGallery` the photos and the videos of a product. `TextViewer` reads a text file, `MediaEmbed` a video of
+another site once the reader agrees. Before a file is sent, it can be looked at, read and cropped ; files are pasted, and
+whole folders dropped. A photo is taken with the camera of a computer, and a voice note recorded and drawn while one
+speaks. An application without `react-pdf` or `zxing-wasm` builds again.
+
 ### Fixed - An application without `react-pdf` or `zxing-wasm` builds again (2026-12-23)
 
 - Both are optional, yet Turbopack refused to build without them : `MediaViewer`, `MediaViewerModal`, `MediaGallery` and `PdfViewer` for the
