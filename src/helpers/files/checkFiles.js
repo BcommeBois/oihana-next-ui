@@ -4,19 +4,25 @@ import matchAccept from './matchAccept' ;
  * Why a file was refused.
  *
  * `custom` is a refusal of the host's own `validate`, which gives its message.
+ * `emptyFolder`, `folder`, `folderLimit` and `unreadable` come from a folder :
+ * {@link module:helpers/files/readFolders}.
  *
- * @type {{ CUSTOM : string , DECODE : string , MAX_DIMENSIONS : string , MAX_FILES : string , MAX_SIZE : string , MIN_DIMENSIONS : string , MIN_SIZE : string , TYPE : string }}
+ * @type {{ CUSTOM : string , DECODE : string , EMPTY_FOLDER : string , FOLDER : string , FOLDER_LIMIT : string , MAX_DIMENSIONS : string , MAX_FILES : string , MAX_SIZE : string , MIN_DIMENSIONS : string , MIN_SIZE : string , TYPE : string , UNREADABLE : string }}
  */
 export const FILE_REFUSALS = Object.freeze(
 {
     CUSTOM         : 'custom' ,
     DECODE         : 'decode' ,
+    EMPTY_FOLDER   : 'emptyFolder' ,
+    FOLDER         : 'folder' ,
+    FOLDER_LIMIT   : 'folderLimit' ,
     MAX_DIMENSIONS : 'maxDimensions' ,
     MAX_FILES      : 'maxFiles' ,
     MAX_SIZE       : 'maxSize' ,
     MIN_DIMENSIONS : 'minDimensions' ,
     MIN_SIZE       : 'minSize' ,
     TYPE           : 'type' ,
+    UNREADABLE     : 'unreadable' ,
 } ) ;
 
 const has = value => value !== null && value !== undefined ;

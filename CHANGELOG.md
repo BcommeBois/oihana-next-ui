@@ -8,6 +8,26 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Files pasted, and whole folders (2026-12-23)
+
+- `FileDropzone` : `paste` takes a screenshot or a file pasted in the page, under the same checks as a drop. A text pasted in a
+  field stays in the field. Off by default.
+- `hooks/useFilePaste` : the same, for a screen of your own. A screenshot takes the date and the time as its name.
+- `FileDropzone`, `useFileDrop` : `folders` takes the files of a folder dropped, those of its own folders included, 1000 at most.
+  The hidden files of the system are passed over. `FileDropzone` also shows a button to choose a folder. Off by default.
+- The files of a folder keep their `path`, in the list of `FileDropzone`, in the second argument of the `onDrop` of `useFileDrop`,
+  and in the items of `useUploadQueue`.
+- `useFileDrop` : `onReject` gives the folders refused and what could not be read, and `reading` says a folder is being read.
+- `FILE_REFUSALS` has four more reasons : `folder`, `emptyFolder`, `folderLimit`, `unreadable`.
+- `helpers/files/droppedItems`, `readFolders`, `pickedFolder`, `pastedFiles`, `pasteTarget`, `isHiddenPath`, `folderOf`, `compareNames`,
+  `refusedFolder` and `helpers/promises/mapPool` are the parts of it.
+
+### Changed - A folder dropped is no longer taken for a file (2026-12-23)
+
+- `FileDropzone` refuses it with a sentence, and `useFileDrop` gives it to `onReject` : before, it reached `onChange` and `onDrop` as
+  a file that could not be sent.
+- `FileDropzone` opens four images at a time when it checks or shrinks them, and writes five refusals at most, then how many more.
+
 ### Added - A file known and seen before it is sent (2026-12-23)
 
 - `helpers/media/readMediaInfo` : the length of a video or of a sound, its size, an image of it, its waveform, read on the device

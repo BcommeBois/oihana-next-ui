@@ -20,7 +20,8 @@ const describe = ( { file , url : _url , ...item } ) => ( { ...item , file : { n
  * FileDropzone demo.
  *
  * Documents under a type, weight and count ; images under minimum dimensions,
- * shrunk ; and a zone in a form with a rule of its own. What `onChange` and
+ * shrunk ; a zone that takes what is pasted and whole folders ; and a zone in a
+ * form with a rule of its own. What `onChange` and
  * `onReject` last received is printed.
  *
  * @param {Object} props
@@ -77,6 +78,20 @@ const FileDropzoneDemo = ( { path = 'demo.media.dropzone' } = {} ) =>
                     />
                 </div>
 
+            </div>
+
+            <div className="flex max-w-2xl flex-col gap-3">
+                <h4 className="font-semibold">{ t.sources?.title }</h4>
+                <p className="text-sm text-base-content/70">{ t.sources?.note }</p>
+                <FileDropzone
+                    folders
+                    helper   = { t.sources?.helper }
+                    label    = { t.sources?.label }
+                    onChange = { onChange }
+                    onReject = { onReject }
+                    paste
+                />
+                <textarea aria-label={ t.sources?.field } className="textarea w-full" placeholder={ t.sources?.field } rows={ 2 } />
             </div>
 
             <form className="flex max-w-2xl flex-col gap-3" onSubmit={ onSubmit }>

@@ -128,6 +128,7 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
     const [ concurrency , setConcurrency ] = useState( 3 ) ;
     const [ oneFile     , setOneFile     ] = useState( false ) ;
     const [ prepare     , setPrepare     ] = useState( true ) ;
+    const [ refusals    , setRefusals    ] = useState( [] ) ;
     const [ settled     , setSettled     ] = useState( null ) ;
 
     const queue = useUploadQueue
@@ -142,10 +143,16 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
 
     const full = oneFile && queue.items.length > 0 ;
 
-    const { dragging , dropProps , fits } = useFileDrop
+    const { dragging , dropProps , fits , reading } = useFileDrop
     ({
         disabled : full ,
-        onDrop   : files => queue.add( oneFile ? files.slice( 0 , 1 ) : files ) ,
+        folders  : !oneFile ,
+        onDrop   : ( files , { paths } ) =>
+        {
+            setRefusals( [] ) ;
+            queue.add( ( oneFile ? files.slice( 0 , 1 ) : files ).map( file => ( { file , path : paths.get( file ) } ) ) ) ;
+        } ,
+        onReject : setRefusals ,
     }) ;
 
     const describe = item =>
@@ -196,12 +203,17 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
 
                 <FileDropzone
                     disabled = { full }
+                    folders  = { !oneFile }
                     helper   = { oneFile ? t.helperOne : t.helper }
                     maxFiles = { oneFile ? 1 : undefined }
                     onChange = { files => queue.add( files ) }
                     showList = { false }
                     value    = { NO_FILES }
                 />
+
+                { reading && <p className="text-sm" role="status">{ t.reading }</p> }
+
+                { refusals.length > 0 && <p className="text-xs text-error" role="alert">{ format( t.refusals ?? '{0}' , refusals.length , refusals.slice( 0 , 3 ).map( ( { file } ) => file.name ).join( ', ' ) ) }</p> }
 
                 <UploadQueue action={ action } describe={ describe } preview={ filesViewer } queue={ queue } />
 

@@ -173,6 +173,7 @@ const toItem = ( entry , status ) =>
         info     ,
         loaded   : 0 ,
         name     : file.name ?? entry?.name ?? '' ,
+        path     : file === entry ? null : entry.path ?? null ,
         preview  : imageAddress( file ) ?? imageAddress( info?.poster ) ,
         ratio    : 0 ,
         response : null ,
@@ -406,7 +407,7 @@ const useUploadQueue =
     } ;
 
     /**
-     * Adds files — `File`s, or entries `{ file }` — at the end of the queue.
+     * Adds files — `File`s, or entries `{ file , info? , path? }` — at the end of the queue.
      * @param {Iterable} entries
      * @returns {string[]} The ids of the items added.
      */

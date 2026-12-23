@@ -27,6 +27,8 @@ const media =
         dropzone :
         {
             prompt        : 'Glissez des fichiers ici, ou cliquez pour les choisir' ,
+            promptPaste   : 'Glissez ou collez des fichiers ici, ou cliquez pour les choisir' ,
+            chooseFolder  : 'Choisir un dossier' ,
             touch         : 'Touchez pour choisir des fichiers' ,
             accept        : 'Lâchez pour ajouter' ,
             reject        : 'Ces fichiers ne sont pas acceptés ici' ,
@@ -35,6 +37,7 @@ const media =
             open          : 'Voir « {0} »' ,
             previewFailed : 'La visionneuse n’a pas pu s’ouvrir. Réessayez.' ,
             unplayable    : 'illisible dans ce navigateur' ,
+            moreRefused   : 'Et {0} de plus.' ,
             errors     :
             {
                 type          : '« {0} » : ce type de fichier n’est pas accepté.' ,
@@ -45,6 +48,10 @@ const media =
                 maxDimensions : '« {0} » : image trop grande ({1}, {2} au plus).' ,
                 decode        : '« {0} » : image illisible par ce navigateur.' ,
                 custom        : '« {0} » : ce fichier n’est pas accepté ici.' ,
+                emptyFolder   : '« {0} » : ce dossier ne contient aucun fichier.' ,
+                folder        : '« {0} » est un dossier : ouvrez-le et choisissez ses fichiers.' ,
+                folderLimit   : '« {0} » : seuls les {1} premiers fichiers ont été lus.' ,
+                unreadable    : '« {0} » n’a pas pu être lu.' ,
             } ,
         } ,
 
@@ -99,6 +106,8 @@ const media =
         dropzone :
         {
             prompt        : 'Drag files here, or click to choose them' ,
+            promptPaste   : 'Drag or paste files here, or click to choose them' ,
+            chooseFolder  : 'Choose a folder' ,
             touch         : 'Tap to choose files' ,
             accept        : 'Drop to add' ,
             reject        : 'These files are not accepted here' ,
@@ -107,6 +116,7 @@ const media =
             open          : 'See “{0}”' ,
             previewFailed : 'The viewer could not open. Try again.' ,
             unplayable    : 'not playable in this browser' ,
+            moreRefused   : 'And {0} more.' ,
             errors     :
             {
                 type          : '“{0}” : this type of file is not accepted.' ,
@@ -117,6 +127,10 @@ const media =
                 maxDimensions : '“{0}” : image too large ({1}, {2} at most).' ,
                 decode        : '“{0}” : this browser cannot read the image.' ,
                 custom        : '“{0}” : this file is not accepted here.' ,
+                emptyFolder   : '“{0}” : this folder holds no file.' ,
+                folder        : '“{0}” is a folder : open it and choose its files.' ,
+                folderLimit   : '“{0}” : only the first {1} files were read.' ,
+                unreadable    : '“{0}” could not be read.' ,
             } ,
         } ,
 

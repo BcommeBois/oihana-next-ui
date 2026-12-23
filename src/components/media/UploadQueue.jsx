@@ -20,6 +20,7 @@ import useNumberFormat from '../../hooks/useNumberFormat' ;
 
 import { UPLOAD_STATUS } from '../../hooks/useUploadQueue' ;
 
+import folderOf       from '../../helpers/files/folderOf' ;
 import formatFileSize from '../../helpers/files/formatFileSize' ;
 
 import Progress     from '../progress/Progress' ;
@@ -59,7 +60,7 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
 {
     const [ broken , setBroken ] = useState( false ) ;
 
-    const { asked , info , name , preview , ratio , size , status , type } = item ;
+    const { asked , info , name , path , preview , ratio , size , status , type } = item ;
 
     const Icon    = fileTypeIcon( info?.kind ? `${ info.kind }/*` : type ) ;
     const percent = Math.round( ratio * 100 ) ;
@@ -94,6 +95,7 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
                 <span className="flex min-w-0 items-baseline gap-2 text-xs">
                     <span className="shrink-0 text-base-content/60 tabular-nums">
                         { formatFileSize( size , locale ) }
+                        { folderOf( path ) && ` · ${ folderOf( path ) }` }
                         <FileFacts info={ info } unplayable={ labels.unplayable } />
                     </span>
                     <span className={ cn( 'min-w-0 truncate tabular-nums' , statusLooks[ status ] ) }>{ words }</span>

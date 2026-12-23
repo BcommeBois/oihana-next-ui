@@ -232,6 +232,47 @@ zone says « refused » only for a type it is sure of, and checks everything els
 page — and the page, with whatever was typed in it, is gone. While a zone is mounted, a file
 dropped anywhere it does not take is ignored.
 
+### Pasting
+
+`paste` (off) takes a screenshot, or a file copied from the desktop, pasted anywhere in the page,
+under the same checks as a drop.
+
+- **A text is left alone** : in a field, a clipboard that holds a text goes to the field, even with
+  an image beside it, as a word processor copies both. An editable text always keeps its paste.
+- With several zones, the paste goes to the one that holds the keyboard, or else to the first of the
+  page. A hidden one takes nothing, nor does one behind an open modal.
+- A screenshot has no name of its own : it becomes `image-2026-12-23-140509.png`.
+
+For a screen of your own, `hooks/useFilePaste( { accept , disabled , onPaste } )` returns the `ref` to
+set on its element.
+
+### Folders
+
+**A folder dropped is refused, with a sentence** : in the list a browser gives, nothing tells it from
+a file, and its upload would fail. `folders` (off) takes its files instead, those of its own folders
+included, and adds a button to choose one. Each file keeps where it was : `path : 'Harbour/2026/boat.jpg'`.
+
+- The hidden files of the system are passed over : `.DS_Store`, `Thumbs.db`, whatever is in `.git`.
+- 1000 files at most, or `maxFiles` when it is more ; past that, the zone says that it stopped.
+- An empty folder and a file that cannot be read are said too, in `onReject` as well.
+- On a phone, choosing a folder asks for Chrome 132 on Android and iOS 18.4 on an iPhone.
+
+`useFileDrop` has the same `folders`. The files come with their paths, a little later than the drop
+(`reading` meanwhile), and what was not taken goes to `onReject` :
+
+```jsx
+const { dropProps , reading } = useFileDrop(
+{
+    folders  : true ,
+    onDrop   : ( files , { paths } ) => queue.add( files.map( file => ( { file , path : paths.get( file ) } ) ) ) ,
+    onReject : rejections => console.log( rejections ) ,
+} ) ;
+```
+
+`useUploadQueue` keeps the path in `item.path`, for `send` to give it to the server.
+
+🚨 **A path comes from the reader's device** : a server never writes a file at that place as it is.
+
 The checks are pure functions, usable without the component : `helpers/files/matchAccept`,
 `checkFiles` with its reasons (`FILE_REFUSALS`), and `formatFileSize` — `7,2 Mo`, `7.2 MB`.
 

@@ -2,7 +2,7 @@ const dropzone =
 {
     fr :
     {
-        intro : 'Glissez des fichiers depuis le bureau, ou cliquez sur la zone. Chaque fichier est vérifié avant d’être pris ; un fichier refusé reste dehors, avec sa raison. Un fichier lâché à côté de la zone ne fait rien. Sur téléphone, la zone s’ouvre au toucher.' ,
+        intro : 'Glissez des fichiers depuis le bureau, ou cliquez sur la zone. Chaque fichier est vérifié avant d’être pris ; un fichier refusé reste dehors, avec sa raison. Un fichier lâché à côté de la zone ne fait rien, et un dossier est refusé avec une phrase. Sur téléphone, la zone s’ouvre au toucher.' ,
 
         documents :
         {
@@ -16,6 +16,15 @@ const dropzone =
             title  : 'Des images, avec des dimensions minimales' ,
             label  : 'Photos du produit' ,
             helper : 'Images d’au moins 800 × 600 px, réduites à 1600 px (resize)' ,
+        } ,
+
+        sources :
+        {
+            title  : 'Coller, ou prendre un dossier' ,
+            note   : 'paste : collez une capture d’écran ou un fichier copié, n’importe où dans la page. folders : déposez un dossier, ou choisissez-le avec le bouton. Dans le champ de texte, un texte collé reste un texte.' ,
+            label  : 'Pièces du dossier' ,
+            helper : 'Tout type, 1000 fichiers par dossier au plus' ,
+            field  : 'Collez un texte ici' ,
         } ,
 
         form :
@@ -32,7 +41,7 @@ const dropzone =
         queue :
         {
             title     : 'Envoyer, et suivre chaque fichier' ,
-            intro     : 'useUploadQueue tient la file, UploadQueue la montre, useFileDrop fait de toute la carte une cible de dépôt. Le serveur est simulé, assez lent pour voir les barres : choisissez ce qu’il répond. Trois choix restent à l’écran qui envoie : un fichier ou plusieurs, l’un après l’autre ou trois à la fois, envoyés tout de suite ou après un coup d’œil. Un appui sur un fichier l’ouvre. Avec prepare, chaque fichier est lu avant de partir : sa durée, une image.' ,
+            intro     : 'useUploadQueue tient la file, UploadQueue la montre, useFileDrop fait de toute la carte une cible de dépôt. Le serveur est simulé, assez lent pour voir les barres : choisissez ce qu’il répond. Trois choix restent à l’écran qui envoie : un fichier ou plusieurs, l’un après l’autre ou trois à la fois, envoyés tout de suite ou après un coup d’œil. Un appui sur un fichier l’ouvre. Avec prepare, chaque fichier est lu avant de partir : sa durée, une image. Un dossier peut être déposé sur la carte.' ,
             helper    : 'Tout type, autant de fichiers que voulu — ou déposez-les n’importe où sur la carte' ,
             helperOne : 'Un seul fichier' ,
             veil      : 'Lâchez pour ajouter à la file' ,
@@ -41,6 +50,8 @@ const dropzone =
             resume    : 'Reprendre l’envoi' ,
             clear     : 'Retirer les fichiers terminés' ,
             reset     : 'Tout annuler et vider' ,
+            reading   : 'Lecture du dossier…' ,
+            refusals  : '{0} élément(s) non pris dans le dépôt : {1}' ,
             stopped   : 'File arrêtée : le serveur est plein. Les fichiers en attente partiront à la reprise.' ,
             settled   : 'Dernier onSettled' ,
             empty     : 'rien pour l’instant' ,
@@ -76,7 +87,7 @@ const dropzone =
 
     en :
     {
-        intro : 'Drag files from the desktop, or click the zone. Every file is checked before it is taken ; a file refused stays out, with its reason. A file dropped beside the zone does nothing. On a phone, the zone opens with a tap.' ,
+        intro : 'Drag files from the desktop, or click the zone. Every file is checked before it is taken ; a file refused stays out, with its reason. A file dropped beside the zone does nothing, and a folder is refused with a sentence. On a phone, the zone opens with a tap.' ,
 
         documents :
         {
@@ -90,6 +101,15 @@ const dropzone =
             title  : 'Images, with minimum dimensions' ,
             label  : 'Product photos' ,
             helper : 'Images of 800 × 600 px at least, shrunk to 1600 px (resize)' ,
+        } ,
+
+        sources :
+        {
+            title  : 'Paste, or take a folder' ,
+            note   : 'paste : paste a screenshot or a copied file, anywhere in the page. folders : drop a folder, or choose it with the button. In the text field, a pasted text stays a text.' ,
+            label  : 'Files of the folder' ,
+            helper : 'Any type, 1000 files a folder at most' ,
+            field  : 'Paste a text here' ,
         } ,
 
         form :
@@ -106,7 +126,7 @@ const dropzone =
         queue :
         {
             title     : 'Upload, and follow each file' ,
-            intro     : 'useUploadQueue holds the queue, UploadQueue shows it, useFileDrop makes the whole card a drop target. The server is pretended, slow enough to watch the bars : choose what it answers. Three choices are left to the screen that uploads : one file or several, one after the other or three at once, sent at once or after a look. Press a file to open it. With prepare, each file is read before it leaves : its length, an image.' ,
+            intro     : 'useUploadQueue holds the queue, UploadQueue shows it, useFileDrop makes the whole card a drop target. The server is pretended, slow enough to watch the bars : choose what it answers. Three choices are left to the screen that uploads : one file or several, one after the other or three at once, sent at once or after a look. Press a file to open it. With prepare, each file is read before it leaves : its length, an image. A folder can be dropped on the card.' ,
             helper    : 'Any type, as many files as wanted — or drop them anywhere on the card' ,
             helperOne : 'One file' ,
             veil      : 'Drop to add to the queue' ,
@@ -115,6 +135,8 @@ const dropzone =
             resume    : 'Resume the upload' ,
             clear     : 'Remove the finished files' ,
             reset     : 'Cancel all and empty' ,
+            reading   : 'Reading the folder…' ,
+            refusals  : '{0} item(s) of the drop not taken : {1}' ,
             stopped   : 'Queue stopped : the server is full. The waiting files leave when it resumes.' ,
             settled   : 'Last onSettled' ,
             empty     : 'nothing yet' ,

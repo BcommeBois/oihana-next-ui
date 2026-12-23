@@ -5,6 +5,7 @@ import { useEffect , useId , useRef , useState } from 'react' ;
 import {
     MdClose ,
     MdCloudUpload ,
+    MdFolderOpen ,
 } from 'react-icons/md' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
@@ -15,21 +16,44 @@ import getButtonClassNames , { CIRCLE , GHOST } from '../../themes/components/bu
 
 import useI18n         from '../../contexts/locale/useI18n' ;
 import NO_LOCALE       from '../../contexts/locale/noLocale' ;
+import useFilePaste    from '../../hooks/useFilePaste' ;
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 import useValue        from '../../hooks/useValue' ;
 
 import checkFiles , { FILE_REFUSALS , needsDimensions } from '../../helpers/files/checkFiles' ;
+import droppedItems   from '../../helpers/files/droppedItems' ;
+import folderOf       from '../../helpers/files/folderOf' ;
 import formatFileSize from '../../helpers/files/formatFileSize' ;
 import matchAccept , { acceptTokens } from '../../helpers/files/matchAccept' ;
-import readImageSize from '../../helpers/images/readImageSize' ;
-import fileTypeIcon  from './fileTypeIcon' ;
-import resizeImage   from '../../helpers/images/resizeImage' ;
+import pickedFolder   from '../../helpers/files/pickedFolder' ;
+import readFolders , { FOLDER_FILES } from '../../helpers/files/readFolders' ;
+import refusedFolder  from '../../helpers/files/refusedFolder' ;
+import readImageSize  from '../../helpers/images/readImageSize' ;
+import resizeImage    from '../../helpers/images/resizeImage' ;
+import mapPool        from '../../helpers/promises/mapPool' ;
+import fileTypeIcon   from './fileTypeIcon' ;
 
 import FileFacts       from './preview/FileFacts' ;
 import FileName        from './preview/FileName' ;
 import useFilesPreview from './preview/useFilesPreview' ;
 
 const NO_FILES = [] ;
+
+/**
+ * How many refusals are written : a folder may hold hundreds of files of another type.
+ */
+const REFUSALS_SHOWN = 5 ;
+
+/**
+ * The sentences of a folder, for a bundle that does not have them yet.
+ */
+const FOLDER_ERRORS =
+{
+    [ FILE_REFUSALS.EMPTY_FOLDER ] : '“{0}” : this folder holds no file.' ,
+    [ FILE_REFUSALS.FOLDER ]       : '“{0}” is a folder : open it and choose its files.' ,
+    [ FILE_REFUSALS.FOLDER_LIMIT ] : '“{0}” : only the first {1} files were read.' ,
+    [ FILE_REFUSALS.UNREADABLE ]   : '“{0}” could not be read.' ,
+} ;
 
 /**
  * The images `resize` shrinks : an animated GIF would lose its animation, an SVG its vectors.
@@ -84,7 +108,7 @@ const zoneLooks =
  * or on the zone itself once it is full or disabled.
  *
  * `onChange( files )` receives every file taken, each
- * `{ id , file , info? , url? , width? , height? , originalSize? }` : `file` is what
+ * `{ id , file , info? , path? , url? , width? , height? , originalSize? }` : `file` is what
  * to send ; `url` previews an image and lives as long as the component.
  * `resize` (off) shrinks the images through
  * {@link module:helpers/images/resizeImage} — which also takes their metadata
@@ -96,6 +120,14 @@ const zoneLooks =
  * file at a time, and the zone takes no other meanwhile ; a failure stops
  * nothing. With `useUploadQueue`, give it to
  * the queue instead : the files show at once.
+ *
+ * With `paste`, a screenshot or a file copied from the desktop is taken when it is
+ * pasted, by the rules of {@link module:hooks/useFilePaste} : a text pasted in a field
+ * is left alone.
+ *
+ * **A folder is not a file** : it is refused with a sentence. With `folders`, its files
+ * are taken instead, those of its own folders included, and a button chooses one. The
+ * hidden files of the system are passed over ; each file says where it was in `path`.
  *
  * With `preview`, a file of the list opens in the viewer when it is pressed,
  * the others beside it as an album. Nothing is sent for that.
@@ -124,6 +156,7 @@ const zoneLooks =
  * @param {Array} [props.defaultValue=[]] - The initial files (uncontrolled).
  * @param {boolean} [props.disabled=false] - Disable the zone and the remove buttons.
  * @param {string} [props.error] - An error of the host's, under the zone.
+ * @param {boolean} [props.folders=false] - Take the files of a folder : 1000 at most, or `maxFiles` when it is more.
  * @param {React.ReactNode} [props.helper] - Shown in the zone, under its sentence : say what it takes.
  * @param {string} [props.label] - The visible name of the field.
  * @param {number} [props.maxFiles] - How many files, those already there counted.
@@ -136,6 +169,7 @@ const zoneLooks =
  * @param {string} [props.name] - Sends the files with a `<form>`, under this name.
  * @param {Function} [props.onChange] - `( files ) => void`.
  * @param {Function} [props.onReject] - `( rejections ) => void`, each `{ file , reason , message }`.
+ * @param {boolean} [props.paste=false] - Take the files pasted in the page.
  * @param {string} [props.path='components.media.dropzone'] - i18n path of the labels.
  * @param {Function} [props.prepare] - `( file , { signal } ) => Promise<Object>`, {@link module:helpers/media/readMediaInfo} most often.
  * @param {Function} [props.preview] - {@link module:components/media/preview/filesViewer}, for the files to be seen. It needs `react-pdf`, as `MediaViewer` does.
@@ -152,6 +186,7 @@ const FileDropzone =
     defaultValue = NO_FILES ,
     disabled     = false ,
     error ,
+    folders      = false ,
     helper ,
     label ,
     maxFiles ,
@@ -164,6 +199,7 @@ const FileDropzone =
     name ,
     onChange ,
     onReject ,
+    paste        = false ,
     path         = 'components.media.dropzone' ,
     prepare ,
     preview ,
@@ -181,9 +217,10 @@ const FileDropzone =
     const labelId  = useId() ;
     const helperId = useId() ;
 
-    const zoneRef  = useRef( null ) ;
-    const inputRef = useRef( null ) ;
-    const formRef  = useRef( null ) ;
+    const zoneRef   = useRef( null ) ;
+    const inputRef  = useRef( null ) ;
+    const folderRef = useRef( null ) ;
+    const formRef   = useRef( null ) ;
 
     // Entered minus left : the children of the zone send their own enter and leave, which must not blink the zone.
     const depthRef = useRef( 0 ) ;
@@ -283,12 +320,15 @@ const FileDropzone =
 
     const files = useFilesPreview( list.map( ( { file , id , info , url } ) => ( { file , id , info , poster : url } ) ) , preview ) ;
 
+    // `maxFiles` refuses the files in excess with its own sentence : fewer than it are never read.
+    const folderFiles = Math.max( FOLDER_FILES , maxFiles ?? 0 ) ;
+
     const rules = { accept , maxFiles , maxHeight , maxSize , maxWidth , minHeight , minSize , minWidth , validate } ;
 
     // `file` describes the refused file : its name, its weight, its dimensions written out.
     const message = ( { file , message : own , reason } ) =>
     {
-        const template = labels.errors?.[ reason ] ;
+        const template = labels.errors?.[ reason ] ?? FOLDER_ERRORS[ reason ] ;
 
         if ( reason === FILE_REFUSALS.CUSTOM && own )
         {
@@ -301,6 +341,8 @@ const FileDropzone =
                 return format( template ?? '{0}' , file.name , formatFileSize( file.size , locale ) , formatFileSize( maxSize , locale ) ) ;
             case FILE_REFUSALS.MIN_SIZE :
                 return format( template ?? '{0}' , file.name , formatFileSize( file.size , locale ) , formatFileSize( minSize , locale ) ) ;
+            case FILE_REFUSALS.FOLDER_LIMIT :
+                return format( template ?? '{0}' , file.name , folderFiles ) ;
             case FILE_REFUSALS.MAX_FILES :
                 return format( template ?? '{0}' , file.name , maxFiles ) ;
             case FILE_REFUSALS.MIN_DIMENSIONS :
@@ -317,9 +359,13 @@ const FileDropzone =
     // Reading takes a while : files taken meanwhile would not count those on their way.
     const reading = pending && Boolean( prepare ) ;
 
-    const take = async files =>
+    /**
+     * @param {Array<{ file : File , path? : string }>} entries
+     * @param {Array<{ file : Object , reason : string }>} [refusedBefore] - What the folders refused.
+     */
+    const take = async ( entries , refusedBefore = [] ) =>
     {
-        if ( disabled || reading || files.length === 0 )
+        if ( disabled || reading || entries.length + refusedBefore.length === 0 )
         {
             return ;
         }
@@ -327,40 +373,44 @@ const FileDropzone =
         setPending( true ) ;
         setRefused( [] ) ;
 
+        const files = entries.map( ( { file } ) => file ) ;
+        const paths = new Map( entries.map( ( { file , path : from } ) => [ file , from ] ) ) ;
+
         // Only an image that could be taken is decoded : refusing a PDF needs no pixel.
         const dimensions = new Map() ;
 
         if ( needsDimensions( rules ) )
         {
-            await Promise.all( files
-                .filter( file => file.type.startsWith( 'image/' ) && matchAccept( file , accept ) )
-                .map( async file =>
+            await mapPool( files.filter( file => file.type.startsWith( 'image/' ) && matchAccept( file , accept ) ) , async file =>
+            {
+                try
                 {
-                    try
-                    {
-                        dimensions.set( file , await readImageSize( file ) ) ;
-                    }
-                    catch
-                    {
-                        dimensions.set( file , false ) ;
-                    }
-                } ) ) ;
+                    dimensions.set( file , await readImageSize( file ) ) ;
+                }
+                catch
+                {
+                    dimensions.set( file , false ) ;
+                }
+            } ) ;
         }
 
         const { accepted , rejected } = checkFiles( files , rules , { count : ( itemsRef.current ?? [] ).length , dimensions } ) ;
 
-        const results = await Promise.allSettled( accepted.map( async file =>
+        rejected.unshift( ...refusedBefore ) ;
+
+        const results = await mapPool( accepted , async file =>
         {
+            const from = paths.get( file ) ;
             const size = dimensions.get( file ) ;
 
             if ( resize && RESIZABLE.test( file.type ) )
             {
                 const shrunk = await resizeImage( file , resize === true ? undefined : resize ) ;
-                return { file : shrunk.file , height : shrunk.height , originalSize : shrunk.originalSize , width : shrunk.width } ;
+                return { file : shrunk.file , height : shrunk.height , originalSize : shrunk.originalSize , width : shrunk.width , ...from && { path : from } } ;
             }
 
-            return { file , ...size && { height : size.height , width : size.width } } ;
-        } ) ) ;
+            return { file , ...from && { path : from } , ...size && { height : size.height , width : size.width } } ;
+        } ) ;
 
         // One after the other : a video is heavy to open.
         if ( prepare )
@@ -433,6 +483,41 @@ const FileDropzone =
         }
     } ;
 
+    /**
+     * What was dropped or pasted : the folders are read first, or refused.
+     */
+    const takeAll = async ( { files , folders : given } ) =>
+    {
+        const entries = files.map( file => ( { file } ) ) ;
+
+        if ( !folders || given.length === 0 )
+        {
+            take( entries , given.map( ( { name : folder } ) => refusedFolder( folder , FILE_REFUSALS.FOLDER ) ) ) ;
+            return ;
+        }
+
+        if ( disabled || reading )
+        {
+            return ;
+        }
+
+        setPending( true ) ;
+
+        const signal = leaving.current ;
+        const found  = await readFolders( given , { limit : folderFiles , signal } ).catch( () => null ) ;
+
+        if ( found && !signal.aborted )
+        {
+            take( [ ...entries , ...found.files ] , found.rejected ) ;
+        }
+    } ;
+
+    const pasteRef = useFilePaste
+    ({
+        disabled : !paste || disabled || full ,
+        onPaste  : ( files , given ) => takeAll( { files , folders : given } ) ,
+    }) ;
+
     const remove = item =>
     {
         setItems( list.filter( entry => entry.id !== item.id ) ) ;
@@ -456,9 +541,9 @@ const FileDropzone =
         event.preventDefault() ;
         depthRef.current += 1 ;
 
-        // Types only : the names and weights come with the drop. Safari may give none yet — taken as fine.
+        // Types only : the names and weights come with the drop. Safari may give none yet — taken as fine, as a folder is, which has none.
         const types = Array.from( event.dataTransfer.items ?? [] ).filter( item => item.kind === 'file' ).map( item => item.type ) ;
-        const fits  = types.every( type => matchAccept( { type } , accept , { unknown : true } ) ) ;
+        const fits  = types.every( type => ( folders && !type ) || matchAccept( { type } , accept , { unknown : true } ) ) ;
 
         setHover( fits ? 'accept' : 'reject' ) ;
     } ;
@@ -499,7 +584,7 @@ const FileDropzone =
         event.preventDefault() ;
         depthRef.current = 0 ;
         setHover( 'idle' ) ;
-        take( Array.from( event.dataTransfer.files ?? [] ) ) ;
+        takeAll( droppedItems( event.dataTransfer ) ) ;
     } ;
 
     const onPick = event =>
@@ -509,13 +594,24 @@ const FileDropzone =
         // Emptied, so the same file can be chosen again.
         event.target.value = '' ;
 
-        take( files ) ;
+        take( files.map( file => ( { file } ) ) ) ;
     } ;
+
+    const onPickFolder = event =>
+    {
+        const { files , rejected } = pickedFolder( event.target.files , { limit : folderFiles } ) ;
+
+        event.target.value = '' ;
+
+        take( files , rejected ) ;
+    } ;
+
+    const sentenceOfMouse = ( paste && labels.promptPaste ) || labels.prompt ;
 
     const sentence = hover === 'accept' ? labels.accept : hover === 'reject' ? labels.reject : null ;
 
     return (
-        <div className={ cn( 'flex flex-col gap-3' , className ) }>
+        <div className={ cn( 'flex flex-col gap-3' , className ) } ref={ pasteRef }>
 
             { label && <span className="label" id={ labelId }>{ label }</span> }
 
@@ -546,7 +642,7 @@ const FileDropzone =
                 <span className="font-medium">
                     { pending ? labels.processing : sentence ?? prompt ?? (
                         <>
-                            <span className="pointer-coarse:hidden">{ labels.prompt }</span>
+                            <span className="pointer-coarse:hidden">{ sentenceOfMouse }</span>
                             <span className="hidden pointer-coarse:inline">{ labels.touch }</span>
                         </>
                     ) }
@@ -565,14 +661,33 @@ const FileDropzone =
                 type      = "file"
             />
 
+            { folders && (
+                <>
+                    <button
+                        className = { cn( 'self-start' , getButtonClassNames( { size : 'sm' , style : GHOST } ) ) }
+                        disabled  = { disabled || full || pending }
+                        onClick   = { () => folderRef.current?.click() }
+                        type      = "button"
+                    >
+                        <MdFolderOpen aria-hidden="true" className="size-4" />
+                        { labels.chooseFolder ?? 'Choose a folder' }
+                    </button>
+                    <input className="hidden" onChange={ onPickFolder } ref={ folderRef } tabIndex={ -1 } type="file" webkitdirectory="" />
+                </>
+            ) }
+
             { name && (
                 <input className="hidden" multiple name={ name } ref={ formRef } tabIndex={ -1 } type="file" />
             ) }
 
-            { refused.map( ( { file , message : text } , index ) => (
+            { refused.slice( 0 , REFUSALS_SHOWN ).map( ( { file , message : text } , index ) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: two refusals may share a file name.
                 <p className="text-xs text-error" key={ `${ file.name }-${ index }` } role="alert">{ text }</p>
             ) ) }
+
+            { refused.length > REFUSALS_SHOWN && (
+                <p className="text-xs text-error">{ format( labels.moreRefused ?? 'And {0} more.' , refused.length - REFUSALS_SHOWN ) }</p>
+            ) }
 
             { showList && list.length > 0 && (
                 <ul className="flex flex-col divide-y divide-base-content/10 rounded-box bg-base-100">
@@ -583,7 +698,7 @@ const FileDropzone =
                             <li className="relative flex items-center gap-3 p-2" key={ item.id }>
                                 { item.url
                                     // biome-ignore lint/performance/noImgElement: a local object URL, nothing for next/image to optimise.
-                                    ? <img alt="" className="size-10 shrink-0 rounded-field bg-base-200 object-cover" src={ item.url } />
+                                    ? <img alt="" className="size-10 shrink-0 rounded-field bg-base-200 object-cover" loading="lazy" src={ item.url } />
                                     : <Icon aria-hidden="true" className="size-10 shrink-0 p-1.5 text-base-content/50" /> }
                                 <span className="flex min-w-0 flex-1 flex-col">
                                     <FileName busy={ files.loading } label={ labels.open } name={ item.file.name } onOpen={ files.open && ( () => files.open( item.id ) ) } />
@@ -591,6 +706,7 @@ const FileDropzone =
                                         { item.originalSize ? `${ formatFileSize( item.originalSize , locale ) } → ` : '' }
                                         { formatFileSize( item.file.size , locale ) }
                                         { item.width ? ` · ${ item.width } × ${ item.height } px` : '' }
+                                        { folderOf( item.path ) && ` · ${ folderOf( item.path ) }` }
                                         <FileFacts info={ item.info } unplayable={ labels.unplayable } />
                                     </span>
                                 </span>
