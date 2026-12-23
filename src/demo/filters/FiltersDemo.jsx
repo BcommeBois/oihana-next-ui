@@ -22,7 +22,14 @@
  *  - « Format » — `RangeFilterPanel`, three fields of an image with units and
  *    decimals, `0` meaning « not filled in » ;
  *  - « Date » — `PeriodFilterPanel` : shortcuts, and « From » / « To » each
- *    optional.
+ *    optional ;
+ *  - « Favoris » — a `toggle` : on or off, with no panel ;
+ *  - « Trier » — `MenuFilterPanel` : a short menu with icons. A sort removes
+ *    no row : it is not counted, and « clear all » leaves it.
+ *
+ * Each button is a `FilterTrigger` : it says whether its panel is open, and
+ * shows its number of choices from two on. The texts of the « Date », « Prix »
+ * and « Format » chips come from `useFilterFormat`.
  *
  * Under the bar, one `FilterChip` per applied value — the label reopens the
  * criterion, the « × » clears it — and `ClearFiltersChip` from two on. The
@@ -38,17 +45,26 @@
 
 import { useCallback , useRef , useState } from 'react' ;
 
-import { MdAspectRatio , MdBookmark , MdEvent , MdEuro , MdLabel , MdPalette , MdPeople , MdPublic , MdStraighten } from 'react-icons/md' ;
+import { MdAspectRatio , MdBookmark , MdEvent , MdEuro , MdLabel , MdNorth , MdPalette , MdPeople , MdPublic , MdSortByAlpha , MdSouth , MdStar , MdStraighten , MdSwapVert } from 'react-icons/md' ;
 
-import Button               from '@/components/Button' ;
 import ChecklistPanel       from '@/components/filters/ChecklistPanel' ;
 import ClearFiltersChip     from '@/components/filters/ClearFiltersChip' ;
 import FilterChip           from '@/components/filters/FilterChip' ;
 import FilterSettingsButton from '@/components/filters/FilterSettingsButton' ;
+import FilterTrigger        from '@/components/filters/FilterTrigger' ;
+import MenuFilterPanel      from '@/components/filters/MenuFilterPanel' ;
 import OptionFilterPicker from '@/components/filters/OptionFilterPicker' ;
 import PeriodFilterPanel  from '@/components/filters/PeriodFilterPanel' ;
 import RangeFilterPanel   from '@/components/filters/RangeFilterPanel' ;
 import RemoteFilterPicker from '@/components/filters/RemoteFilterPicker' ;
+
+import useFilterFormat from '@/components/filters/useFilterFormat' ;
+
+import countActiveFilters from '@/helpers/filters/countActiveFilters' ;
+import countFilterChoices from '@/helpers/filters/countFilterChoices' ;
+import isFilterActive     from '@/helpers/filters/isFilterActive' ;
+
+import { CHOICE , CHOICES , CUSTOM , MENU , PERIOD , RANGE , REMOTE , TOGGLE } from '@/helpers/filters/filterTypes' ;
 
 import { resolveVisibleFilters } from '@/helpers/filters/hiddenFilters' ;
 
@@ -153,17 +169,22 @@ const FORMAT_FIELDS =
 ] ;
 
 /**
- * A range → its chip text : « 50 – 200 », « ≥ 50 », « ≤ 200 ».
- *
- * @param {{ min : ?number , max : ?number }} range
- * @param {string} [unit]
- * @returns {string}
+ * The sorts, and the usual one.
+ * @type {Object[]}
  */
-const rangeText = ( { min , max } , unit = '' ) =>
-{
-    const text = min != null && max != null ? `${ min } – ${ max }` : min != null ? `≥ ${ min }` : `≤ ${ max }` ;
-    return unit ? `${ text } ${ unit }` : text ;
-} ;
+const SORTS =
+[
+    { id : 'recent' , name : 'Du plus récent au plus ancien' , icon : MdSouth } ,
+    { id : 'oldest' , name : 'Du plus ancien au plus récent' , icon : MdNorth } ,
+    { id : 'name'   , name : 'Par nom'                       , icon : MdSortByAlpha } ,
+] ;
+const RECENT = 'recent' ;
+
+/**
+ * The prices are written in euros, with no cents.
+ * @type {Intl.NumberFormatOptions}
+ */
+const EUROS = { style : 'currency' , currency : 'EUR' , maximumFractionDigits : 0 } ;
 
 /**
  * How long the fake server takes, in milliseconds.
@@ -200,6 +221,12 @@ const FiltersDemo = () =>
     const statusRef = useRef( null ) ;
     const labelRef  = useRef( null ) ;
     const sizeRef   = useRef( null ) ;
+    const sortRef   = useRef( null ) ;
+
+    const [ favourite , setFavourite ] = useState( false ) ;
+    const [ sort      , setSort      ] = useState( RECENT ) ;
+
+    const { formatPeriod , formatRange } = useFilterFormat() ;
 
     const failRef = useRef( fail ) ;
     failRef.current = fail ;
@@ -228,24 +255,27 @@ const FiltersDemo = () =>
         price   : () => setPrice( null ) ,
         format  : () => setFormat( {} ) ,
         period  : () => setPeriod( { from : null , to : null } ) ,
+        favourite : () => setFavourite( false ) ,
+        sort      : () => setSort( RECENT ) ,
     } ;
 
     const criteria =
     [
-        { id : 'colour'  , label : 'Couleur'   , icon : MdPalette    , active : colours.length > 0 } ,
-        { id : 'country' , label : 'Pays'      , icon : MdPublic     , active : !!country } ,
-        { id : 'member'  , label : 'Membre'    , icon : MdPeople     , active : !!member } ,
-        { id : 'status'  , label : 'Statut'    , icon : MdBookmark   , active : statuses.length > 0 } ,
-        { id : 'label'   , label : 'Étiquette' , icon : MdLabel      , active : tags.length > 0 } ,
-        { id : 'size'    , label : 'Taille'    , icon : MdStraighten , active : sizes.length > 0 || fit !== ANY } ,
-        { id : 'price'   , label : 'Prix'      , icon : MdEuro        , active : !!price } ,
-        { id : 'format'  , label : 'Format'    , icon : MdAspectRatio , active : Object.keys( format ).length > 0 } ,
-        { id : 'period'  , label : 'Date'      , icon : MdEvent       , active : !!( period.from || period.to ) } ,
+        { id : 'colour'    , type : CHOICES , label : 'Couleur'   , icon : MdPalette     , ref : colourRef  , value : colours } ,
+        { id : 'country'   , type : CHOICE  , label : 'Pays'      , icon : MdPublic      , ref : countryRef , value : country } ,
+        { id : 'member'    , type : REMOTE  , label : 'Membre'    , icon : MdPeople      , ref : memberRef  , value : member } ,
+        { id : 'status'    , type : CHOICES , label : 'Statut'    , icon : MdBookmark    , ref : statusRef  , value : statuses } ,
+        { id : 'label'     , type : CHOICES , label : 'Étiquette' , icon : MdLabel       , ref : labelRef   , value : tags } ,
+        { id : 'price'     , type : RANGE   , label : 'Prix'      , icon : MdEuro        , ref : priceRef   , value : { price } } ,
+        { id : 'format'    , type : RANGE   , label : 'Format'    , icon : MdAspectRatio , ref : formatRef  , value : format } ,
+        { id : 'period'    , type : PERIOD  , label : 'Date'      , icon : MdEvent       , ref : periodRef  , value : period } ,
+        { id : 'size'      , type : CUSTOM  , label : 'Taille'    , icon : MdStraighten  , ref : sizeRef    , value : fit === ANY ? sizes : [ ...sizes , fit ] } ,
+        { id : 'favourite' , type : TOGGLE  , label : 'Favoris'   , icon : MdStar        , value : favourite } ,
+        { id : 'sort'      , type : MENU    , label : 'Trier'     , icon : MdSwapVert    , ref : sortRef    , value : sort , defaultValue : RECENT , counted : false } ,
     ] ;
 
-    const active  = criteria.filter( item => item.active ).map( item => item.id ) ;
+    const active  = criteria.filter( isFilterActive ).map( item => item.id ) ;
     const visible = resolveVisibleFilters( { offered : criteria.map( item => item.id ) , hidden , active } ) ;
-    const shows   = id => visible.includes( id ) ;
 
     const nameOf = ( list , id ) => list.find( item => item.id === id )?.name ?? id ;
 
@@ -257,30 +287,31 @@ const FiltersDemo = () =>
         ...statuses.map( id => ( { key : `status:${ id }` , label : nameOf( STATUSES , id ) , color : STATUSES.find( item => item.id === id )?.color , count : STATUSES.find( item => item.id === id )?.count , onOpen : () => setOpen( 'status' ) , onClear : () => setStatuses( list => list.filter( item => item !== id ) ) } ) ) ,
         ...tags.map( id => ( { key : `label:${ id }` , label : id === NO_LABEL ? 'Sans étiquette' : nameOf( LABELS , id ) , icon : MdLabel , onOpen : () => setOpen( 'label' ) , onClear : () => setTags( list => list.filter( item => item !== id ) ) } ) ) ,
         ...sizes.map( id => ( { key : `size:${ id }` , label : nameOf( SIZES , id ) , icon : MdStraighten , onOpen : () => setOpen( 'size' ) , onClear : () => setSizes( list => list.filter( item => item !== id ) ) } ) ) ,
-        ...( price ? [ { key : 'price' , label : rangeText( price , '€' ) , icon : MdEuro , onOpen : () => setOpen( 'price' ) , onClear : clearers.price } ] : [] ) ,
-        ...FORMAT_FIELDS.filter( field => format[ field.id ] ).map( field => ( { key : `format:${ field.id }` , label : `${ field.label } ${ rangeText( format[ field.id ] , field.unit ) }` , icon : MdAspectRatio , onOpen : () => setOpen( 'format' ) , onClear : () => setFormat( ( { [ field.id ] : _ , ...rest } ) => rest ) } ) ) ,
-        ...( period.from || period.to ? [ { key : 'period' , label : period.from && period.to ? `${ period.from } → ${ period.to }` : period.from ? `depuis ${ period.from }` : `jusqu’au ${ period.to }` , icon : MdEvent , onOpen : () => setOpen( 'period' ) , onClear : clearers.period } ] : [] ) ,
+        ...( price ? [ { key : 'price' , label : formatRange( price , { number : EUROS } ) , icon : MdEuro , onOpen : () => setOpen( 'price' ) , onClear : clearers.price } ] : [] ) ,
+        ...FORMAT_FIELDS.filter( field => format[ field.id ] ).map( field => ( { key : `format:${ field.id }` , label : `${ field.label } ${ formatRange( format[ field.id ] , { unit : field.unit } ) }` , icon : MdAspectRatio , onOpen : () => setOpen( 'format' ) , onClear : () => setFormat( ( { [ field.id ] : _ , ...rest } ) => rest ) } ) ) ,
+        ...( period.from || period.to ? [ { key : 'period' , label : formatPeriod( period ) , icon : MdEvent , onOpen : () => setOpen( 'period' ) , onClear : clearers.period } ] : [] ) ,
         ...( fit !== ANY ? [ { key : `fit:${ fit }` , label : FITS.find( item => item.id === fit )?.name , icon : MdStraighten , onOpen : () => setOpen( 'size' ) , onClear : () => setFit( ANY ) } ] : [] ) ,
+        ...( favourite ? [ { key : 'favourite' , label : 'Favoris' , icon : MdStar , onClear : clearers.favourite } ] : [] ) ,
+        ...( sort !== RECENT ? [ { key : `sort:${ sort }` , label : nameOf( SORTS , sort ) , icon : MdSwapVert , onOpen : () => setOpen( 'sort' ) , onClear : clearers.sort } ] : [] ) ,
     ] ;
 
-    const trigger = ( id , ref , label , active ) => (
-        <Button
-            active      = { active }
-            activeColor = "primary"
-            onClick     = { () => toggle( id ) }
-            ref         = { ref }
-            size        = "sm"
-            style       = { active ? undefined : 'outline' }
-        >
-            { label }
-        </Button>
-    ) ;
+    // A sort removes no row : « clear all » leaves it.
+    const clearAll = () =>
+    {
+        for ( const { counted , id } of criteria )
+        {
+            if ( counted !== false )
+            {
+                clearers[ id ]() ;
+            }
+        }
+    } ;
 
     return (
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-4">
 
-                <h2 className="card-title">OptionFilterPicker · RemoteFilterPicker</h2>
+                <h2 className="card-title">Un critère de chaque sorte</h2>
 
                 <div className="flex flex-wrap items-center gap-2">
                     <FilterSettingsButton
@@ -293,15 +324,20 @@ const FiltersDemo = () =>
                             for ( const id of clearedIds ) { clearers[ id ]?.() ; }
                         } }
                     />
-                    { shows( 'colour' )  && trigger( 'colour'  , colourRef  , colours.length > 0 ? `Couleur · ${ colours.length }` : 'Couleur' , colours.length > 0 ) }
-                    { shows( 'country' ) && trigger( 'country' , countryRef , 'Pays' , !!country ) }
-                    { shows( 'member' )  && trigger( 'member'  , memberRef  , 'Membre' , !!member ) }
-                    { shows( 'status' )  && trigger( 'status'  , statusRef  , statuses.length > 0 ? `Statut · ${ statuses.length }` : 'Statut' , statuses.length > 0 ) }
-                    { shows( 'label' )   && trigger( 'label'   , labelRef   , tags.length > 0 ? `Étiquette · ${ tags.length }` : 'Étiquette' , tags.length > 0 ) }
-                    { shows( 'price' )   && trigger( 'price'   , priceRef   , 'Prix' , !!price ) }
-                    { shows( 'format' )  && trigger( 'format'  , formatRef  , Object.keys( format ).length > 0 ? `Format · ${ Object.keys( format ).length }` : 'Format' , Object.keys( format ).length > 0 ) }
-                    { shows( 'period' )  && trigger( 'period'  , periodRef  , 'Date' , !!( period.from || period.to ) ) }
-                    { shows( 'size' )    && trigger( 'size'    , sizeRef    , sizes.length > 0 || fit !== ANY ? `Taille · ${ sizes.length }` : 'Taille' , sizes.length > 0 || fit !== ANY ) }
+                    { criteria.filter( item => visible.includes( item.id ) ).map( item => (
+                        <FilterTrigger
+                            key     = { item.id }
+                            active  = { isFilterActive( item ) }
+                            count   = { countFilterChoices( item ) }
+                            icon    = { item.icon }
+                            isOpen  = { open === item.id }
+                            ref     = { item.ref }
+                            toggle  = { item.type === TOGGLE }
+                            onClick = { () => ( item.type === TOGGLE ? setFavourite( value => !value ) : toggle( item.id ) ) }
+                        >
+                            { item.label }
+                        </FilterTrigger>
+                    ) ) }
                 </div>
 
                 { chips.length > 0 && (
@@ -319,8 +355,8 @@ const FiltersDemo = () =>
                             </FilterChip>
                         ) ) }
                         <ClearFiltersChip
-                            count   = { chips.length }
-                            onClick = { () => { for ( const clear of Object.values( clearers ) ) { clear() ; } } }
+                            count   = { countActiveFilters( criteria ) }
+                            onClick = { clearAll }
                         />
                     </div>
                 ) }
@@ -331,7 +367,7 @@ const FiltersDemo = () =>
                 </label>
 
                 <code className="rounded-box bg-base-100 p-2 text-xs">
-                    { JSON.stringify( { colours , country , member , statuses , tags , sizes , fit , price , format , period } ) }
+                    { JSON.stringify( { colours , country , member , statuses , tags , sizes , fit , price , format , period , favourite , sort } ) }
                 </code>
 
                 <OptionFilterPicker
@@ -440,6 +476,16 @@ const FiltersDemo = () =>
                     selected  = { period }
                     onApply   = { setPeriod }
                     onClose   = { close }
+                />
+
+                <MenuFilterPanel
+                    anchorRef  = { sortRef }
+                    isOpen     = { open === 'sort' }
+                    options    = { SORTS }
+                    selectedId = { sort }
+                    title      = "Trier"
+                    onClose    = { close }
+                    onSelect   = { setSort }
                 />
 
                 <RemoteFilterPicker

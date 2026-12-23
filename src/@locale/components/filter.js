@@ -12,7 +12,8 @@
  *
  * `clearFilters` and `remove` are read by `ClearFiltersChip` and `FilterChip` ;
  * `min` and `max` by `RangeFilterPanel` ; the `settings` block by
- * `FilterSettingsButton` ; the `period` block by `PeriodFilterPanel`.
+ * `FilterSettingsButton` ; the `period` block by `PeriodFilterPanel`, and its
+ * `between`, `since` and `until` by `useFilterFormat`, for the chips.
  */
 const filter =
 {
@@ -36,13 +37,16 @@ const filter =
 
         period :
         {
+            between      : '{0} – {1}' ,
             clearField   : 'Effacer la date' ,
             from         : 'Du' ,
             hint         : 'Laissez une borne vide pour une période ouverte.' ,
             inverted     : 'La date de fin précède la date de début.' ,
             openCalendar : 'Ouvrir le calendrier' ,
+            since        : 'Depuis le {0}' ,
             title        : 'Filtrer par période' ,
             to           : 'Au' ,
+            until        : 'Jusqu’au {0}' ,
 
             presets :
             {
@@ -89,13 +93,16 @@ const filter =
 
         period :
         {
+            between      : '{0} – {1}' ,
             clearField   : 'Clear date' ,
             from         : 'From' ,
             hint         : 'Leave one end empty for an open-ended period.' ,
             inverted     : 'The end date precedes the start date.' ,
             openCalendar : 'Open calendar' ,
+            since        : 'Since {0}' ,
             title        : 'Filter by period' ,
             to           : 'To' ,
+            until        : 'Until {0}' ,
 
             presets :
             {

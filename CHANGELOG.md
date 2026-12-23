@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - The missing pieces of a filter bar (2026-12-23)
+
+- `FilterTrigger` : the button of a criterion. It takes the colour once applied, shows its number of choices from two on, and says whether its
+  panel is open (`aria-expanded`), or whether it is pressed for a `toggle`.
+- `MenuFilterPanel` : a short menu with no search, for a sort, a state or a scope, with an icon, a colour dot or a count by option.
+- `useFilterFormat( path )` : the texts of the chips in the language on screen, « Since Dec 1, 2026 », « 800 – 1,200 px », « ≥ €50 ». Its words are
+  `between`, `since` and `until` in `components.filter.period`. `formatPeriod` and `formatRange` are the same without React.
+- `isFilterActive`, `countFilterChoices` and `countActiveFilters` : whether a criterion is applied, and how many choices narrow the list. A sort
+  marked `counted : false` is left out.
+
 ### Added - An outbox behind Server Actions (2026-12-23)
 
 - `actionTransport( { kind : action } )` : the `send` of `OutboxProvider` for an application that calls its API from Server Actions. A network
