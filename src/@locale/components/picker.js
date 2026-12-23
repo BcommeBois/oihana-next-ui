@@ -1,7 +1,8 @@
 /**
  * Default labels of the picker family — `Popover` and the inputs built on it
  * (`InputColor`, `InputDatePicker`, `InputDateRangePicker`, `InputDateTimePicker`,
- * `InputDateTimeRange`, `InputMonthYearPicker`, `InputTimePicker`, `InputYearPicker`).
+ * `InputDateTimeRange`, `InputDateTimeRangePicker`, `InputMonthYearPicker`,
+ * `InputTimePicker`, `InputYearPicker`).
  *
  * `Popover` reads the root keys (`apply`, `cancel`) ; each input reads its own
  * sub-block for the labels that name *what* is being picked, and leaves the two
@@ -60,9 +61,14 @@ const picker =
         {
             clearEnd   : 'Effacer la fin' ,
             clearStart : 'Effacer le début' ,
+            disabled   : 'Cette date n’est pas disponible' ,
+            duration   : 'Durée' ,
             end        : 'Fin' ,
             incomplete : 'Cette date n’est pas complète' ,
             meridiem   : 'Matin ou après-midi' ,
+            name       : 'Début et fin' ,
+            openEnd    : 'Choisir la fin' ,
+            openStart  : 'Choisir le début' ,
             reversed   : 'La fin doit suivre le début' ,
             start      : 'Début' ,
         } ,
@@ -150,9 +156,14 @@ const picker =
         {
             clearEnd   : 'Clear the end' ,
             clearStart : 'Clear the start' ,
+            disabled   : 'This date is not available' ,
+            duration   : 'Duration' ,
             end        : 'End' ,
             incomplete : 'This date is not complete' ,
             meridiem   : 'Morning or afternoon' ,
+            name       : 'Start and end' ,
+            openEnd    : 'Choose the end' ,
+            openStart  : 'Choose the start' ,
             reversed   : 'The end must follow the start' ,
             start      : 'Start' ,
         } ,

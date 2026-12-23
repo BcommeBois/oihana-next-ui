@@ -8,13 +8,30 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `InputDateTimeRangePicker`, the panel of the start and the end (2026-12-23)
+
+- The two fields of `InputDateTimeRange`, and a button in each that opens one panel : a tab for the start, a tab for the end, the calendar,
+  the hours, and the length of the range.
+- Nothing changes in the fields before « Apply ». « Cancel », Escape and a click outside leave them as they were.
+- An empty range opens on the next quarter of an hour, or on the next `minuteStep` : a click on a day always gives an hour too.
+- `min` and `max` bound the hours as well as the days.
+- Blocked days (`disabledDates`, `disabledWeekdays`, `disabledMonths`, `disabledYears`), `strict` and `onDisabledDate` as in
+  `InputDateTimePicker`. `strict` also refuses an end carried to a blocked day by its start.
+- New helpers in `helpers/date` : `ceilMinutes`, and `clockDuration`, which counts three days as three days when the clocks change.
+
 ### Fixed - « Now » chooses today too in `InputDateTimePicker` (2026-12-23)
 
-- It set the hour and kept the day : on the 28th, « Now » gave the 28th at the hour it is today. It writes both.
+- It set the hour and kept the day : on the 28th, « Now » gave the 28th at the hour it is today. It writes both, and so does
+  `InputDateTimeRangePicker` for its start.
 - With no date yet, it wrote an hour alone, which is not a date. With `ampm` and no footer, it kept the old hour and changed only `AM` / `PM`.
 - « Now » is off when today cannot be chosen : outside `min` and `max`, or a blocked day.
 - `TimeColumns` : `onNow` receives the moment, for a host that holds a day too, and `isNowDisabled` turns the button off. Without them, it
   sets the hour as before.
+
+### Fixed - `TimeColumns` read a `Date` bound as midnight (2026-12-23)
+
+- `min` and `max` accept a `Date`, a text or a `Time`. A `Date` was read as 00:00 : `min` blocked nothing, and `max` blocked every hour but
+  the first. `InputTimePicker` passes them on, so it is concerned too.
 
 ### Added - `InputDateTimeRange`, a start and an end to the minute (2026-12-23)
 

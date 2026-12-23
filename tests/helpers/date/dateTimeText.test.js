@@ -2,6 +2,8 @@ import { describe , expect , test } from 'bun:test' ;
 
 import buildDateTime          from '../../../src/helpers/date/buildDateTime' ;
 import buildDateTimeMask      from '../../../src/helpers/date/buildDateTimeMask' ;
+import ceilMinutes            from '../../../src/helpers/date/ceilMinutes' ;
+import clockDuration          from '../../../src/helpers/date/clockDuration' ;
 import formatDateTimeForMode  from '../../../src/helpers/date/formatDateTimeForMode' ;
 import formatDuration         from '../../../src/helpers/date/formatDuration' ;
 import getDateTimePlaceholder from '../../../src/helpers/date/getDateTimePlaceholder' ;
@@ -141,5 +143,28 @@ describe( 'formatDuration' , () =>
         expect( write( 0 , 'fr' ) ).toBe( '0 min' ) ;
         expect( formatDuration( -1 , 'fr' ) ).toBe( '' ) ;
         expect( formatDuration( Number.NaN , 'fr' ) ).toBe( '' ) ;
+    } ) ;
+} ) ;
+
+describe( 'ceilMinutes' , () =>
+{
+    const at = ( hour , minute , second = 0 ) => new Date( 2026 , 11 , 28 , hour , minute , second ) ;
+
+    test( 'the next step, itself when it is on one, the next hour at the end' , () =>
+    {
+        expect( ceilMinutes( at( 14 , 7 ) , 15 ) ).toEqual( at( 14 , 15 ) ) ;
+        expect( ceilMinutes( at( 14 , 15 ) , 15 ) ).toEqual( at( 14 , 15 ) ) ;
+        expect( ceilMinutes( at( 14 , 15 , 1 ) , 15 ) ).toEqual( at( 14 , 30 ) ) ;
+        expect( ceilMinutes( at( 23 , 50 ) , 15 ) ).toEqual( new Date( 2026 , 11 , 29 ) ) ;
+        expect( ceilMinutes( at( 14 , 55 ) , 25 ) ).toEqual( at( 15 , 0 ) ) ;
+    } ) ;
+} ) ;
+
+describe( 'clockDuration' , () =>
+{
+    test( 'three days are three days, even when the clocks change' , () =>
+    {
+        expect( clockDuration( new Date( 2026 , 2 , 27 , 14 ) , new Date( 2026 , 2 , 30 , 14 ) ) ).toBe( 3 * 86_400_000 ) ;
+        expect( clockDuration( NOEL , new Date( 2026 , 11 , 25 , 14 ) ) ).toBe( -30 * 60_000 ) ;
     } ) ;
 } ) ;

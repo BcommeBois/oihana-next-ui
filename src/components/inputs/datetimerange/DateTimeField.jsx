@@ -21,7 +21,7 @@ import Input      from '../Input' ;
 
 import useDateTimeText from './useDateTimeText' ;
 
-import { MdAccessTime as TimeIcon , MdClose as ClearIcon } from 'react-icons/md' ;
+import { MdAccessTime as TimeIcon , MdClose as ClearIcon , MdEditCalendar as OpenIcon } from 'react-icons/md' ;
 
 const ENTER = 'Enter' ;
 
@@ -41,16 +41,20 @@ const keepFocus = event =>
  * @module components/inputs/datetimerange/DateTimeField
  *
  * @param {Object}  props
- * @param {React.ReactNode[]} [props.actions] - More buttons, after the clear one.
+ * @param {React.ReactNode[]} [props.actions] - More buttons, between the clear one and the one that opens.
  * @param {boolean} [props.ampm=false]
  * @param {boolean} [props.clearable=true]
  * @param {string}  [props.clearLabel] - Name of the clear button.
  * @param {boolean} [props.disabled=false]
  * @param {string}  [props.error]
+ * @param {boolean} [props.expanded=false] - What `onOpen` opens is open.
+ * @param {import('react').Ref<HTMLDivElement>} [props.fieldRef] - The whole field, to anchor a panel on.
  * @param {string}  [props.incompleteLabel] - The error of a text that is not a date.
  * @param {string}  [props.meridiemLabel] - Name of the AM / PM button.
  * @param {string}  props.mode
  * @param {(date: ?Date) => void} props.onCommit
+ * @param {() => void} [props.onOpen] - Adds a button that opens a panel. The text is read first.
+ * @param {string}  [props.openLabel] - Name of that button.
  * @param {boolean} [props.readOnly=false]
  * @param {import('react').Ref<HTMLInputElement>} [props.ref]
  * @param {string}  props.separator
@@ -68,10 +72,14 @@ const DateTimeField =
     clearLabel ,
     disabled = false ,
     error ,
+    expanded = false ,
+    fieldRef ,
     incompleteLabel ,
     meridiemLabel ,
     mode ,
     onCommit ,
+    onOpen ,
+    openLabel ,
     readOnly = false ,
     ref ,
     separator ,
@@ -119,6 +127,14 @@ const DateTimeField =
         clear() ;
     } ;
 
+    const handleOpen = event =>
+    {
+        // The panel gives the focus back to what had it : this button, not the text.
+        event.currentTarget.focus() ;
+        commit() ;
+        onOpen() ;
+    } ;
+
     const editable = !disabled && !readOnly ;
 
     const meridiemButton = ampm ? (
@@ -146,13 +162,28 @@ const DateTimeField =
         </button>
     ) : null ;
 
+    const openButton = onOpen && !readOnly ? (
+        <button
+            key           = "open"
+            aria-expanded = { expanded }
+            aria-haspopup = "dialog"
+            aria-label    = { openLabel }
+            className     = { cn( getButtonClassNames( { shape : SQUARE , size } ) , 'join-item' ) }
+            disabled      = { disabled }
+            onClick       = { handleOpen }
+            type          = "button"
+        >
+            <OpenIcon className="size-5" />
+        </button>
+    ) : null ;
+
     return (
         // biome-ignore lint/a11y/noStaticElementInteractions: it listens to its own text and buttons, and offers nothing to press.
-        <div onBlur={ handleBlur } onKeyDown={ handleKeyDown } onMouseDown={ keepFocus }>
+        <div onBlur={ handleBlur } onKeyDown={ handleKeyDown } onMouseDown={ keepFocus } ref={ fieldRef }>
             <Input
                 placeholder = { getDateTimePlaceholder( { mode , separator , useSeconds } ) }
                 { ...rest }
-                actions      = { [ meridiemButton , clearButton , ...actions ] }
+                actions      = { [ meridiemButton , clearButton , ...actions , openButton ] }
                 autoComplete = "off"
                 disabled     = { disabled }
                 error        = { incomplete ? incompleteLabel : error }

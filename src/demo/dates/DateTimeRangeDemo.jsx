@@ -4,15 +4,20 @@ import { useState } from 'react' ;
 
 import Container from '@/display/Container' ;
 
-import InputDateTimeRange from '@/components/inputs/InputDateTimeRange' ;
+import InputDateTimeRange       from '@/components/inputs/InputDateTimeRange' ;
+import InputDateTimeRangePicker from '@/components/inputs/InputDateTimeRangePicker' ;
 
 import useLang from '@/contexts/lang/useLang' ;
+import useI18n from '@/contexts/locale/useI18n' ;
 
+import clockDuration         from '@/helpers/date/clockDuration' ;
 import formatDateTimeForMode from '@/helpers/date/formatDateTimeForMode' ;
 import formatDuration        from '@/helpers/date/formatDuration' ;
 
+import Heading from './Heading' ;
+
 /** The day of every example : a fixed one, so that the page says the same on the server. */
-const at = ( hour , minute = 0 ) => new Date( 2026 , 11 , 28 , hour , minute ) ;
+const at = ( hour , minute = 0 , day = 28 ) => new Date( 2026 , 11 , day , hour , minute ) ;
 
 /** What the parent holds, and how long it lasts. */
 const Reading = ( { value } ) =>
@@ -24,79 +29,99 @@ const Reading = ( { value } ) =>
     return (
         <p className="text-sm opacity-70">
             <span className="font-mono">{ formatDateTimeForMode( start ) || '—' } → { formatDateTimeForMode( end ) || '—' }</span>
-            { start && end && end > start && <span> · { formatDuration( end - start , lang ) }</span> }
+            { start && end && end > start && <span> · { formatDuration( clockDuration( start , end ) , lang ) }</span> }
         </p>
     ) ;
 } ;
 
 /** One example : its field, controlled, and the pair it gives. */
-const Example = ( { initial = { end : null , start : null } , ...props } ) =>
+const Example = ( { Field = InputDateTimeRangePicker , initial = { end : null , start : null } , ...props } ) =>
 {
     const [ value , setValue ] = useState( initial ) ;
 
     return (
         <div className="flex flex-col gap-2">
-            <InputDateTimeRange { ...props } onChange={ setValue } value={ value } />
+            <Field { ...props } onChange={ setValue } value={ value } />
             <Reading value={ value } />
         </div>
     ) ;
 } ;
 
 /**
- * Showcase for InputDateTimeRange : a start and an end, each a day and an hour.
+ * Showcase for InputDateTimeRangePicker, and for its two fields alone,
+ * InputDateTimeRange : a start and an end, each a day and an hour.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.dates.dateTimeRange'] - Dot notation path to the demo locale.
  */
-const DateTimeRangeDemo = () =>
-(
-    <Container className="flex flex-col gap-8 bg-base-200/60 p-4 sm:p-8 rounded-box" maxWidth="max-w-5xl">
+const DateTimeRangeDemo = ( { path = 'demo.dates.dateTimeRange' } ) =>
+{
+    const t = useI18n( path ) ;
 
-        <h2 className="text-3xl font-bold">Input date-time range</h2>
-        <p className="text-sm opacity-70 -mt-4">
-            A start and an end, typed in two masked fields. The value is a pair of dates,
-            <span className="font-mono"> { '{ start , end }' }</span>, given when a field is left or on Enter.
-            <strong> The start carries the range, the end changes its length </strong> : move the start and the
-            end follows ; put the end before the start and the start goes back.
-        </p>
+    return (
+        <Container className="flex flex-col gap-8 bg-base-200/60 p-4 sm:p-8 rounded-box" maxWidth="max-w-5xl">
 
-        <Example
-            helper  = "Type 14:30 over the start, then leave the field : the end becomes 15:30."
-            initial = { { start : at( 14 ) , end : at( 15 ) } }
-            label   = "Slot"
-        />
+            <Heading { ...t.picker } />
 
-        <Example
-            helper = "Empty : an end is proposed one hour after the start."
-            label  = "Nothing chosen yet"
-        />
+            <Example
+                { ...t.slot }
+                initial    = { { start : at( 14 ) , end : at( 15 ) } }
+                minuteStep = { 5 }
+            />
 
-        <Example
-            duration = { null }
-            helper   = "duration={ null } — nothing is proposed, the end may stay empty."
-            label    = "Optional end"
-        />
+            <Example { ...t.empty } />
 
-        <Example
-            helper  = "Between 9:00 and 18:00 on 28/12/2026 : an hour outside comes back to the nearest one."
-            initial = { { start : at( 16 ) , end : at( 17 ) } }
-            label   = "With min and max"
-            max     = { at( 18 ) }
-            min     = { at( 9 ) }
-        />
+            <Example
+                { ...t.optional }
+                duration   = { null }
+                minuteStep = { 15 }
+            />
 
-        <Example
-            adjust  = { false }
-            helper  = "adjust={ false } — each end moves alone, and an end that does not follow is an error."
-            initial = { { start : at( 14 ) , end : at( 13 ) } }
-            label   = "Without adjustment"
-        />
+            <Example
+                { ...t.bounds }
+                initial = { { start : at( 16 ) , end : at( 17 ) } }
+                max     = { at( 18 ) }
+                min     = { at( 9 ) }
+            />
 
-        <Example
-            ampm
-            initial = { { start : at( 14 ) , end : at( 15 ) } }
-            label   = "12-hour time"
-            mode    = "mm/dd/yyyy"
-        />
+            <Example
+                { ...t.free }
+                adjust  = { false }
+                initial = { { start : at( 14 ) , end : at( 13 ) } }
+            />
 
-    </Container>
-) ;
+            <Example
+                { ...t.ampm }
+                ampm
+                initial = { { start : at( 14 ) , end : at( 15 ) } }
+                mode    = "mm/dd/yyyy"
+            />
+
+            <Example
+                { ...t.working }
+                disabledWeekdays = { [ 'sat' , 'sun' ] }
+                initial          = { { start : at( 14 ) , end : at( 15 ) } }
+                minuteStep       = { 15 }
+                strict
+            />
+
+            <Example
+                { ...t.days }
+                display    = "modal"
+                initial    = { { start : at( 14 ) , end : at( 10 , 0 , 31 ) } }
+                minuteStep = { 15 }
+            />
+
+            <Heading { ...t.fields } />
+
+            <Example
+                { ...t.typed }
+                Field   = { InputDateTimeRange }
+                initial = { { start : at( 14 ) , end : at( 15 ) } }
+            />
+
+        </Container>
+    ) ;
+} ;
 
 export default DateTimeRangeDemo ;

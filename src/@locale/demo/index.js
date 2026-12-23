@@ -1,6 +1,7 @@
 import assignments from './assignments' ;
 import backgrounds from './backgrounds' ;
 import barcodes  from './barcodes' ;
+import dates     from './dates' ;
 import documents from './documents' ;
 import field     from './field' ;
 import grids     from './grids' ;
@@ -39,6 +40,7 @@ const demo =
     backgrounds ,
     barcodes ,
     buttons ,
+    dates ,
     documents ,
     field ,
     grids ,

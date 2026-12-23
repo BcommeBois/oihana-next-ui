@@ -17,7 +17,21 @@ import TimeColumn from './timecolumns/TimeColumn' ;
 
 import { MdSchedule as NowIcon } from 'react-icons/md' ;
 
-const toTime = ( value ) => value == null ? null : ( value instanceof Time ? value : new Time( value ) ) ;
+const toTime = ( value ) =>
+{
+    if ( value == null )
+    {
+        return null ;
+    }
+
+    // `new Time( date )` would read its `hour`, which a Date does not have : midnight.
+    if ( value instanceof Date )
+    {
+        return Time.from( value ) ;
+    }
+
+    return value instanceof Time ? value : new Time( value ) ;
+} ;
 
 /**
  * TimeColumns — a self-contained, column/list time picker built on the `Time`

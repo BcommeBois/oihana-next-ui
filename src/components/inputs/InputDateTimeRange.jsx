@@ -19,6 +19,10 @@ import DateTimeField from './datetimerange/DateTimeField' ;
 
 const EMPTY = { end : null , start : null } ;
 
+/** Side by side once each field has room for its text and its buttons. */
+const COLUMNS      = '@xl:grid-cols-2' ;
+const COLUMNS_LONG = '@3xl:grid-cols-2' ;
+
 const sameDate = ( date , other ) => ( date?.getTime() ?? null ) === ( other?.getTime() ?? null ) ;
 
 /**
@@ -160,7 +164,7 @@ const InputDateTimeRange =
             { label && <span className="font-medium" id={ labelId }>{ label }</span> }
 
             <div className="@container">
-                <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2">
+                <div className={ cn( 'grid grid-cols-1 gap-3' , ampm || useSeconds ? COLUMNS_LONG : COLUMNS ) }>
                     <DateTimeField
                         { ...common }
                         clearLabel = { clearStart }
