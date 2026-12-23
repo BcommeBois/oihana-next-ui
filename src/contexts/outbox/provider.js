@@ -45,7 +45,7 @@ const deferred = () =>
  * @param {Object} props
  * @param {React.ReactNode} props.children
  * @param {string} props.name - The database, one per application (`'wms'`).
- * @param {Function} props.send - `( item , refs , { files , signal } ) => Promise<result>` : `httpTransport( … )`, or the app's own (a Server Action by kind).
+ * @param {Function} props.send - `( item , refs , { files , signal } ) => Promise<result>` : `httpTransport( … )`, `actionTransport( … )` for Server Actions, or the app's own.
  * @param {?string} [props.scope=null] - The signed-in account : the items of another one are kept and never sent.
  * @param {Function} [props.onSettle] - `( item ) => void` when an item is sent, refused, in conflict or blocked — where the app toasts.
  * @param {Function} [props.onConflict] - `( item , error ) => 'retry' | 'reject' | 'done' | undefined` for a 409 / 412.

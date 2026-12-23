@@ -117,13 +117,39 @@ finds the action when it sends.
 ```js
 import { createQuote , addQuoteLine } from './actions' ;
 
-const actions = { quote : createQuote , line : addQuoteLine } ;
+import actionTransport from 'oihana-next-ui/offline/outbox/actionTransport'
 
-const send = ( item , refs ) => actions[ item.kind ]( item.id , item.payload , refs ) ;
+const send = actionTransport( { quote : createQuote , line : addQuoteLine } ) ;
 ```
 
-The action receives the item's id as its idempotency key, and throws `{ status , code , message }`
-when it refuses — with `retryAfter` (milliseconds) when the server asked to wait. Files are better sent by a Route Handler — `httpTransport` for those kinds — than
+The action receives the item's id as its idempotency key, the payload and the results of the
+items it depends on. 🔑 **It returns a refusal, it never throws one** : of an error thrown by a
+Server Action, the browser gets a `digest` and nothing else. The status and the reason are lost,
+and a refusal is tried ten times instead of being shown.
+
+```js
+'use server' ;
+
+import refuse from 'oihana-next-ui/offline/outbox/refuse'
+import { parseRetryAfter , readError } from 'oihana-next-ui/offline/outbox/httpTransport'
+
+export const createQuote = async ( id , payload ) =>
+{
+    const response = await callApi( '/quotes' , { body : payload.body , headers : { 'Idempotency-Key' : id } } ) ;
+
+    if ( !response.ok )
+    {
+        const retryAfter = parseRetryAfter( response.headers.get( 'retry-after' ) ) ;
+
+        return refuse( { ...await readError( response ) , retryAfter } ) ;
+    }
+
+    return response.json() ;
+} ;
+```
+
+What an action throws, or an error of its own, is tried again later ; a network lost waits for
+the network. Files are better sent by a Route Handler — `httpTransport` for those kinds — than
 through a Server Action's body limit.
 
 ## Queuing

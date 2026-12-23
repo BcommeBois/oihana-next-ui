@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - An outbox behind Server Actions (2026-12-23)
+
+- `actionTransport( { kind : action } )` : the `send` of `OutboxProvider` for an application that calls its API from Server Actions. A network
+  lost waits for the network, a kind with no action is refused.
+- `refuse( { status , code , message , retryAfter } )` : what such an action **returns** when the server refuses.
+
+### Fixed - A refusal behind a Server Action was tried ten times (2026-12-23)
+
+- The offline guide said to throw the refusal. Of an error thrown by a Server Action the browser gets a `digest` only : the status and the
+  reason were lost, and the queue tried again instead of showing the refusal. An action now returns `refuse( … )`, read by `actionTransport`.
+
 ### Added - Finding a page from anywhere (2026-12-23)
 
 - `ui.dashboard.search : { palette : true }`, or the `search` prop of `Dashboard` : a dialog that finds a page of the menu, opened by `⌘K` on
