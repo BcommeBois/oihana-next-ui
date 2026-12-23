@@ -8,9 +8,13 @@ import Logo       from './Logo';
 import Navigation from './Navigation' ;
 import Version    from './Version';
 
+import NavigationSearch from './navigation/NavigationSearch' ;
+
 import useConfig  from '../../contexts/config/useConfig' ;
 
 import cn from '../../themes/helpers/cn' ;
+
+const SCROLL_CLASS = 'flex-1 overflow-y-auto min-h-0 w-full touch-pan-y' ;
 
 /**
  * @typedef {Object} NavigationConfig
@@ -39,6 +43,7 @@ import cn from '../../themes/helpers/cn' ;
  * @param {string} [props.configPath='ui.sidebar'] - Config context path.
  * @param {NavigationConfig} [props.navigation] - Navigation configuration.
  * @param {Function} [props.onAction] - Called on route change (closes mobile drawer).
+ * @param {boolean} [props.search=false] - A field above the menu finds one of its pages. `Dashboard` turns it on from `ui.dashboard.search`.
  * @param {SwipeConfig} [props.swipe] - Swipe gesture configuration.
  * @param {VersionConfig} [props.version] - Version footer configuration.
  *
@@ -65,6 +70,7 @@ const Sidebar =
      configPath = 'ui.sidebar' ,
      className : classNameProp ,
      navigation : navigationProp ,
+     search = false ,
      swipe : swipeProp ,
      version : versionProp ,
      onAction ,
@@ -159,9 +165,17 @@ const Sidebar =
 
             <Logo onClick = { onAction } />
 
-            <div className="flex-1 overflow-y-auto min-h-0 w-full touch-pan-y">
-                { navigationElement }
-            </div>
+            { search && navigationElement
+                ? (
+                    <NavigationSearch className={ SCROLL_CLASS } onAction={ onAction }>
+                        { navigationElement }
+                    </NavigationSearch>
+                )
+                : (
+                    <div className={ SCROLL_CLASS }>
+                        { navigationElement }
+                    </div>
+                ) }
 
             { versionElement }
 

@@ -27,6 +27,7 @@ import media      from './media'
 import mediaGallery from './mediaGallery'
 import mediaViewer from './mediaViewer'
 import modal      from './modal'
+import navigationSearch from './navigationSearch'
 import pagination from './pagination'
 import picker     from './picker'
 import player     from './player'
@@ -73,6 +74,7 @@ const components =
     media ,
     mediaGallery ,
     mediaViewer ,
+    navigationSearch ,
     modal ,
     pagination ,
     picker ,

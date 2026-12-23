@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Finding a page from the menu (2026-12-23)
+
+- `ui.dashboard.search : { menu : true }`, or the `search` prop of `Dashboard` : a field above the menu of the sidebar. From the first
+  letter, the pages found take the place of the menu, each with the groups it sits under ; the arrows choose, `Enter` opens, `Escape` gives
+  the menu back as it was. Off by default.
+- Accents, capitals and the order of the words do not count. `keywords`, beside the labels in the `navigation` bundle or on an item, are the
+  other names a page is found by.
+- A page the application took out of the menu is never proposed.
+- The pieces : `useNavigationSearch`, `flattenNavigation`, `rankMatches`, `toSearchWords`, `SearchResults` and `useResultKeys`.
+
 ## [0.60.0] — 2026-12-23
 
 **Everything around a media : played, shown, prepared, made.** `VideoPlayer` and `AudioPlayer` play a file with controls

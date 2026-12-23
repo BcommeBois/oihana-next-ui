@@ -56,6 +56,25 @@ starts : `open`, `closed`, or `auto` — open when it holds the current page. An
 `navigationStorageKey` — name it per application, and version it (`'my-app:nav:v1'`) so a new
 shape of menu can start afresh.
 
+### Finding a page
+
+A menu of a hundred pages is read slowly. `ui.dashboard.search = { menu : true }` in the
+configuration — or `search` on `Dashboard` — puts a field above it. Off by default.
+
+- Every word typed has to be found, in any order : in the label, in the **other names** of the
+  page, or in the groups above it. Accents and capitals do not count.
+- The other names sit beside the labels, under `keywords` : « webcam » then finds « Photo ».
+  An item may carry its own `keywords`, for a menu that is not translated.
+
+```js
+{ fr : { photo : 'Photo' , keywords : { photo : 'webcam caméra' } } , en : … }
+```
+
+- 🔑 **What is searched is the menu the reader has.** A page taken out with `setNavigation`,
+  for want of a right, is not proposed. It is no protection : the page itself still has to refuse.
+- `useNavigationSearch` is the same search for a field of your own, and `rankMatches` for
+  another list.
+
 ### The active link
 
 🔑 **One link is active : the longest path that matches the current route.** A nested

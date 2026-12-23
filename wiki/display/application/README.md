@@ -179,6 +179,8 @@ export default Layout ;
   (the navbar across the whole width, above the drawer).
 - `navbarProps.controls` — the built-in buttons : `fullscreen`, `lang` and `theme` shown by
   default, `sound` **opt-in**. `navbarProps.right` adds the application's own.
+- `search` — `{ menu : true }` puts a field above the menu that finds one of its pages, **opt-in** :
+  [finding a page](../../contexts/navigation/README.md#finding-a-page).
 - `ui.dashboard`, `ui.sidebar`, `ui.navbar`, `ui.logo` in the configuration dress the shell — the
   sidebar's width and pattern, the navbar's look — so a page never has to.
 

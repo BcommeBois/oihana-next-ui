@@ -42,6 +42,11 @@ import useConfig      from '../../contexts/config/useConfig' ;
  * @typedef {'aside' | 'top'} DashboardLayout
  */
 
+/**
+ * @typedef {Object} DashboardSearch
+ * @property {boolean} [menu=false] - A field above the menu of the sidebar.
+ */
+
 export const ASIDE = 'aside' ;
 export const TOP   = 'top' ;
 
@@ -53,6 +58,7 @@ export const TOP   = 'top' ;
  * @param {DashboardLayout} [props.layout='aside']             - Navbar layout mode.
  * @param {Object}          [props.navbarProps]                - Handed to the `Navbar` as-is — `right` for the application's own controls, `controls` for the visibility of the built-in three, `center`, and anything else it takes. Applied after `left` and `titleClassName`, so it can override them.
  * @param {Object|boolean} [props.scrollReset]                - Forwarded to the `Drawer` — `{ behavior , disabled , ignore }`, or `false`. `ignore` names the query parameters that do not move the page, which is a fact about the application rather than about any one page : it is usually read from `ui.dashboard` in the config rather than passed here.
+ * @param {boolean|DashboardSearch} [props.search=false]       - Finding a page of the menu : `{ menu : true }` puts a field above it, `true` turns everything on.
  * @param {string}          [props.titleClassName]             - Additional class names forwarded to the navbar title.
  */
 const Dashboard =
@@ -63,6 +69,7 @@ const Dashboard =
     layout : layoutProp ,
     navbarProps ,
     scrollReset : scrollResetProp ,
+    search : searchProp = false ,
     titleClassName  ,
 }) =>
 {
@@ -70,6 +77,7 @@ const Dashboard =
         breakpoint  = breakpointProp ,
         layout      = layoutProp ,
         scrollReset = scrollResetProp ,
+        search      = searchProp ,
     }
     = useConfig( configPath ) ?? {} ;
 
@@ -95,7 +103,7 @@ const Dashboard =
     ) ;
 
     const navbar  = showNavbar  && <Navbar left={ openButton } titleClassName={ titleClassName } { ...navbarProps } /> ;
-    const sidebar = showSidebar && <Sidebar onAction = { closeDrawer } /> ;
+    const sidebar = showSidebar && <Sidebar onAction={ closeDrawer } search={ search === true || search?.menu === true } /> ;
 
     if ( layout === TOP ) // navbar full-width on the top
     {

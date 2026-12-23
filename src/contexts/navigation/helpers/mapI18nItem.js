@@ -17,6 +17,8 @@ import mapI18nBadge from './mapI18nBadge'
  * @param {Object[]} [item.items] - Child items (for collapse type).
  * @param {boolean} [item.defaultOpen] - Per-item override for the
  *   collapse open/closed default. Only meaningful when `type === 'collapse'`.
+ * @param {string|string[]} [item.keywords] - Other names the item is searched
+ *   by (`useNavigationSearch`). The locale's own, `keywords[ id ]`, win.
  * @param {Object} locale - Locale data.
  *
  * @returns {Object} Mapped navigation item with localized label.
@@ -47,13 +49,14 @@ import mapI18nBadge from './mapI18nBadge'
  * //     badge     : { label: 'Nouveau' , color: 'primary' } ,
  * //     className : undefined ,
  * //     items     : undefined ,
+ * //     keywords  : undefined ,
  * //     type      : undefined
  * // }
  * ```
  */
 const mapI18nItem = ( item , locale ) =>
 {
-    const { badge , className , defaultOpen , Icon , id , items , label , path , type } = item ;
+    const { badge , className , defaultOpen , Icon , id , items , keywords , label , path , type } = item ;
 
     const mappedItems = type === COLLAPSE && items?.length > 0
         ? items.map( ( child ) => mapI18nItem( child , locale ) )
@@ -72,6 +75,7 @@ const mapI18nItem = ( item , locale ) =>
         Icon        ,
         id          ,
         items       : mappedItems ,
+        keywords    : locale?.keywords?.[ id ] ?? keywords ,
         label       : mappedLabel ,
         path        ,
         type        ,

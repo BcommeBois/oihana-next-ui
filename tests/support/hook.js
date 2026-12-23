@@ -36,6 +36,7 @@ export const runHook = hook =>
             return slot.run ;
         } ,
         useEffect : ( run , deps ) => { effects.push( { deps , run , slot : cell( () => ( {} ) ) } ) ; } ,
+        useId     : () => cell( () => `id-${ rank }` ) ,
         useRef    : initial => cell( () => ( { current : initial } ) ) ,
         useState  : initial =>
         {
