@@ -49,8 +49,11 @@ const { modalRef , open } = useModal() ;
 (Markdown, CSV, JSON, log…) to [`TextViewer`](../documents/README.md#a-text-file), a video and a sound to
 [their players](../players/README.md) ; anything else has a card with its name and your `actions`.
 
+A video or a sound of another site has a `url` in place of `src` — `{ poster , title , url : 'https://youtu.be/…' }` — and
+[`MediaEmbed`](../players/README.md#from-another-site) shows it : nothing is asked of the site before Play.
+
 - **Per file** : `poster`, `tracks`, `duration`, `startTime`, `resumeKey`, `caption`, and `source` for a PDF or a text that needs headers.
-  **For all of them** : `videoProps`, `audioProps`, `pdfProps`, `textProps`. The rest goes to `ImageViewer`.
+  **For all of them** : `videoProps`, `audioProps`, `pdfProps`, `textProps`, `embedProps`. The rest goes to `ImageViewer`.
 - **Only the file shown is mounted.** Leaving a video stops it. The images next to the one shown are read ahead ; when
   the server writes down who opened a file, `preload={ 0 }` keeps it true.
 - **← and → always change the file** in an album, a video being played included : J and L skip in it, and the time bar has
@@ -59,7 +62,8 @@ const { modalRef , open } = useModal() ;
 - **The keys of a player need no click in it** : Space, K, M, F, C work once the viewer has the focus. So do those of
   a PDF : its pages, + and −, R, and Ctrl or ⌘ F, which searches the document. A text scrolls with ↑ and ↓, Page Up and Page Down, Home and End.
 - **Previous and next are in the toolbar**, around the counter, and large ones are on the sides, except over a PDF
-  or a text, whose words they would hide. `navigationPosition="toolbar"` takes the large ones away, `"sides"` leaves them alone.
+  or a text, whose words they would hide, and over the player of another site. `navigationPosition="toolbar"` takes the large ones away, `"sides"` leaves them alone.
+- ⚠️ **The player of another site keeps the keyboard** once it has started, ← → and Escape included. The buttons still work.
 - **`skipUnsupported` passes over the files that only have a card.** The counter knows the others alone, but `index` and
   `onIndexChange` stay those of `items`.
 - **A PDF and a text leave their own download button out** when you give `actions`, whose place is the same for every file.
@@ -80,7 +84,10 @@ const { modalRef , open } = useModal() ;
   `schema={ { prefer : 'original' } }` shows `contentUrl` ; without a copy it is shown anyway.
 - **An address of your own** : a tag sends no token. `schema={ { addressOf : ( url , media ) => … } }`, declared outside the
   component, gives the one of your relay.
-- `viewable : false` gives the card, and the file can still be downloaded. So does `nature : 'embedded'`, without an address.
+- `viewable : false` gives the card, and the file can still be downloaded.
+- `nature : 'embedded'` : the player of the service found in `embedUrl`, with `thumbnail` as its image. For a site that is not
+  known, the card and a link to its page.
+- The captions of a video are read in `subtitles`, else among the `caption`.
 - `actions( item )` and `onIndexChange( index , item )` have the media, untouched, in `item.record`.
 
 ### What is known of the file
@@ -96,7 +103,7 @@ for a panel with the rest : beside the file, below it where there is no room. It
 />
 ```
 
-- `fields` replaces the list of a kind of file (`audio`, `file`, `image`, `pdf`, `text`, `video`). A field of your own is
+- `fields` replaces the list of a kind of file (`audio`, `embed`, `file`, `image`, `pdf`, `text`, `video`). A field of your own is
   `{ key , label , value : item => … }`. What is not known has no row.
 - `render : item => …` draws the whole panel ; `strip : false`, `panel : false` take one of the two away. In a dialog the name is
   in the title, not in the band.

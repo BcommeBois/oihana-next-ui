@@ -50,6 +50,16 @@ describe( 'mediaKind' , () =>
         expect( mediaKind( { src : [ { src : '/a.webm' } ] } ) ).toBe( 'video' ) ;
     } ) ;
 
+    test( 'a page of another site, when there is no file' , () =>
+    {
+        const url = 'https://youtu.be/aqz-KE-bpKQ' ;
+
+        expect( mediaKind( { url } ) ).toBe( 'embed' ) ;
+        expect( mediaKind( { src : '/a.jpg' , url } ) ).toBe( 'image' ) ;
+        expect( mediaKind( { url : 'https://example.com/film.mp4' } ) ).toBe( 'file' ) ;
+        expect( mediaKind( { kind : 'embed' , url : 'https://example.com/film' } ) ).toBe( 'embed' ) ;
+    } ) ;
+
     test( 'the host has the last word' , () =>
     {
         expect( mediaKind( { kind : 'pdf' , type : 'application/x-plan' } ) ).toBe( 'pdf' ) ;

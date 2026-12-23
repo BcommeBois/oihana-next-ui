@@ -8,6 +8,27 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - MediaEmbed : a video or a sound of YouTube, Vimeo, SoundCloud or Dailymotion (2026-12-23)
+
+- `components/players/MediaEmbed` : your image, a button and what pressing it means. **Nothing is asked of the service before
+  that** ; its player then takes the same place. `url` is the page as people share it. No dependency added.
+- `consent` : left out, a sentence tells of the trackers and pressing Play agrees to them ; `true` when the banner of the site has
+  the answer, `false` leaves a link to the page. It may be a function of the service, and `onConsent` tells the host.
+- Pressing Play pauses the other players of the page. Starting another one puts the image back, and the position is lost.
+- Dailymotion wants the number of a player, made in its Studio : without one, the address is a link.
+- `services` : fewer of them, or your own. `helpers/players/embedServices` has the list, and `EMBED_ORIGINS`, what a Content
+  Security Policy has to allow in `frame-src`.
+- `helpers/players/readEmbed`, `embedAddress` and `parseStartTime`, `helpers/net/parseWebAddress` are the parts of it.
+- `MediaViewer` : a file with a `url` in place of `src` has this player, and `embedProps` sets it. `helpers/files/mediaKind` answers
+  `embed` for it (`MEDIA_KINDS.EMBED`).
+- Lab : a page for it, « External media », in the « Media » menu.
+
+### Changed - MediaViewer : the medias of an API that live on another site (2026-12-23)
+
+- With `schema`, `nature : 'embedded'` has the player of its `embedUrl`, instead of a card without an address. For a site that is
+  not known, the card has a link to its page.
+- The captions of a video are read in `subtitles` too.
+
 ### Added - TextViewer : a text file in the page (2026-12-23)
 
 - `components/documents/TextViewer` : a Markdown laid out, a CSV as a table with its first line in sight, a JSON in colours, any

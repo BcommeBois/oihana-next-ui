@@ -112,4 +112,29 @@ describe( 'fromSchema' , () =>
         expect( fromSchema( { contentSize : 'big' , exifData : 'f/2' , height : -1 , identifier : { value : 'x' } , keywords : 12 , name : 4 , thumbnail : [ null , {} ] } ) )
             .toMatchObject( { height : undefined , id : undefined , keywords : undefined , kind : 'file' , size : undefined , title : undefined } ) ;
     } ) ;
+
+    test( 'a media of another site : its address, its image, and no file' , () =>
+    {
+        const film = { _key : '9' , embedUrl : 'https://www.youtube.com/embed/aqz-KE-bpKQ' , name : 'The film' , nature : 'embedded' , thumbnail : '/9.jpg' } ;
+
+        expect( fromSchema( film ) ).toMatchObject( { kind : 'embed' , poster : '/9.jpg' , src : undefined , title : 'The film' , url : film.embedUrl } ) ;
+
+        // Not one of the services, or not to be seen : its name, and its page in the first case.
+        expect( fromSchema( { ...film , embedUrl : 'https://example.com/9' } ) ).toMatchObject( { kind : 'file' , url : 'https://example.com/9' } ) ;
+        expect( fromSchema( { ...film , viewable : false } ) ).toMatchObject( { kind : 'file' , url : undefined } ) ;
+        expect( fromSchema( film , { services : [] } ).kind ).toBe( 'file' ) ;
+
+        // A file of its own is never taken for one.
+        expect( fromSchema( { contentUrl : '/a.mp4' , embedUrl : film.embedUrl , encodingFormat : 'video/mp4' } ) ).toMatchObject( { kind : 'video' , url : undefined } ) ;
+    } ) ;
+
+    test( 'the captions of a video, in `subtitles` first' , () =>
+    {
+        const file = { contentUrl : '/s.vtt' , inLanguage : 'fr' , name : 'Français' } ;
+
+        const video = { caption : 'A walk' , contentUrl : '/a.mp4' , encodingFormat : 'video/mp4' , subtitles : [ file ] } ;
+
+        expect( fromSchema( video ) ).toMatchObject( { caption : 'A walk' , tracks : [ { label : 'Français' , src : '/s.vtt' , srcLang : 'fr' } ] } ) ;
+        expect( fromSchema( { ...video , subtitles : [] } ).tracks ).toBeUndefined() ;
+    } ) ;
 } ) ;

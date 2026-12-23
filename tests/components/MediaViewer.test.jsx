@@ -212,6 +212,32 @@ describe( 'MediaViewer' , () =>
         expect( plan( { actions , pdfProps : { toolbarProps : { showDownload : true } } } ) ).toContain( OWN ) ;
     } ) ;
 
+    test( 'a video of another site : nothing asked of it, and nothing over its player' , () =>
+    {
+        const film = { poster : '/f.jpg' , title : 'The film' , url : 'https://youtu.be/aqz-KE-bpKQ' } ;
+
+        const html = render( <MediaViewer items={ [ film , items[ 0 ] ] } navigation /> ) ;
+
+        expect( html ).toContain( 'aria-label="Play “The film” on YouTube"' ) ;
+        expect( html ).toContain( 'src="/f.jpg"' ) ;
+        expect( html ).not.toContain( '<iframe' ) ;
+        expect( html ).not.toContain( 'top-1/2 left-2' ) ;
+        expect( html.match( /aria-label="Fichier suivant"/g ) ).toHaveLength( 1 ) ;
+
+        expect( render( <MediaViewer embedProps={ { consent : false } } items={ [ film ] } /> ) ).not.toContain( 'Play “' ) ;
+    } ) ;
+
+    test( 'a media of a site nobody knows : its card, with a link to its page' , () =>
+    {
+        const film = { name : 'The film' , nature : 'embedded' } ;
+
+        const html = render( <MediaViewer items={ [ { ...film , embedUrl : 'https://example.com/9' } ] } schema /> ) ;
+
+        expect( html ).toContain( 'href="https://example.com/9"' ) ;
+        expect( html ).toContain( 'The film' ) ;
+        expect( render( <MediaViewer items={ [ { ...film , embedUrl : 'javascript:alert(1)' } ] } schema /> ) ).not.toContain( 'javascript' ) ;
+    } ) ;
+
     test( 'nothing to show, and nothing breaks' , () =>
     {
         expect( render( <MediaViewer /> ) ).toContain( 'aria-label="Visionneuse"' ) ;

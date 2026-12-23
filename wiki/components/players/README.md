@@ -9,6 +9,7 @@ state to draw from and actions that behave the same everywhere. Nothing to insta
 | `components/players/VideoPlayer` | a video in the page, with its controls |
 | `components/players/VideoPlayerModal` | the same in a dialog, a panel or over the whole window |
 | `components/players/AudioPlayer` | a sound, complete or in one row of a list |
+| `components/players/MediaEmbed` | a video or a sound of YouTube, Vimeo, SoundCloud, Dailymotion |
 | `components/players/controls` | those controls one by one, to lay them out yourself |
 | `hooks/useMediaElement` | the state of a tag and the actions that drive it, for a video as for a sound |
 | `helpers/players/createMediaStore` | the same without React, for a tag that lives outside of a component |
@@ -149,6 +150,64 @@ numbers from 0 to 1, as many as you like : the player draws as many bars as it h
 - **On another server, the file has to allow the page** (CORS), which playing it does not ask for. Otherwise the time bar stays.
 - Where the server writes down who opened a file, `waveform` counts as a second opening.
 
+## From another site
+
+```jsx
+import MediaEmbed from 'oihana-next-ui/components/players/MediaEmbed'
+
+<MediaEmbed poster="/films/harbour.jpg" title="The harbour at dawn" url="https://youtu.be/aqz-KE-bpKQ" />
+```
+
+**Nothing is asked of the service before the reader presses Play** : no script, no image, no connection. Its player then takes
+the same place and starts. No dependency, no script of theirs in your page : a frame.
+
+`url` is the page as people share it, or the address of the player. It is read, never copied into the frame
+(`helpers/players/readEmbed`). An address no service knows is a plain link.
+
+| Service | What is read |
+|---|---|
+| YouTube | videos, Shorts, lives, lists, `t=1m30s` ; played by `youtube-nocookie.com` |
+| Vimeo | videos, unlisted ones included, channels, groups, showcases ; asked not to follow the reader (`dnt`) |
+| SoundCloud | tracks and sets ; not the short addresses of `on.soundcloud.com` |
+| Dailymotion | videos, **with the number of a player** |
+
+⚠️ **Dailymotion refuses a frame without the number of a player**, made in a Dailymotion Studio account. An address copied from the
+Studio has it. For the page of a video, give yours :
+
+```jsx
+import { DAILYMOTION , EMBED_SERVICES } from 'oihana-next-ui/helpers/players/embedServices'
+
+const SERVICES = [ ...EMBED_SERVICES , { ...DAILYMOTION , player : 'x1abc' } ] ;
+
+<MediaEmbed services={ SERVICES } url="https://www.dailymotion.com/video/x7tgad0" />
+```
+
+`services` is the whole list : fewer of them, or one of your own, whose shape is `EmbedService` in the same file. There, the
+address of the frame has to be on the `origin` it declares.
+
+### What the reader agrees to
+
+These players store trackers, and the law of many countries wants the reader to agree first. `youtube-nocookie.com` and `dnt`
+lower what is followed ; they do not take the place of an agreement.
+
+| `consent` | |
+|---|---|
+| left out | a sentence says it under the image, with a link to the privacy policy ; pressing Play agrees, for this player only |
+| `true` | no sentence : the reader agreed in the banner of the site |
+| `false` | no player, only the link to the page of the service |
+
+It may be a function : `consent={ service => accepted.includes( service ) }`. `onConsent( service )` tells that the reader has
+agreed : nothing is kept by the component. **The sentence is yours to check** : `components.embed` in the locale.
+
+### What to know
+
+- **`poster` is your image.** The one of YouTube would already tell Google who opens the page.
+- **A video taken away, or not allowed elsewhere**, says so in its frame, and the page cannot know. The link to the site stays under it.
+- **Leaving it stops it.** Starting another player puts the image back, and the position is lost.
+- **On a phone**, the browser may ask for a second press.
+- **`Referrer-Policy`** : YouTube refuses to play (« error 153 ») for a page that hides its address. The frame asks for
+  `strict-origin-when-cross-origin` by itself, whatever the page says.
+
 ## One at a time
 
 Starting a player pauses the one that plays, video or sound, in the page. It counts from wherever it starts : Apple's full
@@ -279,6 +338,9 @@ a sound. Show the play button.
 | Files of your own origin | nothing to add : it falls back on `default-src 'self'` |
 | Another domain | that domain |
 | A file chosen on the device, shown before it is sent | `blob:` |
+
+A player of another site needs its origin in `frame-src` : `EMBED_ORIGINS` in `helpers/players/embedServices` has them by service.
+Only open it for those you use.
 
 ### The service worker
 

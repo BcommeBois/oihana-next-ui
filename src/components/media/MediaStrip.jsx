@@ -17,6 +17,7 @@ const { DIMENSIONS , DURATION , SIZE , TYPE } = MEDIA_FIELDS ;
 const FACTS = Object.freeze(
 {
     [ MEDIA_KINDS.AUDIO ] : [ TYPE , DURATION , SIZE ] ,
+    [ MEDIA_KINDS.EMBED ] : [ DURATION ] ,
     [ MEDIA_KINDS.IMAGE ] : [ TYPE , DIMENSIONS , SIZE ] ,
     [ MEDIA_KINDS.VIDEO ] : [ TYPE , DURATION , SIZE ] ,
 } ) ;

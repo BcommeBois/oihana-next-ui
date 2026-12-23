@@ -14,6 +14,7 @@ import signature  from './signature'
 import textViewer from './textViewer'
 import timeline   from './timeline'
 import dropdowns  from './dropdowns'
+import embed      from './embed'
 import fab        from './fab'
 import imageViewer from './imageViewer'
 import filter     from './filter'
@@ -56,6 +57,7 @@ const components =
     textViewer ,
     timeline ,
     dropdowns,
+    embed ,
     fab ,
     imageViewer ,
     filter ,

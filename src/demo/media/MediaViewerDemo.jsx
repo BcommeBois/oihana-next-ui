@@ -67,6 +67,15 @@ const MEDIAS =
         width           : 1280 ,
     } ,
     {
+        '@type'         : 'VideoObject' ,
+        _key            : 'film' ,
+        author          : STUDIO ,
+        embedUrl        : 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' ,
+        license         : LICENSE ,
+        nature          : 'embedded' ,
+        thumbnail       : POSTER ,
+    } ,
+    {
         '@type'         : 'AudioObject' ,
         _key            : 'sound' ,
         author          : STUDIO ,

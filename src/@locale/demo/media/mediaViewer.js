@@ -21,6 +21,7 @@ const mediaViewer =
         descriptions :
         {
             archive  : 'Un document PDF, dans une archive.' ,
+            film     : 'Le film entier, sur YouTube : rien ne lui est demandé avant « Lire ».' ,
             image    : 'Une image de la bande-annonce, tirée du début.' ,
             notes    : 'Un fichier Markdown, mis en forme.' ,
             table    : 'Un fichier CSV, en tableau.' ,
@@ -37,6 +38,7 @@ const mediaViewer =
         {
             archive  : 'Archive du projet.zip' ,
             document : 'Un document PDF' ,
+            film     : 'Big Buck Bunny, le film' ,
             image    : 'Big Buck Bunny, une image' ,
             notes    : 'Des notes de voyage' ,
             sound    : 'Big Buck Bunny, le son' ,
@@ -94,6 +96,7 @@ const mediaViewer =
         descriptions :
         {
             archive  : 'A PDF document, in an archive.' ,
+            film     : 'The whole film, on YouTube : nothing is asked of it before « Play ».' ,
             image    : 'An image of the trailer, taken near the beginning.' ,
             notes    : 'A Markdown file, laid out.' ,
             table    : 'A CSV file, as a table.' ,
@@ -110,6 +113,7 @@ const mediaViewer =
         {
             archive  : 'Project archive.zip' ,
             document : 'A PDF document' ,
+            film     : 'Big Buck Bunny, the film' ,
             image    : 'Big Buck Bunny, an image' ,
             notes    : 'Travel notes' ,
             sound    : 'Big Buck Bunny, the sound' ,

@@ -16,10 +16,15 @@
  *
  * ### It never throws
  *
- * What is missing or nonsensical is left out. A media without an address, one
- * said not `viewable`, one in the player of another site (`nature` :
- * `embedded`) has no viewer : its name and its facts only. The second keeps its
- * address, to be downloaded.
+ * What is missing or nonsensical is left out. A media without an address, or one
+ * said not `viewable`, has no viewer : its name and its facts only. The second
+ * keeps its address, to be downloaded.
+ *
+ * ### A media of another site
+ *
+ * `nature : 'embedded'` : the player of a service, found from its `embedUrl` by
+ * {@link module:helpers/players/readEmbed}. It has a `url` and no `src`, since there
+ * is no file. For a service that is not known, only its name and a link to it.
  *
  * @module helpers/media/fromSchema
  */
@@ -30,6 +35,7 @@ import textOf     from '../../core/schema/textOf' ;
 import mediaKind , { MEDIA_KINDS } from '../files/mediaKind' ;
 
 import readPoint     from '../geo/fromSchema' ;
+import readEmbed     from '../players/readEmbed' ;
 import parseDuration from '../schedule/parseDuration' ;
 
 /**
@@ -153,15 +159,15 @@ const largestCopy = thumbnail =>
 } ;
 
 /**
- * The captions of a video : schema.org has them in `caption`, as files.
+ * The captions of a video, as files.
  *
- * @param {*} caption
+ * @param {*} files - schema.org has them in `caption`, next to its texts.
  * @param {Function} addressOf
  * @returns {Object[]|undefined}
  */
-const tracksOf = ( caption , addressOf ) =>
+const tracksOf = ( files , addressOf ) =>
 {
-    const tracks = listOf( caption )
+    const tracks = listOf( files )
         .filter( file => typeof file === 'object' && wordsOf( file.contentUrl ) )
         .map( file =>
         {
@@ -188,6 +194,7 @@ const idOf = ( { _key , id , identifier , url } ) => [ _key , identifier , id , 
  * @param {Object} [options]
  * @param {Function} [options.addressOf] - `( url , media ) => string`, the address the page asks for : a tag sends no token, an application often has a relay of its own.
  * @param {'copy'|'original'} [options.prefer='copy'] - Which file of an image is shown : its largest copy, or `contentUrl`.
+ * @param {ReadonlyArray<import('../players/embedServices').EmbedService>} [options.services] - The services whose player is known ; those of `EMBED_SERVICES` by default.
  * @returns {?import('../../components/media/MediaViewer').MediaViewerItem} The file, with the media untouched in `record` ; `null` for nothing.
  *
  * @example
@@ -202,7 +209,7 @@ const idOf = ( { _key , id , identifier , url } ) => [ _key , identifier , id , 
  * const items = medias.map( media => ( { ...fromSchema( media ) , resumeKey : `${ account }/${ media._key }` } ) ) ;
  * ```
  */
-const fromSchema = ( media , { addressOf : relay , prefer = IMAGE_FILES.COPY } = {} ) =>
+const fromSchema = ( media , { addressOf : relay , prefer = IMAGE_FILES.COPY , services } = {} ) =>
 {
     if ( !media || typeof media !== 'object' )
     {
@@ -216,14 +223,18 @@ const fromSchema = ( media , { addressOf : relay , prefer = IMAGE_FILES.COPY } =
     const name     = wordsOf( media.name ) ;
     const type     = wordsOf( media.encodingFormat ) ;
 
-    const kind  = mediaKind( { fileName : name , src : original ?? copy , type } ) ;
-    const image = kind === MEDIA_KINDS.IMAGE ;
-
     const embedded = media.nature === EMBEDDED ;
-    const viewable = media.viewable !== false && !embedded ;
+
+    const kind  = mediaKind( { fileName : name , src : original ?? copy , type } ) ;
+    const image = kind === MEDIA_KINDS.IMAGE && !embedded ;
+
+    const viewable = media.viewable !== false ;
 
     const file  = image && viewable && prefer !== IMAGE_FILES.ORIGINAL ? copy ?? original : original ?? ( image ? copy : undefined ) ;
-    const shown = !!file && viewable ;
+    const shown = !!file && viewable && !embedded ;
+
+    const url    = embedded && viewable ? wordsOf( media.embedUrl ) : undefined ;
+    const played = readEmbed( url , { services } ) !== null ;
 
     const exif  = exifOf( media.exifData ) ;
     const point = readPoint( media.contentLocation ) ;
@@ -243,7 +254,7 @@ const fromSchema = ( media , { addressOf : relay , prefer = IMAGE_FILES.COPY } =
         height          : numberOf( media.height ) ,
         id              : idOf( media ) ,
         keywords        : keywordsOf( media.keywords ) ,
-        kind            : shown ? kind : MEDIA_KINDS.FILE ,
+        kind            : played ? MEDIA_KINDS.EMBED : shown ? kind : MEDIA_KINDS.FILE ,
         modified        : media.modified ?? media.dateModified ?? undefined ,
         peaks           : Array.isArray( media.peaks ) ? media.peaks : undefined ,
         poster          : image ? undefined : addressOf( copy ) ,
@@ -251,8 +262,9 @@ const fromSchema = ( media , { addressOf : relay , prefer = IMAGE_FILES.COPY } =
         size            : numberOf( media.contentSize ) ,
         src             : embedded ? undefined : addressOf( file ) ,
         title           : name ,
-        tracks          : tracksOf( media.caption , addressOf ) ,
+        tracks          : tracksOf( media.subtitles , addressOf ) ?? tracksOf( media.caption , addressOf ) ,
         type ,
+        url ,
         width           : numberOf( media.width ) ,
     } ;
 } ;

@@ -1,13 +1,23 @@
 'use client' ;
 
+import { MdOpenInNew } from 'react-icons/md' ;
+
 import { OWN_POINTER_ATTRIBUTE } from '../images/ImageViewer' ;
 
 import { MEDIA_KINDS } from '../../helpers/files/mediaKind' ;
+
+import parseWebAddress from '../../helpers/net/parseWebAddress' ;
+import readEmbed       from '../../helpers/players/readEmbed' ;
+
+import cn from '../../themes/helpers/cn' ;
+
+import Button from '../Button' ;
 
 import EmptyState  from '../EmptyState' ;
 import PdfViewer   from '../documents/PdfViewer' ;
 import TextViewer  from '../documents/TextViewer' ;
 import AudioPlayer from '../players/AudioPlayer' ;
+import MediaEmbed  from '../players/MediaEmbed' ;
 import VideoPlayer from '../players/VideoPlayer' ;
 
 import fileTypeIcon from './fileTypeIcon' ;
@@ -23,6 +33,7 @@ const OWN_POINTER = Object.freeze( { [ OWN_POINTER_ATTRIBUTE ] : '' } ) ;
  * @param {Object} props
  * @param {React.ReactNode} [props.actions] - The host's buttons, offered again with a file that has no viewer. With them, a PDF and a text leave their own download button out.
  * @param {Object} [props.audioProps]
+ * @param {Object} [props.embedProps]
  * @param {import('./MediaViewer').MediaViewerItem} props.item
  * @param {string} props.kind - One of `MEDIA_KINDS`, except `image`.
  * @param {Object} props.labels - The texts of the viewer.
@@ -34,9 +45,9 @@ const OWN_POINTER = Object.freeze( { [ OWN_POINTER_ATTRIBUTE ] : '' } ) ;
  * @param {Object} [props.videoProps]
  * @returns {React.JSX.Element}
  */
-const MediaSlide = ( { actions , audioProps , item , kind , labels , pdfProps , pdfRef , playerRef , textProps , textRef , videoProps } ) =>
+const MediaSlide = ( { actions , audioProps , embedProps , item , kind , labels , pdfProps , pdfRef , playerRef , textProps , textRef , videoProps } ) =>
 {
-    const { description , duration , fileName , peaks , poster , resumeKey , source , src , startTime , title , tracks , type } = item ;
+    const { description , duration , fileName , peaks , poster , resumeKey , source , src , startTime , title , tracks , type , url } = item ;
 
     switch ( kind )
     {
@@ -114,14 +125,47 @@ const MediaSlide = ( { actions , audioProps , item , kind , labels , pdfProps , 
             ) ;
         }
 
+        case MEDIA_KINDS.EMBED :
+        {
+            const embed = readEmbed( url , { services : embedProps?.services } ) ;
+
+            // A player with a height of its own is in the middle ; the others take the whole slide.
+            const sized = !embed || Boolean( embed.height ) ;
+
+            return (
+                <div className={ cn( 'flex size-full justify-center p-3' , sized && 'items-center' ) } { ...OWN_POINTER }>
+                    <MediaEmbed
+                        poster = { poster }
+                        title  = { title }
+                        url    = { url }
+                        { ...embedProps }
+                        aspectRatio = "auto"
+                        className   = { sized ? 'max-w-2xl' : 'h-full' }
+                    />
+                </div>
+            ) ;
+        }
+
         default :
         {
             const Icon = fileTypeIcon( type ) ;
 
+            const page = parseWebAddress( url )?.href ;
+
             return (
                 <div className="px-16">
                     <EmptyState
-                        actions     = { actions }
+                        actions     =
+                        {
+                            page ? (
+                                <>
+                                    { actions }
+                                    <Button as="a" href={ page } icon={ MdOpenInNew } rel="noopener noreferrer" size="sm" style="soft" target="_blank">
+                                        { labels.openPage ?? 'Open its page in a new tab' }
+                                    </Button>
+                                </>
+                            ) : actions
+                        }
                         description = { labels.noPreview ?? 'This type of file cannot be shown here.' }
                         icon        = { <Icon /> }
                         title       = { title ?? fileName ?? labels.file ?? 'File' }

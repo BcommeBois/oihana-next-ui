@@ -35,6 +35,7 @@ import scanField      from './scanField'
 import scanner        from './scanner'
 import schedulerWeek  from './schedulerWeek'
 import signals        from './signals'
+import embeds         from './embeds'
 import sounds         from './sounds'
 import textareas      from './textareas'
 import tree           from './tree'
@@ -75,6 +76,7 @@ const lab =
     photo          ,
     mediaViewer    ,
     players        ,
+    embeds         ,
     sounds         ,
     rating         ,
     scanField      ,

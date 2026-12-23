@@ -121,7 +121,7 @@ const MediaViewerModal =
     ...viewerProps
 }) =>
 {
-    const items = useMediaItems( given , schema ) ;
+    const items = useMediaItems( given , schema , viewerProps.embedProps?.services ) ;
 
     const [ shown , setShown ] = useState( defaultIndex ) ;
 

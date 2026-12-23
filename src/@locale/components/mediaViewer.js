@@ -56,6 +56,7 @@ const mediaViewer =
         next           : 'Fichier suivant' ,
         noInfo         : 'Rien de plus n’est connu de ce fichier.' ,
         noPreview      : 'Ce type de fichier ne peut pas être affiché ici.' ,
+        openPage       : 'Ouvrir sa page dans un nouvel onglet' ,
         previous       : 'Fichier précédent' ,
         region         : 'Visionneuse' ,
         shortcutNames  :
@@ -137,6 +138,7 @@ const mediaViewer =
         next           : 'Next file' ,
         noInfo         : 'Nothing more is known of this file.' ,
         noPreview      : 'This type of file cannot be shown here.' ,
+        openPage       : 'Open its page in a new tab' ,
         previous       : 'Previous file' ,
         region         : 'Viewer' ,
         shortcutNames  :

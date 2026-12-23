@@ -1,10 +1,10 @@
 /**
- * One player at a time : the tag that starts pauses the one that was playing,
- * which keeps its position.
+ * One player at a time : the one that starts pauses the one that was playing. A
+ * tag keeps its position. Anything with a `pause()` can take its turn.
  *
  * @module helpers/players/createPlayback
  *
- * @returns {{ claim : function(HTMLMediaElement): void , release : function(HTMLMediaElement): void }} `claim` when a tag starts, `release` when it stops or goes away.
+ * @returns {{ claim : function({ pause : Function }): void , release : function({ pause : Function }): void }} `claim` when one starts, `release` when it stops or goes away.
  *
  * @example
  * ```js

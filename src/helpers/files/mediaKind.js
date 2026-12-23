@@ -1,13 +1,16 @@
+import readEmbed from '../players/readEmbed' ;
+
 import textFormat , { TEXT_EXTENSIONS } from './textFormat' ;
 
 /**
  * What a file is shown with.
  *
- * @type {Readonly<{ AUDIO : string , FILE : string , IMAGE : string , PDF : string , TEXT : string , VIDEO : string }>}
+ * @type {Readonly<{ AUDIO : string , EMBED : string , FILE : string , IMAGE : string , PDF : string , TEXT : string , VIDEO : string }>}
  */
 export const MEDIA_KINDS = Object.freeze(
 {
     AUDIO : 'audio' ,
+    EMBED : 'embed' ,
     FILE  : 'file' ,
     IMAGE : 'image' ,
     PDF   : 'pdf' ,
@@ -15,7 +18,7 @@ export const MEDIA_KINDS = Object.freeze(
     VIDEO : 'video' ,
 } ) ;
 
-const { AUDIO , FILE , IMAGE , PDF , TEXT , VIDEO } = MEDIA_KINDS ;
+const { AUDIO , EMBED , FILE , IMAGE , PDF , TEXT , VIDEO } = MEDIA_KINDS ;
 
 const PDF_TYPE = 'application/pdf' ;
 
@@ -67,7 +70,8 @@ const kindOfName = name =>
 /**
  * What a file is shown with : its own `kind`, else its MIME `type`, else the
  * extension of its name or of its address. A type that is known decides, even
- * when it has no viewer : a name can lie.
+ * when it has no viewer : a name can lie. With a `url` and no file, it is the page
+ * of a video or of a sound on another site.
  *
  * @module helpers/files/mediaKind
  *
@@ -76,12 +80,14 @@ const kindOfName = name =>
  * @param {string} [item.kind] - One of {@link MEDIA_KINDS}, when the host knows better.
  * @param {string|Array<{ src : string , type : string }>} [item.src] - The first one decides in a list.
  * @param {string} [item.type]
+ * @param {string} [item.url] - What {@link module:helpers/players/readEmbed} reads. Give the `kind` for a service of your own.
  * @returns {string} One of {@link MEDIA_KINDS} ; `file` when nothing here can show it.
  *
  * @example
  * ```js
  * mediaKind( { type : 'video/mp4' } ) ;       // 'video'
  * mediaKind( { src : '/plans/a.pdf?v=2' } ) ; // 'pdf'
+ * mediaKind( { url : 'https://youtu.be/aqz-KE-bpKQ' } ) ; // 'embed'
  * mediaKind( { type : 'application/zip' } ) ; // 'file'
  * ```
  */
@@ -97,6 +103,11 @@ const mediaKind = item =>
     if ( kind )
     {
         return kind ;
+    }
+
+    if ( item.url && !src && !item.source )
+    {
+        return readEmbed( item.url ) ? EMBED : FILE ;
     }
 
     const source = Array.isArray( src ) ? src[ 0 ] : { src } ;

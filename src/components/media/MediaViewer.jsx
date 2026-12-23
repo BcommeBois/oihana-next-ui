@@ -2,8 +2,8 @@
 
 /**
  * MediaViewer — one viewer for every file : an image, a PDF, a text, a video, a
- * sound, alone or in an album that mixes them. It fills the box it is given ; the host
- * sets the height. `MediaViewerModal` is the same in a dialog.
+ * sound, here or on another site, alone or in an album that mixes them. It fills the
+ * box it is given ; the host sets the height. `MediaViewerModal` is the same in a dialog.
  *
  * | File | Shown by |
  * |:--|:--|
@@ -12,6 +12,7 @@
  * | text | {@link module:components/documents/TextViewer} : Markdown, CSV, JSON, log… |
  * | video | {@link module:components/players/VideoPlayer} |
  * | sound | {@link module:components/players/AudioPlayer} |
+ * | `url`, a page of YouTube, Vimeo, SoundCloud… | {@link module:components/players/MediaEmbed} |
  * | anything else | its icon, its name, and the host's `actions` |
  *
  * {@link module:helpers/files/mediaKind} tells which, from the `type` of the file,
@@ -34,10 +35,14 @@
  * F, C… — and Page Up / Page Down in a PDF or a text, whose ↑ and ↓ scroll it
  * — work as soon as the viewer has the focus, without a click in the file.
  *
+ * ⚠️ The player of another site keeps every key once it has started, Escape and the
+ * arrows included : no page can take one back from it. The buttons still work.
+ *
  * ### The buttons
  *
  * Previous and next are in the toolbar, around the counter, and large ones are on
- * the sides — except over a PDF or a text, whose words they would hide.
+ * the sides — except over a PDF or a text, whose words they would hide, and over the
+ * player of another site : YouTube wants nothing in front of its own.
  * `navigationPosition` keeps only the ones of the toolbar, or only the large ones.
  *
  * ### Files nothing can show
@@ -163,13 +168,14 @@ const PANEL_KEYS = Object.freeze( { '?' : PANELS.SHORTCUTS , i : PANELS.INFO } )
  * @property {string} [title]
  * @property {Object[]} [tracks] - The captions of a video.
  * @property {string} [type] - Its MIME type.
+ * @property {string} [url] - In place of `src`, the page of a video or of a sound on another site.
  */
 
 /**
  * What `info` shows.
  *
  * @typedef {Object} MediaViewerInfo
- * @property {Object<string, Array<string|Object>>} [fields] - The rows of the panel, by kind of file : `audio`, `file`, `image`, `pdf`, `video`. Those of {@link module:helpers/media/mediaRows} for the kinds left out.
+ * @property {Object<string, Array<string|Object>>} [fields] - The rows of the panel, by kind of file : `audio`, `embed`, `file`, `image`, `pdf`, `video`. Those of {@link module:helpers/media/mediaRows} for the kinds left out.
  * @property {boolean} [panel=true] - The panel, and its button.
  * @property {Function} [render] - `( item ) => node`, in place of the rows.
  * @property {boolean} [strip=true] - The band under the file.
@@ -217,11 +223,12 @@ const PanelButton = ( { label , open , ...rest } ) => (
  * @param {React.ReactNode|Function} [props.actions] - The host's own buttons, at the end of the toolbar, or `( item ) => node` for the file shown.
  * @param {Object} [props.audioProps] - Props of every `AudioPlayer`.
  * @param {number} [props.defaultIndex=0] - The file shown first, uncontrolled.
+ * @param {Object} [props.embedProps] - Props of every `MediaEmbed` : `consent`, `onConsent`, `services`. Declare the services outside the component.
  * @param {number} [props.index] - The file shown (controlled), with `onIndexChange`.
  * @param {boolean|MediaViewerInfo} [props.info=false] - What is known of the file : a band under it, and a panel. An object chooses.
  * @param {Array<MediaViewerItem|Object>} [props.items=[]] - The files, or schema.org medias with `schema`.
  * @param {boolean} [props.navigation=false] - Previous / next : buttons, ← / →, a swipe, and the counter.
- * @param {'both'|'toolbar'|'sides'} [props.navigationPosition='both'] - Where the previous and next buttons sit : `'toolbar'` takes the large ones off the sides. Over a PDF or a text, always in the toolbar.
+ * @param {'both'|'toolbar'|'sides'} [props.navigationPosition='both'] - Where the previous and next buttons sit : `'toolbar'` takes the large ones off the sides. Over a PDF, a text or the player of another site, always in the toolbar.
  * @param {Function} [props.onIndexChange] - `( index , item ) => void` when another file is shown.
  * @param {Function} [props.onReachEnd] - `( index ) => void` once the last file is shown : the host may load more.
  * @param {string} [props.path='components.mediaViewer'] - i18n path the labels are read from.
@@ -240,6 +247,7 @@ const MediaViewer =
     actions ,
     audioProps ,
     defaultIndex = 0 ,
+    embedProps ,
     index ,
     info = false ,
     items : given = [] ,
@@ -260,7 +268,7 @@ const MediaViewer =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const items = useMediaItems( given , schema ) ;
+    const items = useMediaItems( given , schema , embedProps?.services ) ;
 
     const viewer = useRef( null ) ;
     const player = useRef( null ) ;
@@ -349,6 +357,7 @@ const MediaViewer =
 
     // --------- The keyboard
 
+    const isEmbed  = kind === MEDIA_KINDS.EMBED ;
     const isPdf    = kind === MEDIA_KINDS.PDF ;
     const isText   = kind === MEDIA_KINDS.TEXT ;
     const isVideo  = kind === MEDIA_KINDS.VIDEO ;
@@ -442,6 +451,7 @@ const MediaViewer =
                 <MediaSlide
                     actions    = { buttons }
                     audioProps = { audioProps }
+                    embedProps = { embedProps }
                     item       = { media }
                     kind       = { kindOfSlide }
                     labels     = { labels }
@@ -485,7 +495,7 @@ const MediaViewer =
             index              = { current }
             items              = { slides }
             navigation         = { navigation }
-            navigationPosition = { isPdf || isText ? NAVIGATION_POSITIONS.TOOLBAR : navigationPosition }
+            navigationPosition = { isEmbed || isPdf || isText ? NAVIGATION_POSITIONS.TOOLBAR : navigationPosition }
             onIndexChange      = { next =>
             {
                 const rank = ranks[ next ] ;
