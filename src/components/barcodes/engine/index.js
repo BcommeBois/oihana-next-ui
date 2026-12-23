@@ -77,7 +77,7 @@ let overrides = null ;
  */
 const loadReader = () =>
 {
-    reader ??= import( 'zxing-wasm/reader' ).then( module =>
+    reader ??= import( /* turbopackOptional: true */ 'zxing-wasm/reader' ).then( module =>
     {
         // One object, kept : the module compares its overrides to decide whether to load the WebAssembly again.
         overrides =

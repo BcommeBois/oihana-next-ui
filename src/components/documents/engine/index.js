@@ -13,11 +13,13 @@
  * folder `oihana-copy-pdfjs-assets` wrote and the one asked for can never
  * differ — pdf.js refuses an API and a worker of two versions.
  *
+ * 🚨 **Its two stylesheets are loaded with it, never by a static `import`.** The
+ * viewer of any file reaches this module : an application without `react-pdf`
+ * would not build, were it only to show photos. `turbopackOptional` lets the
+ * build go on, and covers an `import()` alone.
+ *
  * @module components/documents/engine
  */
-
-import 'react-pdf/dist/Page/TextLayer.css' ;
-import 'react-pdf/dist/Page/AnnotationLayer.css' ;
 
 /**
  * Where the engine's files are served, under their version.
@@ -52,7 +54,12 @@ let engine = null ;
  */
 export const loadEngine = () =>
 {
-    engine ??= import( 'react-pdf' ).then( module =>
+    engine ??= Promise.all(
+    [
+        import( /* turbopackOptional: true */ 'react-pdf' ) ,
+        import( /* turbopackOptional: true */ 'react-pdf/dist/Page/TextLayer.css' ) ,
+        import( /* turbopackOptional: true */ 'react-pdf/dist/Page/AnnotationLayer.css' ) ,
+    ] ).then( ( [ module ] ) =>
     {
         const { pdfjs } = module ;
 

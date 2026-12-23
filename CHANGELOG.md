@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - An application without `react-pdf` or `zxing-wasm` builds again (2026-12-23)
+
+- Both are optional, yet Turbopack refused to build without them : `MediaViewer`, `MediaViewerModal`, `MediaGallery` and `PdfViewer` for the
+  first — were it only to show photos —, `BarcodeScanner`, `InputScan` and `ScanListField` for the second. The viewer now says that the engine
+  is missing, as it was meant to.
+- The two stylesheets of `react-pdf` are loaded with it, at the first PDF, and no longer with every page that has a viewer.
+
 ### Added - A voice note (2026-12-23)
 
 - `components/media/AudioRecorder` : a field that records a voice, with a pause, then gives it to be listened to, done again or removed. The
