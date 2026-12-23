@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `InputDateTimeRange`, a start and an end to the minute (2026-12-23)
+
+- Two masked fields, one value : `{ start , end }`, two dates. `Date`, milliseconds and ISO texts are read ; `onChange` gives two `Date`, or
+  `null` for an end that is empty.
+- The start carries the range, the end changes its length. A new start takes the end along ; an end placed before the start takes the start
+  back. `adjust={ false }` leaves each end alone, and an end that does not follow the start is an error.
+- `duration` minutes (60) are proposed when there is no end yet ; `duration={ null }` proposes nothing.
+- The value changes when a field is left, or on Enter : never on an hour half typed, never when the page opens. A text that is not complete is
+  kept, with an error.
+- `min` and `max` hold the hour as well as the day.
+- New labels in `components.picker.dateTimeRange`.
+- New helpers in `helpers/date` : `moveDateTimeRange` (the rule above), `shiftLike`, `parseDateTimeForMode` (the reverse of
+  `formatDateTimeForMode`), `formatDuration` (`1 h 30 min`), `toDate`, `buildDateTime`, `buildDateTimeMask`, `splitDateTime` and
+  `getDateTimePlaceholder`. The last four come out of `InputDateTimePicker`, which behaves as before.
+
 ### Fixed - `BarcodeScanner` said « Aim at a code » without its engine (2026-12-23)
 
 - When the file of `zxing-wasm` is not served, or the network is gone, the scanner now says that its reader could not be loaded, with « Try

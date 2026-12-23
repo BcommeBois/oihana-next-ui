@@ -5,8 +5,6 @@ import { useEffect , useMemo , useRef , useState } from 'react' ;
 import { useMaskito } from '@maskito/react' ;
 import { maskitoParseDate } from '@maskito/kit' ;
 
-import daysInMonthOf from 'vegas-js-core/src/date/daysInMonth' ;
-
 import cn from '../../themes/helpers/cn' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
@@ -20,12 +18,14 @@ import useDropdownPosition from '../../themes/hooks/useDropdownPosition' ;
 import getButtonClassNames , { GHOST , SQUARE } from '../../themes/components/button' ;
 
 import dayjs from '../../helpers/date/configureDayjs' ;
+import buildDateTime from '../../helpers/date/buildDateTime' ;
+import buildDateTimeMask from '../../helpers/date/buildDateTimeMask' ;
 import formatDateForMode from '../../helpers/date/formatDateForMode' ;
 import { joinDateTime } from '../../helpers/date/formatDateTimeForMode' ;
+import getDateTimePlaceholder from '../../helpers/date/getDateTimePlaceholder' ;
+import splitDateTime from '../../helpers/date/splitDateTime' ;
 import readInputValue from '../../helpers/react/readInputValue' ;
 import { DD_MM_YYYY } from '../../helpers/date/dateModes' ;
-import Time from '../../helpers/time/Time' ;
-import convertTo24Hour from '../../helpers/time/convertTo24Hour' ;
 import { AM , PM } from '../../helpers/time/meridies' ;
 
 import Input from './Input' ;
@@ -38,116 +38,6 @@ import { MdEditCalendar as DateTimeIcon , MdClose as ClearIcon , MdAccessTime as
 
 /** Joins the date / time parts into the field string (no meridiem) — the shape `formatDateTimeForMode` writes. */
 const joinField = ( datePart , timePart ) => joinDateTime( datePart , timePart ) ;
-
-/** Per-date-segment config : max / min value + the first-digit constraint. */
-const DATE_SEG = {
-    d : { max : 31 , min : 1 , first : /[0-3]/ } ,
-    m : { max : 12 , min : 1 , first : /[0-1]/ } ,
-    y : { max : null , min : null , first : /\d/ } ,
-} ;
-
-/**
- * Builds the combined `date + ' ' + HH:MM[:SS]` maskito mask AND the ordered list of
- * `{ max, min }` per numeric segment, so a postprocessor can clamp out-of-range input
- * (month ≤ 12, day ≤ 31, hour ≤ 23 / 12, minute ≤ 59…). First digits are constrained
- * in the mask itself for immediate feedback.
- */
-/**
- * Number of days in a month (`month` 1–12 here). Delegates to vegas-js-core's
- * `daysInMonth( year , monthIndex0 )` — note the arg order and the 0-based month.
- * When the year is unknown mid-typing, a leap year (2000) is used as a fallback so
- * February stays permissive (29, letting a 29/02 be typed until the year is known);
- * the fallback year is irrelevant for the other months.
- */
-const daysInMonth = ( month , year ) => daysInMonthOf( year ?? 2000 , month - 1 ) ;
-
-const buildDateTimeMask = ( mode , separator , useSeconds , ampm ) =>
-{
-    const mask = [] ;
-    const segs = [] ;
-
-    mode.split( /[/.\-]/ ).forEach( ( token , index , tokens ) =>
-    {
-        const type = token[ 0 ].toLowerCase() ;
-        const cfg  = DATE_SEG[ type ] ?? DATE_SEG.y ;
-        token.split( '' ).forEach( ( _ , i ) => mask.push( i === 0 ? cfg.first : /\d/ ) ) ;
-        segs.push({ type , max : cfg.max , min : cfg.min }) ;
-        if ( index < tokens.length - 1 )
-        {
-            mask.push( separator ) ;
-        }
-    } ) ;
-
-    mask.push( ' ' , ampm ? /[0-1]/ : /[0-2]/ , /\d/ ) ;
-    segs.push({ type : 'H' , max : ampm ? 12 : 23 , min : ampm ? 1 : 0 }) ;
-
-    mask.push( ':' , /[0-5]/ , /\d/ ) ;
-    segs.push({ type : 'M' , max : 59 , min : 0 }) ;
-
-    if ( useSeconds )
-    {
-        mask.push( ':' , /[0-5]/ , /\d/ ) ;
-        segs.push({ type : 'S' , max : 59 , min : 0 }) ;
-    }
-
-    const dayIdx   = segs.findIndex( ( s ) => s.type === 'd' ) ;
-    const monthIdx = segs.findIndex( ( s ) => s.type === 'm' ) ;
-    const yearIdx  = segs.findIndex( ( s ) => s.type === 'y' ) ;
-
-    const clamp = ({ value , selection }) =>
-    {
-        // 1) per-segment static clamp (range of each field).
-        const groups = ( value.match( /\d+/g ) ?? [] ).map( ( group , i ) =>
-        {
-            const seg = segs[ i ] ;
-            if ( !seg || seg.max == null || group.length < 2 )
-            {
-                return group ;
-            }
-            let n = parseInt( group , 10 ) ;
-            if ( n > seg.max ) { n = seg.max ; }
-            if ( seg.min != null && n < seg.min ) { n = seg.min ; }
-            return String( n ).padStart( 2 , '0' ) ;
-        } ) ;
-
-        // 2) day-within-month clamp, once day + month are complete.
-        if ( dayIdx >= 0 && monthIdx >= 0 && groups[ dayIdx ]?.length === 2 && groups[ monthIdx ]?.length === 2 )
-        {
-            const yearGroup = yearIdx >= 0 ? groups[ yearIdx ] : '' ;
-            const year      = yearGroup?.length === 4 ? parseInt( yearGroup , 10 ) : undefined ;
-            const dim       = daysInMonth( parseInt( groups[ monthIdx ] , 10 ) , year ) ;
-            if ( parseInt( groups[ dayIdx ] , 10 ) > dim )
-            {
-                groups[ dayIdx ] = String( dim ).padStart( 2 , '0' ) ;
-            }
-        }
-
-        // 3) rebuild, keeping every separator in place.
-        let i = 0 ;
-        const fixed = value.replace( /\d+/g , () => groups[ i++ ] ) ;
-        return { value : fixed , selection } ;
-    } ;
-
-    return { mask , postprocessors : [ clamp ] } ;
-} ;
-
-/** Content-based split of the field string : a token with ':' is the time, else the date. */
-const splitField = ( field ) =>
-{
-    const out = { datePart : '' , timePart : '' } ;
-    ( field ?? '' ).trim().split( /\s+/ ).filter( Boolean ).forEach( ( token ) =>
-    {
-        if ( token.includes( ':' ) )
-        {
-            out.timePart = token ;
-        }
-        else
-        {
-            out.datePart = token ;
-        }
-    } ) ;
-    return out ;
-} ;
 
 /**
  * InputDateTimePicker — a single masked `JJ/MM/AAAA HH:MM` field paired with a popover
@@ -260,15 +150,13 @@ const InputDateTimePicker =
     const { isDayDisabled } = useDisabledModel({ disabledDates , disabledMonths , disabledWeekdays , disabledYears , min , max }) ;
 
     // ---- Parse the combined value : field digits (no meridiem) + meridiem + parts.
-    const meridiem   = ( value?.match( /(AM|PM)\s*$/i )?.[ 1 ] || '' ).toUpperCase() || undefined ;
-    const fieldValue = ( value ?? '' ).replace( /\s*(AM|PM)\s*$/i , '' ) ;
-    const { datePart , timePart } = splitField( fieldValue ) ;
+    const { datePart , field : fieldValue , meridiem , timePart } = splitDateTime( value ) ;
 
     const withMeridiem = ( field , mer ) => ( ampm && mer ) ? joinDateTime( field , '' , mer ) : field ;
 
     // ---- Combined mask (date pattern + ' ' + HH:MM[:SS]) with per-segment clamping.
     const maskOptions = useMemo(
-        () => buildDateTimeMask( mode , separator , useSeconds , ampm ) ,
+        () => buildDateTimeMask({ ampm , mode , separator , useSeconds }) ,
         [ mode , separator , useSeconds , ampm ]
     ) ;
 
@@ -276,8 +164,7 @@ const InputDateTimePicker =
     const internalRef = useRef( null ) ;
     const mergedRef   = useMergeRefs( maskedRef , internalRef ) ;
 
-    const placeholder = mode.toUpperCase().replace( /[/.\-]/g , separator )
-        + ' HH:MM' + ( useSeconds ? ':SS' : '' ) ;
+    const placeholder = getDateTimePlaceholder({ mode , separator , useSeconds }) ;
 
     // ---- Parsed Date (date part only) + emit the full Date-time on change.
     const dateObj = useMemo( () =>
@@ -301,32 +188,12 @@ const InputDateTimePicker =
     }
     , [ datePart , mode , separator , min , max ] ) ;
 
-    const buildDateTime = ( date , t , mer ) =>
-    {
-        if ( !date )
-        {
-            return null ;
-        }
-        const result = new Date( date ) ;
-        if ( t )
-        {
-            const time = new Time( ampm && mer ? `${ t } ${ mer }` : t ) ;
-            const hour = time.ampm ? convertTo24Hour( time.hour , time.meridiem ) : time.hour ;
-            result.setHours( hour , time.minute , time.second , time.millisecond ) ;
-        }
-        else
-        {
-            result.setHours( 0 , 0 , 0 , 0 ) ;
-        }
-        return result ;
-    } ;
-
     // The date part is parsed from the field, never from the grid, so the rules
     // have to be asked here too — otherwise the keyboard accepts what the click
     // refuses. Derived rather than stored : `dateObj` already is.
     const refused = strict && !!dateObj && isDayDisabled( dayjs( dateObj ) ) ;
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: the effect emits when the *value* changes. `buildDateTime` is rebuilt on every render and the two handlers are usually inline, so listing them would fire the emit on every render instead.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the effect emits when the *value* changes. The two handlers are usually inline, so listing them would fire the emit on every render instead.
     useEffect( () =>
     {
         if ( refused )
@@ -334,7 +201,7 @@ const InputDateTimePicker =
             onDisabledDate?.( dateObj ) ;
             return ;
         }
-        onDateTime?.( buildDateTime( dateObj , timePart , meridiem ) ) ;
+        onDateTime?.( buildDateTime( dateObj , timePart , { ampm , meridiem } ) ) ;
     }
     , [ dateObj , timePart , meridiem , refused ] ) ;
 

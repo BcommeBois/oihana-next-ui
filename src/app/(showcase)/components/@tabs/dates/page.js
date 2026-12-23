@@ -7,6 +7,7 @@ import Page      from '@/display/Page' ;
 import DateDemo           from '@/demo/dates/DateDemo' ;
 import DateFormatDemo     from '@/demo/dates/DateFormatDemo' ;
 import DateLabelDemo      from '@/demo/dates/DateLabelDemo' ;
+import DateTimeRangeDemo  from '@/demo/dates/DateTimeRangeDemo' ;
 import MonthYearDemo      from '@/demo/dates/MonthYearDemo' ;
 import PickersInModalDemo from '@/demo/dates/PickersInModalDemo' ;
 import PickersInPopoverDemo from '@/demo/dates/PickersInPopoverDemo' ;
@@ -32,6 +33,10 @@ const Dates = () =>
         <Divider />
 
         <DateDemo />
+
+        <Divider />
+
+        <DateTimeRangeDemo />
 
         <Divider />
 

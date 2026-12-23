@@ -1,0 +1,145 @@
+import { describe , expect , test } from 'bun:test' ;
+
+import buildDateTime          from '../../../src/helpers/date/buildDateTime' ;
+import buildDateTimeMask      from '../../../src/helpers/date/buildDateTimeMask' ;
+import formatDateTimeForMode  from '../../../src/helpers/date/formatDateTimeForMode' ;
+import formatDuration         from '../../../src/helpers/date/formatDuration' ;
+import getDateTimePlaceholder from '../../../src/helpers/date/getDateTimePlaceholder' ;
+import parseDateTimeForMode   from '../../../src/helpers/date/parseDateTimeForMode' ;
+import splitDateTime          from '../../../src/helpers/date/splitDateTime' ;
+import toDate                 from '../../../src/helpers/date/toDate' ;
+
+const NOEL = new Date( 2026 , 11 , 25 , 14 , 30 ) ;
+
+describe( 'buildDateTimeMask' , () =>
+{
+    const clamp = ( value , options ) => buildDateTimeMask( options ).postprocessors[ 0 ]( { value , selection : [ 0 , 0 ] } ).value ;
+
+    test( 'one entry per character of the text' , () =>
+    {
+        expect( buildDateTimeMask().mask ).toHaveLength( '25/12/2026 14:30'.length ) ;
+        expect( buildDateTimeMask( { useSeconds : true } ).mask ).toHaveLength( '25/12/2026 14:30:00'.length ) ;
+    } ) ;
+
+    test( 'a part out of its range comes back into it' , () =>
+    {
+        expect( clamp( '39/19/2026 29:30' ) ).toBe( '31/12/2026 23:30' ) ;
+        expect( clamp( '00/00' ) ).toBe( '01/01' ) ;
+        expect( clamp( '25/12/2026 19:30' , { ampm : true } ) ).toBe( '25/12/2026 12:30' ) ;
+    } ) ;
+
+    test( 'the day is one its month has, the 29th of February while the year is unknown' , () =>
+    {
+        expect( clamp( '31/04/2026' ) ).toBe( '30/04/2026' ) ;
+        expect( clamp( '31/02' ) ).toBe( '29/02' ) ;
+        expect( clamp( '29/02/2026' ) ).toBe( '28/02/2026' ) ;
+        expect( clamp( '29/02/2028' ) ).toBe( '29/02/2028' ) ;
+    } ) ;
+} ) ;
+
+describe( 'splitDateTime' , () =>
+{
+    test( 'the date, the hour and the meridiem' , () =>
+    {
+        expect( splitDateTime( '25/12/2026 02:30 pm' ) ).toEqual( { datePart : '25/12/2026' , field : '25/12/2026 02:30' , meridiem : 'PM' , timePart : '02:30' } ) ;
+        expect( splitDateTime( '25/12/2026' ) ).toEqual( { datePart : '25/12/2026' , field : '25/12/2026' , meridiem : undefined , timePart : '' } ) ;
+        expect( splitDateTime( undefined ) ).toEqual( { datePart : '' , field : '' , meridiem : undefined , timePart : '' } ) ;
+    } ) ;
+} ) ;
+
+describe( 'buildDateTime' , () =>
+{
+    test( 'an hour on a day, which is left as it was' , () =>
+    {
+        const day = new Date( 2026 , 11 , 25 , 9 ) ;
+
+        expect( buildDateTime( day , '14:30' ) ).toEqual( NOEL ) ;
+        expect( buildDateTime( day , '02:30' , { ampm : true , meridiem : 'PM' } ) ).toEqual( NOEL ) ;
+        expect( buildDateTime( day , '' ) ).toEqual( new Date( 2026 , 11 , 25 ) ) ;
+        expect( buildDateTime( null , '14:30' ) ).toBeNull() ;
+        expect( day.getHours() ).toBe( 9 ) ;
+    } ) ;
+} ) ;
+
+describe( 'parseDateTimeForMode' , () =>
+{
+    test( 'reads what formatDateTimeForMode writes' , () =>
+    {
+        for ( const options of [ {} , { mode : 'mm/dd/yyyy' } , { mode : 'yyyy/mm/dd' , separator : '-' } , { separator : '.' } , { ampm : true } , { useSeconds : true } , { ampm : true , useSeconds : true } ] )
+        {
+            expect( parseDateTimeForMode( formatDateTimeForMode( NOEL , options ) , options ) ).toEqual( NOEL ) ;
+        }
+    } ) ;
+
+    test( 'a text half typed is not a date yet' , () =>
+    {
+        for ( const text of [ '' , null , '25/12' , '25/12/2026' , '25/12/2026 1' , '25/12/2026 14' , '25/12/2026 14:' , '25/12/2026 14:3' ] )
+        {
+            expect( parseDateTimeForMode( text ) ).toBeNull() ;
+        }
+
+        expect( parseDateTimeForMode( '25/12/2026 14:30' , { useSeconds : true } ) ).toBeNull() ;
+    } ) ;
+
+    test( 'nor is a day or an hour that does not exist' , () =>
+    {
+        expect( parseDateTimeForMode( '31/02/2026 14:30' ) ).toBeNull() ;
+        expect( parseDateTimeForMode( '25/12/2026 24:00' ) ).toBeNull() ;
+        expect( parseDateTimeForMode( '25/12/2026 14:30 PM' , { ampm : true } ) ).toBeNull() ;
+    } ) ;
+
+    test( 'a 12-hour time without its meridiem is in the morning' , () =>
+    {
+        expect( parseDateTimeForMode( '25/12/2026 02:30' , { ampm : true } ) ).toEqual( new Date( 2026 , 11 , 25 , 2 , 30 ) ) ;
+    } ) ;
+} ) ;
+
+describe( 'getDateTimePlaceholder' , () =>
+{
+    test( 'follows the settings' , () =>
+    {
+        expect( getDateTimePlaceholder() ).toBe( 'DD/MM/YYYY HH:MM' ) ;
+        expect( getDateTimePlaceholder( { mode : 'yyyy/mm/dd' , separator : '-' , useSeconds : true } ) ).toBe( 'YYYY-MM-DD HH:MM:SS' ) ;
+    } ) ;
+} ) ;
+
+describe( 'toDate' , () =>
+{
+    test( 'a date, milliseconds, an ISO text' , () =>
+    {
+        expect( toDate( NOEL ) ).toBe( NOEL ) ;
+        expect( toDate( NOEL.getTime() ) ).toEqual( NOEL ) ;
+        expect( toDate( NOEL.toISOString() ) ).toEqual( NOEL ) ;
+        expect( toDate( '2026-12-25' ) ).toEqual( new Date( 2026 , 11 , 25 ) ) ;
+    } ) ;
+
+    test( 'nothing for the rest' , () =>
+    {
+        for ( const value of [ null , undefined , '' , 'soon' , new Date( Number.NaN ) ] )
+        {
+            expect( toDate( value ) ).toBeNull() ;
+        }
+    } ) ;
+} ) ;
+
+describe( 'formatDuration' , () =>
+{
+    // The space between a number and its unit is a no-break one, wide or narrow.
+    const write = ( minutes , locale ) => formatDuration( minutes * 60_000 , locale ).replace( /[\u00a0\u202f]/g , ' ' ) ;
+
+    test( 'the units it needs, in the language given' , () =>
+    {
+        expect( write( 90 , 'fr' ) ).toBe( '1 h 30 min' ) ;
+        expect( write( 90 , 'en' ) ).toBe( '1 hr 30 min' ) ;
+        expect( write( 60 , 'fr' ) ).toBe( '1 h' ) ;
+        expect( write( 2 * 24 * 60 , 'fr' ) ).toBe( '2 j' ) ;
+        expect( write( 0.5 , 'fr' ) ).toBe( '30 s' ) ;
+    } ) ;
+
+    test( 'no length, and what is not one' , () =>
+    {
+        expect( write( 0 , 'fr' ) ).toBe( '0 min' ) ;
+        expect( formatDuration( -1 , 'fr' ) ).toBe( '' ) ;
+        expect( formatDuration( Number.NaN , 'fr' ) ).toBe( '' ) ;
+    } ) ;
+} ) ;

@@ -1,7 +1,7 @@
 /**
  * Default labels of the picker family — `Popover` and the inputs built on it
  * (`InputColor`, `InputDatePicker`, `InputDateRangePicker`, `InputDateTimePicker`,
- * `InputMonthYearPicker`, `InputTimePicker`, `InputYearPicker`).
+ * `InputDateTimeRange`, `InputMonthYearPicker`, `InputTimePicker`, `InputYearPicker`).
  *
  * `Popover` reads the root keys (`apply`, `cancel`) ; each input reads its own
  * sub-block for the labels that name *what* is being picked, and leaves the two
@@ -54,6 +54,17 @@ const picker =
             clear    : 'Effacer la date et l’heure' ,
             disabled : 'Cette date n’est pas disponible' ,
             open     : 'Ouvrir le sélecteur de date et d’heure' ,
+        } ,
+
+        dateTimeRange :
+        {
+            clearEnd   : 'Effacer la fin' ,
+            clearStart : 'Effacer le début' ,
+            end        : 'Fin' ,
+            incomplete : 'Cette date n’est pas complète' ,
+            meridiem   : 'Matin ou après-midi' ,
+            reversed   : 'La fin doit suivre le début' ,
+            start      : 'Début' ,
         } ,
 
         monthYear :
@@ -133,6 +144,17 @@ const picker =
             clear    : 'Clear date-time' ,
             disabled : 'This date is not available' ,
             open     : 'Open date-time picker' ,
+        } ,
+
+        dateTimeRange :
+        {
+            clearEnd   : 'Clear the end' ,
+            clearStart : 'Clear the start' ,
+            end        : 'End' ,
+            incomplete : 'This date is not complete' ,
+            meridiem   : 'Morning or afternoon' ,
+            reversed   : 'The end must follow the start' ,
+            start      : 'Start' ,
         } ,
 
         monthYear :
