@@ -19,6 +19,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - The offline guide said to throw the refusal. Of an error thrown by a Server Action the browser gets a `digest` only : the status and the
   reason were lost, and the queue tried again instead of showing the refusal. An action now returns `refuse( … )`, read by `actionTransport`.
 
+### Fixed - Accessibility of the menu and of `Status` (2026-12-23)
+
+- An item of the menu with no `path` is a button, no longer an `<a>` without an address : the keyboard reaches it.
+- `Status` : the mark alone has the `img` role, without which its name was not read. Beside a `label` it is silent, unless `ariaLabel` is given.
+
+### Changed - `Range` (2026-12-23)
+
+- The one-thumb slider has its own component, `SingleRange`, as the two-thumb one has `DualRange`. Nothing changes for `Range`.
+
 ### Added - Finding a page from anywhere (2026-12-23)
 
 - `ui.dashboard.search : { palette : true }`, or the `search` prop of `Dashboard` : a dialog that finds a page of the menu, opened by `⌘K` on

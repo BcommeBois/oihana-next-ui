@@ -28,11 +28,6 @@ const widthMap =
     [ 2   ] : 'ring-offset-2' ,
     [ 4   ] : 'ring-offset-4' ,
     [ 8   ] : 'ring-offset-8' ,
-    [ '0' ] : 'ring-offset-0' ,
-    [ '1' ] : 'ring-offset-1' ,
-    [ '2' ] : 'ring-offset-2' ,
-    [ '4' ] : 'ring-offset-4' ,
-    [ '8' ] : 'ring-offset-8' ,
 } ;
 
 /**

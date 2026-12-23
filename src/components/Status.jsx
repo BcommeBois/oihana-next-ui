@@ -58,7 +58,7 @@ import getStatusClasses , { colors , getStatusLabelClass } from '../themes/compo
 /**
  * @param {Object} props
  * @param {'bounce'|'ping'|'pulse'|'spin'} [props.animate] - Animation type
- * @param {string} [props.ariaLabel] - Accessibility label (defaults to color or 'status')
+ * @param {string} [props.ariaLabel] - The name of the mark. Without a `label` it defaults to the colour, or 'status' ; beside a `label` the mark is silent unless it is given.
  * @param {React.ElementType} [props.as='div'] - HTML element type
  * @param {boolean} [props.bounce=false] - Apply bounce animation
  * @param {string} [props.className] - Additional classes for container
@@ -129,6 +129,9 @@ const Status =
 
     const effectiveAriaLabel = ariaLabel || ( free ? 'status' : color ) || 'status' ;
 
+    // Beside a label the mark says nothing more, unless it is given a name of its own.
+    const markName = ariaLabel ? { 'aria-label' : ariaLabel , role : 'img' } : { 'aria-hidden' : true } ;
+
     // --------- Label element
 
     const labelElement = label && (
@@ -147,9 +150,9 @@ const Status =
 
                 <div className="inline-grid *:[grid-area:1/1]">
                     <div
-                        aria-label = { effectiveAriaLabel }
-                        className  = { statusClasses }
-                        style      = { freeStyle }
+                        { ...markName }
+                        className = { statusClasses }
+                        style     = { freeStyle }
                     />
                     <div
                         aria-hidden = "true"
@@ -172,9 +175,9 @@ const Status =
                 { labelPosition === 'left' && labelElement }
 
                 <div
-                    aria-label = { effectiveAriaLabel }
-                    className  = { statusClasses }
-                    style      = { freeStyle }
+                    { ...markName }
+                    className = { statusClasses }
+                    style     = { freeStyle }
                 />
 
                 { labelPosition === 'right' && labelElement }
@@ -187,6 +190,7 @@ const Status =
     return (
         <Component
             aria-label = { effectiveAriaLabel }
+            role       = "img"
             className  = { cn( statusClasses , className ) }
             style      = { freeStyle }
             { ...rest }

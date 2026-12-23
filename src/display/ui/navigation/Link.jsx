@@ -71,7 +71,7 @@ const DEFAULT_ACTIVE_CLASSNAME = 'bg-base-content/10 font-medium' ;
  * @property {number} [iconSize=20] - Icon size in pixels.
  * @property {string} [label] - Link text content.
  * @property {Function} [onAction] - Callback fired on click.
- * @property {string} [path] - Navigation path.
+ * @property {string} [path] - Navigation path. Without one the item is a button, for its `onAction`.
  */
 
 /**
@@ -165,13 +165,14 @@ const Link =
                 </NextLink>
             )
             : (
-                <a
+                <button
                     className   = { classNames }
                     onClick     = { handleClick }
                     data-active = { active || undefined }
+                    type        = "button"
                 >
                     { content }
-                </a>
+                </button>
             )
         }
         </li>

@@ -28,11 +28,6 @@ const widthMap =
     [ 2   ] : 'outline-2' ,
     [ 4   ] : 'outline-4' ,
     [ 8   ] : 'outline-8' ,
-    [ '0' ] : 'outline-0' ,
-    [ '1' ] : 'outline-1' ,
-    [ '2' ] : 'outline-2' ,
-    [ '4' ] : 'outline-4' ,
-    [ '8' ] : 'outline-8' ,
 } ;
 
 /**
