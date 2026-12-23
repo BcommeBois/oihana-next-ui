@@ -4,7 +4,7 @@
  * ApplicationProviders — the context stack every route of an application needs,
  * and nothing else : no chrome, no sidebar, no navbar.
  *
- * It exists apart from {@link module:display/Application} because a layout
+ * It exists apart from {@link module:app/Application} because a layout
  * often needs the contracts without the chrome : public pages — a login, an
  * invitation, an activation screen — read the same configuration, locale and
  * theme as the rest, but must not mount a dashboard, and must not pay for the

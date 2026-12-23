@@ -1,17 +1,17 @@
 'use client' ;
 
 /**
- * Application — this package's own root : the context stack of
+ * Application — the showcase's own root : the context stack of
  * {@link module:display/ApplicationProviders}, fed with the configuration,
  * languages, locale, navigation and splash screen shipped here, wrapped in the
  * {@link module:display/ui/Dashboard} chrome.
  *
- * A host application rarely wants this one : its settings are the ones of this
- * package. Reach for `ApplicationProviders` instead, hand it your own, and
- * mount the chrome where it belongs — often below the root, so public pages
- * get the contracts without a sidebar.
+ * It is not in the npm package : its settings are the ones of the showcase. A host
+ * application uses `ApplicationProviders`, hands it its own, and mounts the chrome
+ * where it belongs — often below the root, so public pages get the contracts
+ * without a sidebar.
  *
- * @module display/Application
+ * @module app/Application
  *
  * @param {Object}          props
  * @param {React.ReactNode} props.children      - The application tree.
@@ -20,9 +20,9 @@
  * @returns {React.ReactElement}
  */
 
-import ApplicationProviders from './ApplicationProviders' ;
+import ApplicationProviders from '../display/ApplicationProviders' ;
 
-import Dashboard from './ui/Dashboard' ;
+import Dashboard from '../display/ui/Dashboard' ;
 
 import config       from '../@configs' ;
 import languages    from '../@configs/languages' ;

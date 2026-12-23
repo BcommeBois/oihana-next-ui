@@ -11,7 +11,7 @@ import getThemeScript       from 'oihana-next-ui/contexts/themes/getThemeScript'
 ```
 
 The demo app of this repository is set up exactly this way : [`src/app/layout.jsx`](../../../src/app/layout.jsx)
-and [`src/display/Application.jsx`](../../../src/display/Application.jsx) are the reference.
+and [`src/app/Application.jsx`](../../../src/app/Application.jsx) are the reference.
 
 ## Three pieces, three jobs
 

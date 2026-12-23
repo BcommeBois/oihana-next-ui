@@ -32,6 +32,13 @@
   "type": "module",
   "files": [
     "src",
+    "!src/@configs",
+    "!src/@locale/app",
+    "!src/@locale/demo",
+    "!src/@locale/index.js",
+    "!src/@locale/navigation.js",
+    "!src/app",
+    "!src/demo",
     "scripts/cache-size.js",
     "scripts/copy-maplibre-worker.js",
     "scripts/copy-pdfjs-assets.js",

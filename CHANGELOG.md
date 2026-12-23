@@ -24,6 +24,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - An item of the menu with no `path` is a button, no longer an `<a>` without an address : the keyboard reaches it.
 - `Status` : the mark alone has the `img` role, without which its name was not read. Beside a `label` it is silent, unless `ariaLabel` is given.
 
+### Changed - The showcase is no longer in the npm package (2026-12-23)
+
+- `src/app`, `src/demo`, `src/@configs` and the labels of the demos are left out : 6.9 MB instead of 10.2 once installed.
+- **`display/Application` is gone from the package** : it was the root of the showcase, with its own settings. Use `ApplicationProviders`.
+- An application whose Tailwind reads the sources of the library no longer receives the classes written in the demos only. A class built from
+  pieces in the application, and seen until now thanks to a demo, has to be written in full.
+
 ### Changed - `Range` (2026-12-23)
 
 - The one-thumb slider has its own component, `SingleRange`, as the two-thumb one has `DualRange`. Nothing changes for `Range`.

@@ -12,7 +12,7 @@ import getThemeScript    from '@/contexts/themes/getThemeScript' ;
 
 import { initServerI18n } from '@/helpers/i18n/serverI18nConfig' ;
 
-import Application   from '@/display/Application' ;
+import Application   from './Application' ;
 import ServiceWorker from '@/display/ServiceWorker';
 
 import getServerI18n      from '@/helpers/i18n/getServerI18n' ;
