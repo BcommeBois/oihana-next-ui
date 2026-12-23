@@ -14,11 +14,13 @@ const videoPlayer =
 
         sections :
         {
-            full     : 'Avec une affiche et des sous-titres' ,
-            bare     : 'Sans affiche' ,
-            narrow   : 'Dans une colonne étroite' ,
-            error    : 'Un fichier qui ne se lit pas' ,
-            assembly : 'Un assemblage à soi' ,
+            full          : 'Avec une affiche et des sous-titres' ,
+            bare          : 'Sans affiche' ,
+            narrow        : 'Dans une colonne étroite' ,
+            error         : 'Un fichier qui ne se lit pas' ,
+            assembly      : 'Un assemblage à soi' ,
+            presentations : 'Trois présentations' ,
+            background    : 'En fond de page' ,
         } ,
 
         full :
@@ -58,6 +60,21 @@ const videoPlayer =
         {
             description : 'Le hook et deux commandes suffisent : la barre de temps et le bouton de lecture, sous l’image plutôt que dessus.' ,
         } ,
+
+        presentations :
+        {
+            description : 'Le même lecteur dans une boîte de dialogue : au centre de l’écran, en panneau sur le côté, ou sur toute la fenêtre. La vidéo n’est demandée qu’à l’ouverture, et s’arrête à la fermeture. Échap ferme d’abord le menu ouvert, puis la boîte.' ,
+            fullscreen  : 'Plein écran' ,
+            modal       : 'Au centre' ,
+            panel       : 'En panneau' ,
+        } ,
+
+        background :
+        {
+            description : 'La vidéo est muette et recommence à la fin. Elle ne démarre pas si l’appareil demande moins d’animations. Le bouton dans le coin la met en pause.' ,
+            heading     : 'Un gros lapin' ,
+            text        : 'Et trois rongeurs qui auraient dû se méfier.' ,
+        } ,
     } ,
     en :
     {
@@ -67,11 +84,13 @@ const videoPlayer =
 
         sections :
         {
-            full     : 'With a poster and captions' ,
-            bare     : 'Without a poster' ,
-            narrow   : 'In a narrow column' ,
-            error    : 'A file that cannot be played' ,
-            assembly : 'An assembly of your own' ,
+            full          : 'With a poster and captions' ,
+            bare          : 'Without a poster' ,
+            narrow        : 'In a narrow column' ,
+            error         : 'A file that cannot be played' ,
+            assembly      : 'An assembly of your own' ,
+            presentations : 'Three presentations' ,
+            background    : 'Behind a page' ,
         } ,
 
         full :
@@ -110,6 +129,21 @@ const videoPlayer =
         assembly :
         {
             description : 'The hook and two controls are enough : the time bar and the play button, under the image rather than on it.' ,
+        } ,
+
+        presentations :
+        {
+            description : 'The same player in a dialog : in the middle of the screen, as a panel on the side, or over the whole window. The video is only asked for when it opens, and stops when it closes. Escape closes the open menu first, then the dialog.' ,
+            fullscreen  : 'Full screen' ,
+            modal       : 'Centred' ,
+            panel       : 'As a panel' ,
+        } ,
+
+        background :
+        {
+            description : 'The video is silent and starts again at the end. It does not start when the device asks for less motion. The button in the corner pauses it.' ,
+            heading     : 'One big rabbit' ,
+            text        : 'And three rodents who should have known better.' ,
         } ,
     } ,
 } ;

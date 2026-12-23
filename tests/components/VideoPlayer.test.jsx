@@ -8,6 +8,8 @@ import player from '../../src/@locale/components/player' ;
 
 import VideoPlayer from '../../src/components/players/VideoPlayer' ;
 
+import VideoPlayerModal , { VIDEO_PLAYER_PRESENTATIONS } from '../../src/components/players/VideoPlayerModal' ;
+
 import MediaButton           from '../../src/components/players/controls/MediaButton' ;
 import MediaCaptionsMenu     from '../../src/components/players/controls/MediaCaptionsMenu' ;
 import MediaFullscreenButton from '../../src/components/players/controls/MediaFullscreenButton' ;
@@ -96,6 +98,63 @@ describe( 'VideoPlayer' , () =>
 
         expect( html ).toMatch( /<a[^>]*href="\/a.mp4"/ ) ;
         expect( html ).toContain( 'aria-label="Download"' ) ;
+    } ) ;
+} ) ;
+
+describe( 'VideoPlayer : behind a page' , () =>
+{
+    const html = renderToStaticMarkup( <VideoPlayer background src="/a.mp4" /> ) ;
+
+    test( 'silent, in a loop, filling its parent' , () =>
+    {
+        expect( html ).toMatch( /<video[^>]* loop=""/ ) ;
+        expect( html ).toMatch( /<video[^>]* muted=""/ ) ;
+        expect( html ).toContain( 'object-cover' ) ;
+        expect( html ).toContain( 'absolute inset-0 overflow-hidden' ) ;
+        expect( html ).not.toContain( 'aspect-ratio:16' ) ;
+    } ) ;
+
+    test( 'a decoration : no name, no focus, and one button, to pause' , () =>
+    {
+        expect( html ).toMatch( /<video[^>]* aria-hidden="true"/ ) ;
+        expect( html ).not.toContain( 'aria-label="Player"' ) ;
+        expect( html ).not.toContain( 'tabindex' ) ;
+        expect( html.match( /<button/g ) ).toHaveLength( 1 ) ;
+        expect( html ).toContain( 'aria-label="Play"' ) ;
+    } ) ;
+
+    test( 'it does not say it starts by itself : the browser would not ask about the motion' , () =>
+    {
+        expect( html ).not.toMatch( /autoplay/i ) ;
+    } ) ;
+
+    test( 'without controls, no button at all' , () =>
+    {
+        expect( renderToStaticMarkup( <VideoPlayer background controls={ false } src="/a.mp4" /> ) ).not.toContain( '<button' ) ;
+    } ) ;
+} ) ;
+
+describe( 'VideoPlayerModal' , () =>
+{
+    test.each( Object.values( VIDEO_PLAYER_PRESENTATIONS ) )( '%p : a dialog with its title, and no video while it is closed' , presentation =>
+    {
+        const html = renderToStaticMarkup( <VideoPlayerModal poster="/a.jpg" presentation={ presentation } src="/a.mp4" title="Harbour" /> ) ;
+
+        expect( html ).toContain( '<dialog' ) ;
+        expect( html ).toContain( 'Harbour' ) ;
+        expect( html ).not.toContain( '<video' ) ;
+        expect( html ).not.toContain( '/a.mp4' ) ;
+        expect( html ).not.toContain( '/a.jpg' ) ;
+    } ) ;
+
+    test( 'the frame has the shape of the video in the middle of the screen only' , () =>
+    {
+        const frame = 'aspect-(--player-ratio)' ;
+
+        expect( renderToStaticMarkup( <VideoPlayerModal aspectRatio="4/3" src="/a.mp4" /> ) ).toContain( `sm:${ frame }` ) ;
+        expect( renderToStaticMarkup( <VideoPlayerModal aspectRatio="4/3" src="/a.mp4" /> ) ).toContain( '--player-ratio:4/3' ) ;
+        expect( renderToStaticMarkup( <VideoPlayerModal presentation="fullscreen" src="/a.mp4" /> ) ).not.toContain( frame ) ;
+        expect( renderToStaticMarkup( <VideoPlayerModal presentation="panel" src="/a.mp4" /> ) ).not.toContain( frame ) ;
     } ) ;
 } ) ;
 

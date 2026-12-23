@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - VideoPlayer : in a dialog, and behind a page (2026-12-23)
+
+- `components/players/VideoPlayerModal` : the player in a dialog — in the middle of the screen, as a side panel or over the
+  whole window (`presentation`). The video is only asked for when the dialog opens, and is gone once it closes. Over the
+  whole window, an iPhone keeps the controls of the player.
+- `VideoPlayer` : `background`, a silent image in a loop that fills its parent. It does not start when the reader asked for
+  less motion, and keeps a button to pause ; `controls={ false }` takes it away. `autoFocus` gives the player the keyboard as
+  it is mounted.
+- The menus of the player hold Escape : it closes the menu, and the dialog around stays open. The focus goes back to the
+  button of the menu.
+- `hooks/useDialogOpen( dialog )` : whether a `<dialog>` is open, for what should only exist while it is.
+
 ### Added - VideoPlayer : a video in the page (2026-12-23)
 
 - `components/players/VideoPlayer` : a video with controls that follow the theme — time bar, sound, speed, captions, picture

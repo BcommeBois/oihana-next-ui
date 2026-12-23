@@ -31,6 +31,14 @@
  * They are lifted while the controls are shown. A file on another domain needs
  * `crossOrigin`.
  *
+ * ### Behind a page
+ *
+ * `background` fills its parent with a silent image that starts again at the
+ * end. It does not start when the reader asked for less motion. A button to
+ * pause stays in a corner : an image that moves by itself for more than five
+ * seconds has to have one (WCAG 2.2.2). `controls={ false }` takes it away, and
+ * the host then gives its own.
+ *
  * ### The volume
  *
  * Kept on the device, and shared by the players of the application
@@ -57,6 +65,15 @@
  *     src      = { url }
  * />
  * ```
+ *
+ * @example
+ * ```jsx
+ * // Behind a heading : the parent is `relative`, and so is what goes over the image.
+ * <header className="relative grid h-96 place-items-center">
+ *     <VideoPlayer background poster="/films/harbour.jpg" src="/films/harbour.mp4" />
+ *     <h1 className="relative text-white">The harbour</h1>
+ * </header>
+ * ```
  */
 
 import { useEffect , useImperativeHandle , useRef , useState } from 'react' ;
@@ -76,7 +93,10 @@ import placeCaptions from '../../helpers/players/placeCaptions' ;
 
 import playerKeyAction , { PLAYER_ACTIONS } from '../../helpers/players/playerKeyAction' ;
 
-import cn from '../../themes/helpers/cn' ;
+import cn                   from '../../themes/helpers/cn' ;
+import prefersReducedMotion from '../../themes/helpers/prefersReducedMotion' ;
+
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import Button     from '../Button' ;
 import EmptyState from '../EmptyState' ;
@@ -106,6 +126,19 @@ export const PLAYER_VOLUME_KEY = 'player__volume' ;
 const FITS = Object.freeze( { contain : 'object-contain' , cover : 'object-cover' } ) ;
 
 /**
+ * The player in the page.
+ * @type {string}
+ */
+const PLAYER_FRAME = '@container relative isolate w-full overflow-hidden bg-black text-white fullscreen:rounded-none' ;
+
+/**
+ * The player behind a page. Neither `isolate` nor a container query : its button
+ * has to come over what the host lays on the image.
+ * @type {string}
+ */
+const BACKGROUND_FRAME = 'absolute inset-0 overflow-hidden text-white' ;
+
+/**
  * The outline of a player holding the keyboard, as `ImageViewer` shows it.
  * @type {string}
  */
@@ -128,9 +161,12 @@ const isStoredVolume = stored => typeof stored === 'object' && Number.isFinite( 
  * @param {Object} props
  * @param {React.ReactNode} [props.actions] - Your own buttons, before the full screen, and offered again when the video cannot be played. {@link module:components/players/controls/MediaButton} has the look of the others.
  * @param {string} [props.aspectRatio='16/9'] - The room kept before the video is loaded : the page does not jump. `auto` lets `className` set the height.
+ * @param {boolean} [props.autoFocus=false] - Takes the focus as it is mounted, so the keys work at once.
+ * @param {boolean} [props.background=false] - Behind a page : silent, in a loop, filling its parent, with a button to pause and nothing else.
  * @param {string} [props.className] - Classes on the player.
  * @param {boolean|Object<string, boolean>} [props.controls=true] - `false` for none ; or those to take away : `captions`, `fullscreen`, `pictureInPicture`, `rate`, `time`, `volume`.
- * @param {'contain'|'cover'} [props.fit='contain'] - `cover` fills the frame and crops the image.
+ * @param {'contain'|'cover'} [props.fit='contain'] - `cover` fills the frame and crops the image ; the default of a `background`.
+ * @param {boolean} [props.loop] - Starts again at the end.
  * @param {boolean} [props.muted] - Starts without sound : the volume kept on the device is then left aside.
  * @param {Function} [props.onEmptied] - The events of the tag are those of `<video>` : `onPlay`, `onPause`, `onEnded`, `onTimeUpdate`, `onError`…
  * @param {Function} [props.onPlay]
@@ -146,17 +182,20 @@ const isStoredVolume = stored => typeof stored === 'object' && Number.isFinite( 
  * @param {Array<{ default : boolean , label : string , src : string , srcLang : string }>} [props.tracks=[]] - The captions, in WebVTT.
  * @param {string} [props.videoClassName] - Classes on the tag.
  * @param {?string} [props.volumeKey='player__volume'] - Where the volume is kept on the device ; `null` keeps nothing.
- * @param {Object} [props.rest] - Any other attribute of `<video>` : `crossOrigin`, `loop`…
+ * @param {Object} [props.rest] - Any other attribute of `<video>` : `autoPlay`, `crossOrigin`…
  * @returns {React.JSX.Element}
  */
 const VideoPlayer =
 ({
     actions ,
-    aspectRatio = '16/9' ,
+    autoFocus = false ,
+    background = false ,
+    aspectRatio = background ? AUTO : '16/9' ,
     className ,
     controls = true ,
-    fit = 'contain' ,
-    muted ,
+    fit = background ? 'cover' : 'contain' ,
+    loop = background ,
+    muted = background ,
     onEmptied ,
     onPlay ,
     onVolumeChange ,
@@ -170,7 +209,7 @@ const VideoPlayer =
     title ,
     tracks = [] ,
     videoClassName ,
-    volumeKey = PLAYER_VOLUME_KEY ,
+    volumeKey = background ? null : PLAYER_VOLUME_KEY ,
     ...rest
 }) =>
 {
@@ -182,7 +221,7 @@ const VideoPlayer =
 
     const media = useMediaElement( video , { container : root } ) ;
 
-    const { caption , error , paused , seek , setMuted , setVolume } = media ;
+    const { caption , error , pause , paused , play , seek , setMuted , setVolume } = media ;
 
     const shown =
     {
@@ -206,7 +245,7 @@ const VideoPlayer =
 
     const waiting = useDebouncedValue( media.waiting , WAITING_DELAY ) && media.waiting ;
 
-    const usable = controls !== false && !error ;
+    const usable = controls !== false && !background && !error ;
 
     // --------- What a host drives
 
@@ -247,6 +286,41 @@ const VideoPlayer =
         }
     }
     , [ address , seek , startTime ] ) ;
+
+    // --------- Behind a page, it starts by itself unless the reader asked for less motion
+
+    const lessMotion = usePrefersReducedMotion() ;
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `address` is listed for the re-run alone, each video starts by itself.
+    useEffect( () =>
+    {
+        if ( !background )
+        {
+            return ;
+        }
+
+        // The hook answers one render late : the browser is asked too, or the image would move for an instant.
+        if ( lessMotion || prefersReducedMotion() )
+        {
+            pause() ;
+        }
+        else
+        {
+            void play() ;
+        }
+    }
+    , [ address , background , lessMotion , pause , play ] ) ;
+
+    // --------- The focus, in a dialog that mounts the player as it opens
+
+    useEffect( () =>
+    {
+        if ( autoFocus )
+        {
+            root.current?.focus( { preventScroll : true } ) ;
+        }
+    }
+    , [ autoFocus ] ) ;
 
     // --------- The volume kept on the device
 
@@ -409,8 +483,8 @@ const VideoPlayer =
 
     return (
         <section
-            aria-label     = { title ?? labels.region ?? 'Player' }
-            className      = { cn( '@container relative isolate w-full overflow-hidden bg-black text-white fullscreen:rounded-none' , FOCUS_RING , className ) }
+            aria-label     = { title ?? ( background ? undefined : labels.region ?? 'Player' ) }
+            className      = { cn( background ? BACKGROUND_FRAME : PLAYER_FRAME , FOCUS_RING , className ) }
             onFocus        = { usable ? wake : undefined }
             onKeyDown      = { usable ? onKeyDown : undefined }
             onPointerDown  = { onPointerDown }
@@ -423,8 +497,11 @@ const VideoPlayer =
             <video
                 playsInline
                 { ...rest }
+                aria-hidden    = { background && !title ? true : undefined }
                 className      = { cn( 'absolute inset-0 size-full' , FITS[ fit ] ?? FITS.contain , usable && !visible && 'cursor-none' , videoClassName ) }
                 key            = { sources ? address : undefined }
+                disablePictureInPicture = { background || undefined }
+                loop           = { loop }
                 muted          = { muted }
                 onClick        = { usable ? onStageClick : undefined }
                 onDoubleClick  = { usable ? onStageDoubleClick : undefined }
@@ -457,7 +534,7 @@ const VideoPlayer =
                 ) ) }
             </video>
 
-            { waiting && (
+            { waiting && !background && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center" role="status">
                     <Loading color={ null } />
                     <span className="sr-only">{ labels.loading ?? 'Loading…' }</span>
@@ -508,7 +585,13 @@ const VideoPlayer =
                 </div>
             ) }
 
-            { error && (
+            { background && controls !== false && !error && (
+                <div className="absolute end-3 bottom-3 z-10">
+                    <MediaPlayButton className="bg-black/40" media={ media } path={ path } tooltipAlign="end" />
+                </div>
+            ) }
+
+            { error && !background && (
                 <div className="absolute inset-0 flex items-center justify-center overflow-auto bg-neutral text-neutral-content">
                     <EmptyState
                         actions =

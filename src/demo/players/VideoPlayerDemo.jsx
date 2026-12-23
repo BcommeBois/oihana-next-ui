@@ -4,11 +4,17 @@ import { useRef } from 'react' ;
 
 import { MdDownload } from 'react-icons/md' ;
 
+import Button from '@/components/Button' ;
+
 import VideoPlayer from '@/components/players/VideoPlayer' ;
+
+import VideoPlayerModal , { VIDEO_PLAYER_PRESENTATIONS } from '@/components/players/VideoPlayerModal' ;
 
 import MediaButton     from '@/components/players/controls/MediaButton' ;
 import MediaPlayButton from '@/components/players/controls/MediaPlayButton' ;
 import MediaTimeSlider from '@/components/players/controls/MediaTimeSlider' ;
+
+import useModal from '@/components/modals/hooks/useModal' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
@@ -100,8 +106,41 @@ const Assembly = ( { title } ) =>
 } ;
 
 /**
+ * A button opening the film in one presentation of `VideoPlayerModal`.
+ *
+ * @param {Object} props
+ * @param {string} props.label
+ * @param {string} props.presentation
+ * @param {string} props.title
+ * @returns {JSX.Element}
+ */
+const PresentationButton = ( { label , presentation , title } ) =>
+{
+    const { modalRef , open } = useModal() ;
+
+    return (
+        <>
+            <Button onClick={ open } size="sm" style="soft">
+                { label }
+            </Button>
+
+            <VideoPlayerModal
+                autoPlay
+                poster       = { POSTER }
+                presentation = { presentation }
+                ref          = { modalRef }
+                src          = { FILM }
+                title        = { title }
+                tracks       = { TRACKS }
+            />
+        </>
+    ) ;
+} ;
+
+/**
  * Lab demo of the video player : complete, without a poster, in a narrow
- * column, on a missing file, and its parts laid out by hand.
+ * column, on a missing file, its parts laid out by hand, the three
+ * presentations in a dialog, and behind a page.
  *
  * @module demo/players/VideoPlayerDemo
  *
@@ -112,7 +151,9 @@ const VideoPlayerDemo = ( { path = 'demo.players.videoPlayer' } = {} ) =>
 {
     const t = useI18n( path ) ?? {} ;
 
-    const full = t.full ?? {} ;
+    const background    = t.background ?? {} ;
+    const full          = t.full ?? {} ;
+    const presentations = t.presentations ?? {} ;
 
     const download = <MediaButton as="a" download href={ FILM } icon={ MdDownload } label={ full.download } /> ;
 
@@ -175,6 +216,29 @@ const VideoPlayerDemo = ( { path = 'demo.players.videoPlayer' } = {} ) =>
 
             <Section description={ t.assembly?.description } title={ t.sections?.assembly }>
                 <Assembly title={ t.film } />
+            </Section>
+
+            <Section description={ presentations.description } title={ t.sections?.presentations }>
+                <div className="flex flex-wrap gap-2">
+                    { Object.values( VIDEO_PLAYER_PRESENTATIONS ).map( presentation => (
+                        <PresentationButton
+                            key          = { presentation }
+                            label        = { presentations[ presentation ] ?? presentation }
+                            presentation = { presentation }
+                            title        = { t.film }
+                        />
+                    ) ) }
+                </div>
+            </Section>
+
+            <Section description={ background.description } title={ t.sections?.background }>
+                <div className="relative grid h-80 place-items-center overflow-hidden rounded-box bg-neutral">
+                    <VideoPlayer background poster={ POSTER } src={ FILM } videoClassName="brightness-50" />
+                    <div className="relative flex flex-col items-center gap-2 p-6 text-center text-white">
+                        <p className="text-3xl font-bold">{ background.heading }</p>
+                        <p>{ background.text }</p>
+                    </div>
+                </div>
             </Section>
 
         </Container>

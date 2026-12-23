@@ -7,6 +7,7 @@ state to draw from and actions that behave the same everywhere. Nothing to insta
 | | |
 |---|---|
 | `components/players/VideoPlayer` | a video in the page, with its controls |
+| `components/players/VideoPlayerModal` | the same in a dialog, a panel or over the whole window |
 | `components/players/controls` | those controls one by one, to lay them out yourself |
 | `hooks/useMediaElement` | the state of a tag and the actions that drive it, for a video as for a sound |
 | `helpers/players/createMediaStore` | the same without React, for a tag that lives outside of a component |
@@ -60,6 +61,39 @@ Once the player has the focus : `Space` or `K` plays, `←` `→` skip 5 seconds
 volume, `M` the sound, `F` the full screen, `C` the captions, `0` to `9` go to that tenth, `Home` and `End` to
 the ends. `Space` on a button presses that button ; in a menu and on the volume slider the arrows stay
 there ; with Ctrl, Alt or ⌘ the key is the browser's.
+
+## In a dialog
+
+```jsx
+const { modalRef , open } = useModal() ;
+
+<Button onClick={ open }>Watch the film</Button>
+
+<VideoPlayerModal ref={ modalRef } presentation="panel" src="/films/harbour.mp4" title="The harbour at dawn" />
+```
+
+`presentation` : `modal` (default), `panel` or `fullscreen`. Every prop of `VideoPlayer` goes through ;
+`playerRef` is the handle of the player, `null` while the dialog is closed.
+
+- **Nothing is loaded before it opens**, and the video stops when it closes.
+- **`fullscreen` covers the window without the browser's full screen** : on an iPhone, it is how to keep the
+  controls of the player.
+- **`autoPlay`** starts at once where the browser allows a sound ; elsewhere the play button waits.
+
+## Behind a page
+
+```jsx
+<header className="relative grid h-96 place-items-center">
+    <VideoPlayer background poster="/films/harbour.jpg" src="/films/harbour.mp4" />
+    <h1 className="relative text-white">The harbour</h1>
+</header>
+```
+
+The parent is `relative`, and so is what goes over the image. It is silent and starts again at the end ; when
+the reader asked for less motion, it stays on its poster.
+
+**The button to pause is not a decoration.** An image that moves by itself for more than five seconds has to
+have one (WCAG 2.2.2, level A). With `controls={ false }`, give your own, through `ref`.
 
 ## Laying out the controls yourself
 
