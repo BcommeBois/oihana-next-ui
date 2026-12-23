@@ -816,6 +816,8 @@ const PdfViewer =
                 className = { cn(
                     // No `overflow-hidden` here : the frame inside is what scrolls, and a clipped root would cut the toolbar's tooltips.
                     'relative flex min-h-0 flex-col bg-base-200' ,
+                    // The toolbars take the corners of the frame : their background would go over them.
+                    '*:first:rounded-t-[inherit] *:last:rounded-b-[inherit]' ,
                     className ,
                     // Last, so the host's height, radius and border give way while the viewer covers the window.
                     fullscreen && 'fixed inset-0 z-[60] h-auto max-h-none w-auto max-w-none rounded-none border-0 bg-base-200' ,

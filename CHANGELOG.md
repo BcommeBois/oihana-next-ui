@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - MediaViewer : schema.org medias, and what is known of a file (2026-12-23)
+
+- `MediaViewer`, `MediaViewerModal` : `schema` reads the items as schema.org medias, by their properties and never by `@type`. An
+  image shows its largest copy, else its `contentUrl` (`prefer : 'original'` inverts it) ; `addressOf` gives the addresses of a relay.
+  `actions` and `onIndexChange` have the media in `item.record`.
+- `info` adds a band under the file (name, caption, format, dimensions or duration, size) and a panel with the rest, opened by a
+  button or the I key. `fields` chooses the rows by kind of file, `render` draws your own. Where a photo was taken is never
+  shown unless asked for. Off by default.
+- `components/media/MediaInfo` : the panel alone. `helpers/media/fromSchema` : a media into a file of the viewer.
+  `helpers/media/mediaRows` : its facts, for a `FieldTable`. `helpers/media/fileFormat` : `JPEG`, `MOV`, `DOCX` out of a MIME type.
+- `ImageViewer` : `footer`, a band under the image in place of the caption, and `aside`, a panel beside it.
+
+### Fixed - ImageViewer, PdfViewer : the rounded corners behind the toolbar (2026-12-23)
+
+- The background of a toolbar no longer goes over the rounded corners of the viewer, and neither does that of a band under it.
+
 ### Added - AudioPlayer : the waveform of a sound (2026-12-23)
 
 - `AudioPlayer` : `peaks`, a list of numbers from 0 to 1, draws bars in place of the time bar, the part already heard in colour.

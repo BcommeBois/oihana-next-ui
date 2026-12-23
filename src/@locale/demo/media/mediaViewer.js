@@ -12,6 +12,25 @@ const mediaViewer =
 
         download : 'Télécharger' ,
 
+        captions :
+        {
+            image : 'Le gros lapin, au réveil.' ,
+            sound : 'La musique de la bande-annonce.' ,
+        } ,
+
+        descriptions :
+        {
+            archive  : 'Un document PDF, dans une archive.' ,
+            image    : 'Une image de la bande-annonce, tirée du début.' ,
+            video    : 'La bande-annonce d’un court métrage d’animation sous licence libre.' ,
+        } ,
+
+        keywords :
+        {
+            image : [ 'animation' , 'lapin' ] ,
+            video : [ 'animation' , 'court métrage' ] ,
+        } ,
+
         files :
         {
             archive  : 'Archive du projet.zip' ,
@@ -24,15 +43,23 @@ const mediaViewer =
         sections :
         {
             album         : 'Un album mêlé' ,
+            info          : 'Choisir les informations' ,
             presentations : 'Trois présentations' ,
             alone         : 'Un fichier seul' ,
         } ,
 
         album :
         {
-            description : 'Les flèches ← et → passent toujours au fichier suivant ou précédent, même sur une vidéo ; J et L y avancent de 10 secondes. Quitter une vidéo l’arrête. Le bouton Télécharger suit le fichier affiché, et l’archive, qui ne peut pas être montrée, a sa fiche.' ,
+            description : 'Les flèches ← et → passent toujours au fichier suivant ou précédent, même sur une vidéo ; J et L y avancent de 10 secondes. Quitter une vidéo l’arrête. Le bouton Télécharger suit le fichier affiché, et l’archive, qui ne peut pas être montrée, a sa fiche et se télécharge comme les autres. Sous le fichier, son nom et l’essentiel ; le bouton « i », ou la touche I, ouvre le reste.' ,
+            info        : 'Informations du fichier' ,
             large       : 'Grands boutons sur les côtés' ,
             skip        : 'Passer les fichiers qui ne peuvent pas être montrés' ,
+        } ,
+
+        info :
+        {
+            description : 'Une liste par type de média, avec info={ { fields } } : ici les dimensions, le poids et le copyright d’une image, la durée et la licence d’une vidéo.' ,
+            license     : 'Licence' ,
         } ,
 
         presentations :
@@ -54,6 +81,25 @@ const mediaViewer =
 
         download : 'Download' ,
 
+        captions :
+        {
+            image : 'The big rabbit, waking up.' ,
+            sound : 'The music of the trailer.' ,
+        } ,
+
+        descriptions :
+        {
+            archive  : 'A PDF document, in an archive.' ,
+            image    : 'An image of the trailer, taken near the beginning.' ,
+            video    : 'The trailer of a short animated film under a free licence.' ,
+        } ,
+
+        keywords :
+        {
+            image : [ 'animation' , 'rabbit' ] ,
+            video : [ 'animation' , 'short film' ] ,
+        } ,
+
         files :
         {
             archive  : 'Project archive.zip' ,
@@ -66,15 +112,23 @@ const mediaViewer =
         sections :
         {
             album         : 'A mixed album' ,
+            info          : 'Choosing what is said' ,
             presentations : 'Three presentations' ,
             alone         : 'A file alone' ,
         } ,
 
         album :
         {
-            description : 'The arrows ← and → always go to the next or the previous file, on a video too ; J and L skip 10 seconds there. Leaving a video stops it. The Download button follows the file shown, and the archive, which cannot be shown, has its card.' ,
+            description : 'The arrows ← and → always go to the next or the previous file, on a video too ; J and L skip 10 seconds there. Leaving a video stops it. The Download button follows the file shown, and the archive, which cannot be shown, has its card and downloads like the others. Under the file, its name and the essentials ; the « i » button, or the I key, opens the rest.' ,
+            info        : 'Information on the file' ,
             large       : 'Large buttons on the sides' ,
             skip        : 'Pass over the files that cannot be shown' ,
+        } ,
+
+        info :
+        {
+            description : 'One list per kind of media, with info={ { fields } } : here the dimensions, the size and the copyright of an image, the duration and the licence of a video.' ,
+            license     : 'Licence' ,
         } ,
 
         presentations :

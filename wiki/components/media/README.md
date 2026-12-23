@@ -63,6 +63,45 @@ sound to [their players](../players/README.md) ; anything else has a card with i
   `onIndexChange` stay those of `items`.
 - **An address without an extension nor a type** cannot be told : the file gets the card. Give the `type`.
 
+### The medias of an API
+
+`schema` reads schema.org medias — `ImageObject`, `VideoObject`, `AudioObject`, `MediaObject` or a class of your own :
+
+```jsx
+<MediaViewerModal items={ medias } navigation ref={ modalRef } schema />
+```
+
+- **It reads properties, never `@type`** : `encodingFormat` chooses the player, `contentUrl` is the file, `duration` is `PT1M30S`
+  or a number of seconds. `helpers/media/fromSchema` is the reader, to be used alone.
+- **An image shows its largest copy** (`thumbnail`), since the original is often kept from most readers.
+  `schema={ { prefer : 'original' } }` shows `contentUrl` ; without a copy it is shown anyway.
+- **An address of your own** : a tag sends no token. `schema={ { addressOf : ( url , media ) => … } }`, declared outside the
+  component, gives the one of your relay.
+- `viewable : false` gives the card, and the file can still be downloaded. So does `nature : 'embedded'`, without an address.
+- `actions( item )` and `onIndexChange( index , item )` have the media, untouched, in `item.record`.
+
+### What is known of the file
+
+`info` (off) adds a band under the file — its name, its caption, « JPEG · 4000 × 3000 · 471 kB » — and a button, or the I key,
+for a panel with the rest : beside the file, below it where there is no room. It stays open from one file to the next.
+
+```jsx
+<MediaViewer
+    info  = { { fields : { image : [ 'dimensions' , 'dateCreated' ] , video : [ 'duration' ] } } }
+    items = { medias }
+    schema
+/>
+```
+
+- `fields` replaces the list of a kind of file (`audio`, `file`, `image`, `pdf`, `video`). A field of your own is
+  `{ key , label , value : item => … }`. What is not known has no row.
+- `render : item => …` draws the whole panel ; `strip : false`, `panel : false` take one of the two away. In a dialog the name is
+  in the title, not in the band.
+- 🔑 **Where a photo was taken is never shown unless asked for**, with `contentLocation` in `fields`.
+- Without `schema`, the items carry the same facts : `size`, `width`, `height`, `keywords`, `author`, `created`…
+
+In a page of your own : `components/media/MediaInfo`, or `helpers/media/mediaRows` for the rows alone.
+
 For another viewer of your own, `components/modals/ViewerDialog` is the dialog alone, in its three presentations.
 
 ## Taking a photo

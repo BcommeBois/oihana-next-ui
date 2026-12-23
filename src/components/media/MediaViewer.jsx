@@ -44,6 +44,18 @@
  * and the arrows then only know the others. The indexes given and received stay
  * those of `items`.
  *
+ * ### schema.org, or plain objects
+ *
+ * With `schema`, the files are read out of schema.org medias, `ImageObject`,
+ * `VideoObject` or any other : {@link module:helpers/media/fromSchema}. The media
+ * is in the `record` of the file given to `actions` and `onIndexChange`.
+ *
+ * ### What is known of the file
+ *
+ * `info` adds a band under the file — its name, its caption, a short line of
+ * facts — and a button, or the I key, for a panel with the rest. What the panel
+ * says is chosen by kind of file.
+ *
  * @module components/media/MediaViewer
  *
  * @example
@@ -67,9 +79,17 @@
  *     items   = { files }
  * />
  * ```
+ *
+ * @example
+ * ```jsx
+ * // The medias of an API, and what to say of the images.
+ * <MediaViewer info={ { fields : { image : [ 'dimensions' , 'dateCreated' ] } } } items={ medias } navigation schema />
+ * ```
  */
 
 import { useCallback , useMemo , useRef , useState } from 'react' ;
+
+import { MdInfoOutline } from 'react-icons/md' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
@@ -79,28 +99,44 @@ import useMergeRefs from '../../hooks/useMergeRefs' ;
 import mediaKind , { MEDIA_KINDS } from '../../helpers/files/mediaKind' ;
 import viewableRanks               from '../../helpers/files/viewableRanks' ;
 import albumKey , { ALBUM_MOVES }  from '../../helpers/keyboard/albumKey' ;
+import isEditableTarget            from '../../helpers/keyboard/isEditableTarget' ;
 import nearestPosition             from '../../helpers/lists/nearestPosition' ;
 
 import getFullscreenElement from '../../helpers/fullscreen/getFullscreenElement' ;
 import handlePlayerKey      from '../../helpers/players/handlePlayerKey' ;
 
+import Button from '../Button' ;
+
 import ImageViewer , { NAVIGATION_POSITIONS } from '../images/ImageViewer' ;
 
+import useMediaItems from './hooks/useMediaItems' ;
+
+import MediaInfo  from './MediaInfo' ;
 import MediaSlide from './MediaSlide' ;
+import MediaStrip from './MediaStrip' ;
+
+/**
+ * The key of the panel.
+ * @type {string}
+ */
+const INFO_KEY = 'i' ;
 
 /**
  * A file of the viewer. An image takes everything `ImageViewer` does :
- * `srcSet`, `sizes`, `alt`.
+ * `srcSet`, `sizes`, `alt`. What `info` can say of it besides : `author`,
+ * `camera`, `contentLocation`, `copyright`, `created`, `dateCreated`, `height`,
+ * `keywords`, `modified`, `size`, `width`.
  *
  * @typedef {Object} MediaViewerItem
  * @property {string|number} [id] - A stable key ; the index otherwise.
  * @property {React.ReactNode} [caption] - Shown under the file with `caption`.
- * @property {string} [description] - Under the title of a sound.
+ * @property {string} [description] - Under the title of a sound, and in the panel of `info`.
  * @property {number} [duration] - Of a sound, in seconds, when it is known.
  * @property {string} [fileName] - The name a PDF is saved under.
  * @property {string} [kind] - One of `MEDIA_KINDS`, when the type does not say enough.
  * @property {number[]} [peaks] - The waveform of a sound, from `0` to `1`.
  * @property {string} [poster] - The image of a video before it plays, or next to a sound.
+ * @property {Object} [record] - The schema.org media it was read from.
  * @property {string} [resumeKey] - A video or a sound starts again where it was left.
  * @property {*} [source] - Of a PDF, when an address is not enough : `{ url , headers }`, a `File`…
  * @property {string|Array<{ src : string , type : string }>} [src] - Its address, or the same video or sound in several formats.
@@ -108,6 +144,17 @@ import MediaSlide from './MediaSlide' ;
  * @property {string} [title]
  * @property {Object[]} [tracks] - The captions of a video.
  * @property {string} [type] - Its MIME type.
+ */
+
+/**
+ * What `info` shows.
+ *
+ * @typedef {Object} MediaViewerInfo
+ * @property {Object<string, Array<string|Object>>} [fields] - The rows of the panel, by kind of file : `audio`, `file`, `image`, `pdf`, `video`. Those of {@link module:helpers/media/mediaRows} for the kinds left out.
+ * @property {boolean} [panel=true] - The panel, and its button.
+ * @property {Function} [render] - `( item ) => node`, in place of the rows.
+ * @property {boolean} [strip=true] - The band under the file.
+ * @property {boolean} [title=true] - The name in the band.
  */
 
 /**
@@ -142,7 +189,8 @@ const PAGES = Object.freeze(
  * @param {Object} [props.audioProps] - Props of every `AudioPlayer`.
  * @param {number} [props.defaultIndex=0] - The file shown first, uncontrolled.
  * @param {number} [props.index] - The file shown (controlled), with `onIndexChange`.
- * @param {MediaViewerItem[]} [props.items=[]] - The files.
+ * @param {boolean|MediaViewerInfo} [props.info=false] - What is known of the file : a band under it, and a panel. An object chooses.
+ * @param {Array<MediaViewerItem|Object>} [props.items=[]] - The files, or schema.org medias with `schema`.
  * @param {boolean} [props.navigation=false] - Previous / next : buttons, ← / →, a swipe, and the counter.
  * @param {'both'|'toolbar'|'sides'} [props.navigationPosition='both'] - Where the previous and next buttons sit : `'toolbar'` takes the large ones off the sides. Over a PDF, always in the toolbar.
  * @param {Function} [props.onIndexChange] - `( index , item ) => void` when another file is shown.
@@ -150,6 +198,7 @@ const PAGES = Object.freeze(
  * @param {string} [props.path='components.mediaViewer'] - i18n path the labels are read from.
  * @param {Object} [props.pdfProps] - Props of every `PdfViewer`.
  * @param {React.Ref} [props.ref] - The handle of `ImageViewer` : `next`, `previous`, `goTo`, `toggleFullscreen`…
+ * @param {boolean|{ addressOf : Function , prefer : string }} [props.schema=false] - Read the items as schema.org medias. An object gives the options of {@link module:helpers/media/fromSchema} : declare its functions outside the component.
  * @param {boolean} [props.skipUnsupported=false] - Pass over the files nothing here can show, instead of showing their card.
  * @param {Object} [props.videoProps] - Props of every `VideoPlayer` : `autoPlay`, `controls`…
  * @param {Object} [props.rest] - Every other prop goes to {@link module:components/images/ImageViewer} : `className`, `caption`, `loop`, `preload`, `toolbar`, `zoom`…
@@ -161,7 +210,8 @@ const MediaViewer =
     audioProps ,
     defaultIndex = 0 ,
     index ,
-    items = [] ,
+    info = false ,
+    items : given = [] ,
     navigation = false ,
     navigationPosition = NAVIGATION_POSITIONS.BOTH ,
     onIndexChange ,
@@ -169,12 +219,15 @@ const MediaViewer =
     path = 'components.mediaViewer' ,
     pdfProps ,
     ref ,
+    schema = false ,
     skipUnsupported = false ,
     videoProps ,
     ...rest
 }) =>
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
+    const items = useMediaItems( given , schema ) ;
 
     const viewer = useRef( null ) ;
     const player = useRef( null ) ;
@@ -219,6 +272,39 @@ const MediaViewer =
 
     const buttons = typeof actions === 'function' ? ( item && actions( item ) ) : actions ;
 
+    // --------- What is known of the file
+
+    const { fields , panel = true , render , strip = true , title : named = true } = typeof info === 'object' && info !== null ? info : {} ;
+
+    const told     = Boolean( info ) && item !== null ;
+    const hasPanel = told && panel ;
+
+    // Kept from one file to the next.
+    const [ open , setOpen ] = useState( false ) ;
+
+    const toggleInfo = () => setOpen( value => !value ) ;
+
+    const infoLabel = labels.info ?? 'Information' ;
+
+    const tools = hasPanel ? (
+        <>
+            { buttons }
+            <Button
+                aria-expanded   = { open }
+                className       = { open ? 'btn-active' : undefined }
+                icon            = { MdInfoOutline }
+                onClick         = { toggleInfo }
+                shape           = "square"
+                size            = "sm"
+                style           = "ghost"
+                title           = { infoLabel }
+                tooltip         = { infoLabel }
+                tooltipAlign    = "end"
+                tooltipPosition = "bottom"
+            />
+        </>
+    ) : buttons ;
+
     // --------- The keyboard
 
     const isPdf    = kind === MEDIA_KINDS.PDF ;
@@ -252,6 +338,15 @@ const MediaViewer =
     // With the focus on the viewer rather than in the file.
     const onViewerKey = event =>
     {
+        const held = event.altKey || event.ctrlKey || event.metaKey ;
+
+        if ( hasPanel && !event.defaultPrevented && !held && !isEditableTarget( event.target ) && event.key.toLowerCase() === INFO_KEY )
+        {
+            event.preventDefault() ;
+            toggleInfo() ;
+            return ;
+        }
+
         if ( event.defaultPrevented || ( album && albumKey( event , { ends : !isPdf } ) ) )
         {
             return ;
@@ -309,7 +404,13 @@ const MediaViewer =
     return (
         <ImageViewer
             { ...rest }
-            actions            = { buttons }
+            actions            = { tools }
+            aside              = { hasPanel && open ? (
+                <MediaInfo fields={ fields?.[ kind ] } item={ item } key={ item.id ?? current } path={ path }>
+                    { render?.( item ) }
+                </MediaInfo>
+            ) : null }
+            footer             = { told && strip ? <MediaStrip item={ item } path={ path } title={ named } /> : null }
             index              = { current }
             items              = { slides }
             navigation         = { navigation }

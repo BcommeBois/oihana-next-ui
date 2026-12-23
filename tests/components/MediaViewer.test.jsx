@@ -127,6 +127,50 @@ describe( 'MediaViewer' , () =>
         expect( render( <MediaViewer items={ [ items[ 4 ] ] } navigation skipUnsupported /> ) ).not.toContain( 'Archive.zip' ) ;
     } ) ;
 
+    test( 'schema : medias read as they come, the media in the record of the file' , () =>
+    {
+        const medias = [ { _key : '1' , contentUrl : '/1' , encodingFormat : 'image/webp' , name : 'Front' } , { _key : '2' , contentUrl : '/2' , encodingFormat : 'video/mp4' , name : 'Film' } ] ;
+
+        const actions = item => <a href={ `/get/${ item.record._key }` }>Get it</a> ;
+
+        const at = ( index , schema = true ) => render( <MediaViewer actions={ actions } index={ index } items={ medias } navigation schema={ schema } /> ) ;
+
+        expect( at( 0 ) ).toContain( 'src="/1"' ) ;
+        expect( at( 1 ) ).toMatch( /<video[^>]*src="\/2"/ ) ;
+        expect( at( 1 ) ).toContain( 'href="/get/2"' ) ;
+        expect( at( 1 , { addressOf : url => `/relay${ url }` } ) ).toContain( 'src="/relay/2"' ) ;
+    } ) ;
+
+    test( 'a file nothing here can show keeps the buttons of the host' , () =>
+    {
+        const medias = [ { _key : '3' , contentUrl : '/3.zip' , encodingFormat : 'application/zip' , name : 'Archive' } ] ;
+
+        const html = render( <MediaViewer actions={ item => <a href={ item.src }>Get it</a> } items={ medias } schema /> ) ;
+
+        // In the toolbar, and on the card.
+        expect( html.split( 'href="/3.zip"' ) ).toHaveLength( 3 ) ;
+    } ) ;
+
+    test( 'info : the band and the button, and nothing of them without it' , () =>
+    {
+        const files = [ { caption : 'At dawn' , height : 3000 , size : 482113 , src : '/a.jpg' , title : 'Harbour' , type : 'image/jpeg' , width : 4000 } ] ;
+
+        const html = info => render( <MediaViewer info={ info } items={ files } /> ) ;
+
+        expect( html( false ) ).not.toContain( 'At dawn' ) ;
+        expect( html( false ) ).not.toContain( 'Informations' ) ;
+
+        expect( html( true ) ).toContain( 'JPEG · 4000 × 3000 · ' ) ;
+        expect( html( true ) ).toContain( 'At dawn' ) ;
+        expect( html( true ) ).toContain( '>Harbour</p>' ) ;
+        expect( html( true ) ).toContain( 'aria-expanded="false"' ) ;
+        expect( html( true ) ).toContain( 'Informations' ) ;
+
+        expect( html( { strip : false } ) ).not.toContain( 'At dawn' ) ;
+        expect( html( { panel : false } ) ).not.toContain( 'aria-expanded' ) ;
+        expect( html( { title : false } ) ).not.toContain( '>Harbour</p>' ) ;
+    } ) ;
+
     test( 'nothing to show, and nothing breaks' , () =>
     {
         expect( render( <MediaViewer /> ) ).toContain( 'aria-label="Visionneuse"' ) ;

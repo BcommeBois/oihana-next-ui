@@ -108,6 +108,18 @@ describe( 'ImageViewer' , () =>
         expect( both.match( /aria-label="(Back|Forward)"/g ) ).toHaveLength( 4 ) ;
     } ) ;
 
+    test( 'a panel beside the image, a band under it in place of the caption' , () =>
+    {
+        const files = [ { ...items[ 0 ] , caption : 'At dawn' } ] ;
+
+        const html = render( <ImageViewer aside={ <p>Panel</p> } caption footer={ <p>Band</p> } items={ files } /> ) ;
+
+        expect( html ).toContain( 'Panel' ) ;
+        expect( html ).toContain( 'Band' ) ;
+        expect( html ).not.toContain( 'At dawn' ) ;
+        expect( render( <ImageViewer caption items={ files } /> ) ).toContain( 'At dawn' ) ;
+    } ) ;
+
     test( 'the zoom levels are a list, held within `minZoom` and `maxZoom`, only when asked' , () =>
     {
         expect( render( <ImageViewer items={ items } /> ) ).not.toContain( '<select' ) ;

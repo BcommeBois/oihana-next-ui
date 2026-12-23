@@ -20,30 +20,84 @@ import useI18n from '@/contexts/locale/useI18n' ;
 
 import Container from '@/display/Container' ;
 
+import bunnyPeaks from '../players/bunnyPeaks' ;
+
 const POSTER = '/videos/bunny.jpg' ;
 
+const STUDIO = Object.freeze( { name : 'Blender Foundation' } ) ;
+
+const LICENSE = 'CC-BY 3.0' ;
+
 /**
- * The files of the album, without their names : one of each kind, and one that
- * has no viewer.
+ * The files of the album, as an API gives them : schema.org medias, one of each
+ * kind, and one that has no viewer. Their names and texts are in the locale.
  */
-const FILES =
+const MEDIAS =
 [
-    { id : 'image'    , src : POSTER , type : 'image/jpeg' } ,
     {
-        id     : 'video' ,
-        poster : POSTER ,
-        src    : '/videos/bunny.mp4' ,
-        tracks :
-        [
-            { label : 'Français' , src : '/videos/bunny.fr.vtt' , srcLang : 'fr' } ,
-            { label : 'English'  , src : '/videos/bunny.en.vtt' , srcLang : 'en' } ,
-        ] ,
-        type   : 'video/mp4' ,
+        '@type'         : 'ImageObject' ,
+        _key            : 'image' ,
+        author          : STUDIO ,
+        contentSize     : 82292 ,
+        contentUrl      : POSTER ,
+        copyrightHolder : STUDIO ,
+        created         : '2026-12-23T08:44:00Z' ,
+        encodingFormat  : 'image/jpeg' ,
+        height          : 720 ,
+        license         : LICENSE ,
+        width           : 1280 ,
     } ,
-    { id : 'sound'    , poster : POSTER , src : '/sounds/bunny.m4a' , type : 'audio/mp4' } ,
-    { id : 'document' , src : '/documents/sample.pdf' , type : 'application/pdf' } ,
-    { id : 'archive'  , type : 'application/zip' } ,
+    {
+        '@type'         : 'VideoObject' ,
+        _key            : 'video' ,
+        author          : STUDIO ,
+        caption         :
+        [
+            { contentUrl : '/videos/bunny.fr.vtt' , inLanguage : 'fr' , name : 'Français' } ,
+            { contentUrl : '/videos/bunny.en.vtt' , inLanguage : 'en' , name : 'English' } ,
+        ] ,
+        contentSize     : 4038495 ,
+        contentUrl      : '/videos/bunny.mp4' ,
+        created         : '2026-12-23T08:42:00Z' ,
+        duration        : 'PT33S' ,
+        encodingFormat  : 'video/mp4' ,
+        height          : 720 ,
+        license         : LICENSE ,
+        thumbnail       : POSTER ,
+        width           : 1280 ,
+    } ,
+    {
+        '@type'         : 'AudioObject' ,
+        _key            : 'sound' ,
+        author          : STUDIO ,
+        contentSize     : 542042 ,
+        contentUrl      : '/sounds/bunny.m4a' ,
+        created         : '2026-12-23T09:09:00Z' ,
+        duration        : 33 ,
+        encodingFormat  : 'audio/mp4' ,
+        license         : LICENSE ,
+        peaks           : bunnyPeaks ,
+        thumbnail       : POSTER ,
+    } ,
+    {
+        '@type'         : 'MediaObject' ,
+        _key            : 'document' ,
+        contentSize     : 1583 ,
+        contentUrl      : '/documents/sample.pdf' ,
+        created         : '2026-10-13T07:45:00Z' ,
+        encodingFormat  : 'application/pdf' ,
+    } ,
+    {
+        '@type'         : 'MediaObject' ,
+        _key            : 'archive' ,
+        contentSize     : 776 ,
+        contentUrl      : '/documents/sample.zip' ,
+        created         : '2026-10-13T07:45:00Z' ,
+        encodingFormat  : 'application/zip' ,
+    } ,
 ] ;
+
+const IMAGE = 'image' ;
 
 const VIDEO = 'video' ;
 
@@ -95,8 +149,8 @@ const PresentationButton = ( { label , ...rest } ) =>
 } ;
 
 /**
- * Lab demo of the viewer of every file : an album that mixes them, the three
- * presentations in a dialog, and a file alone.
+ * Lab demo of the viewer of every file : an album that mixes them, what is said
+ * of each, the three presentations in a dialog, and a file alone.
  *
  * @module demo/media/MediaViewerDemo
  *
@@ -108,11 +162,28 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
     const t = useI18n( path ) ?? {} ;
 
     const [ large , setLarge ]     = useState( true ) ;
+    const [ told , setTold ]       = useState( true ) ;
     const [ skipped , setSkipped ] = useState( false ) ;
 
     const presentations = t.presentations ?? {} ;
 
-    const items = FILES.map( file => ( { ...file , title : t.files?.[ file.id ] } ) ) ;
+    // `caption` of the video : its subtitles, already there.
+    const items = MEDIAS.map( media => (
+    {
+        caption     : t.captions?.[ media._key ] ,
+        description : t.descriptions?.[ media._key ] ,
+        keywords    : t.keywords?.[ media._key ] ,
+        name        : t.files?.[ media._key ] ,
+        ...media ,
+    } ) ) ;
+
+    const only = ( ...keys ) => items.filter( ( { _key } ) => keys.includes( _key ) ) ;
+
+    const chosen =
+    {
+        image : [ 'dimensions' , 'size' , 'copyright' ] ,
+        video : [ 'duration' , { key : 'license' , label : t.info?.license , value : ( { record } ) => record.license } ] ,
+    } ;
 
     const actions = item => ( item.src ? (
         <Button
@@ -138,17 +209,24 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
             <Section description={ t.album?.description } title={ t.sections?.album }>
                 <div className="flex flex-wrap gap-x-8 gap-y-2">
                     <Toggle checked={ large } color="primary" label={ t.album?.large } onChange={ event => setLarge( event.target.checked ) } />
+                    <Toggle checked={ told } color="primary" label={ t.album?.info } onChange={ event => setTold( event.target.checked ) } />
                     <Toggle checked={ skipped } color="primary" label={ t.album?.skip } onChange={ event => setSkipped( event.target.checked ) } />
                 </div>
                 <MediaViewer
                     actions            = { actions }
                     className          = "h-[70vh] rounded-box border border-base-300"
+                    info               = { told }
                     items              = { items }
                     navigation
                     navigationPosition = { large ? NAVIGATION_POSITIONS.BOTH : NAVIGATION_POSITIONS.TOOLBAR }
+                    schema
                     skipUnsupported    = { skipped }
                 />
                 <p className="text-xs text-base-content/60">{ CREDIT }</p>
+            </Section>
+
+            <Section description={ t.info?.description } title={ t.sections?.info }>
+                <MediaViewer actions={ actions } className="h-[60vh] rounded-box border border-base-300" info={ { fields : chosen } } items={ only( IMAGE , VIDEO ) } navigation schema />
             </Section>
 
             <Section description={ presentations.description } title={ t.sections?.presentations }>
@@ -156,17 +234,19 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
                     { Object.values( MEDIA_VIEWER_PRESENTATIONS ).map( presentation => (
                         <PresentationButton
                             actions      = { actions }
+                            info
                             items        = { items }
                             key          = { presentation }
                             label        = { presentations[ presentation ] ?? presentation }
                             presentation = { presentation }
+                            schema
                         />
                     ) ) }
                 </div>
             </Section>
 
             <Section description={ t.alone?.description } title={ t.sections?.alone }>
-                <MediaViewer actions={ actions } className="h-96 max-w-3xl rounded-box border border-base-300" items={ items.filter( ( { id } ) => id === VIDEO ) } />
+                <MediaViewer actions={ actions } className="h-96 max-w-3xl rounded-box border border-base-300" items={ only( VIDEO ) } schema />
             </Section>
 
         </Container>

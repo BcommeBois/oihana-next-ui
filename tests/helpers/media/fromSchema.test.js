@@ -1,0 +1,115 @@
+import { describe , expect , test } from 'bun:test' ;
+
+import fromSchema from '../../../src/helpers/media/fromSchema' ;
+
+const COPIES =
+[
+    { contentUrl : '/1?size=thumb'  , height : 160 , name : 'thumb'  , width : 160 } ,
+    { contentUrl : '/1?size=large'  , height : 960 , name : 'large'  , width : 1280 } ,
+    { contentUrl : '/1?size=medium' , height : 480 , name : 'medium' , width : 640 } ,
+] ;
+
+const photo = { _key : '1' , contentUrl : '/1' , encodingFormat : 'image/webp' , name : 'North front' , thumbnail : COPIES } ;
+
+describe( 'fromSchema' , () =>
+{
+    test( 'an image : its largest copy, or its original when asked' , () =>
+    {
+        expect( fromSchema( photo ) ).toMatchObject( { id : '1' , kind : 'image' , poster : undefined , src : '/1?size=large' , title : 'North front' , type : 'image/webp' } ) ;
+        expect( fromSchema( photo , { prefer : 'original' } ).src ).toBe( '/1' ) ;
+        expect( fromSchema( { ...photo , thumbnail : undefined } ).src ).toBe( '/1' ) ;
+        expect( fromSchema( { ...photo , contentUrl : undefined } , { prefer : 'original' } ).src ).toBe( '/1?size=large' ) ;
+    } ) ;
+
+    test( 'a video : its file, its poster, its captions, its length' , () =>
+    {
+        const film =
+        {
+            caption        : [ { contentUrl : '/2.fr.vtt' , inLanguage : 'fr' , name : 'Français' } , { contentUrl : '/2.en.vtt' , inLanguage : { alternateName : 'en' } } ] ,
+            contentUrl     : '/2' ,
+            duration       : 'PT1M30S' ,
+            encodingFormat : 'video/mp4' ,
+            thumbnail      : COPIES ,
+        } ;
+
+        expect( fromSchema( film ) ).toMatchObject(
+        {
+            caption  : undefined ,
+            duration : 90 ,
+            kind     : 'video' ,
+            poster   : '/1?size=large' ,
+            src      : '/2' ,
+            tracks   : [ { label : 'Français' , src : '/2.fr.vtt' , srcLang : 'fr' } , { label : 'en' , src : '/2.en.vtt' , srcLang : 'en' } ] ,
+        } ) ;
+    } ) ;
+
+    test.each( [ [ 33 , 33 ] , [ '33' , 33 ] , [ 0 , 0 ] , [ { value : 2 , unitCode : 'MIN' } , 120 ] , [ 'soon' , undefined ] , [ null , undefined ] ] )( 'the duration %p is %p seconds' , ( duration , expected ) =>
+    {
+        expect( fromSchema( { duration } ).duration ).toBe( expected ) ;
+    } ) ;
+
+    test( 'it reads properties, never the type of the object' , () =>
+    {
+        expect( fromSchema( { '@type' : 'VideoObject' , contentUrl : '/3' , encodingFormat : 'application/pdf' } ).kind ).toBe( 'pdf' ) ;
+        expect( fromSchema( { '@type' : 'Anything' , contentUrl : '/3.mp3' } ).kind ).toBe( 'audio' ) ;
+    } ) ;
+
+    test( 'the addresses go through the host, with their media' , () =>
+    {
+        const addressOf = ( url , { _key } ) => `/relay/${ _key }?of=${ url }` ;
+
+        const item = fromSchema( { _key : '4' , caption : { contentUrl : '/4.vtt' } , contentUrl : '/4' , encodingFormat : 'video/mp4' , thumbnail : '/4.jpg' } , { addressOf } ) ;
+
+        expect( item.src ).toBe( '/relay/4?of=/4' ) ;
+        expect( item.poster ).toBe( '/relay/4?of=/4.jpg' ) ;
+        expect( item.tracks[ 0 ].src ).toBe( '/relay/4?of=/4.vtt' ) ;
+    } ) ;
+
+    test( 'no viewer : without an address, or played by another site' , () =>
+    {
+        for ( const media of [ { ...photo , contentUrl : null , thumbnail : null } , { ...photo , nature : 'embedded' } ] )
+        {
+            expect( fromSchema( media ) ).toMatchObject( { kind : 'file' , src : undefined , type : 'image/webp' } ) ;
+        }
+    } ) ;
+
+    test( 'said not viewable : no viewer, and the file still to download' , () =>
+    {
+        expect( fromSchema( { ...photo , viewable : false } ) ).toMatchObject( { kind : 'file' , src : '/1' } ) ;
+        expect( fromSchema( { contentUrl : '/6' , encodingFormat : 'application/zip' } ) ).toMatchObject( { kind : 'file' , src : '/6' } ) ;
+    } ) ;
+
+    test( 'the origin of the file is not the document of a PDF, and the media stays whole' , () =>
+    {
+        const media = { contentUrl : '/5' , encodingFormat : 'application/pdf' , source : { name : 'archive' } } ;
+        const item  = fromSchema( media ) ;
+
+        expect( item.source ).toBeUndefined() ;
+        expect( item.record ).toBe( media ) ;
+    } ) ;
+
+    test( 'people, keywords, camera and place, in the shapes they come in' , () =>
+    {
+        const item = fromSchema(
+        {
+            author          : [ { familyName : 'Lovelace' , givenName : 'Ada' } , 'Grace' ] ,
+            contentLocation : { geo : { latitude : 48.85 , longitude : '2.35' } } ,
+            copyrightHolder : { name : 'The Archive' } ,
+            exifData        : [ { name : 'make' , value : 'Canon' } , { name : 'model' , value : 'Canon EOS R5' } ] ,
+            keywords        : 'front, stone , ' ,
+        } ) ;
+
+        expect( item ).toMatchObject( { author : 'Ada Lovelace, Grace' , camera : 'Canon EOS R5' , contentLocation : { latitude : 48.85 , longitude : 2.35 } , copyright : 'The Archive' , keywords : [ 'front' , 'stone' ] } ) ;
+
+        // What the photo says of its author comes before the account that sent it.
+        expect( fromSchema( { author : { name : 'ada' } , exifData : [ { name : 'author' , value : 'Grace' } , { name : 'make' , value : 'Leica' } , { name : 'model' , value : 'Q3' } ] } ) ).toMatchObject( { author : 'Grace' , camera : 'Leica Q3' } ) ;
+    } ) ;
+
+    test( 'nothing, or nonsense : no throw' , () =>
+    {
+        expect( fromSchema( null ) ).toBeNull() ;
+        expect( fromSchema( 'photo' ) ).toBeNull() ;
+        expect( fromSchema( { contentSize : 'big' , exifData : 'f/2' , height : -1 , identifier : { value : 'x' } , keywords : 12 , name : 4 , thumbnail : [ null , {} ] } ) )
+            .toMatchObject( { height : undefined , id : undefined , keywords : undefined , kind : 'file' , size : undefined , title : undefined } ) ;
+    } ) ;
+} ) ;

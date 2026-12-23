@@ -34,6 +34,8 @@ import nearestPosition from '../../helpers/lists/nearestPosition' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import useMediaItems from './hooks/useMediaItems' ;
+
 import ViewerDialog , { VIEWER_PRESENTATIONS } from '../modals/ViewerDialog' ;
 
 import MediaViewer from './MediaViewer' ;
@@ -78,12 +80,14 @@ const OpenViewer = props =>
  * @param {string} [props.fullScreenBreakpoint='sm'] - Below this breakpoint a modal or a panel covers the whole screen ; `null` never.
  * @param {React.ReactNode} [props.icon] - The icon of the title.
  * @param {number} [props.index] - The file shown (controlled), with `onIndexChange`.
- * @param {import('./MediaViewer').MediaViewerItem[]} [props.items=[]]
+ * @param {boolean|import('./MediaViewer').MediaViewerInfo} [props.info=false] - What is known of the file. Its name is left to the title of the dialog, unless you give another title.
+ * @param {Array<import('./MediaViewer').MediaViewerItem|Object>} [props.items=[]] - The files, or schema.org medias with `schema`.
  * @param {string} [props.maxWidth='max-w-5xl'] - The width of the modal (`'modal'`).
  * @param {Function} [props.onClose] - Called when the dialog closes.
  * @param {Function} [props.onIndexChange] - `( index , item ) => void`.
  * @param {'modal'|'panel'|'fullscreen'} [props.presentation='modal'] - How the dialog is shown.
  * @param {React.Ref} [props.ref] - The dialog — `modalRef` from `useModal`.
+ * @param {boolean|{ addressOf : Function , prefer : string }} [props.schema=false] - Read the items as schema.org medias.
  * @param {boolean} [props.skipUnsupported=false] - Pass over the files nothing here can show.
  * @param {React.ReactNode} [props.title] - The `title` of the file shown by default.
  * @param {Object} [props.toolbarProps]
@@ -100,12 +104,14 @@ const MediaViewerModal =
     fullScreenBreakpoint ,
     icon ,
     index ,
-    items = [] ,
+    info = false ,
+    items : given = [] ,
     maxWidth ,
     onClose ,
     onIndexChange ,
     presentation = MEDIA_VIEWER_PRESENTATIONS.MODAL ,
     ref ,
+    schema = false ,
     skipUnsupported = false ,
     title ,
     toolbarProps ,
@@ -115,6 +121,8 @@ const MediaViewerModal =
     ...viewerProps
 }) =>
 {
+    const items = useMediaItems( given , schema ) ;
+
     const [ shown , setShown ] = useState( defaultIndex ) ;
 
     const current = index ?? shown ;
@@ -140,6 +148,7 @@ const MediaViewerModal =
                 { ...viewerProps }
                 className       = { cn( 'min-h-0 flex-1 focus-within:outline-transparent' , viewerClassName ) }
                 index           = { current }
+                info            = { info && { title : Boolean( title ) , ...( typeof info === 'object' ? info : null ) } }
                 items           = { items }
                 onIndexChange   = { ( next , nextItem ) =>
                 {

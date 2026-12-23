@@ -272,6 +272,13 @@ const pointOf = ( event , rect ) => ( { x : event.clientX - rect.left , y : even
 const sameOr = ( value , next ) => ( value.x === next.x && value.y === next.y ? value : next ) ;
 
 /**
+ * The first and the last parts take the corners of the viewer : their background
+ * would go over them. Not `overflow-hidden`, which would cut the tooltips.
+ * @type {string}
+ */
+const CORNERS_CLASS = '*:first:rounded-t-[inherit] *:last:rounded-b-[inherit]' ;
+
+/**
  * One button of the toolbar : an icon, its name, and the name again as a
  * tooltip. Declared at module level, so a button keeps its focus across renders.
  *
@@ -294,10 +301,12 @@ const ToolButton = ( { label , ...rest } ) => (
 /**
  * @param {Object} props
  * @param {React.ReactNode} [props.actions] - The host's own buttons, at the end of the toolbar (download, share…).
+ * @param {React.ReactNode} [props.aside] - A panel beside the image, below it where there is no room : what is known of it, a list…
  * @param {boolean} [props.autoFocus=false] - The viewer takes the focus when the dialog it sits in opens, so the keys work at once.
  * @param {boolean} [props.caption=false] - Show the image's `caption` under it.
  * @param {string} [props.className] - Classes on the root. Set the height here : the viewer fills its box. The focus outline too : `focus-within:outline-<colour>`, `focus-within:outline-2`, `focus-within:outline-transparent`.
  * @param {number} [props.defaultIndex=0] - The image shown first, uncontrolled.
+ * @param {React.ReactNode} [props.footer] - A band of your own under the image, in place of the caption.
  * @param {number} [props.index] - The image shown (controlled), with `onIndexChange`.
  * @param {ImageViewerItem[]} [props.items=[]] - The images.
  * @param {boolean} [props.loop=false] - After the last image, the first ; before the first, the last.
@@ -322,10 +331,12 @@ const ToolButton = ( { label , ...rest } ) => (
 const ImageViewer =
 ({
     actions ,
+    aside ,
     autoFocus = false ,
     caption = false ,
     className ,
     defaultIndex = 0 ,
+    footer ,
     index ,
     items = [] ,
     loop = false ,
@@ -1186,6 +1197,8 @@ const ImageViewer =
             aria-label = { item?.title ?? labels.region ?? 'Image viewer' }
             className  = { cn(
                 'relative flex min-h-0 flex-col bg-base-200' ,
+                CORNERS_CLASS ,
+                aside && '@container' ,
                 !fullscreen && FOCUS_RING ,
                 className ,
                 fullscreen && 'fixed inset-0 z-[60] h-auto max-h-none w-auto max-w-none rounded-none border-0 bg-base-200' ,
@@ -1199,82 +1212,93 @@ const ImageViewer =
         >
             { toolbar === 'top' && bar }
 
-            <div
-                className       = { cn(
-                    'relative min-h-0 flex-1 select-none overflow-hidden' ,
-                    zoomed ? 'touch-none' : 'touch-pan-y' ,
-                    canZoom && zoomed && ( moving ? 'cursor-grabbing' : 'cursor-grab' ) ,
-                ) }
-                onPointerCancel = { onPointerEnd }
-                onPointerDown   = { onPointerDown }
-                onPointerMove   = { onPointerMove }
-                onPointerUp     = { onPointerEnd }
-                ref             = { setStage }
-            >
-                { hasCustom && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        { custom }
+            {/* Always there, for what is shown not to be mounted again when the panel opens. */}
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden @3xl:flex-row">
+                <div
+                    className       = { cn(
+                        'relative min-h-0 min-w-0 flex-1 select-none overflow-hidden' ,
+                        zoomed ? 'touch-none' : 'touch-pan-y' ,
+                        canZoom && zoomed && ( moving ? 'cursor-grabbing' : 'cursor-grab' ) ,
+                    ) }
+                    onPointerCancel = { onPointerEnd }
+                    onPointerDown   = { onPointerDown }
+                    onPointerMove   = { onPointerMove }
+                    onPointerUp     = { onPointerEnd }
+                    ref             = { setStage }
+                >
+                    { hasCustom && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            { custom }
+                        </div>
+                    ) }
+
+                    { !hasCustom && item && !broken && (
+                        <>
+                            { !loaded && <div aria-hidden="true" className="skeleton absolute inset-4 rounded-box" /> }
+
+                            {/* biome-ignore lint/performance/noImgElement: the host's own address and copies, measured and moved by hand — not for next/image to rewrite. */}
+                            <img
+                                alt       = { item.alt ?? item.title ?? '' }
+                                className = { cn(
+                                    'absolute top-0 left-0 max-w-none origin-top-left' ,
+                                    smooth && !moving && 'transition-transform duration-150 ease-out' ,
+                                    !loaded && 'invisible' ,
+                                ) }
+                                decoding  = "async"
+                                draggable = { false }
+                                height    = { fitted ? Math.round( fitted.height ) : undefined }
+                                key       = { src }
+                                onError   = { () => setFailed( src ) }
+                                onLoad    = { event => settle( event.currentTarget ) }
+                                ref       = { image }
+                                sizes     = { item.sizes ?? DEFAULT_SIZES }
+                                src       = { src }
+                                srcSet    = { item.srcSet }
+                                style     = { fitted ? { transform : `translate3d(${ x }px, ${ placed.y }px, 0) scale(${ zoom })` } : undefined }
+                                width     = { fitted ? Math.round( fitted.width ) : undefined }
+                            />
+                        </>
+                    ) }
+
+                    { !hasCustom && broken && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-base-content/60" role="alert">
+                            <MdBrokenImage aria-hidden="true" size={ 48 } />
+                            <span className="text-sm">{ labels.failed ?? 'This image could not be read.' }</span>
+                        </div>
+                    ) }
+
+                    { onSides && (
+                        <>
+                            <Button
+                                className = "absolute top-1/2 left-2 -translate-y-1/2 bg-base-100/80"
+                                disabled  = { !hasPrevious }
+                                icon      = { MdChevronLeft }
+                                onClick   = { previous }
+                                shape     = "circle"
+                                title     = { labels.previous ?? 'Previous image' }
+                            />
+                            <Button
+                                className = "absolute top-1/2 right-2 -translate-y-1/2 bg-base-100/80"
+                                disabled  = { !hasNext }
+                                icon      = { MdChevronRight }
+                                onClick   = { next }
+                                shape     = "circle"
+                                title     = { labels.next ?? 'Next image' }
+                            />
+                        </>
+                    ) }
+                </div>
+
+                { aside && (
+                    <div className="flex min-h-0 flex-1 flex-col border-t border-base-300 bg-base-100 @3xl:w-80 @3xl:flex-none @3xl:border-t-0 @3xl:border-l">
+                        { aside }
                     </div>
-                ) }
-
-                { !hasCustom && item && !broken && (
-                    <>
-                        { !loaded && <div aria-hidden="true" className="skeleton absolute inset-4 rounded-box" /> }
-
-                        {/* biome-ignore lint/performance/noImgElement: the host's own address and copies, measured and moved by hand — not for next/image to rewrite. */}
-                        <img
-                            alt       = { item.alt ?? item.title ?? '' }
-                            className = { cn(
-                                'absolute top-0 left-0 max-w-none origin-top-left' ,
-                                smooth && !moving && 'transition-transform duration-150 ease-out' ,
-                                !loaded && 'invisible' ,
-                            ) }
-                            decoding  = "async"
-                            draggable = { false }
-                            height    = { fitted ? Math.round( fitted.height ) : undefined }
-                            key       = { src }
-                            onError   = { () => setFailed( src ) }
-                            onLoad    = { event => settle( event.currentTarget ) }
-                            ref       = { image }
-                            sizes     = { item.sizes ?? DEFAULT_SIZES }
-                            src       = { src }
-                            srcSet    = { item.srcSet }
-                            style     = { fitted ? { transform : `translate3d(${ x }px, ${ placed.y }px, 0) scale(${ zoom })` } : undefined }
-                            width     = { fitted ? Math.round( fitted.width ) : undefined }
-                        />
-                    </>
-                ) }
-
-                { !hasCustom && broken && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-base-content/60" role="alert">
-                        <MdBrokenImage aria-hidden="true" size={ 48 } />
-                        <span className="text-sm">{ labels.failed ?? 'This image could not be read.' }</span>
-                    </div>
-                ) }
-
-                { onSides && (
-                    <>
-                        <Button
-                            className = "absolute top-1/2 left-2 -translate-y-1/2 bg-base-100/80"
-                            disabled  = { !hasPrevious }
-                            icon      = { MdChevronLeft }
-                            onClick   = { previous }
-                            shape     = "circle"
-                            title     = { labels.previous ?? 'Previous image' }
-                        />
-                        <Button
-                            className = "absolute top-1/2 right-2 -translate-y-1/2 bg-base-100/80"
-                            disabled  = { !hasNext }
-                            icon      = { MdChevronRight }
-                            onClick   = { next }
-                            shape     = "circle"
-                            title     = { labels.next ?? 'Next image' }
-                        />
-                    </>
                 ) }
             </div>
 
-            { caption && item?.caption && (
+            { footer }
+
+            { !footer && caption && item?.caption && (
                 <div className="border-t border-base-300 bg-base-100 px-3 py-2 text-sm text-base-content/80">
                     { item.caption }
                 </div>
