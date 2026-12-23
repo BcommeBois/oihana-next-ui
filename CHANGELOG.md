@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.61.0] — 2026-12-23
+
+**Finding, and narrowing.** A page is found from the menu, or from anywhere with `⌘K`. `FilterBar` draws the filters of a list
+from their description, and `MapMarkerList` the points of a map, all of them, for the eye and for the keyboard. A refusal
+behind a Server Action is shown at last instead of being tried again.
+
+**To check when upgrading :** the showcase has left the package, `display/Application` and the classes of its demos with it —
+look at a few screens. Behind Server Actions, an action has to return `refuse( … )` for the outbox to know a refusal.
+
 ### Added - `MapMarkerList` : the points of a map, as a list (2026-12-23)
 
 - The same `items`, `markerProps` and `onSelect` as `MapMarkers`, one row for each place : the list holds them all, even those a bubble groups
@@ -22,7 +31,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Fixed - `MapPopup` scrolled the page as it opened (2026-12-23)
 
 - The focus still goes into the bubble, but the page stays where it is, even when the map is still on its way to the point.
-- `focusAfterOpen={ false }` leaves the focus where it was.
+- `focusAfterOpen={ false }` leaves the focus where it was. `focusFirst`, in `helpers/keyboard`, is the focus that does not scroll.
 
 ### Changed - `MapPopup` gives the keyboard back (2026-12-23)
 
