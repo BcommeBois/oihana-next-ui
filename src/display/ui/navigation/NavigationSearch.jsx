@@ -2,21 +2,21 @@
 
 import { useState } from 'react' ;
 
-import format from 'vegas-js-core/src/strings/fastformat' ;
-
 import cn from '../../../themes/helpers/cn' ;
 
 import InputSearch   from '../../../components/inputs/InputSearch' ;
 import SearchResults from '../../../components/search/SearchResults' ;
+import searchStatus  from '../../../components/search/searchStatus' ;
 import useResultKeys from '../../../components/search/useResultKeys' ;
 
 import NO_LOCALE from '../../../contexts/locale/noLocale' ;
 import useI18n   from '../../../contexts/locale/useI18n' ;
 
+import isSamePage          from '../../../contexts/navigation/helpers/isSamePage' ;
 import useNavigation       from '../../../contexts/navigation/useNavigation' ;
 import useNavigationSearch from '../../../contexts/navigation/useNavigationSearch' ;
 
-const isNewTab = ( { altKey , ctrlKey , metaKey , shiftKey } ) => altKey || ctrlKey || metaKey || shiftKey ;
+import isModifiedClick from '../../../helpers/events/isModifiedClick' ;
 
 /**
  * A field that finds a page of the menu, over the menu itself.
@@ -94,7 +94,7 @@ const NavigationSearch =
 
     const handleSelect = ( event , item ) =>
     {
-        if ( isNewTab( event ) )
+        if ( isModifiedClick( event ) )
         {
             return ;
         }
@@ -102,7 +102,7 @@ const NavigationSearch =
         // The keyboard of a phone goes with the drawer.
         document.activeElement?.blur() ;
 
-        if ( item.path === pathname )
+        if ( isSamePage( item.path , pathname ) )
         {
             setQuery( '' ) ;
         }
@@ -110,10 +110,7 @@ const NavigationSearch =
         onAction?.( event ) ;
     } ;
 
-    const status = !searching ? ''
-                 : items.length === 0 ? format( empty , query.trim() )
-                 : items.length === 1 ? countOne
-                 : format( count , items.length ) ;
+    const status = searchStatus( { count , countOne , empty } , query , items.length ) ;
 
     return (
         <>

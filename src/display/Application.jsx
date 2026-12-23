@@ -32,6 +32,12 @@ import splashScreen from '../@configs/ui/splashScreen' ;
 
 const NAVIGATION_STORAGE_KEY = 'oihana-next-ui:lab:nav' ;
 
+/**
+ * The lab has no accounts : one reader per device.
+ * @type {Object}
+ */
+const RECENT_PAGES = { owner : 'visitor' , storageKey : 'oihana-next-ui:lab:pages' } ;
+
 const FEEDBACK_STORAGE_KEY = 'oihana-next-ui:lab:feedback' ;
 
 /**
@@ -69,7 +75,7 @@ const Application = ( { children , initialLang } ) => (
         navigationStorageKey       = { NAVIGATION_STORAGE_KEY }
         splashScreen               = { splashScreen }
     >
-        <Dashboard navbarProps={ NAVBAR_PROPS }>
+        <Dashboard navbarProps={ NAVBAR_PROPS } recentPages={ RECENT_PAGES }>
             { children }
         </Dashboard>
     </ApplicationProviders>

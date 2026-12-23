@@ -1,43 +1,47 @@
 'use client' ;
 
-import { useEffect , useRef } from 'react' ;
-
-import NextLink from 'next/link' ;
+import { useEffect } from 'react' ;
 
 import cn from '../../themes/helpers/cn' ;
 
-import LinkPending , { pendingOptions } from '../links/LinkPending' ;
+import SearchResult from './SearchResult' ;
 
 import { resultId } from './useResultKeys' ;
 
-const ICON_SIZE = 20 ;
-
-const PARENTS_SEPARATOR = ' › ' ;
+const keyOf = ( { label , path } ) => JSON.stringify( [ path , label ] ) ;
 
 /**
- * The results of a search for a page : its icon, its name, and where it is.
+ * The results of a search : for each one its icon, its name, and where it is.
  *
- * Each result is a link, so a click with `cmd` or `ctrl` opens it in a new tab.
- * The focus stays in the field : {@link module:components/search/useResultKeys}
- * says which one is chosen.
+ * A result with a `path` is a link, so a click with `cmd` or `ctrl` opens it in
+ * a new tab. The focus stays in the field :
+ * {@link module:components/search/useResultKeys} says which one is chosen, and
+ * counts the results of every group as one list.
  *
  * @module components/search/SearchResults
  *
- * @typedef {Object} SearchResult
+ * @typedef {Object} SearchResultItem
  * @property {React.ComponentType<{ size?: number }>} [Icon]
  * @property {string} label
+ * @property {( event : MouseEvent ) => void} [onSelect] - What it does, for a result that is not a page.
  * @property {string[]} [parents] - Where it is, the outermost first.
- * @property {string} path
+ * @property {string} [path]
  *
- * @param {Object}         props
- * @param {number}         [props.activeIndex=-1] - The result chosen.
- * @param {string}         [props.className]
- * @param {string}         props.id               - The `listId` of `useResultKeys`.
- * @param {SearchResult[]} [props.items]
- * @param {string}         props.label            - The name of the list.
+ * @typedef {Object} SearchResultGroup
+ * @property {string} id
+ * @property {SearchResultItem[]} items
+ * @property {string} [label] - Its title ; none for a group alone.
+ *
+ * @param {Object}              props
+ * @param {number}              [props.activeIndex=-1] - The result chosen, counted over every group.
+ * @param {string}              [props.className]
+ * @param {SearchResultGroup[]} [props.groups]    - Results in groups, in place of `items`.
+ * @param {string}              props.id          - The `listId` of `useResultKeys`.
+ * @param {SearchResultItem[]}  [props.items]
+ * @param {string}              props.label       - The name of the list.
  * @param {( index : number ) => void} [props.onActive] - The pointer is over a result.
- * @param {( event : MouseEvent , item : SearchResult ) => void} [props.onSelect] - A result is opened, before the page changes.
- * @param {boolean|Object} [props.pendingIndicator=false] - The icon becomes a spinner while the page comes : `true`, or the props of `LinkPending`.
+ * @param {( event : MouseEvent , item : SearchResultItem ) => void} [props.onSelect] - A result is opened, before the page changes.
+ * @param {boolean|Object}      [props.pendingIndicator=false] - The icon becomes a spinner while the page comes : `true`, or the props of `LinkPending`.
  *
  * @example
  * ```jsx
@@ -53,72 +57,82 @@ const SearchResults =
 ({
     activeIndex = -1 ,
     className ,
+    groups ,
     id ,
     items ,
-    label : name ,
+    label ,
     onActive ,
     onSelect ,
     pendingIndicator = false ,
 }) =>
 {
-    const listRef = useRef( null ) ;
+    const sections = ( groups ?? [ { id : 'all' , items } ] ).filter( group => group?.items?.length > 0 ) ;
+
+    const total = sections.reduce( ( sum , group ) => sum + group.items.length , 0 ) ;
+
+    // What tells one list from another : a new search starts again from its top.
+    const [ first ] = sections[ 0 ]?.items ?? [] ;
 
     useEffect( () =>
     {
-        if ( items?.length > activeIndex )
+        if ( first && activeIndex >= 0 )
         {
-            listRef.current?.children[ activeIndex ]?.scrollIntoView( { block : 'nearest' } ) ;
+            document.getElementById( resultId( id , activeIndex ) )?.scrollIntoView( { block : 'nearest' } ) ;
         }
     }
-    , [ activeIndex , items ] ) ;
+    , [ activeIndex , first , id ] ) ;
 
-    if ( !items?.length )
+    if ( total === 0 )
     {
         return null ;
     }
 
+    let start = 0 ;
+
     return (
         <div
-            aria-label = { name }
+            aria-label = { label }
             className  = { cn( 'flex w-full flex-col gap-1' , className ) }
             id         = { id }
-            ref        = { listRef }
             role       = "listbox"
         >
             {
-                items.map( ( item , index ) =>
+                sections.map( group =>
                 {
-                    const { Icon , label , parents , path } = item ;
+                    const from = start ;
 
-                    const active = index === activeIndex ;
-                    const icon   = Icon && <Icon aria-hidden size={ ICON_SIZE } /> ;
+                    start += group.items.length ;
+
+                    const titleId = `${ id }-group-${ group.id }` ;
+
+                    const results = group.items.map( ( item , rank ) =>
+                    {
+                        const index = from + rank ;
+
+                        return (
+                            <SearchResult
+                                active           = { index === activeIndex }
+                                id               = { resultId( id , index ) }
+                                item             = { item }
+                                key              = { keyOf( item ) }
+                                onActive         = { () => onActive?.( index ) }
+                                onSelect         = { onSelect }
+                                pendingIndicator = { pendingIndicator }
+                            />
+                        ) ;
+                    } ) ;
+
+                    if ( !group.label )
+                    {
+                        return results ;
+                    }
 
                     return (
-                        <NextLink
-                            aria-selected = { active }
-                            className     = { cn
-                            (
-                                'flex w-full items-center gap-3 rounded-field px-3 py-2 text-sm text-base-content' ,
-                                active && 'bg-base-content/10' ,
-                            )}
-                            href          = { path }
-                            id            = { resultId( id , index ) }
-                            key           = { JSON.stringify( [ path , label ] ) }
-                            onClick       = { event => onSelect?.( event , item ) }
-                            onMouseMove   = { active ? undefined : () => onActive?.( index ) }
-                            role          = "option"
-                            tabIndex      = { -1 }
-                        >
-                            <span className="flex-none">
-                                { pendingIndicator ? <LinkPending { ...pendingOptions( pendingIndicator ) }>{ icon }</LinkPending> : icon }
-                            </span>
-                            <span className="flex min-w-0 flex-col">
-                                <span className="wrap-break-word">{ label }</span>
-                                { parents?.length > 0 && (
-                                    <span className="wrap-break-word text-xs opacity-70">{ parents.join( PARENTS_SEPARATOR ) }</span>
-                                ) }
-                            </span>
-                        </NextLink>
+                        // biome-ignore lint/a11y/useSemanticElements: a group of options in a listbox — a fieldset has no place there
+                        <div aria-labelledby={ titleId } className="flex flex-col gap-1" key={ group.id } role="group">
+                            <span className="px-3 pt-2 text-xs font-semibold opacity-70" id={ titleId }>{ group.label }</span>
+                            { results }
+                        </div>
                     ) ;
                 } )
             }

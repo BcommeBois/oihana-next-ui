@@ -59,7 +59,8 @@ shape of menu can start afresh.
 ### Finding a page
 
 A menu of a hundred pages is read slowly. `ui.dashboard.search = { menu : true }` in the
-configuration — or `search` on `Dashboard` — puts a field above it. Off by default.
+configuration — or `search` on `Dashboard` — puts a field above it, `palette : true` opens a
+dialog from any page. Both are off by default, `search : true` turns both on.
 
 - Every word typed has to be found, in any order : in the label, in the **other names** of the
   page, or in the groups above it. Accents and capitals do not count.
@@ -74,6 +75,48 @@ configuration — or `search` on `Dashboard` — puts a field above it. Off by d
   for want of a right, is not proposed. It is no protection : the page itself still has to refuse.
 - `useNavigationSearch` is the same search for a field of your own, and `rankMatches` for
   another list.
+
+#### From any page
+
+`⌘K` on a Mac, `Ctrl+K` elsewhere, or the magnifying glass of the navbar. On a Mac `Ctrl+K` is
+left to the text fields, where it cuts the end of the line. The keys do nothing over another
+dialog : what is being written there would be left behind.
+
+Before a search the dialog lists the whole menu in alphabetical order, or the last pages opened when it is told whose
+they are and where to keep them :
+
+```jsx
+<Dashboard recentPages={ { owner : user.id , storageKey : 'my-app:pages' } }>…</Dashboard>
+```
+
+- 🔑 **`owner` is the account.** Another one on the same device does not see the pages of the
+  first.
+- Only addresses are kept : the names come from the menu of the moment, in its language, and a
+  page that left the menu is not offered.
+- « Clear », facing their title, forgets those of this account on this device, and the dialog
+  lists the whole menu again.
+
+#### Pages, and the rest
+
+`SearchPalette` is the dialog without the menu. It does not search : it is given the query and
+the groups that answer it, from a list in hand or from an API, with `busy` while it answers. A
+result with a `path` is a link, one with an `onSelect` is an action.
+
+```jsx
+const { modalRef } = useModal( { onClose : unmount , openOnMount : true } ) ;
+
+<SearchPalette
+    busy          = { waiting }
+    groups        =
+    { [
+        { id : 'actions' , label : 'Actions' , items : rankMatches( ACTIONS , query ) } ,
+        { id : 'records' , label : 'Records' , items : records } ,
+    ] }
+    onQueryChange = { setQuery }
+    query         = { query }
+    ref           = { modalRef }
+/>
+```
 
 ### The active link
 

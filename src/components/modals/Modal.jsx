@@ -116,6 +116,7 @@ const FOOTER_NODE_OVERRIDE_PROPS =
  * @param {React.ReactNode} [props.disagree] - Disagree button label. Defaults to the i18n `disagree` key, then `'Cancel'`.
  * @param {string} [props.closeTitle] - Accessible name of the header close button. Defaults to the i18n `close` key, then `'Close'`.
  * @param {React.ReactNode} [props.title] - Modal title (rendered in the header).
+ * @param {string} [props.ariaLabel] - Accessible name of a modal that shows no title.
  * @param {React.ReactNode} [props.icon] - Icon shown left of the title.
  * @param {React.ReactNode} [props.headerOptions] - Extra nodes injected in the header row.
  * @param {React.ReactNode} [props.footerOptions] - Extra nodes rendered alongside agree/disagree (standard mode only).
@@ -153,6 +154,7 @@ const Modal = ( props ) =>
         closeClassName ,
         closeIcon= <CloseIcon size={20}/>,
         closeTitle ,
+        ariaLabel ,
         title,
         icon,
         showHeader = true,
@@ -246,6 +248,9 @@ const Modal = ( props ) =>
 
     const dialogRef = useRef( null ) ;
     const titleId   = useId() ;
+
+    // The title names the modal where it is drawn : in the header.
+    const hasTitle = Boolean( showHeader && showTitle && title ) ;
 
     const hasCustomFooter = footerNode !== undefined && footerNode !== null ;
 
@@ -560,7 +565,8 @@ const Modal = ( props ) =>
         ? (
             <div
                 role            = "dialog"
-                aria-labelledby = { showTitle && title ? titleId : undefined }
+                aria-label      = { hasTitle ? undefined : ariaLabel }
+                aria-labelledby = { hasTitle ? titleId : undefined }
                 ref             = { handleRef }
                 id              = { id }
                 popover         = { popoverMode }
@@ -572,7 +578,8 @@ const Modal = ( props ) =>
         )
         : (
             <dialog
-                aria-labelledby = { showTitle && title ? titleId : undefined }
+                aria-label      = { hasTitle ? undefined : ariaLabel }
+                aria-labelledby = { hasTitle ? titleId : undefined }
                 ref             = { handleRef }
                 className       = { modalClasses }
                 onClose         = { handleClose }

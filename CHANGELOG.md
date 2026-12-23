@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Finding a page from anywhere (2026-12-23)
+
+- `ui.dashboard.search : { palette : true }`, or the `search` prop of `Dashboard` : a dialog that finds a page of the menu, opened by `⌘K` on
+  a Mac, by `Ctrl+K` elsewhere, and by a magnifying glass in the navbar. The same keys or `Escape` close it, and it stays shut while another
+  dialog is open. Off by default ; `search : true` turns on both the field and the dialog.
+- The dialog lists the menu in alphabetical order, in the language shown. Under a search the best match stays first, and the alphabet settles
+  the pages that answer as well. `useNavigationSearch( { alphabetical : true } )` does the same for a field of your own.
+- `Dashboard` : `recentPages={ { owner , storageKey } }` keeps the last pages opened by an account on the device, offered before a search. Only
+  their addresses are kept, and a page no longer in the menu is not offered. « Clear » forgets them. Without it nothing is kept.
+- `SearchPalette` : the dialog alone, for results of your own in groups. A result is a link with a `path`, an action with an `onSelect`.
+  `action` puts a button facing the title of the first group.
+- `Navbar` : `onSearch` draws the magnifying glass, `controls.search` hides or replaces it.
+- `SearchResults` : `groups`, and results that are actions.
+- `Modal` : `ariaLabel` names a modal that shows no title.
+- `useApplePlatform`, `useRecentPages`, `NavigationPalette`, `NavigationSearchButton`, `searchStatus`, `sortByLabel` and `isSamePage`.
+
 ### Added - Finding a page from the menu (2026-12-23)
 
 - `ui.dashboard.search : { menu : true }`, or the `search` prop of `Dashboard` : a field above the menu of the sidebar. From the first

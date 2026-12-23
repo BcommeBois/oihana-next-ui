@@ -16,6 +16,8 @@ import FullscreenButton from '../../components/buttons/FullscreenButton';
 import SoundButton      from '../../components/buttons/SoundButton';
 import ThemeButton      from '../../components/buttons/ThemeButton';
 
+import NavigationSearchButton from './navigation/NavigationSearchButton' ;
+
 import useConfig from '../../contexts/config/useConfig' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 
@@ -35,8 +37,9 @@ from '../../themes/components/navbar' ;
  * @param {React.ReactNode} [props.children] - Children (replaces default layout).
  * @param {string} [props.className] - Additional class names.
  * @param {string} [props.configPath='navbar'] - Config context path.
- * @param {Object} [props.controls] - Visibility of the end-section controls, keyed `fullscreen`, `lang`, `sound` and `theme`. Each value is `true` (shown), `false` (not rendered), or a class name applied to a wrapper — `'hidden lg:inline-flex'` keeps a control off a hand-held screen without this component knowing the application's breakpoint. `fullscreen`, `lang` and `theme` are shown by default ; `sound` — the master switch of every signal, a `SoundButton` — is opt-in, and draws nothing without a `FeedbackProvider`. Ignored when `children` replaces the layout.
+ * @param {Object} [props.controls] - Visibility of the end-section controls, keyed `fullscreen`, `lang`, `search`, `sound` and `theme`. Each value is `true` (shown), `false` (not rendered), or a class name applied to a wrapper — `'hidden lg:inline-flex'` keeps a control off a hand-held screen without this component knowing the application's breakpoint. `fullscreen`, `lang` and `theme` are shown by default ; `sound` — the master switch of every signal, a `SoundButton` — is opt-in, and draws nothing without a `FeedbackProvider` ; `search` is shown when there is an `onSearch`. Ignored when `children` replaces the layout.
  * @param {React.ReactNode} [props.left] - Extra content in the start section.
+ * @param {Function} [props.onSearch] - Opens the search of the menu : a magnifying glass comes first among the controls. `Dashboard` gives it from `search.palette`.
  * @param {import('../layout/position').PositionValue} [props.position] - CSS position.
  * @param {React.Ref} [props.ref] - Forwarded ref.
  * @param {React.ReactNode} [props.right] - Extra content in the end section.
@@ -53,6 +56,7 @@ const Navbar =
      configPath = 'ui.navbar' ,
      controls ,
      left ,
+     onSearch ,
      position : positionProp ,
      ref ,
      right ,
@@ -78,7 +82,7 @@ const Navbar =
      * the caller can hide it at a width of its own choosing. An absent entry
      * falls back on `shown`.
      *
-     * @param {string} key - `fullscreen`, `lang`, `sound` or `theme`.
+     * @param {string} key - `fullscreen`, `lang`, `search`, `sound` or `theme`.
      * @param {React.ReactElement} control
      * @param {boolean} [shown=true] - Whether an absent entry renders the control.
      * @returns {?React.ReactElement}
@@ -144,6 +148,8 @@ const Navbar =
             ) }
 
             <div className={ cn(  NAVBAR_END , 'gap-1 mx-2' ) }>
+
+                { onSearch && renderControl( 'search' , <NavigationSearchButton onClick={ onSearch } tooltipAlign="end" tooltipPosition="bottom" /> ) }
 
                 { renderControl( 'fullscreen' , <FullscreenButton tooltipAlign="end" tooltipPosition="bottom" /> ) }
 

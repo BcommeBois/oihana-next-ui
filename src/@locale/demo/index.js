@@ -25,6 +25,7 @@ import radios    from './radios' ;
 import rating    from './rating' ;
 import scenarios from './scenarios' ;
 import scheduler from './scheduler' ;
+import search    from './search' ;
 import signals   from './signals' ;
 import stats     from './stats' ;
 import storage   from './storage' ;
@@ -60,6 +61,7 @@ const demo =
     rating ,
     scenarios ,
     scheduler ,
+    search ,
     signals ,
     stats ,
     storage ,

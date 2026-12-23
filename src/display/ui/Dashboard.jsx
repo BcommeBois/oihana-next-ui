@@ -35,6 +35,8 @@ import Drawer  from './Drawer' ;
 import Navbar  from './Navbar' ;
 import Sidebar from './Sidebar' ;
 
+import NavigationPalette from './NavigationPalette' ;
+
 import useApplication from '../../contexts/application/useApplication' ;
 import useConfig      from '../../contexts/config/useConfig' ;
 
@@ -44,7 +46,8 @@ import useConfig      from '../../contexts/config/useConfig' ;
 
 /**
  * @typedef {Object} DashboardSearch
- * @property {boolean} [menu=false] - A field above the menu of the sidebar.
+ * @property {boolean} [menu=false]    - A field above the menu of the sidebar.
+ * @property {boolean} [palette=false] - A dialog opened from any page, by `⌘K` or `Ctrl+K` and by a button of the navbar.
  */
 
 export const ASIDE = 'aside' ;
@@ -57,8 +60,9 @@ export const TOP   = 'top' ;
  * @param {string}          [props.configPath='ui.dashboard']  - Config context path.
  * @param {DashboardLayout} [props.layout='aside']             - Navbar layout mode.
  * @param {Object}          [props.navbarProps]                - Handed to the `Navbar` as-is — `right` for the application's own controls, `controls` for the visibility of the built-in three, `center`, and anything else it takes. Applied after `left` and `titleClassName`, so it can override them.
+ * @param {{ max ?: number , owner ?: string , storageKey ?: string }} [props.recentPages] - Keeps the last pages opened by `owner` on the device, offered by the palette before a search. Without it nothing is kept.
  * @param {Object|boolean} [props.scrollReset]                - Forwarded to the `Drawer` — `{ behavior , disabled , ignore }`, or `false`. `ignore` names the query parameters that do not move the page, which is a fact about the application rather than about any one page : it is usually read from `ui.dashboard` in the config rather than passed here.
- * @param {boolean|DashboardSearch} [props.search=false]       - Finding a page of the menu : `{ menu : true }` puts a field above it, `true` turns everything on.
+ * @param {boolean|DashboardSearch} [props.search=false]       - Finding a page of the menu : `{ menu : true }` puts a field above it, `{ palette : true }` opens a dialog with `⌘K`, `true` turns both on.
  * @param {string}          [props.titleClassName]             - Additional class names forwarded to the navbar title.
  */
 const Dashboard =
@@ -68,6 +72,7 @@ const Dashboard =
     configPath  = 'ui.dashboard' ,
     layout : layoutProp ,
     navbarProps ,
+    recentPages ,
     scrollReset : scrollResetProp ,
     search : searchProp = false ,
     titleClassName  ,
@@ -88,6 +93,13 @@ const Dashboard =
     const openDrawer  = useCallback( () => setDrawerOpen( true  ) , [] ) ;
     const closeDrawer = useCallback( () => setDrawerOpen( false ) , [] ) ;
 
+    const [ paletteOpen , setPaletteOpen ] = useState( false ) ;
+
+    const withMenuSearch = search === true || search?.menu === true ;
+    const withPalette    = search === true || search?.palette === true ;
+
+    const openPalette = useCallback( () => setPaletteOpen( true ) , [] ) ;
+
     const bp = breakpoint ?? 'lg' ;
 
     const openButton = showSidebar &&
@@ -102,8 +114,10 @@ const Dashboard =
         </button>
     ) ;
 
-    const navbar  = showNavbar  && <Navbar left={ openButton } titleClassName={ titleClassName } { ...navbarProps } /> ;
-    const sidebar = showSidebar && <Sidebar onAction={ closeDrawer } search={ search === true || search?.menu === true } /> ;
+    const navbar  = showNavbar  && <Navbar left={ openButton } onSearch={ withPalette ? openPalette : undefined } titleClassName={ titleClassName } { ...navbarProps } /> ;
+    const sidebar = showSidebar && <Sidebar onAction={ closeDrawer } search={ withMenuSearch } /> ;
+
+    const palette = withPalette && <NavigationPalette onOpenChange={ setPaletteOpen } open={ paletteOpen } recentPages={ recentPages } /> ;
 
     if ( layout === TOP ) // navbar full-width on the top
     {
@@ -122,22 +136,26 @@ const Dashboard =
                 >
                     { children }
                 </Drawer>
+                { palette }
             </div>
         ) ;
     }
 
     // Mode "aside" (default) : navbar in the drawer-content
     return (
-        <Drawer
-            breakpoint  = { bp }
-            open        = { drawerOpen }
-            onClose     = { closeDrawer }
-            navBar      = { navbar }
-            scrollReset = { scrollReset }
-            sideBar     = { sidebar }
-        >
-            { children }
-        </Drawer>
+        <>
+            <Drawer
+                breakpoint  = { bp }
+                open        = { drawerOpen }
+                onClose     = { closeDrawer }
+                navBar      = { navbar }
+                scrollReset = { scrollReset }
+                sideBar     = { sidebar }
+            >
+                { children }
+            </Drawer>
+            { palette }
+        </>
     ) ;
 } ;
 

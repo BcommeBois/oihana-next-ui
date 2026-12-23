@@ -64,6 +64,7 @@ import { MdOndemandVideo        as PlayerIcon         } from "react-icons/md" ;
 import { MdMusicNote            as SoundIcon          } from "react-icons/md" ;
 import { MdSmartDisplay         as EmbedsIcon         } from "react-icons/md" ;
 import { MdArticle              as TextsIcon          } from "react-icons/md" ;
+import { MdSearch               as SearchIcon         } from "react-icons/md" ;
 import { MdPhotoLibrary         as MediaGalleryIcon   } from "react-icons/md" ;
 import { MdPreview              as MediaViewerIcon    } from "react-icons/md" ;
 import { MdCrop                 as ImageCropperIcon   } from "react-icons/md" ;
@@ -208,6 +209,7 @@ const navigation =
                     { id : 'pagination'  , type : LINK  , Icon : PaginationIcon  , path  : '/components/pagination'  } ,
                     { id : 'menus'       , type : LINK  , Icon : MenuIcon        , path  : '/components/menus'       } ,
                     { id : 'megamenu'    , type : LINK  , Icon : MegamenuIcon    , path  : '/components/megamenu'    } ,
+                    { id : 'search'      , type : LINK  , Icon : SearchIcon      , path  : '/components/search'      } ,
                     { id : 'tabs'        , type : LINK  , Icon : TabsIcon        , path  : '/components/tabs'        } ,
                 ]
             } ,

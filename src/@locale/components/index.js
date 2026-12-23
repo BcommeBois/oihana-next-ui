@@ -38,6 +38,7 @@ import recent     from './recent'
 import removeAction from './removeAction'
 import retry      from './retry'
 import scheduler  from './scheduler'
+import searchPalette from './searchPalette'
 import selectionBar from './selectionBar'
 import sortable   from './sortable'
 import splitPanel from './splitPanel'
@@ -86,6 +87,7 @@ const components =
     removeAction ,
     retry ,
     scheduler ,
+    searchPalette ,
     selectionBar ,
     sortable ,
     splitPanel ,

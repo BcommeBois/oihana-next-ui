@@ -41,6 +41,7 @@ import embeds         from './embeds'
 import sounds         from './sounds'
 import textareas      from './textareas'
 import tree           from './tree'
+import search         from './search'
 import texts          from './texts'
 import typography     from './typography'
 
@@ -89,6 +90,7 @@ const lab =
     signals        ,
     textareas      ,
     tree           ,
+    search         ,
     texts          ,
     typography     ,
 };

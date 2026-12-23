@@ -12,13 +12,14 @@
  * ```
  */
 
-import { Fragment , useSyncExternalStore } from 'react' ;
+import { Fragment } from 'react' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
-import isApplePlatform from '../../helpers/keyboard/isApplePlatform' ;
 import { COMMAND_KEY } from '../../helpers/media/viewerShortcuts' ;
+
+import useApplePlatform from '../../hooks/useApplePlatform' ;
 
 import Kbd from '../Kbd' ;
 
@@ -85,15 +86,6 @@ const COMMANDS = Object.freeze( { APPLE : '⌘' , OTHERS : 'Ctrl' } ) ;
 const RANGE_SEPARATOR = '–' ;
 
 /**
- * The keyboard does not change while the page is open.
- *
- * @returns {function(): void}
- */
-const subscribe = () => () => {} ;
-
-const isServerApple = () => false ;
-
-/**
  * @param {Object} props
  * @param {string} [props.className]
  * @param {string} [props.path='components.mediaViewer'] - i18n path the labels are read from.
@@ -104,7 +96,7 @@ const MediaShortcuts = ( { className , path = 'components.mediaViewer' , shortcu
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const apple = useSyncExternalStore( subscribe , () => isApplePlatform() , isServerApple ) ;
+    const apple = useApplePlatform() ;
 
     const draw = key =>
     {
