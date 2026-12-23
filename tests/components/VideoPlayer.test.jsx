@@ -195,6 +195,12 @@ describe( 'the controls of a player' , () =>
         expect( html ).toContain( 'aria-label="Unmute"' ) ;
     } ) ;
 
+    test( 'the knob of the volume shows on a white slider, whatever the theme' , () =>
+    {
+        expect( renderToStaticMarkup( <VideoPlayer src="/a.mp4" /> ) ).toContain( '[--player-thumb:black]' ) ;
+        expect( renderToStaticMarkup( <MediaVolume media={ media( { canSetVolume : true } ) } /> ) ).toContain( '[--range-thumb:var(--player-thumb,var(--color-base-100))]' ) ;
+    } ) ;
+
     test( 'the speed is written on its button' , () =>
     {
         expect( renderToStaticMarkup( <MediaRateMenu media={ media( { rate : 1.5 } ) } /> ) ).toContain( '1.5×' ) ;

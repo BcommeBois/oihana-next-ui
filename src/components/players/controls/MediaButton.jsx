@@ -6,8 +6,8 @@ import cn from '../../../themes/helpers/cn' ;
 
 /**
  * A button of a player : an icon on the image, its name read aloud and shown
- * as its tooltip. Light on dark whatever the theme : what is behind is a
- * picture, not the page.
+ * as its tooltip. It takes the colour of the text around it : light on an image,
+ * the theme's in the page.
  *
  * The one to use for a button of your own in the `actions` of a player.
  *
@@ -29,7 +29,7 @@ import cn from '../../../themes/helpers/cn' ;
  */
 const MediaButton = ( { className , label , ...rest } ) => (
     <Button
-        className       = { cn( 'text-white hover:bg-white/20 focus-visible:outline-white border-transparent shadow-none' , className ) }
+        className       = { cn( 'text-current hover:bg-current/20 focus-visible:outline-current border-transparent shadow-none' , className ) }
         shape           = "square"
         size            = "sm"
         style           = "ghost"

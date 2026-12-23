@@ -26,6 +26,10 @@ const STEP = 0.05 ;
  * a script cannot set the volume (iPhone, iPad), nor in a narrow player : its
  * container has to be a container query (`@container`).
  *
+ * It takes the colour of the text around it, and its knob the background of the
+ * theme. Where the text does not follow the theme, `--player-thumb` gives the
+ * knob a colour that shows on it.
+ *
  * @module components/players/controls/MediaVolume
  *
  * @param {Object} props
@@ -65,7 +69,7 @@ const MediaVolume = ( { className , media , path = 'components.player' , sliderC
                     max            = { 1 }
                     min            = { 0 }
                     onChange       = { media.setVolume }
-                    rangeClassName = "block text-white [--range-bg:rgb(255_255_255/0.25)]"
+                    rangeClassName = "block [--range-bg:color-mix(in_oklab,currentColor_25%,transparent)] [--range-thumb:var(--player-thumb,var(--color-base-100))]"
                     size           = "xs"
                     step           = { STEP }
                     value          = { volume }

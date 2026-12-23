@@ -8,6 +8,26 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - AudioPlayer : a sound in the page, and one player at a time (2026-12-23)
+
+- `components/players/AudioPlayer` : a sound with controls that follow the theme — time bar, volume, speed — a title, a
+  `description`, an image (`artwork`) and your own buttons (`actions`). Driven by the keyboard like the video, and it shares
+  its volume.
+- `compact` : one row for a list. Nothing is asked of the server before the first play ; `duration`, when you know it, is
+  shown before that. A button brings the sound back when another player muted it.
+- **One player at a time** : starting a `VideoPlayer` or an `AudioPlayer` pauses the one that plays, which keeps its position.
+  `exclusive={ false }` takes one out of it, and a `background` video never counts. `useMediaElement` has the same option, off by
+  default.
+- The controls take the colour of the text around them, instead of white.
+- `helpers/players` : `createPlayback`, the turn shared by several players, and `handlePlayerKey`, the keys of a player for
+  your own.
+- Lab : a page for the sounds, in the « Media » menu.
+
+### Fixed - Players : the time bar alone, and the knob of the volume (2026-12-23)
+
+- `MediaTimeSlider` : laid out by hand, outside of a player, its arrows skip 5 seconds instead of a tenth of one.
+- `MediaVolume` : on a video, the knob of the slider was white on white in a light theme. `--player-thumb` sets its colour.
+
 ### Added - VideoPlayer : in a dialog, and behind a page (2026-12-23)
 
 - `components/players/VideoPlayerModal` : the player in a dialog — in the middle of the screen, as a side panel or over the

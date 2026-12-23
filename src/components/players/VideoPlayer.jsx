@@ -76,7 +76,7 @@
  * ```
  */
 
-import { useEffect , useImperativeHandle , useRef , useState } from 'react' ;
+import { useEffect , useRef , useState } from 'react' ;
 
 import { MdErrorOutline , MdPlayArrow , MdRefresh , MdReplay } from 'react-icons/md' ;
 
@@ -85,13 +85,14 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import useDebouncedValue from '../../hooks/useDebouncedValue' ;
 import useMediaElement   from '../../hooks/useMediaElement' ;
-import useStoredValue    from '../../hooks/useStoredValue' ;
 
-import captionLine   from '../../helpers/players/captionLine' ;
-import captionTracks from '../../helpers/players/captionTracks' ;
-import placeCaptions from '../../helpers/players/placeCaptions' ;
+import captionLine     from '../../helpers/players/captionLine' ;
+import captionTracks   from '../../helpers/players/captionTracks' ;
+import handlePlayerKey from '../../helpers/players/handlePlayerKey' ;
+import placeCaptions   from '../../helpers/players/placeCaptions' ;
+import readSources     from '../../helpers/players/readSources' ;
 
-import playerKeyAction , { PLAYER_ACTIONS } from '../../helpers/players/playerKeyAction' ;
+import { PLAYER_ACTIONS } from '../../helpers/players/playerKeyAction' ;
 
 import cn                   from '../../themes/helpers/cn' ;
 import prefersReducedMotion from '../../themes/helpers/prefersReducedMotion' ;
@@ -112,12 +113,14 @@ import MediaTimeSlider       from './controls/MediaTimeSlider' ;
 import MediaVolume           from './controls/MediaVolume' ;
 
 import useControlsVisible from './hooks/useControlsVisible' ;
+import usePlayerHandle    from './hooks/usePlayerHandle' ;
+import useStartTime       from './hooks/useStartTime' ;
 
-/**
- * Where the volume is kept on the device.
- * @type {string}
- */
-export const PLAYER_VOLUME_KEY = 'player__volume' ;
+import useKeptVolume , { PLAYER_VOLUME_KEY } from './hooks/useKeptVolume' ;
+
+import FOCUS_RING from './focusRing' ;
+
+export { PLAYER_VOLUME_KEY } ;
 
 /**
  * How the image fills a frame of another shape.
@@ -126,10 +129,11 @@ export const PLAYER_VOLUME_KEY = 'player__volume' ;
 const FITS = Object.freeze( { contain : 'object-contain' , cover : 'object-cover' } ) ;
 
 /**
- * The player in the page.
+ * The player in the page. Its controls are white in every theme, and so the
+ * knob of the volume is black in every theme.
  * @type {string}
  */
-const PLAYER_FRAME = '@container relative isolate w-full overflow-hidden bg-black text-white fullscreen:rounded-none' ;
+const PLAYER_FRAME = '@container [--player-thumb:black] relative isolate w-full overflow-hidden bg-black text-white fullscreen:rounded-none' ;
 
 /**
  * The player behind a page. Neither `isolate` nor a container query : its button
@@ -137,12 +141,6 @@ const PLAYER_FRAME = '@container relative isolate w-full overflow-hidden bg-blac
  * @type {string}
  */
 const BACKGROUND_FRAME = 'absolute inset-0 overflow-hidden text-white' ;
-
-/**
- * The outline of a player holding the keyboard, as `ImageViewer` shows it.
- * @type {string}
- */
-const FOCUS_RING = 'outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary' ;
 
 /**
  * How long a wait lasts before it is said, in milliseconds : a jump always
@@ -155,8 +153,6 @@ const AUTO = 'auto' ;
 
 const MOUSE = 'mouse' ;
 
-const isStoredVolume = stored => typeof stored === 'object' && Number.isFinite( stored?.volume ) && typeof stored.muted === 'boolean' ;
-
 /**
  * @param {Object} props
  * @param {React.ReactNode} [props.actions] - Your own buttons, before the full screen, and offered again when the video cannot be played. {@link module:components/players/controls/MediaButton} has the look of the others.
@@ -165,6 +161,7 @@ const isStoredVolume = stored => typeof stored === 'object' && Number.isFinite( 
  * @param {boolean} [props.background=false] - Behind a page : silent, in a loop, filling its parent, with a button to pause and nothing else.
  * @param {string} [props.className] - Classes on the player.
  * @param {boolean|Object<string, boolean>} [props.controls=true] - `false` for none ; or those to take away : `captions`, `fullscreen`, `pictureInPicture`, `rate`, `time`, `volume`.
+ * @param {boolean} [props.exclusive=true] - One player at a time : starting it pauses the one that plays, video or sound. A `background` is out of it.
  * @param {'contain'|'cover'} [props.fit='contain'] - `cover` fills the frame and crops the image ; the default of a `background`.
  * @param {boolean} [props.loop] - Starts again at the end.
  * @param {boolean} [props.muted] - Starts without sound : the volume kept on the device is then left aside.
@@ -193,6 +190,7 @@ const VideoPlayer =
     aspectRatio = background ? AUTO : '16/9' ,
     className ,
     controls = true ,
+    exclusive = !background ,
     fit = background ? 'cover' : 'contain' ,
     loop = background ,
     muted = background ,
@@ -219,9 +217,9 @@ const VideoPlayer =
     const video = useRef( null ) ;
     const bar   = useRef( null ) ;
 
-    const media = useMediaElement( video , { container : root } ) ;
+    const media = useMediaElement( video , { container : root , exclusive } ) ;
 
-    const { caption , error , pause , paused , play , seek , setMuted , setVolume } = media ;
+    const { caption , error , pause , paused , play } = media ;
 
     const shown =
     {
@@ -247,45 +245,13 @@ const VideoPlayer =
 
     const usable = controls !== false && !background && !error ;
 
-    // --------- What a host drives
+    const { address , sources } = readSources( src ) ;
 
-    useImperativeHandle( ref , () => (
-    {
-        get element()
-        {
-            return video.current ;
-        } ,
-        pause                  : media.pause ,
-        play                   : media.play ,
-        retry                  : media.retry ,
-        seek                   : media.seek ,
-        setCaption             : media.setCaption ,
-        setMuted               : media.setMuted ,
-        setRate                : media.setRate ,
-        setVolume              : media.setVolume ,
-        skip                   : media.skip ,
-        toggle                 : media.toggle ,
-        toggleCaptions         : media.toggleCaptions ,
-        toggleFullscreen       : media.toggleFullscreen ,
-        toggleMuted            : media.toggleMuted ,
-        togglePictureInPicture : media.togglePictureInPicture ,
-    } )
-    , [ media ] ) ;
+    const keepVolume = useKeptVolume( media , { muted , onVolumeChange , volumeKey } ) ;
 
-    // --------- Several formats : a tag does not read its sources again when they change, a new one does
+    usePlayerHandle( ref , media , video ) ;
 
-    const sources = Array.isArray( src ) ? src : null ;
-    const address = sources ? sources.map( source => source.src ).join( ' ' ) : src ;
-
-    // biome-ignore lint/correctness/useExhaustiveDependencies: `address` is listed for the re-run alone, each video starts there.
-    useEffect( () =>
-    {
-        if ( startTime > 0 )
-        {
-            seek( startTime ) ;
-        }
-    }
-    , [ address , seek , startTime ] ) ;
+    useStartTime( media.seek , address , startTime ) ;
 
     // --------- Behind a page, it starts by itself unless the reader asked for less motion
 
@@ -321,43 +287,6 @@ const VideoPlayer =
         }
     }
     , [ autoFocus ] ) ;
-
-    // --------- The volume kept on the device
-
-    const [ stored , saveVolume ] = useStoredValue( volumeKey , null , { accept : isStoredVolume , cookie : false } ) ;
-
-    const keptVolume = stored?.volume ?? null ;
-    const keptMuted  = stored?.muted ?? null ;
-
-    // The last one saved from here : reading it back while the slider moves on would pull it back.
-    const saved = useRef( null ) ;
-
-    useEffect( () =>
-    {
-        if ( muted || keptVolume === null || ( saved.current?.volume === keptVolume && saved.current.muted === keptMuted ) )
-        {
-            return ;
-        }
-
-        saved.current = null ;
-
-        setVolume( keptVolume ) ;
-        setMuted( keptMuted ) ;
-    }
-    , [ keptMuted , keptVolume , muted , setMuted , setVolume ] ) ;
-
-    const keepVolume = event =>
-    {
-        const now = { muted : event.currentTarget.muted , volume : event.currentTarget.volume } ;
-
-        onVolumeChange?.( event ) ;
-
-        if ( now.muted !== keptMuted || now.volume !== keptVolume )
-        {
-            saved.current = now ;
-            saveVolume( now ) ;
-        }
-    } ;
 
     // --------- The captions, clear of the controls
 
@@ -446,35 +375,10 @@ const VideoPlayer =
         }
     } ;
 
-    const run =
-    {
-        [ PLAYER_ACTIONS.CAPTIONS   ] : media.toggleCaptions ,
-        [ PLAYER_ACTIONS.FULLSCREEN ] : () => shown.fullscreen && media.toggleFullscreen() ,
-        [ PLAYER_ACTIONS.MUTED      ] : media.toggleMuted ,
-        [ PLAYER_ACTIONS.PLAY       ] : media.toggle ,
-        [ PLAYER_ACTIONS.SEEK       ] : share => media.duration !== null && media.seek( share * media.duration ) ,
-        [ PLAYER_ACTIONS.SKIP       ] : media.skip ,
-        [ PLAYER_ACTIONS.VOLUME     ] : step => media.setVolume( ( media.muted ? 0 : media.volume ) + step ) ,
-    } ;
-
     const onKeyDown = event =>
     {
-        const asked = playerKeyAction( event ) ;
-
         wake() ;
-
-        if ( !asked )
-        {
-            return ;
-        }
-
-        event.preventDefault() ;
-
-        // Held down, a key goes on skipping ; it does not play and pause in turn.
-        if ( !event.repeat || asked.value !== undefined )
-        {
-            run[ asked.action ]( asked.value ) ;
-        }
+        handlePlayerKey( event , media , { except : shown.fullscreen ? [] : [ PLAYER_ACTIONS.FULLSCREEN ] } ) ;
     } ;
 
     // --------- The parts

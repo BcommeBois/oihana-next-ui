@@ -50,6 +50,7 @@ const createStore = () => createMediaStore() ;
  * @param {React.RefObject<HTMLMediaElement>} ref - The `<video>` or the `<audio>`.
  * @param {Object} [options]
  * @param {React.RefObject<HTMLElement>} [options.container] - What goes fullscreen : the tag and its controls. The tag alone by default.
+ * @param {boolean} [options.exclusive=false] - One at a time : starting it pauses the other exclusive one that plays in the page.
  *
  * @returns {import('../helpers/players/readMediaState').MediaState & Object<string, Function>} The same object as long as the state does not change.
  *
@@ -75,7 +76,7 @@ const createStore = () => createMediaStore() ;
  * <Button onClick={ media.toggle }>{ media.paused ? 'Listen' : 'Pause' }</Button>
  * ```
  */
-const useMediaElement = ( ref , { container } = {} ) =>
+const useMediaElement = ( ref , { container , exclusive = false } = {} ) =>
 {
     const [ store ] = useState( createStore ) ;
 
@@ -84,7 +85,7 @@ const useMediaElement = ( ref , { container } = {} ) =>
     // After every render : a tag may come, go or be replaced. The same one costs a comparison.
     useEffect( () =>
     {
-        store.attach( ref?.current ?? null , container?.current ?? null ) ;
+        store.attach( ref?.current ?? null , container?.current ?? null , exclusive ) ;
     } ) ;
 
     useEffect( () => () => store.detach() , [ store ] ) ;

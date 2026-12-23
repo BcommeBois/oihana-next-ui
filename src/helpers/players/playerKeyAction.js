@@ -52,7 +52,12 @@ const ARROWS = Object.freeze(
     Home       : { action : SEEK   , value : 0 } ,
 } ) ;
 
-const TIME_ARROWS = Object.freeze(
+/**
+ * What the keys of a slider do on the time : the four arrows and the ends.
+ *
+ * @type {Readonly<Object<string, { action : string , value : number }>>}
+ */
+export const TIME_KEYS = Object.freeze(
 {
     ...ARROWS ,
     ArrowDown : ARROWS.ArrowLeft ,
@@ -110,7 +115,7 @@ const playerKeyAction = ( { altKey , ctrlKey , key , metaKey , target } ) =>
     {
         if ( zone === PLAYER_KEY_ZONES.TIME )
         {
-            return TIME_ARROWS[ key ] ;
+            return TIME_KEYS[ key ] ;
         }
 
         return zone === PLAYER_KEY_ZONES.MENU || target?.type === RANGE ? null : ARROWS[ key ] ;

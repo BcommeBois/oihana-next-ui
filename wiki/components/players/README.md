@@ -8,6 +8,7 @@ state to draw from and actions that behave the same everywhere. Nothing to insta
 |---|---|
 | `components/players/VideoPlayer` | a video in the page, with its controls |
 | `components/players/VideoPlayerModal` | the same in a dialog, a panel or over the whole window |
+| `components/players/AudioPlayer` | a sound, complete or in one row of a list |
 | `components/players/controls` | those controls one by one, to lay them out yourself |
 | `hooks/useMediaElement` | the state of a tag and the actions that drive it, for a video as for a sound |
 | `helpers/players/createMediaStore` | the same without React, for a tag that lives outside of a component |
@@ -42,6 +43,7 @@ import VideoPlayer from 'oihana-next-ui/components/players/VideoPlayer'
 | `aspectRatio` | `"16/9"` | the room kept before anything is loaded |
 | `fit` | `"contain"` | `"cover"` fills the frame and crops |
 | `startTime` | | in seconds |
+| `exclusive` | `true` | see [one at a time](#one-at-a-time) |
 | `volumeKey` | `"player__volume"` | where the volume is kept on the device ; `null` keeps nothing |
 | `ref` | | the actions of the hook, and `element`, the tag |
 
@@ -95,6 +97,43 @@ the reader asked for less motion, it stays on its poster.
 **The button to pause is not a decoration.** An image that moves by itself for more than five seconds has to
 have one (WCAG 2.2.2, level A). With `controls={ false }`, give your own, through `ref`.
 
+## AudioPlayer
+
+```jsx
+import AudioPlayer from 'oihana-next-ui/components/players/AudioPlayer'
+
+<AudioPlayer artwork="/sounds/harbour.jpg" description="Field recording" src="/sounds/harbour.mp3" title="Harbour at dawn" />
+
+<AudioPlayer compact duration={ 33 } src="/sounds/harbour.mp3" title="Harbour at dawn" />
+```
+
+`src`, `controls`, `actions`, `rates`, `startTime`, `exclusive`, `volumeKey` and `ref` are those of `VideoPlayer`, and so is the
+keyboard, without `F` nor `C`.
+
+| Prop | Default | |
+|---|---|---|
+| `title` | | shown and read aloud ; in `compact`, read aloud only : the list shows it |
+| `description`, `artwork` | | a line under the title, and the address of an image. Not in `compact` |
+| `compact` | `false` | one row : the play button, the time bar, the time |
+| `duration` | | in seconds, when you know it : used until the file gives its own |
+| `preload` | `"metadata"`, `"none"` in `compact` | |
+
+- **A list asks nothing of the server** before a sound is played. It also matters when the server writes down who opened a
+  file : a sound loaded in advance would count as opened. Do not set `preload` back in a list.
+- **In `compact`, no key is taken** from the list : the button and the time bar answer when they have the focus.
+- **The volume is kept muted too.** A row has no volume of its own, so a button to unmute appears when the sound is off.
+
+## One at a time
+
+Starting a player pauses the one that plays, video or sound, in the page. It counts from wherever it starts : Apple's full
+screen, the picture in picture, the keys of a keyboard. The one paused keeps its position.
+
+`exclusive={ false }` takes a player out of it, both ways. A `background` video never counts. With the hook, ask for it :
+
+```jsx
+const media = useMediaElement( audioRef , { exclusive : true } ) ;
+```
+
 ## Laying out the controls yourself
 
 Each one takes `media`, what the hook returns, and needs nothing else.
@@ -106,8 +145,15 @@ const media = useMediaElement( videoRef ) ;
 <MediaTimeSlider className="flex-1" media={ media } />
 ```
 
-They are light, for a dark background. `MediaVolume` hides its slider in a narrow place : put it in a
-`@container`.
+They take the colour of the text around them : white on an image, the theme's in the page. `MediaVolume` hides
+its slider in a narrow place : put it in a `@container`. Its knob has the background of the theme ; where your text
+does not follow the theme, `--player-thumb` gives the knob a colour that shows on it.
+
+The time bar has its keys by itself. For those of a whole player, `helpers/players/handlePlayerKey` :
+
+```jsx
+<div onKeyDown={ event => handlePlayerKey( event , media ) } tabIndex={ 0 }>…</div>
+```
 
 ## Drawing a player
 

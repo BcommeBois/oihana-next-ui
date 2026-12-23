@@ -12,6 +12,8 @@ import isPictureInPicture  from './isPictureInPicture' ;
 import isSameMediaState    from './isSameMediaState' ;
 import isVideoElement      from './isVideoElement' ;
 
+import pagePlayback from './pagePlayback' ;
+
 import { CAPTION_EVENTS , MEDIA_EVENTS } from './mediaEvents' ;
 
 import readMediaState , { HAVE_METADATA , IDLE_MEDIA_STATE } from './readMediaState' ;
@@ -49,9 +51,10 @@ const clamp = ( value , min , max ) => Math.min( max , Math.max( min , value ) )
  * {@link module:hooks/useMediaElement} is this store plugged into a component ;
  * the store alone serves a tag that lives outside of one.
  *
- * - `attach( element , container )` starts to follow a tag, and reads it at
- *   once. Called again with the same ones, it does nothing ; with others, it
- *   leaves the former.
+ * - `attach( element , container , exclusive )` starts to follow a tag, and
+ *   reads it at once. Called again with the same ones, it does nothing ; with
+ *   others, it leaves the former. An `exclusive` tag that starts pauses the
+ *   other exclusive one that was playing.
  * - `getState()` gives the same object as long as nothing changed.
  * - `actions` never change and never throw ; without a tag they do nothing.
  *
@@ -59,6 +62,7 @@ const clamp = ( value , min , max ) => Math.min( max , Math.max( min , value ) )
  *
  * @param {Object} [options]
  * @param {function(): Promise<boolean>} [options.detectVolume] - Tells whether the volume can be set here.
+ * @param {{ claim : Function , release : Function }} [options.playback] - The turn of the exclusive ones ; the one of the page by default.
  *
  * @returns {{ actions : Object<string, Function> , attach : Function , detach : Function , getState : function(): import('./readMediaState').MediaState , subscribe : Function }}
  *
@@ -71,7 +75,7 @@ const clamp = ( value , min , max ) => Math.min( max , Math.max( min , value ) )
  * store.actions.play() ;
  * ```
  */
-const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
+const createMediaStore = ( { detectVolume = hasVolumeControl , playback = pagePlayback } = {} ) =>
 {
     const listeners = new Set() ;
 
@@ -81,6 +85,7 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
 
     let blocked      = false ;
     let canSetVolume = false ;
+    let exclusive    = false ;
     let noSource     = false ;
     let pending      = null ; // a position asked for before the tag could go there
     let lastCaption  = 0 ;    // the captions to come back to
@@ -123,6 +128,14 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
         , 0 ) ;
     } ;
 
+    const takeTurn = () =>
+    {
+        if ( exclusive )
+        {
+            playback.claim( element ) ;
+        }
+    } ;
+
     const keepAudible = () =>
     {
         if ( element.volume >= AUDIBLE )
@@ -161,6 +174,10 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
         {
             noSource = false ;
         } ,
+
+        [ MEDIA_EVENTS.PAUSE ] : () => playback.release( element ) ,
+
+        [ MEDIA_EVENTS.PLAY ] : takeTurn ,
 
         [ MEDIA_EVENTS.PLAYING ] : () =>
         {
@@ -210,6 +227,7 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
 
         leaveFullscreens?.() ;
         clearTimeout( sourceTimer ) ;
+        playback.release( element ) ;
 
         element          = null ;
         container        = null ;
@@ -223,7 +241,26 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
         refresh() ;
     } ;
 
-    const attach = ( nextElement , nextContainer = null ) =>
+    const setExclusive = value =>
+    {
+        if ( value === exclusive )
+        {
+            return ;
+        }
+
+        exclusive = value ;
+
+        if ( !exclusive )
+        {
+            playback.release( element ) ;
+        }
+        else if ( element && !element.paused )
+        {
+            takeTurn() ;
+        }
+    } ;
+
+    const attach = ( nextElement , nextContainer = null , nextExclusive = false ) =>
     {
         if ( nextElement === element )
         {
@@ -233,10 +270,14 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
                 refresh() ;
             }
 
+            setExclusive( nextExclusive ) ;
+
             return ;
         }
 
         detach() ;
+
+        exclusive = nextExclusive ;
 
         if ( !nextElement )
         {
@@ -257,6 +298,12 @@ const createMediaStore = ( { detectVolume = hasVolumeControl } = {} ) =>
         }
 
         leaveFullscreens = subscribeFullscreen( refresh ) ;
+
+        // It may have started before anyone listened.
+        if ( !element.paused )
+        {
+            takeTurn() ;
+        }
 
         keepAudible() ;
         refresh() ;

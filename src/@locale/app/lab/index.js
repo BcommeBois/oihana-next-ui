@@ -34,6 +34,7 @@ import scanField      from './scanField'
 import scanner        from './scanner'
 import schedulerWeek  from './schedulerWeek'
 import signals        from './signals'
+import sounds         from './sounds'
 import textareas      from './textareas'
 import tree           from './tree'
 import typography     from './typography'
@@ -71,6 +72,7 @@ const lab =
     schedulerTimeline ,
     photo          ,
     players        ,
+    sounds         ,
     rating         ,
     scanField      ,
     scanner        ,

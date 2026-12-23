@@ -13,7 +13,9 @@ import cn from '../../../themes/helpers/cn' ;
 
 import spokenMediaTime from '../../../helpers/players/spokenMediaTime' ;
 
-import { KEYS_ATTRIBUTE , PLAYER_KEY_ZONES } from '../../../helpers/players/playerKeyAction' ;
+import handlePlayerKey from '../../../helpers/players/handlePlayerKey' ;
+
+import { KEYS_ATTRIBUTE , PLAYER_KEY_ZONES , TIME_KEYS } from '../../../helpers/players/playerKeyAction' ;
 
 import Range from '../../ranges/Range' ;
 
@@ -29,6 +31,9 @@ const STEP = 0.1 ;
  * Dragged, it follows the finger and the player only jumps when it is let go :
  * a jump asks the server for another piece of the file, and one per pixel would
  * be dozens of them. Off while the duration is not known.
+ *
+ * The arrows skip 5 seconds, as in the whole player, and Home and End go to the
+ * ends : a slider alone would move by a tenth of a second.
  *
  * @module components/players/controls/MediaTimeSlider
  *
@@ -105,6 +110,14 @@ const MediaTimeSlider = ( { className , color = 'primary' , media , onDraggingCh
         setDragged( value ) ;
     } ;
 
+    const onKeyDown = event =>
+    {
+        if ( event.key in TIME_KEYS )
+        {
+            handlePlayerKey( event , media ) ;
+        }
+    } ;
+
     const known    = duration !== null && duration > 0 ;
     const position = dragged ?? currentTime ;
 
@@ -114,8 +127,8 @@ const MediaTimeSlider = ( { className , color = 'primary' , media , onDraggingCh
 
     return (
         <div className={ cn( 'relative flex items-center' , className ) } { ...{ [ KEYS_ATTRIBUTE ] : PLAYER_KEY_ZONES.TIME } }>
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-2 overflow-hidden rounded-selector bg-white/25">
-                <div className="h-full bg-white/35" style={ { width : known ? `${ Math.min( 100 , bufferedEnd / duration * 100 ) }%` : 0 } } />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-2 overflow-hidden rounded-selector bg-current/25">
+                <div className="h-full bg-current/35" style={ { width : known ? `${ Math.min( 100 , bufferedEnd / duration * 100 ) }%` : 0 } } />
             </div>
             <Range
                 aria-label      = { labels.position ?? 'Position' }
@@ -127,6 +140,7 @@ const MediaTimeSlider = ( { className , color = 'primary' , media , onDraggingCh
                 min             = { 0 }
                 onBlur          = { release }
                 onChange        = { onChange }
+                onKeyDown       = { onKeyDown }
                 onPointerCancel = { release }
                 onPointerUp     = { release }
                 rangeClassName  = "block [--range-bg:transparent]"
