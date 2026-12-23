@@ -12,7 +12,8 @@
  *
  * `thumbnail` may hold the copies of an image, and the original be kept from
  * most readers : the largest copy is shown, `contentUrl` when there is none.
- * `prefer : 'original'` inverts it.
+ * `prefer : 'original'` inverts it. All of them are in `copies`, the largest
+ * first, for whoever shows the image small.
  *
  * ### It never throws
  *
@@ -143,20 +144,17 @@ const cameraOf = ( { make = '' , model = '' } ) =>
     ( model.toLowerCase().startsWith( make.toLowerCase() ) ? model : `${ make } ${ model }` ).trim() || undefined ;
 
 /**
- * The address of the largest copy.
+ * The copies of an image, the largest first.
  *
  * @param {*} thumbnail - An address, an image, or the list of the copies.
- * @returns {string|undefined}
+ * @returns {Array<{ height : (number|undefined) , url : string , width : (number|undefined) }>}
  */
-const largestCopy = thumbnail =>
-{
-    const copies = listOf( thumbnail )
-        .map( copy => ( typeof copy === 'string' ? { url : copy } : { size : ( numberOf( copy.width ) ?? 0 ) * ( numberOf( copy.height ) ?? 0 ) , url : wordsOf( copy.contentUrl ) ?? wordsOf( copy.url ) } ) )
-        .filter( ( { url } ) => url )
-        .sort( ( a , b ) => ( b.size ?? 0 ) - ( a.size ?? 0 ) ) ;
-
-    return copies[ 0 ]?.url ;
-} ;
+const copiesOf = thumbnail => listOf( thumbnail )
+    .map( copy => ( typeof copy === 'string'
+        ? { url : copy }
+        : { height : numberOf( copy.height ) , url : wordsOf( copy.contentUrl ) ?? wordsOf( copy.url ) , width : numberOf( copy.width ) } ) )
+    .filter( ( { url } ) => url )
+    .sort( ( a , b ) => ( b.width ?? 0 ) * ( b.height ?? 0 ) - ( a.width ?? 0 ) * ( a.height ?? 0 ) ) ;
 
 /**
  * The captions of a video, as files.
@@ -219,7 +217,8 @@ const fromSchema = ( media , { addressOf : relay , prefer = IMAGE_FILES.COPY , s
     const addressOf = url => ( url && relay ? relay( url , media ) : url ) ;
 
     const original = wordsOf( media.contentUrl ) ;
-    const copy     = largestCopy( media.thumbnail ) ?? wordsOf( media.thumbnailUrl ) ;
+    const copies   = copiesOf( media.thumbnail ) ;
+    const copy     = copies[ 0 ]?.url ?? wordsOf( media.thumbnailUrl ) ;
     const name     = wordsOf( media.name ) ;
     const type     = wordsOf( media.encodingFormat ) ;
 
@@ -245,6 +244,7 @@ const fromSchema = ( media , { addressOf : relay , prefer = IMAGE_FILES.COPY , s
         camera          : cameraOf( exif ) ,
         caption         : wordsOf( media.caption ) ,
         contentLocation : point ? { latitude : point.latitude , longitude : point.longitude } : undefined ,
+        copies          : copies.length > 0 && ( viewable || !image ) ? copies.map( ( { height , url : address , width } ) => ( { height , src : addressOf( address ) , width } ) ) : undefined ,
         copyright       : exif.copyright || namesOf( media.copyrightHolder ) ,
         created         : media.created ?? media.uploadDate ?? undefined ,
         dateCreated     : media.dateCreated ?? undefined ,

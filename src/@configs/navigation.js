@@ -29,6 +29,7 @@ import {
     MdEditCalendar       as CrmPlanningIcon ,
     MdRoute              as CrmMapIcon ,
     MdStorefront         as EcommerceIcon ,
+    MdChair              as ProductIcon ,
     MdShoppingCartCheckout as CheckoutIcon ,
     MdReceiptLong        as InvoiceIcon ,
     MdWidgets            as ComponentsIcon ,
@@ -63,6 +64,7 @@ import { MdOndemandVideo        as PlayerIcon         } from "react-icons/md" ;
 import { MdMusicNote            as SoundIcon          } from "react-icons/md" ;
 import { MdSmartDisplay         as EmbedsIcon         } from "react-icons/md" ;
 import { MdArticle              as TextsIcon          } from "react-icons/md" ;
+import { MdPhotoLibrary         as MediaGalleryIcon   } from "react-icons/md" ;
 import { MdPreview              as MediaViewerIcon    } from "react-icons/md" ;
 import { RiInputField           as InputIcon          } from "react-icons/ri" ;
 import { MdPermMedia            as MediaIcon          } from "react-icons/md" ;
@@ -260,6 +262,7 @@ const navigation =
             { id : 'sounds'    , type : LINK , Icon : SoundIcon     , path : '/components/sounds'    } ,
             { id : 'embeds'    , type : LINK , Icon : EmbedsIcon    , path : '/components/embeds'    } ,
             { id : 'texts'     , type : LINK , Icon : TextsIcon     , path : '/components/texts'     } ,
+            { id : 'mediaGallery' , type : LINK , Icon : MediaGalleryIcon , path : '/components/mediaGallery' } ,
             { id : 'mediaViewer' , type : LINK , Icon : MediaViewerIcon , path : '/components/mediaViewer' } ,
             { id : 'photo'     , type : LINK , Icon : PhotoIcon     , path : '/components/photo'     } ,
             { id : 'fileInput' , type : LINK , Icon : FileInputIcon , path : '/components/fileInput' } ,
@@ -392,6 +395,7 @@ const navigation =
                 Icon : EcommerceIcon ,
                 items :
                 [
+                    { id : 'product'  , type : LINK  , Icon : ProductIcon  , path  : '/scenarios/ecommerce/product'  } ,
                     { id : 'checkout' , type : LINK  , Icon : CheckoutIcon , path  : '/scenarios/ecommerce/checkout' } ,
                     { id : 'invoice'  , type : LINK  , Icon : InvoiceIcon  , path  : '/scenarios/ecommerce/invoice'  } ,
                 ]

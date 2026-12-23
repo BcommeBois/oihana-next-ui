@@ -137,4 +137,13 @@ describe( 'fromSchema' , () =>
         expect( fromSchema( video ) ).toMatchObject( { caption : 'A walk' , tracks : [ { label : 'Français' , src : '/s.vtt' , srcLang : 'fr' } ] } ) ;
         expect( fromSchema( { ...video , subtitles : [] } ).tracks ).toBeUndefined() ;
     } ) ;
+
+    test( 'every copy of an image, the largest first' , () =>
+    {
+        const image = { contentUrl : '/o.jpg' , encodingFormat : 'image/jpeg' , thumbnail : [ { contentUrl : '/s.jpg' , height : 100 , width : 100 } , { contentUrl : '/l.jpg' , height : 900 , width : 900 } ] } ;
+
+        expect( fromSchema( image , { addressOf : url => `/relay${ url }` } ).copies ).toEqual( [ { height : 900 , src : '/relay/l.jpg' , width : 900 } , { height : 100 , src : '/relay/s.jpg' , width : 100 } ] ) ;
+        expect( fromSchema( { ...image , viewable : false } ).copies ).toBeUndefined() ;
+        expect( fromSchema( { contentUrl : '/o.jpg' } ).copies ).toBeUndefined() ;
+    } ) ;
 } ) ;

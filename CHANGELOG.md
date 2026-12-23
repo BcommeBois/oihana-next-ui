@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - MediaGallery : the photos and the videos of a product (2026-12-23)
+
+- `components/media/MediaGallery` : a large image that a finger swipes, thumbnails under it or beside it (`thumbnails`), and
+  `MediaViewerModal` when it is pressed. It takes the files, or the schema.org medias, of `MediaViewer`. No dependency added.
+- A video plays in the viewer : pressing its poster opens it and starts it. The gallery follows the file the viewer shows.
+- Narrower than 28 rem, « 3 / 8 » takes the place of the thumbnails. Past `maxThumbnails` (8), the last one says « +5 ».
+- With other `items`, the file shown stays when it is still among them ; `index` and `onIndexChange` let the page choose.
+- `priority` reads the first image before the others of the page. The viewer is only loaded when the pointer or the focus comes near.
+- `helpers/media/fromSchema` gives every copy of an image in `copies` : the browser picks the one a thumbnail needs. The viewer
+  keeps showing the largest.
+- Lab : a page for it, « Gallery », and a product page among the e-commerce scenarios.
+
 ### Added - MediaEmbed : a video or a sound of YouTube, Vimeo, SoundCloud or Dailymotion (2026-12-23)
 
 - `components/players/MediaEmbed` : your image, a button and what pressing it means. **Nothing is asked of the service before

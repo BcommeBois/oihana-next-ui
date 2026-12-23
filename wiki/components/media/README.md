@@ -23,6 +23,32 @@ keeping them while the network is away, and their upload progress are the applic
 | A photo taken now, on a phone | `PhotoCapture` |
 | Shrinking an image you already hold | `resizeImage` |
 | Looking at a file, whatever it is, alone or in an album | `MediaViewer`, `MediaViewerModal` |
+| The photos and the videos of a product, in its page | [`MediaGallery`](#the-photos-of-a-product) |
+
+## The photos of a product
+
+```jsx
+import MediaGallery from 'oihana-next-ui/components/media/MediaGallery'
+
+<MediaGallery items={ product.image } priority schema title={ product.name } />
+```
+
+A large image, thumbnails, and the viewer when the image is pressed. `items` and `schema` are those of
+[`MediaViewer`](#looking-at-a-file) : photos and videos together.
+
+- **A video plays in the viewer**, not in the gallery : its time bar and the swipe would fight for the same finger. Pressing the
+  poster opens the viewer and starts it. Closing the viewer leaves the gallery on the last file seen.
+- **`thumbnails`** : `"bottom"`, `"start"` (beside the image) or `false`. In a gallery narrower than 28 rem — its own width, not the one of the
+  screen — a counter takes their place. Past `maxThumbnails` (8), the last one says « +5 » and opens the viewer.
+- **`priority`** for a gallery at the top of the page : its first image is read before the others. Tell `sizes`, the width it takes.
+- **Give each image in several sizes**, in `copies` (`{ src , width , height }`) or in the `thumbnail` of a schema.org image, with their widths :
+  otherwise a thumbnail reads the large file.
+- **Another version of the product** : give other `items`. The gallery stays on the file shown if it is still there, by its `id` or its address,
+  else it goes back to the first. Name the views in `id` (`front`, `side`) and it stays on the same view.
+- **`index` and `onIndexChange`** let the page choose. `viewerProps` sets the viewer (`info`, `actions`, `embedProps`…), `viewer={ false }` takes it away :
+  a video is then only its poster.
+- `aspectRatio` (`1/1`) keeps the room, `fit="cover"` fills it and crops the image.
+- The gallery fills the width of its parent, whose width must not depend on it.
 
 ## Looking at a file
 

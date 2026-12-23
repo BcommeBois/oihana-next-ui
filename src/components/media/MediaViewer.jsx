@@ -154,6 +154,7 @@ const PANEL_KEYS = Object.freeze( { '?' : PANELS.SHORTCUTS , i : PANELS.INFO } )
  * @typedef {Object} MediaViewerItem
  * @property {string|number} [id] - A stable key ; the index otherwise.
  * @property {React.ReactNode} [caption] - Shown under the file with `caption`.
+ * @property {Array<{ height : number , src : string , width : number }>} [copies] - The same image, or poster, in several sizes : `MediaGallery` picks among them.
  * @property {string} [description] - Under the title of a sound, and in the panel of `info`.
  * @property {number} [duration] - Of a sound, in seconds, when it is known.
  * @property {string} [fileName] - The name a PDF is saved under.
