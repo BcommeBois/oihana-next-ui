@@ -1,3 +1,4 @@
+import audioRecorder from './audioRecorder' ;
 import dropTarget from './dropTarget' ;
 import dropzone from './dropzone' ;
 import filePreparation from './filePreparation' ;
@@ -8,6 +9,7 @@ import photo    from './photo' ;
 
 const media =
 {
+    audioRecorder ,
     dropTarget ,
     dropzone ,
     filePreparation ,

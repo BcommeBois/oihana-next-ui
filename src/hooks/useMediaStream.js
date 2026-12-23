@@ -5,7 +5,8 @@
  *
  * It opens when `active` and the page is shown ; every track is stopped when either
  * stops, and on unmount : the light of the camera does not stay on in a tab nobody
- * looks at. `status` says where it stands, each failure being one the reader can do
+ * looks at. A recording of a voice goes on in another tab : that is `background`.
+ * `status` says where it stands, each failure being one the reader can do
  * something about — or not.
  *
  * 🚨 HTTPS only, `localhost` aside. A site that sends `Permissions-Policy: camera=()`
@@ -16,6 +17,7 @@
  * @param {Object} [options]
  * @param {boolean} [options.active=true] - Open it.
  * @param {boolean|MediaTrackConstraints} [options.audio=false]
+ * @param {boolean} [options.background=false] - Stay open while the page is hidden.
  * @param {boolean|MediaTrackConstraints} [options.video=false]
  * @returns {{ error : ?Error , retry : Function , status : string , stream : ?MediaStream }}
  *
@@ -67,11 +69,13 @@ const close = stream =>
     }
 } ;
 
-const useMediaStream = ( { active = true , audio = false , video = false } = {} ) =>
+const useMediaStream = ( { active = true , audio = false , background = false , video = false } = {} ) =>
 {
     const [ attempt , setAttempt ] = useState( 0 ) ;
     const [ state   , setState   ] = useState( NOTHING ) ;
     const [ visible , setVisible ] = useState( true ) ;
+
+    const wanted = active && ( background || visible ) ;
 
     // The constraints are most often written in the render : their content says whether they changed.
     const asked = JSON.stringify( { audio , video } ) ;
@@ -90,7 +94,7 @@ const useMediaStream = ( { active = true , audio = false , video = false } = {} 
     // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` is read by no line, it is what `retry` changes to open it again
     useEffect( () =>
     {
-        if ( !active || !visible )
+        if ( !wanted )
         {
             setState( NOTHING ) ;
             return ;
@@ -162,7 +166,7 @@ const useMediaStream = ( { active = true , audio = false , video = false } = {} 
             }
         } ;
     }
-    , [ active , asked , attempt , visible ] ) ;
+    , [ asked , attempt , wanted ] ) ;
 
     return { ...state , retry : () => setAttempt( attempt + 1 ) } ;
 } ;

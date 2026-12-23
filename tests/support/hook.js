@@ -3,7 +3,7 @@
  * one render to the next, as React does for a component.
  *
  * It is enough for a hook that holds a state and calls functions of the host. It
- * does not batch, and knows the hooks below only.
+ * draws for each state set out of an effect, and knows the hooks below only.
  */
 import React from 'react' ;
 
@@ -23,6 +23,18 @@ export const runHook = hook =>
 
     const dispatcher =
     {
+        useCallback : ( run , deps ) =>
+        {
+            const slot = cell( () => ( {} ) ) ;
+
+            if ( changed( slot.deps , deps ) )
+            {
+                slot.deps = deps ;
+                slot.run  = run ;
+            }
+
+            return slot.run ;
+        } ,
         useEffect : ( run , deps ) => { effects.push( { deps , run , slot : cell( () => ( {} ) ) } ) ; } ,
         useRef    : initial => cell( () => ( { current : initial } ) ) ,
         useState  : initial =>
@@ -31,12 +43,47 @@ export const runHook = hook =>
 
             slot.set ??= next =>
             {
-                slot.value = typeof next === 'function' ? next( slot.value ) : next ;
-                render() ;
+                const value = typeof next === 'function' ? next( slot.value ) : next ;
+
+                // The same value draws nothing again, as in React.
+                if ( !Object.is( value , slot.value ) )
+                {
+                    slot.value = value ;
+                    update() ;
+                }
             } ;
 
             return [ slot.value , slot.set ] ;
         } ,
+    } ;
+
+    // A state set by an effect waits for the others, as in React : one of them would run with the values of before.
+    let busy  = false ;
+    let dirty = false ;
+
+    const update = () =>
+    {
+        dirty = true ;
+
+        if ( busy )
+        {
+            return ;
+        }
+
+        busy = true ;
+
+        try
+        {
+            while ( dirty )
+            {
+                dirty = false ;
+                render() ;
+            }
+        }
+        finally
+        {
+            busy = false ;
+        }
     } ;
 
     const render = () =>
@@ -68,7 +115,7 @@ export const runHook = hook =>
         }
     } ;
 
-    render() ;
+    update() ;
 
     return {
         get current() { return current ; } ,

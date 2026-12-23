@@ -1,10 +1,10 @@
 'use client' ;
 
 /**
- * The lab's page of the audio player, in one demo.
+ * The lab's page of the sounds : the player, and the recorder of a voice.
  *
- * Its copy lives in `@locale/app/lab/sounds` and the demo's in
- * `@locale/demo/players/audioPlayer`.
+ * Its copy lives in `@locale/app/lab/sounds` and the demos' in
+ * `@locale/demo/players/audioPlayer` and `@locale/demo/media/audioRecorder`.
  *
  * @module app/(showcase)/components/@tabs/sounds/page
  */
@@ -15,7 +15,8 @@ import Page      from '@/display/Page' ;
 import I18nMetas from '@/components/i18n/I18nMetas' ;
 import useI18n   from '@/contexts/locale/useI18n' ;
 
-import AudioPlayerDemo from '@/demo/players/AudioPlayerDemo' ;
+import AudioRecorderDemo from '@/demo/media/AudioRecorderDemo' ;
+import AudioPlayerDemo   from '@/demo/players/AudioPlayerDemo' ;
 
 /**
  * Sounds showcase page.
@@ -43,6 +44,7 @@ const SoundsShowcase = ( { path = 'app.lab.sounds' } = {} ) =>
             </Container>
 
             <AudioPlayerDemo />
+            <AudioRecorderDemo />
 
         </Page>
     ) ;

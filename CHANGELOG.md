@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A voice note (2026-12-23)
+
+- `components/media/AudioRecorder` : a field that records a voice, with a pause, then gives it to be listened to, done again or removed. The
+  waveform is drawn while one speaks ; flat for three seconds, a sentence says so. `onChange( { duration , file , peaks } )`, and with `name`
+  the file goes with the form. `maxDuration` is five minutes by default.
+- An MP4 when the browser records one, else an Ogg, else a WebM (`helpers/audio/recordingType`). The length is measured without the pauses.
+- `hooks/useAudioRecorder` does the same without a drawing. The screen stays on, and what was said is kept when the system cuts the microphone.
+- `hooks/useMediaStream` takes `background` (off), to stay open while the page is hidden.
+
 ### Added - A photo taken with the camera of a computer (2026-12-23)
 
 - `PhotoCapture` takes `webcam` (off) : on a computer, « Take a photo » opens the camera in a dialog instead of the file chooser. A phone

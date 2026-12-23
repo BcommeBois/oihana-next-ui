@@ -23,6 +23,7 @@ keeping them while the network is away, and their upload progress are the applic
 | Several files to send, each with its progress | `UploadQueue`, with `useUploadQueue` |
 | The length, an image, the waveform of a file you hold | [`readMediaInfo`](#before-a-file-is-sent) |
 | A photo taken now, on a phone or with a webcam | `PhotoCapture` |
+| A voice note | [`AudioRecorder`](#recording-a-voice) |
 | Shrinking an image you already hold | `resizeImage` |
 | Looking at a file, whatever it is, alone or in an album | `MediaViewer`, `MediaViewerModal` |
 | The photos and the videos of a product, in its page | [`MediaGallery`](#the-photos-of-a-product) |
@@ -195,6 +196,37 @@ stays on the screen, to take it again or to keep it, then follows the way of the
 `CameraCapture` is the same in a page of your own, `CameraCaptureModal` in a dialog of your own :
 `onCapture( { file , height , width } )`. For anything else, `hooks/useMediaStream` opens the camera or the
 microphone, closes it, and says where it stands.
+
+## Recording a voice
+
+`AudioRecorder` is a field with three moments : a button, the voice being recorded, and the note to be
+listened to, done again or removed.
+
+```jsx
+<AudioRecorder label="Voice note" name="note" onChange={ setNote } />
+```
+
+`onChange` gets `{ duration , file , peaks }`, or `null` once the note is removed.
+
+- **The waveform is drawn while one speaks.** It comes from the microphone, not from the file : flat for
+  three seconds, a sentence says « You cannot be heard ». At the end, it becomes `peaks`, 200 values from
+  0 to 1, and the file is not read again.
+- **Nothing leaves by itself.** With `name`, the file goes with the form. Doing it again keeps the former
+  note until the new one is finished.
+- `maxDuration` is 300 seconds by default : the note ends there, and is kept. `null` for no end.
+- 64 kbit/s, half a megabyte for each minute (`bitrate`).
+
+**The file depends on the browser** : an MP4 (`.m4a`) when it records one, else an Ogg, else a WebM. Allow
+the three on the server. ⚠️ Many tools take a WebM for a video, whatever it holds.
+
+🔑 **Send `duration` with the file.** A file written by a browser does not always say its length.
+
+🚨 HTTPS only, `localhost` aside, and never with `Permissions-Policy: microphone=()`. **A phone may cut the
+microphone** when its screen goes off or when another application opens : the screen is kept on while it
+records, and what was said is kept if it is cut. A page closed in the middle loses the note.
+
+For a drawing of your own, `hooks/useAudioRecorder` gives `start`, `pause`, `resume`, `stop`, `cancel`, the
+`status`, the `elapsed` seconds and the last `levels`.
 
 ## Shrinking, and what goes with it
 
