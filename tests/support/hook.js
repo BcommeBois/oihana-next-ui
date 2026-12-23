@@ -9,9 +9,36 @@ import React from 'react' ;
 
 const INTERNALS = '__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE' ;
 
+/** The first element of a tree a component returned that answers `match`. */
+export const findElement = ( tree , match ) =>
+{
+    if ( Array.isArray( tree ) )
+    {
+        for ( const branch of tree )
+        {
+            const found = findElement( branch , match ) ;
+
+            if ( found )
+            {
+                return found ;
+            }
+        }
+
+        return null ;
+    }
+
+    if ( !React.isValidElement( tree ) )
+    {
+        return null ;
+    }
+
+    return match( tree ) ? tree : findElement( Object.values( tree.props ) , match ) ;
+} ;
+
 const changed = ( before , after ) => !before || !after || after.some( ( value , rank ) => !Object.is( value , before[ rank ] ) ) ;
 
-export const runHook = hook =>
+/** `contexts` gives the value of a context, as a provider would. */
+export const runHook = ( hook , contexts = new Map() ) =>
 {
     const cells = [] ;
 
@@ -21,8 +48,11 @@ export const runHook = hook =>
 
     const cell = make => cells[ rank++ ] ??= make() ;
 
+    const read = context => ( contexts.has( context ) ? contexts.get( context ) : context._currentValue ) ;
+
     const dispatcher =
     {
+        use         : read ,
         useCallback : ( run , deps ) =>
         {
             const slot = cell( () => ( {} ) ) ;
@@ -35,8 +65,21 @@ export const runHook = hook =>
 
             return slot.run ;
         } ,
+        useContext : read ,
         useEffect : ( run , deps ) => { effects.push( { deps , run , slot : cell( () => ( {} ) ) } ) ; } ,
         useId     : () => cell( () => `id-${ rank }` ) ,
+        useMemo   : ( make , deps ) =>
+        {
+            const slot = cell( () => ( {} ) ) ;
+
+            if ( changed( slot.deps , deps ) )
+            {
+                slot.deps  = deps ;
+                slot.value = make() ;
+            }
+
+            return slot.value ;
+        } ,
         useRef    : initial => cell( () => ( { current : initial } ) ) ,
         useState  : initial =>
         {

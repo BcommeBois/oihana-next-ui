@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useMemo } from 'react' ;
+import { useMemo , useState } from 'react' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
@@ -35,6 +35,7 @@ const toTime = ( value ) => value == null ? null : ( value instanceof Time ? val
  * @param {string} [props.defaultMeridiem] - Initial meridiem (uncontrolled, AM/PM).
  * @param {string} [props.defaultValue] - Initial time string (uncontrolled).
  * @param {boolean} [props.disabled=false] - Disable the whole picker.
+ * @param {(now: Date) => boolean} [props.isNowDisabled] - Whether "Now" is out of reach, asked when the picker appears.
  * @param {Object} [props.labels] - Column header labels ({ hour, minute, second }).
  * @param {Date|string|Time} [props.max] - Latest selectable time (24-hour).
  * @param {string} [props.meridiem] - Controlled meridiem (AM/PM).
@@ -42,6 +43,7 @@ const toTime = ( value ) => value == null ? null : ( value instanceof Time ? val
  * @param {number} [props.minuteStep=1] - Minutes increment.
  * @param {(value: string) => void} [props.onChange] - Change handler (formatted string).
  * @param {(meridiem: string) => void} [props.onChangeMeridiem] - Meridiem change handler.
+ * @param {(now: Date) => void} [props.onNow] - Called by "Now" instead of `onChange` and `onChangeMeridiem`, for a host that holds a day too.
  * @param {(time: Time|null) => void} [props.onTime] - Time-object change handler.
  * @param {number} [props.secondStep=1] - Seconds increment.
  * @param {boolean} [props.showNow=true] - Show the "Now" shortcut button.
@@ -63,6 +65,7 @@ const TimeColumns =
     defaultMeridiem ,
     defaultValue ,
     disabled = false ,
+    isNowDisabled ,
     labels ,
     max ,
     meridiem : meridiemFromProps ,
@@ -71,6 +74,7 @@ const TimeColumns =
     nowLabel ,
     onChange : onChangeFromProps ,
     onChangeMeridiem : onChangeMeridiemFromProps ,
+    onNow ,
     onTime ,
     path = 'components.picker.time' ,
     secondStep = 1 ,
@@ -86,6 +90,8 @@ const TimeColumns =
     const { now : nowFromI18n = 'Now' } = useI18n( path , NO_LOCALE , false ) ;
 
     const nowText = nowLabel ?? nowFromI18n ;
+
+    const [ shownAt ] = useState( () => new Date() ) ;
 
     const { meridiem , time , setValue , setMeridiem } = useTime({
         ampm ,
@@ -120,6 +126,13 @@ const TimeColumns =
     const handleNow = () =>
     {
         const now = new Date() ;
+
+        if ( onNow )
+        {
+            onNow( now ) ;
+            return ;
+        }
+
         let hour = now.getHours() ;
         let merid ;
         if ( ampm )
@@ -149,7 +162,7 @@ const TimeColumns =
             </div>
 
             { showNow && (
-                <button type="button" disabled={ disabled } className="btn btn-ghost btn-sm gap-1 self-center" onClick={ handleNow }>
+                <button type="button" disabled={ disabled || Boolean( isNowDisabled?.( shownAt ) ) } className="btn btn-ghost btn-sm gap-1 self-center" onClick={ handleNow }>
                     <NowIcon className="size-4" /> { nowText }
                 </button>
             ) }

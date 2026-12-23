@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - « Now » chooses today too in `InputDateTimePicker` (2026-12-23)
+
+- It set the hour and kept the day : on the 28th, « Now » gave the 28th at the hour it is today. It writes both.
+- With no date yet, it wrote an hour alone, which is not a date. With `ampm` and no footer, it kept the old hour and changed only `AM` / `PM`.
+- « Now » is off when today cannot be chosen : outside `min` and `max`, or a blocked day.
+- `TimeColumns` : `onNow` receives the moment, for a host that holds a day too, and `isNowDisabled` turns the button off. Without them, it
+  sets the hour as before.
+
 ### Added - `InputDateTimeRange`, a start and an end to the minute (2026-12-23)
 
 - Two masked fields, one value : `{ start , end }`, two dates. `Date`, milliseconds and ISO texts are read ; `onChange` gives two `Date`, or

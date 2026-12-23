@@ -21,7 +21,7 @@ import dayjs from '../../helpers/date/configureDayjs' ;
 import buildDateTime from '../../helpers/date/buildDateTime' ;
 import buildDateTimeMask from '../../helpers/date/buildDateTimeMask' ;
 import formatDateForMode from '../../helpers/date/formatDateForMode' ;
-import { joinDateTime } from '../../helpers/date/formatDateTimeForMode' ;
+import formatDateTimeForMode , { joinDateTime } from '../../helpers/date/formatDateTimeForMode' ;
 import getDateTimePlaceholder from '../../helpers/date/getDateTimePlaceholder' ;
 import splitDateTime from '../../helpers/date/splitDateTime' ;
 import readInputValue from '../../helpers/react/readInputValue' ;
@@ -276,6 +276,22 @@ const InputDateTimePicker =
         }
     } ;
 
+    // The day and the hour in one write : two would each keep the other half of the old value.
+    const handlePickNow = ( now ) =>
+    {
+        const text = formatDateTimeForMode( now , { ampm , mode , separator , useSeconds } ) ;
+        const next = splitDateTime( text ) ;
+
+        setDraftDate( now ) ;
+        setDraftTime( next.timePart ) ;
+        setDraftMeridiem( next.meridiem ) ;
+
+        if ( !footerActive )
+        {
+            setValue( text ) ;
+        }
+    } ;
+
     const handleApply = () =>
     {
         const dp = draftDate ? formatDateForMode( draftDate , mode , separator ) : datePart ;
@@ -410,10 +426,12 @@ const InputDateTimePicker =
                         minuteStep       = { minuteStep }
                         secondStep       = { secondStep }
                         disabled         = { disabled }
+                        isNowDisabled    = { now => isDayDisabled( dayjs( now ) ) }
                         value            = { draftTime }
                         meridiem         = { ampm ? draftMeridiem : undefined }
                         onChange         = { handlePickTime }
                         onChangeMeridiem = { handlePickMeridiem }
+                        onNow            = { handlePickNow }
                     />
                 </div>
             </Popover>
