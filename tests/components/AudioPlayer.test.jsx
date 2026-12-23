@@ -98,4 +98,29 @@ describe( 'AudioPlayer : one row of a list' , () =>
         expect( html ).toContain( 'aria-label="Download"' ) ;
         expect( html ).not.toContain( 'aria-label="Mute"' ) ;
     } ) ;
+
+    test( 'the waveform given takes the place of the bar, the slider staying there for the keyboard' , () =>
+    {
+        const html = render( <AudioPlayer duration={ 33 } peaks={ [ 0.2 , 1 , 0.5 ] } src="/a.mp3" /> ) ;
+
+        expect( html ).toContain( 'viewBox="0 0 48 100"' ) ;
+        expect( html ).toContain( 'clip-path:inset(0 100.00% 0 0)' ) ;
+        expect( html ).toMatch( /<input[^>]*type="range"[^>]*aria-label="Position"|<input[^>]*aria-label="Position"[^>]*type="range"/ ) ;
+        expect( html ).not.toContain( 'bg-current/25' ) ;
+
+        expect( render( <AudioPlayer compact peaks={ [ 1 ] } src="/a.mp3" /> ) ).toContain( 'viewBox="0 0 48 100"' ) ;
+    } ) ;
+
+    test( 'a waveform to work out : the bar until then, at the same height ; without either, nothing changes' , () =>
+    {
+        const asked = render( <AudioPlayer src="/a.mp3" waveform /> ) ;
+
+        expect( asked ).toContain( 'bg-current/25' ) ;
+        expect( asked ).toContain( 'h-12' ) ;
+
+        const plain = render( <AudioPlayer peaks={ [] } src="/a.mp3" /> ) ;
+
+        expect( plain ).toContain( 'bg-current/25' ) ;
+        expect( plain ).not.toContain( 'h-12' ) ;
+    } ) ;
 } ) ;

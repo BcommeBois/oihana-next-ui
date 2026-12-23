@@ -33,7 +33,7 @@ const OWN_POINTER = Object.freeze( { [ OWN_POINTER_ATTRIBUTE ] : '' } ) ;
  */
 const MediaSlide = ( { actions , audioProps , item , kind , labels , pdfProps , pdfRef , playerRef , videoProps } ) =>
 {
-    const { description , duration , fileName , poster , resumeKey , source , src , startTime , title , tracks , type } = item ;
+    const { description , duration , fileName , peaks , poster , resumeKey , source , src , startTime , title , tracks , type } = item ;
 
     switch ( kind )
     {
@@ -65,6 +65,7 @@ const MediaSlide = ( { actions , audioProps , item , kind , labels , pdfProps , 
                         className   = "max-w-xl"
                         description = { description }
                         duration    = { duration }
+                        peaks       = { peaks }
                         resumeKey   = { resumeKey }
                         src         = { src }
                         startTime   = { startTime }

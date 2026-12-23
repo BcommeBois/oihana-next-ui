@@ -19,11 +19,38 @@ import { KEYS_ATTRIBUTE , PLAYER_KEY_ZONES , TIME_KEYS } from '../../../helpers/
 
 import Range from '../../ranges/Range' ;
 
+import MediaWaveform from './MediaWaveform' ;
+
 /**
  * The finest move of the slider, in seconds.
  * @type {number}
  */
 const STEP = 0.1 ;
+
+/**
+ * The slider over a waveform : not seen, and as high as the drawing.
+ * @type {string}
+ */
+const OVER_CLASS = 'absolute inset-0 h-full cursor-pointer opacity-0' ;
+
+/**
+ * The slider alone, its track being the loaded part drawn behind.
+ * @type {string}
+ */
+const ALONE_CLASS = 'block [--range-bg:transparent]' ;
+
+/**
+ * Where the middle of the knob goes from and to : half its size from the ends.
+ * The bars take the same place, for a click to land where it is made.
+ * @type {string}
+ */
+const KNOB_ROOM = 'mx-[calc(var(--size-selector,.25rem)*2)]' ;
+
+/**
+ * The ring of the slider, that cannot be seen on it.
+ * @type {string}
+ */
+const RING_CLASS = 'rounded-selector outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-current' ;
 
 /**
  * The time slider of a player, with the part already loaded behind it.
@@ -35,6 +62,9 @@ const STEP = 0.1 ;
  * The arrows skip 5 seconds, as in the whole player, and Home and End go to the
  * ends : a slider alone would move by a tenth of a second.
  *
+ * With `peaks`, the waveform of the sound takes the place of the bar. Give it a
+ * height through `className`.
+ *
  * @module components/players/controls/MediaTimeSlider
  *
  * @param {Object} props
@@ -43,6 +73,7 @@ const STEP = 0.1 ;
  * @param {Object} props.media - What {@link module:hooks/useMediaElement} returns.
  * @param {Function} [props.onDraggingChange] - `( dragging ) => void`.
  * @param {string} [props.path='components.player']
+ * @param {?number[]} [props.peaks] - The waveform, from `0` to `1`.
  * @returns {React.JSX.Element}
  *
  * @example
@@ -50,7 +81,7 @@ const STEP = 0.1 ;
  * <MediaTimeSlider className="flex-1" media={ media } />
  * ```
  */
-const MediaTimeSlider = ( { className , color = 'primary' , media , onDraggingChange , path = 'components.player' } ) =>
+const MediaTimeSlider = ( { className , color = 'primary' , media , onDraggingChange , path = 'components.player' , peaks } ) =>
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
@@ -126,14 +157,22 @@ const MediaTimeSlider = ( { className , color = 'primary' , media , onDraggingCh
         : undefined ;
 
     return (
-        <div className={ cn( 'relative flex items-center' , className ) } { ...{ [ KEYS_ATTRIBUTE ] : PLAYER_KEY_ZONES.TIME } }>
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-2 overflow-hidden rounded-selector bg-current/25">
-                <div className="h-full bg-current/35" style={ { width : known ? `${ Math.min( 100 , bufferedEnd / duration * 100 ) }%` : 0 } } />
-            </div>
+        <div className={ cn( 'relative flex items-center' , peaks && RING_CLASS , className ) } { ...{ [ KEYS_ATTRIBUTE ] : PLAYER_KEY_ZONES.TIME } }>
+            { peaks ? (
+                <MediaWaveform
+                    className = { cn( 'h-full min-w-0 flex-1' , KNOB_ROOM , !known && 'opacity-50' ) }
+                    peaks     = { peaks }
+                    progress  = { known ? position / duration : 0 }
+                />
+            ) : (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-2 overflow-hidden rounded-selector bg-current/25">
+                    <div className="h-full bg-current/35" style={ { width : known ? `${ Math.min( 100 , bufferedEnd / duration * 100 ) }%` : 0 } } />
+                </div>
+            ) }
             <Range
                 aria-label      = { labels.position ?? 'Position' }
                 aria-valuetext  = { spoken }
-                className       = "relative w-full"
+                className       = { peaks ? undefined : 'relative w-full' }
                 color           = { color }
                 disabled        = { !known }
                 max             = { known ? duration : 1 }
@@ -143,7 +182,7 @@ const MediaTimeSlider = ( { className , color = 'primary' , media , onDraggingCh
                 onKeyDown       = { onKeyDown }
                 onPointerCancel = { release }
                 onPointerUp     = { release }
-                rangeClassName  = "block [--range-bg:transparent]"
+                rangeClassName  = { peaks ? OVER_CLASS : ALONE_CLASS }
                 rangeRef        = { input }
                 size            = "xs"
                 step            = { STEP }

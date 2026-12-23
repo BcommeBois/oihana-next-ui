@@ -32,6 +32,13 @@
  *
  * With `resumeKey`, the sound starts again where it was left on this device.
  *
+ * ### The waveform
+ *
+ * With `peaks`, bars take the place of the time bar, high where the sound is
+ * loud. Without them, `waveform` has the browser work them out : at the first
+ * play, since it takes the whole file, and up to ten minutes of sound. The time
+ * bar stays until then, and for good when it cannot be done.
+ *
  * @module components/players/AudioPlayer
  *
  * @example
@@ -75,6 +82,7 @@ import MediaVolume     from './controls/MediaVolume' ;
 import useKeptPosition from './hooks/useKeptPosition' ;
 import usePlayerHandle from './hooks/usePlayerHandle' ;
 import useStartTime    from './hooks/useStartTime' ;
+import useWaveform     from './hooks/useWaveform' ;
 
 import useKeptVolume , { PLAYER_VOLUME_KEY } from './hooks/useKeptVolume' ;
 
@@ -110,6 +118,7 @@ const NO_IMAGE_ACTIONS = Object.freeze( [ PLAYER_ACTIONS.CAPTIONS , PLAYER_ACTIO
  * @param {boolean} [props.muted] - Starts without sound : the volume kept on the device is then left aside.
  * @param {Function} [props.onVolumeChange] - The events of the tag are those of `<audio>` : `onPlay`, `onPause`, `onEnded`, `onTimeUpdate`, `onError`…
  * @param {string} [props.path='components.player'] - i18n path the labels are read from.
+ * @param {number[]} [props.peaks] - The waveform, from `0` to `1`, shown in place of the time bar. {@link module:helpers/audio/readPeaks} gives them.
  * @param {string} [props.preload] - `metadata` by default, `none` in `compact`.
  * @param {number[]} [props.rates] - The speeds offered.
  * @param {React.Ref} [props.ref] - The actions of `useMediaElement` (`play`, `pause`, `seek`…), and `element`, the tag.
@@ -118,6 +127,7 @@ const NO_IMAGE_ACTIONS = Object.freeze( [ PLAYER_ACTIONS.CAPTIONS , PLAYER_ACTIO
  * @param {number} [props.startTime] - Where to start, in seconds : it comes before the position kept.
  * @param {string} [props.title] - The name of the sound : shown, and read aloud. In `compact`, read aloud only.
  * @param {?string} [props.volumeKey='player__volume'] - Where the volume is kept on the device ; `null` keeps nothing.
+ * @param {boolean|{ maxDuration : number }} [props.waveform=false] - Without `peaks`, reads them in the file at the first play. `maxDuration` is in seconds, 600 by default.
  * @param {Object} [props.rest] - Any other attribute of `<audio>` : `autoPlay`, `crossOrigin`…
  * @returns {React.JSX.Element}
  */
@@ -135,6 +145,7 @@ const AudioPlayer =
     muted ,
     onVolumeChange ,
     path = 'components.player' ,
+    peaks ,
     preload = compact ? 'none' : 'metadata' ,
     rates ,
     ref ,
@@ -143,6 +154,7 @@ const AudioPlayer =
     startTime ,
     title ,
     volumeKey = PLAYER_VOLUME_KEY ,
+    waveform = false ,
     ...rest
 }) =>
 {
@@ -177,6 +189,11 @@ const AudioPlayer =
     useStartTime( state.seek , address , startTime ) ;
 
     useKeptPosition( state , { address , resumeKey , startTime } ) ;
+
+    const bars = useWaveform( audio , state , { address , peaks , waveform } ) ;
+
+    // The height is there from the start : nothing moves when the bars come.
+    const drawn = Boolean( waveform ) || bars !== null ;
 
     // --------- A row has no volume : muted by another player, it would have no way to be heard
 
@@ -237,7 +254,7 @@ const AudioPlayer =
                 { failure || (
                     <>
                         <MediaPlayButton media={ media } path={ path } tooltipAlign="start" />
-                        { shown.time && <MediaTimeSlider className="mx-1 min-w-0 flex-1" media={ media } path={ path } /> }
+                        { shown.time && <MediaTimeSlider className={ cn( 'mx-1 min-w-0 flex-1' , drawn && 'h-8' ) } media={ media } path={ path } peaks={ bars } /> }
                         { shown.time && time }
                         { shown.volume && unmutable && <MediaVolume media={ media } path={ path } sliderClassName="hidden @md:hidden" /> }
                     </>
@@ -282,7 +299,7 @@ const AudioPlayer =
                 </div>
             ) : (
                 <>
-                    { shown.time && <MediaTimeSlider className="mx-1" media={ media } path={ path } /> }
+                    { shown.time && <MediaTimeSlider className={ cn( 'mx-1' , drawn && 'h-12' ) } media={ media } path={ path } peaks={ bars } /> }
 
                     <div className="flex items-center">
                         <MediaPlayButton media={ media } path={ path } tooltipAlign="start" />

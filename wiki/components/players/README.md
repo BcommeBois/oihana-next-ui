@@ -131,6 +131,24 @@ keyboard, without `F` nor `C`.
 - **In `compact`, no key is taken** from the list : the button and the time bar answer when they have the focus.
 - **The volume is kept muted too.** A row has no volume of its own, so a button to unmute appears when the sound is off.
 
+### The waveform
+
+```jsx
+<AudioPlayer peaks={ sound.peaks } src={ sound.url } title={ sound.name } />
+
+<AudioPlayer src={ sound.url } title={ sound.name } waveform />
+```
+
+Bars in place of the time bar, high where the sound is loud : the silences show, and a click goes there. `peaks` is a list of
+numbers from 0 to 1, as many as you like : the player draws as many bars as it has room for. 200 are enough.
+
+- **`waveform` downloads the whole file**, on top of what the player loads, to work the bars out. It waits for the first play and
+  leaves alone a sound of more than ten minutes, or of `maxDuration` seconds : `waveform={ { maxDuration : 1200 } }`.
+- **For long sounds and for lists, keep the values with the file.** `helpers/audio/readPeaks( file )` gives them in the browser,
+  before the file is sent, or have the server work them out.
+- **On another server, the file has to allow the page** (CORS), which playing it does not ask for. Otherwise the time bar stays.
+- Where the server writes down who opened a file, `waveform` counts as a second opening.
+
 ## One at a time
 
 Starting a player pauses the one that plays, video or sound, in the page. It counts from wherever it starts : Apple's full

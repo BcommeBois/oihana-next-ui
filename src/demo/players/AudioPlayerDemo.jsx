@@ -12,6 +12,8 @@ import useI18n from '@/contexts/locale/useI18n' ;
 
 import Container from '@/display/Container' ;
 
+import bunnyPeaks from './bunnyPeaks' ;
+
 /**
  * The sound of the trailer of an open film, its image, and its length in seconds.
  */
@@ -69,8 +71,8 @@ const Section = ( { children , description , title } ) => (
 ) ;
 
 /**
- * Lab demo of the audio player : complete, without a title, in the rows of a
- * list, on a missing file, and playing along with another.
+ * Lab demo of the audio player : complete, with its waveform, in the rows of a
+ * list, without a title, on a missing file, and playing along with another.
  *
  * @module demo/players/AudioPlayerDemo
  *
@@ -81,7 +83,8 @@ const AudioPlayerDemo = ( { path = 'demo.players.audioPlayer' } = {} ) =>
 {
     const t = useI18n( path ) ?? {} ;
 
-    const full = t.full ?? {} ;
+    const full     = t.full ?? {} ;
+    const waveform = t.waveform ?? {} ;
 
     const download = <MediaButton as="a" download href={ SOUND } icon={ MdDownload } label={ full.download } tooltipAlign="end" /> ;
 
@@ -110,6 +113,19 @@ const AudioPlayerDemo = ( { path = 'demo.players.audioPlayer' } = {} ) =>
                         </li>
                     ) ) }
                 </ul>
+            </Section>
+
+            <Section description={ waveform.description } title={ t.sections?.waveform }>
+                <div className="flex max-w-xl flex-col gap-4">
+                    <p className="text-sm font-medium">{ waveform.given }</p>
+                    <AudioPlayer artwork={ ARTWORK } description={ t.soundDetail } peaks={ bunnyPeaks } src={ SOUND } title={ t.sound } />
+                    <p className="text-sm font-medium">{ waveform.row }</p>
+                    <div className="rounded-box border border-base-300 bg-base-100 p-2">
+                        <AudioPlayer compact duration={ DURATION } peaks={ bunnyPeaks } src={ SOUND } title={ t.sound } />
+                    </div>
+                    <p className="text-sm font-medium">{ waveform.read }</p>
+                    <AudioPlayer src={ SOUND } title={ t.sound } waveform />
+                </div>
             </Section>
 
             <Section description={ t.compact?.description } title={ t.sections?.compact }>

@@ -15,11 +15,12 @@ const audioPlayer =
 
         sections :
         {
-            full    : 'Avec une image et une description' ,
-            bare    : 'Sans titre' ,
-            compact : 'Dans une liste' ,
-            error   : 'Un fichier qui ne se lit pas' ,
-            free    : 'En même temps qu’un autre' ,
+            full     : 'Avec une image et une description' ,
+            waveform : 'La forme d’onde' ,
+            bare     : 'Sans titre' ,
+            compact  : 'Dans une liste' ,
+            error    : 'Un fichier qui ne se lit pas' ,
+            free     : 'En même temps qu’un autre' ,
         } ,
 
         full :
@@ -36,6 +37,14 @@ const audioPlayer =
                 mute   : 'Son' ,
                 tenths : 'Aller à un dixième' ,
             } ,
+        } ,
+
+        waveform :
+        {
+            description : 'Des barres à la place de la barre de temps, hautes quand le son est fort. Un clic ou un glissement va à cet endroit.' ,
+            given       : 'Fournie par l’application, avec peaks' ,
+            read        : 'Calculée par le navigateur à la première lecture, avec waveform' ,
+            row         : 'Sur une ligne' ,
         } ,
 
         bare :
@@ -73,11 +82,12 @@ const audioPlayer =
 
         sections :
         {
-            full    : 'With an image and a description' ,
-            bare    : 'Without a title' ,
-            compact : 'In a list' ,
-            error   : 'A file that cannot be played' ,
-            free    : 'At the same time as another' ,
+            full     : 'With an image and a description' ,
+            waveform : 'The waveform' ,
+            bare     : 'Without a title' ,
+            compact  : 'In a list' ,
+            error    : 'A file that cannot be played' ,
+            free     : 'At the same time as another' ,
         } ,
 
         full :
@@ -94,6 +104,14 @@ const audioPlayer =
                 mute   : 'Sound' ,
                 tenths : 'Go to a tenth' ,
             } ,
+        } ,
+
+        waveform :
+        {
+            description : 'Bars in place of the time bar, high where the sound is loud. A click or a drag goes there.' ,
+            given       : 'Given by the application, with peaks' ,
+            read        : 'Worked out by the browser at the first play, with waveform' ,
+            row         : 'In one row' ,
         } ,
 
         bare :

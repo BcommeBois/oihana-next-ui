@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - AudioPlayer : the waveform of a sound (2026-12-23)
+
+- `AudioPlayer` : `peaks`, a list of numbers from 0 to 1, draws bars in place of the time bar, the part already heard in colour.
+  A click or a drag goes there ; the keyboard and screen readers have the same slider as before. In `compact` too.
+- `waveform` has the browser work the bars out when there are no `peaks` : at the first play, since it downloads the whole file,
+  and up to 10 minutes of sound (`waveform={ { maxDuration : 1200 } }`). The time bar stays until then, and when it fails.
+- `helpers/audio/readPeaks` : the waveform of an address or of a file. `computePeaks` and `resamplePeaks` are the two steps of it.
+- `components/players/controls/MediaWaveform` : the drawing alone. `MediaTimeSlider` takes `peaks`.
+- `MediaViewer` : `peaks` on a sound.
+
 ### Added - MediaViewer : one viewer for every file (2026-12-23)
 
 - `components/media/MediaViewer` : an image, a PDF, a video or a sound, alone or mixed in an album. The `type` of the file

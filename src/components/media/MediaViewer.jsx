@@ -99,6 +99,7 @@ import MediaSlide from './MediaSlide' ;
  * @property {number} [duration] - Of a sound, in seconds, when it is known.
  * @property {string} [fileName] - The name a PDF is saved under.
  * @property {string} [kind] - One of `MEDIA_KINDS`, when the type does not say enough.
+ * @property {number[]} [peaks] - The waveform of a sound, from `0` to `1`.
  * @property {string} [poster] - The image of a video before it plays, or next to a sound.
  * @property {string} [resumeKey] - A video or a sound starts again where it was left.
  * @property {*} [source] - Of a PDF, when an address is not enough : `{ url , headers }`, a `File`…
