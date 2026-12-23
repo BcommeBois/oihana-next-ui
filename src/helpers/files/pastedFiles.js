@@ -1,6 +1,5 @@
-import padTo2Digits from 'vegas-js-core/src/numbers/padTo2Digits' ;
-
 import droppedItems from './droppedItems' ;
+import fileStamp    from './fileStamp' ;
 
 /**
  * The name a browser gives to an image that has none : a screenshot, an image copied from a page.
@@ -13,17 +12,6 @@ const UNNAMED = /^image(\.[a-z0-9]+)$/i ;
  * @type {number}
  */
 const JUST_MADE = 10000 ;
-
-/**
- * @param {Date} date
- * @returns {string} `2026-12-23-140509`, in the time of the reader.
- */
-const stamp = date => [
-    date.getFullYear() ,
-    padTo2Digits( date.getMonth() + 1 ) ,
-    padTo2Digits( date.getDate() ) ,
-    [ date.getHours() , date.getMinutes() , date.getSeconds() ].map( padTo2Digits ).join( '' ) ,
-].join( '-' ) ;
 
 /**
  * The last name given, for two pastes of the same second.
@@ -61,7 +49,7 @@ const pastedFiles = ( clipboardData , now = new Date() ) =>
             return file ;
         }
 
-        const at = stamp( now ) ;
+        const at = fileStamp( now ) ;
 
         last.rank  = last.stamp === at ? last.rank + 1 : 1 ;
         last.stamp = at ;

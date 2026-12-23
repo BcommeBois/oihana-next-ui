@@ -22,7 +22,7 @@ keeping them while the network is away, and their upload progress are the applic
 | Files dragged from the desktop, checked before they are taken | `FileDropzone` |
 | Several files to send, each with its progress | `UploadQueue`, with `useUploadQueue` |
 | The length, an image, the waveform of a file you hold | [`readMediaInfo`](#before-a-file-is-sent) |
-| A photo taken now, on a phone | `PhotoCapture` |
+| A photo taken now, on a phone or with a webcam | `PhotoCapture` |
 | Shrinking an image you already hold | `resizeImage` |
 | Looking at a file, whatever it is, alone or in an album | `MediaViewer`, `MediaViewerModal` |
 | The photos and the videos of a product, in its page | [`MediaGallery`](#the-photos-of-a-product) |
@@ -155,8 +155,8 @@ For another viewer of your own, `components/modals/ViewerDialog` is the dialog a
 
 ## Taking a photo
 
-`PhotoCapture` is a large button that opens the back camera of a phone at once — the file
-chooser on a desktop — and thumbnails of what was taken, each with its weight and a remove
+`PhotoCapture` is a large button that opens the back camera of a phone at once — on a
+desktop, the file chooser, or [the webcam](#with-a-webcam) — and thumbnails of what was taken, each with its weight and a remove
 button. `max` sets how many ; `allowGallery` (off) adds a button for a photo already taken.
 
 ```jsx
@@ -165,6 +165,36 @@ button. `max` sets how many ; `allowGallery` (off) adds a button for a photo alr
 
 Every photo goes through `resizeImage` before it reaches `onChange` : a 5 MB photo leaves as a few
 hundred KB.
+
+### With a webcam
+
+`webcam` (off) gives a computer what a phone has : the button opens the camera in a dialog. The photo
+stays on the screen, to take it again or to keep it, then follows the way of the others.
+
+```jsx
+<PhotoCapture label="Avatar" onChange={ setPhotos } webcam />
+
+// Three seconds to get ready, on a phone too
+<PhotoCapture onChange={ setPhotos } webcam={ { always : true , countdown : 3 } } />
+```
+
+- **A phone and a tablet keep the camera of their system** : its photos are much better. `webcam="always"`
+  opens the dialog everywhere, for a touch screen that has no camera application.
+- With `max`, the dialog stays open until there are enough photos. With `crop={ { required : true } }`, it
+  closes after each one, for the crop to open.
+- « Choose a file » is always there, for a computer without a camera.
+- What faces the reader is shown as in a mirror, and the photo is not : a text can be read in it.
+  For a document or an object, `webcam={ { mirror : false } }` shows it as it is.
+- The camera films only while the dialog is open and the page shown. Nothing leaves before « Keep ».
+- The photo is an image of the video, 1920 × 1080 at most : no metadata, so no position either.
+
+🚨 **HTTPS only**, `localhost` aside. And a site may forbid the camera to its own pages : with the header
+`Permissions-Policy: camera=()`, a browser answers « refused » whatever the reader wants. It takes
+`camera=(self)`.
+
+`CameraCapture` is the same in a page of your own, `CameraCaptureModal` in a dialog of your own :
+`onCapture( { file , height , width } )`. For anything else, `hooks/useMediaStream` opens the camera or the
+microphone, closes it, and says where it stands.
 
 ## Shrinking, and what goes with it
 

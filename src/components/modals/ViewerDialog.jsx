@@ -31,6 +31,19 @@ const MODAL_HEIGHTS =
 } ;
 
 /**
+ * The most a modal that fits its content may take, from the same breakpoints.
+ * @type {Object<string, string>}
+ */
+const FIT_HEIGHTS =
+{
+    none : 'max-h-[85vh]' ,
+    sm   : 'sm:max-h-[85vh]' ,
+    md   : 'md:max-h-[85vh]' ,
+    lg   : 'lg:max-h-[85vh]' ,
+    xl   : 'xl:max-h-[85vh]' ,
+} ;
+
+/**
  * The content of every presentation : a column the viewer fills.
  * @type {string}
  */
@@ -51,6 +64,7 @@ const BOX_CLASS = 'flex flex-col overflow-hidden' ;
  * @param {Object} props
  * @param {React.ReactNode} props.children - The viewer, a flex item : `min-h-0 flex-1`.
  * @param {string} [props.className] - Classes on the dialog.
+ * @param {boolean} [props.fit=false] - The modal (`'modal'`) takes the height of its content, `85vh` at most, instead of always `85vh`.
  * @param {string} [props.fullScreenBreakpoint='sm'] - Below this breakpoint a modal or a panel covers the whole screen ; `null` never.
  * @param {React.ReactNode} [props.icon] - The icon of the title.
  * @param {string} [props.maxWidth='max-w-5xl'] - The width of the modal (`'modal'`).
@@ -72,6 +86,7 @@ const ViewerDialog =
 ({
     children ,
     className ,
+    fit = false ,
     fullScreenBreakpoint = 'sm' ,
     icon ,
     maxWidth = 'max-w-5xl' ,
@@ -112,7 +127,7 @@ const ViewerDialog =
             fullScreenBreakpoint = { fullscreen ? undefined : fullScreenBreakpoint }
             icon                 = { icon }
             maxWidth             = { maxWidth }
-            modalBoxClassName    = { cn( BOX_CLASS , !fullscreen && MODAL_HEIGHTS[ fullScreenBreakpoint ?? 'none' ] ) }
+            modalBoxClassName    = { cn( BOX_CLASS , !fullscreen && ( fit ? FIT_HEIGHTS : MODAL_HEIGHTS )[ fullScreenBreakpoint ?? 'none' ] ) }
             onClose              = { onClose }
             ref                  = { ref }
             showFooter           = { false }

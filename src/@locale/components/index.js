@@ -16,6 +16,7 @@ import timeline   from './timeline'
 import dropdowns  from './dropdowns'
 import embed      from './embed'
 import fab        from './fab'
+import cameraCapture from './cameraCapture'
 import imageCropper from './imageCropper'
 import imageViewer from './imageViewer'
 import filter     from './filter'
@@ -61,6 +62,7 @@ const components =
     dropdowns,
     embed ,
     fab ,
+    cameraCapture ,
     imageCropper ,
     imageViewer ,
     filter ,

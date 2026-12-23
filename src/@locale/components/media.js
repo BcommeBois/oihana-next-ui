@@ -99,6 +99,7 @@ const media =
             crop       : 'Recadrer la photo {0}' ,
             cropTip    : 'Recadrer' ,
             cropFailed : 'La fenêtre de recadrage n’a pas pu s’ouvrir. Réessayez.' ,
+            cameraFailed : 'La caméra n’a pas pu s’ouvrir. Réessayez.' ,
             processing : 'Préparation de la photo…' ,
             count      : '{0} / {1}' ,
             errors     :
@@ -187,6 +188,7 @@ const media =
             crop       : 'Crop photo {0}' ,
             cropTip    : 'Crop' ,
             cropFailed : 'The crop could not open. Try again.' ,
+            cameraFailed : 'The camera could not open. Try again.' ,
             processing : 'Preparing the photo…' ,
             count      : '{0} / {1}' ,
             errors     :

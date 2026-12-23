@@ -15,6 +15,8 @@ import NO_LOCALE       from '../../contexts/locale/noLocale' ;
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 import useValue        from '../../hooks/useValue' ;
 
+import usePhotoCamera from './camera/usePhotoCamera' ;
+
 import CropButton  from './cropper/CropButton' ;
 import useFileCrop from './cropper/useFileCrop' ;
 
@@ -78,6 +80,10 @@ const prepare = async ( file , resize , readLocation , cropped = file ) =>
  * `GeoCoordinates`, or `null` when the photo has none (most do not : iOS takes
  * it out before the page sees the file).
  *
+ * With `webcam`, on a computer, the button opens the camera in a dialog instead of the
+ * file chooser. A phone and a tablet keep the camera of their system, which is better ;
+ * `webcam="always"` opens the dialog there too.
+ *
  * With `crop`, each photo has a button to crop it, from the original as long as the page
  * is there. With `crop={ { required : true } }`, the dialog opens as soon as the photo is
  * taken, and a photo given up is not kept.
@@ -125,6 +131,7 @@ const prepare = async ( file , resize , readLocation , cropped = file ) =>
  * @param {{ maxSize? : ?number , quality? : number , type? : string }} [props.resize] - The options of `resizeImage` : 1600 pixels, 0.8, JPEG by default.
  * @param {'sm'|'md'|'lg'|'xl'} [props.size='md'] - The size of the buttons.
  * @param {Array} [props.value] - The photos (controlled).
+ * @param {boolean|'always'|Object} [props.webcam=false] - Take the photo with the camera of a computer ; an object for the props of {@link module:components/media/CameraCaptureModal}, and `always`.
  */
 const PhotoCapture =
 ({
@@ -146,6 +153,7 @@ const PhotoCapture =
     resize       = RESIZE_DEFAULTS ,
     size         = 'md' ,
     value : valueFromProps ,
+    webcam       = false ,
 }) =>
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? {} ;
@@ -216,12 +224,12 @@ const PhotoCapture =
     const room  = Math.max( 0 , max - list.length - pending ) ;
     const full  = room === 0 ;
 
-    const onFiles = async event =>
+    /**
+     * Takes photos : cropped when it is asked for, shrunk, then in the list.
+     */
+    const take = async given =>
     {
-        const files = Array.from( event.target.files ?? [] ).slice( 0 , room ) ;
-
-        // Emptied, so the same photo can be picked again.
-        event.target.value = '' ;
+        const files = given.slice( 0 , room ) ;
 
         if ( files.length === 0 )
         {
@@ -277,6 +285,25 @@ const PhotoCapture =
             setPhotos( [ ...( photosRef.current ?? [] ) , ...added ] ) ;
         }
     } ;
+
+    const onFiles = event =>
+    {
+        const files = Array.from( event.target.files ?? [] ) ;
+
+        // Emptied, so the same photo can be picked again.
+        event.target.value = '' ;
+
+        take( files ) ;
+    } ;
+
+    const camera = usePhotoCamera( webcam ,
+    {
+        facingMode   : capture ,
+        // Cropped as it is taken : one dialog after the other.
+        max          : crop?.required ? 1 : room ,
+        onCapture    : ( { file } ) => take( [ file ] ) ,
+        onChooseFile : () => galleryRef.current?.click() ,
+    } ) ;
 
     const releaseUrl = url =>
     {
@@ -356,8 +383,9 @@ const PhotoCapture =
                 <div className="flex flex-wrap gap-2">
                     <button
                         className = { getButtonClassNames( { color : 'primary' , size } ) }
+                        aria-busy = { camera.loading || undefined }
                         disabled  = { disabled }
-                        onClick   = { () => cameraRef.current?.click() }
+                        onClick   = { () => camera.wanted() ? camera.open() : cameraRef.current?.click() }
                         type      = "button"
                     >
                         <MdPhotoCamera aria-hidden="true" className="size-5" />
@@ -389,7 +417,7 @@ const PhotoCapture =
                 type      = "file"
             />
 
-            { allowGallery && (
+            { ( allowGallery || webcam ) && (
                 <input
                     accept    = "image/*"
                     className = "hidden"
@@ -456,6 +484,10 @@ const PhotoCapture =
             { cropping.failed && <p className="text-xs text-error" role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</p> }
 
             { cropping.modal }
+
+            { camera.failed && <p className="text-xs text-error" role="alert">{ labels.cameraFailed ?? 'The camera could not open. Try again.' }</p> }
+
+            { camera.modal }
 
             { ( error || helper ) && (
                 <p className={ cn( 'text-xs' , error ? 'text-error' : 'text-base-content/70' ) }>

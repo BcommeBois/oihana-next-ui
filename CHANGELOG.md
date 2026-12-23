@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A photo taken with the camera of a computer (2026-12-23)
+
+- `PhotoCapture` takes `webcam` (off) : on a computer, « Take a photo » opens the camera in a dialog instead of the file chooser. A phone
+  and a tablet keep the camera of their system ; `webcam="always"` opens the dialog there too.
+- `components/media/CameraCapture` and `CameraCaptureModal` : the camera, a button, then take it again or keep it. Shown as in a mirror,
+  the photo is not mirrored ; `mirror={ false }` turns the mirror off. A list of the cameras when there are several, `countdown`, and a sentence for each thing that can go wrong.
+- `hooks/useMediaStream` : the camera or the microphone, open while it is needed, closed with the page hidden and on unmount, with a
+  `status` and `retry`. `hooks/useMediaDevices` lists what can be chosen.
+- `ViewerDialog` takes `fit` (off) : the modal has the height of its content, instead of always 85 % of the screen.
+- `helpers/images/captureFrame` : what a video shows, as a file. `helpers/files/fileStamp` : a date for the name of a file.
+
 ### Added - Cropping an image before it is sent (2026-12-23)
 
 - `FileDropzone`, `PhotoCapture` and `UploadQueue` take `crop` (off) : a button on each image opens `ImageCropperModal`, and the new

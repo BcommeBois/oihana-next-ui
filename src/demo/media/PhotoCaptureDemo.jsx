@@ -6,6 +6,7 @@ import Container from '@/display/Container' ;
 
 import Button           from '@/components/Button' ;
 import FileInput        from '@/components/inputs/FileInput' ;
+import CameraCapture    from '@/components/media/CameraCapture' ;
 import PhotoCapture     from '@/components/media/PhotoCapture' ;
 import SegmentedControl from '@/components/SegmentedControl' ;
 import Toggle           from '@/components/checkboxes/Toggle' ;
@@ -53,6 +54,13 @@ const PhotoCaptureDemo = ( { path = 'demo.media.photo' } = {} ) =>
     const [ readLocation , setReadLocation ] = useState( false ) ;
     const [ allowGallery , setAllowGallery ] = useState( false ) ;
     const [ crop         , setCrop         ] = useState( true ) ;
+    const [ webcam       , setWebcam       ] = useState( true ) ;
+    const [ always       , setAlways       ] = useState( false ) ;
+
+    const [ countdown  , setCountdown  ] = useState( false ) ;
+    const [ mirror     , setMirror     ] = useState( true ) ;
+    const [ filming    , setFilming    ] = useState( false ) ;
+    const [ kept       , setKept       ] = useState( null ) ;
 
     const [ received   , setReceived   ] = useState( null ) ;
     const [ sent       , setSent       ] = useState( null ) ;
@@ -147,6 +155,8 @@ const PhotoCaptureDemo = ( { path = 'demo.media.photo' } = {} ) =>
                     <Toggle checked={ readLocation } color="primary" inline label={ t.settings?.readLocation } onChange={ event => setReadLocation( event.target.checked ) } />
                     <Toggle checked={ allowGallery } color="primary" inline label={ t.settings?.allowGallery } onChange={ event => setAllowGallery( event.target.checked ) } />
                     <Toggle checked={ crop } color="primary" inline label={ t.settings?.crop } onChange={ event => setCrop( event.target.checked ) } />
+                    <Toggle checked={ webcam } color="primary" inline label={ t.settings?.webcam } onChange={ event => setWebcam( event.target.checked ) } />
+                    <Toggle checked={ always } color="primary" disabled={ !webcam } inline label={ t.settings?.always } onChange={ event => setAlways( event.target.checked ) } />
                 </div>
             </section>
 
@@ -157,6 +167,7 @@ const PhotoCaptureDemo = ( { path = 'demo.media.photo' } = {} ) =>
                     <PhotoCapture
                         allowGallery = { allowGallery }
                         crop         = { crop }
+                        webcam       = { webcam && ( always ? 'always' : true ) }
                         helper       = { t.single?.helper }
                         label        = { t.single?.label }
                         onChange     = { photos => setReceived( photos.map( describe ) ) }
@@ -170,6 +181,7 @@ const PhotoCaptureDemo = ( { path = 'demo.media.photo' } = {} ) =>
                     <PhotoCapture
                         allowGallery = { allowGallery }
                         crop         = { crop }
+                        webcam       = { webcam && ( always ? 'always' : true ) }
                         helper       = { t.several?.helper }
                         label        = { t.several?.label }
                         max          = { 3 }
@@ -194,6 +206,23 @@ const PhotoCaptureDemo = ( { path = 'demo.media.photo' } = {} ) =>
                     { received?.length ? JSON.stringify( received , null , 2 ) : t.empty }
                 </pre>
             </div>
+
+            {/* The camera alone */}
+            <section className="flex flex-col gap-3">
+                <h4 className="font-semibold">{ t.camera?.title }</h4>
+                <p className="text-sm text-base-content/70">{ t.camera?.note }</p>
+                <div className="flex flex-wrap items-center gap-6">
+                    <Button color="primary" onClick={ () => setFilming( !filming ) } style="outline">{ filming ? t.camera?.close : t.camera?.open }</Button>
+                    <Toggle checked={ countdown } color="primary" inline label={ t.camera?.countdown } onChange={ event => setCountdown( event.target.checked ) } />
+                    <Toggle checked={ mirror } color="primary" inline label={ t.camera?.mirror } onChange={ event => setMirror( event.target.checked ) } />
+                </div>
+                { filming
+                    ? <CameraCapture className="max-w-3xl rounded-box border border-base-300" countdown={ countdown ? 3 : 0 } mirror={ mirror } onCapture={ setKept } />
+                    : <p className="grid h-32 max-w-3xl place-items-center rounded-box border border-dashed border-base-content/25 text-sm text-base-content/60">{ t.camera?.closed }</p> }
+                { kept && (
+                    <pre className="max-w-3xl overflow-x-auto rounded-box bg-base-100 p-3 text-xs">{ t.camera?.kept } : { JSON.stringify( describe( kept ) , null , 2 ) }</pre>
+                ) }
+            </section>
 
             {/* Before / after */}
             <section className="flex flex-col gap-3">
