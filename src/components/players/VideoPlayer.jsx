@@ -16,7 +16,8 @@
  * has none.
  *
  * With a mouse, a click plays or pauses and a double click goes fullscreen. With
- * a finger, a tap shows or hides the controls, and never pauses.
+ * a finger, a tap shows or hides the controls, and never pauses ; two taps on
+ * the left or the right of the image skip 10 seconds, and each one more 10 again.
  *
  * ### The keyboard
  *
@@ -38,6 +39,12 @@
  * pause stays in a corner : an image that moves by itself for more than five
  * seconds has to have one (WCAG 2.2.2). `controls={ false }` takes it away, and
  * the host then gives its own.
+ *
+ * ### Where it was left
+ *
+ * With `resumeKey`, the video starts again where it was left on this device :
+ * placed there, not started. Nothing is kept in its first ten seconds nor in
+ * its last ten.
  *
  * ### The volume
  *
@@ -85,9 +92,11 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import useDebouncedValue from '../../hooks/useDebouncedValue' ;
 import useMediaElement   from '../../hooks/useMediaElement' ;
+import useNumberFormat   from '../../hooks/useNumberFormat' ;
 
 import captionLine     from '../../helpers/players/captionLine' ;
 import captionTracks   from '../../helpers/players/captionTracks' ;
+import countTap        from '../../helpers/players/countTap' ;
 import handlePlayerKey from '../../helpers/players/handlePlayerKey' ;
 import placeCaptions   from '../../helpers/players/placeCaptions' ;
 import readSources     from '../../helpers/players/readSources' ;
@@ -113,6 +122,7 @@ import MediaTimeSlider       from './controls/MediaTimeSlider' ;
 import MediaVolume           from './controls/MediaVolume' ;
 
 import useControlsVisible from './hooks/useControlsVisible' ;
+import useKeptPosition    from './hooks/useKeptPosition' ;
 import usePlayerHandle    from './hooks/usePlayerHandle' ;
 import useStartTime       from './hooks/useStartTime' ;
 
@@ -149,6 +159,24 @@ const BACKGROUND_FRAME = 'absolute inset-0 overflow-hidden text-white' ;
  */
 const WAITING_DELAY = 300 ;
 
+/**
+ * What each tap after the first skips, in seconds.
+ * @type {number}
+ */
+const TAP_SKIP = 10 ;
+
+/**
+ * How long the seconds skipped stay written, in milliseconds.
+ * @type {number}
+ */
+const SKIPPED_DELAY = 800 ;
+
+/**
+ * The seconds skipped by taps, signed : `+20 s`.
+ * @type {Intl.NumberFormatOptions}
+ */
+const SKIPPED_FORMAT = Object.freeze( { signDisplay : 'always' , style : 'unit' , unit : 'second' , unitDisplay : 'short' } ) ;
+
 const AUTO = 'auto' ;
 
 const MOUSE = 'mouse' ;
@@ -173,8 +201,9 @@ const MOUSE = 'mouse' ;
  * @param {string} [props.preload='metadata']
  * @param {number[]} [props.rates] - The speeds offered.
  * @param {React.Ref} [props.ref] - The actions of `useMediaElement` (`play`, `pause`, `seek`…), and `element`, the tag.
+ * @param {string} [props.resumeKey] - A name for this file : it starts again where it was left on this device. Nothing is kept without one. On a shared device, put the account in it.
  * @param {string|Array<{ src : string , type : string }>} props.src - An address, or the same video in several formats.
- * @param {number} [props.startTime] - Where to start, in seconds.
+ * @param {number} [props.startTime] - Where to start, in seconds : it comes before the position kept.
  * @param {string} [props.title] - The name of the video, read aloud.
  * @param {Array<{ default : boolean , label : string , src : string , srcLang : string }>} [props.tracks=[]] - The captions, in WebVTT.
  * @param {string} [props.videoClassName] - Classes on the tag.
@@ -202,6 +231,7 @@ const VideoPlayer =
     preload = 'metadata' ,
     rates ,
     ref ,
+    resumeKey ,
     src ,
     startTime ,
     title ,
@@ -252,6 +282,8 @@ const VideoPlayer =
     usePlayerHandle( ref , media , video ) ;
 
     useStartTime( media.seek , address , startTime ) ;
+
+    useKeptPosition( media , { address , resumeKey : background ? null : resumeKey , startTime } ) ;
 
     // --------- Behind a page, it starts by itself unless the reader asked for less motion
 
@@ -343,7 +375,26 @@ const VideoPlayer =
         }
     } ;
 
-    const onStageClick = () =>
+    const { formatNumber } = useNumberFormat() ;
+
+    const taps = useRef( null ) ;
+
+    const [ skipped , setSkipped ] = useState( 0 ) ;
+
+    useEffect( () =>
+    {
+        if ( skipped === 0 )
+        {
+            return undefined ;
+        }
+
+        const timer = setTimeout( () => setSkipped( 0 ) , SKIPPED_DELAY ) ;
+
+        return () => clearTimeout( timer ) ;
+    }
+    , [ skipped ] ) ;
+
+    const onStageClick = event =>
     {
         // The click that closes a menu does only that.
         if ( menu )
@@ -354,6 +405,20 @@ const VideoPlayer =
         if ( pointer.current === MOUSE )
         {
             media.toggle() ;
+            return ;
+        }
+
+        const { left , width } = event.currentTarget.getBoundingClientRect() ;
+
+        const run = countTap( taps.current , { at : event.timeStamp , width , x : event.clientX - left } ) ;
+
+        taps.current = run ;
+
+        // The first one has shown or hidden the controls at once, without waiting for a second.
+        if ( run.count > 1 )
+        {
+            media.skip( run.side * TAP_SKIP ) ;
+            setSkipped( run.side * TAP_SKIP * ( run.count - 1 ) ) ;
             return ;
         }
 
@@ -402,7 +467,7 @@ const VideoPlayer =
                 playsInline
                 { ...rest }
                 aria-hidden    = { background && !title ? true : undefined }
-                className      = { cn( 'absolute inset-0 size-full' , FITS[ fit ] ?? FITS.contain , usable && !visible && 'cursor-none' , videoClassName ) }
+                className      = { cn( 'absolute inset-0 size-full' , FITS[ fit ] ?? FITS.contain , usable && 'touch-manipulation select-none' , usable && !visible && 'cursor-none' , videoClassName ) }
                 key            = { sources ? address : undefined }
                 disablePictureInPicture = { background || undefined }
                 loop           = { loop }
@@ -437,6 +502,12 @@ const VideoPlayer =
                     />
                 ) ) }
             </video>
+
+            { skipped !== 0 && (
+                <div aria-hidden="true" className={ cn( 'pointer-events-none absolute inset-y-0 flex w-1/3 items-center justify-center' , skipped < 0 ? 'left-0' : 'right-0' ) }>
+                    <span className="rounded-field bg-black/60 px-3 py-1 text-sm whitespace-nowrap tabular-nums">{ formatNumber( skipped , SKIPPED_FORMAT ) }</span>
+                </div>
+            ) }
 
             { waiting && !background && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center" role="status">

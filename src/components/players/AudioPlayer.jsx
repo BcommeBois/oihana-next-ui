@@ -28,6 +28,10 @@
  *
  * Starting a player pauses the one that plays, sound or video (`exclusive`).
  *
+ * ### Where it was left
+ *
+ * With `resumeKey`, the sound starts again where it was left on this device.
+ *
  * @module components/players/AudioPlayer
  *
  * @example
@@ -68,6 +72,7 @@ import MediaTime       from './controls/MediaTime' ;
 import MediaTimeSlider from './controls/MediaTimeSlider' ;
 import MediaVolume     from './controls/MediaVolume' ;
 
+import useKeptPosition from './hooks/useKeptPosition' ;
 import usePlayerHandle from './hooks/usePlayerHandle' ;
 import useStartTime    from './hooks/useStartTime' ;
 
@@ -108,8 +113,9 @@ const NO_IMAGE_ACTIONS = Object.freeze( [ PLAYER_ACTIONS.CAPTIONS , PLAYER_ACTIO
  * @param {string} [props.preload] - `metadata` by default, `none` in `compact`.
  * @param {number[]} [props.rates] - The speeds offered.
  * @param {React.Ref} [props.ref] - The actions of `useMediaElement` (`play`, `pause`, `seek`…), and `element`, the tag.
+ * @param {string} [props.resumeKey] - A name for this file : it starts again where it was left on this device. Nothing is kept without one. On a shared device, put the account in it.
  * @param {string|Array<{ src : string , type : string }>} props.src - An address, or the same sound in several formats.
- * @param {number} [props.startTime] - Where to start, in seconds.
+ * @param {number} [props.startTime] - Where to start, in seconds : it comes before the position kept.
  * @param {string} [props.title] - The name of the sound : shown, and read aloud. In `compact`, read aloud only.
  * @param {?string} [props.volumeKey='player__volume'] - Where the volume is kept on the device ; `null` keeps nothing.
  * @param {Object} [props.rest] - Any other attribute of `<audio>` : `autoPlay`, `crossOrigin`…
@@ -132,6 +138,7 @@ const AudioPlayer =
     preload = compact ? 'none' : 'metadata' ,
     rates ,
     ref ,
+    resumeKey ,
     src ,
     startTime ,
     title ,
@@ -168,6 +175,8 @@ const AudioPlayer =
     usePlayerHandle( ref , state , audio ) ;
 
     useStartTime( state.seek , address , startTime ) ;
+
+    useKeptPosition( state , { address , resumeKey , startTime } ) ;
 
     // --------- A row has no volume : muted by another player, it would have no way to be heard
 

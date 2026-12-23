@@ -138,7 +138,7 @@ const PresentationButton = ( { label , presentation , title } ) =>
 } ;
 
 /**
- * Lab demo of the video player : complete, without a poster, in a narrow
+ * Lab demo of the video player : complete, without a poster, where it was left, in a narrow
  * column, on a missing file, its parts laid out by hand, the three
  * presentations in a dialog, and behind a page.
  *
@@ -191,6 +191,16 @@ const VideoPlayerDemo = ( { path = 'demo.players.videoPlayer' } = {} ) =>
                     controls  = { { pictureInPicture : false , rate : false } }
                     src       = { FILM }
                     startTime = { 9 }
+                    title     = { t.film }
+                />
+            </Section>
+
+            <Section description={ t.resume?.description } title={ t.sections?.resume }>
+                <VideoPlayer
+                    className = "max-w-2xl rounded-box"
+                    poster    = { POSTER }
+                    resumeKey = "lab-bunny"
+                    src       = { FILM }
                     title     = { t.film }
                 />
             </Section>

@@ -43,6 +43,7 @@ import VideoPlayer from 'oihana-next-ui/components/players/VideoPlayer'
 | `aspectRatio` | `"16/9"` | the room kept before anything is loaded |
 | `fit` | `"contain"` | `"cover"` fills the frame and crops |
 | `startTime` | | in seconds |
+| `resumeKey` | | see [where it was left](#where-it-was-left) |
 | `exclusive` | `true` | see [one at a time](#one-at-a-time) |
 | `volumeKey` | `"player__volume"` | where the volume is kept on the device ; `null` keeps nothing |
 | `ref` | | the actions of the hook, and `element`, the tag |
@@ -63,6 +64,11 @@ Once the player has the focus : `Space` or `K` plays, `←` `→` skip 5 seconds
 volume, `M` the sound, `F` the full screen, `C` the captions, `0` to `9` go to that tenth, `Home` and `End` to
 the ends. `Space` on a button presses that button ; in a menu and on the volume slider the arrows stay
 there ; with Ctrl, Alt or ⌘ the key is the browser's.
+
+### With a finger
+
+A tap shows or hides the controls, at once. Two taps on the left or the right third of the image go back or
+forward 10 seconds, and each one more adds 10.
 
 ## In a dialog
 
@@ -107,7 +113,7 @@ import AudioPlayer from 'oihana-next-ui/components/players/AudioPlayer'
 <AudioPlayer compact duration={ 33 } src="/sounds/harbour.mp3" title="Harbour at dawn" />
 ```
 
-`src`, `controls`, `actions`, `rates`, `startTime`, `exclusive`, `volumeKey` and `ref` are those of `VideoPlayer`, and so is the
+`src`, `controls`, `actions`, `rates`, `startTime`, `resumeKey`, `exclusive`, `volumeKey` and `ref` are those of `VideoPlayer`, and so is the
 keyboard, without `F` nor `C`.
 
 | Prop | Default | |
@@ -133,6 +139,24 @@ screen, the picture in picture, the keys of a keyboard. The one paused keeps its
 ```jsx
 const media = useMediaElement( audioRef , { exclusive : true } ) ;
 ```
+
+## Where it was left
+
+```jsx
+<VideoPlayer resumeKey={ `${ account.id }/${ film.id }` } src={ film.url } title={ film.name } />
+```
+
+`resumeKey` names the file. The player is placed where the file was left on this device, and waits for the reader to start it.
+
+- **Put the account in the name** when several people share a device : otherwise one starts where another left.
+- **Name the file, not its address** : a signed address changes each time, and the position would be lost.
+- Nothing is kept in the first ten seconds nor in the last ten, nor for a file that was opened and not played. The fifty last
+  files are kept.
+- `startTime` comes first : a link to a precise moment leads there.
+
+`helpers/players/readPosition( key )` gives the position, to write it in a list, and `writePosition( key , null )` forgets it.
+Everything is under one key of the local storage, `PLAYER_POSITIONS_KEY` : an application that clears its storage when the
+reader signs out clears it too.
 
 ## Laying out the controls yourself
 

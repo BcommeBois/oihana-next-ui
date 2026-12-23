@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Players : starting again where it was left, and two taps to skip (2026-12-23)
+
+- `resumeKey`, on `VideoPlayer`, `VideoPlayerModal` and `AudioPlayer` : a name for the file, which then starts again where it was
+  left on this device. It is placed there, and does not start by itself. Without a name nothing is kept, and `startTime`
+  comes first.
+- Nothing is kept in the first ten seconds of a file nor in the last ten. The fifty last files are kept ; `helpers/players/readPosition`
+  and `writePosition` read and forget one.
+- `VideoPlayer` : with a finger, two taps on the left or the right of the image go back or forward 10 seconds, and each one
+  more adds 10. The first tap still shows or hides the controls at once.
+
 ### Added - AudioPlayer : a sound in the page, and one player at a time (2026-12-23)
 
 - `components/players/AudioPlayer` : a sound with controls that follow the theme — time bar, volume, speed — a title, a

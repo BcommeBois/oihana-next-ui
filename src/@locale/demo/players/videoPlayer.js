@@ -16,6 +16,7 @@ const videoPlayer =
         {
             full          : 'Avec une affiche et des sous-titres' ,
             bare          : 'Sans affiche' ,
+            resume        : 'Reprendre là où on s’était arrêté' ,
             narrow        : 'Dans une colonne étroite' ,
             error         : 'Un fichier qui ne se lit pas' ,
             assembly      : 'Un assemblage à soi' ,
@@ -25,7 +26,7 @@ const videoPlayer =
 
         full :
         {
-            description : 'Un clic lance ou met en pause, un double clic passe en plein écran ; au doigt, une tape montre ou cache les commandes. Elles s’effacent après trois secondes de lecture sans geste.' ,
+            description : 'Un clic lance ou met en pause, un double clic passe en plein écran ; au doigt, une tape montre ou cache les commandes, et deux tapes à gauche ou à droite de l’image reculent ou avancent de 10 secondes. Les commandes s’effacent après trois secondes de lecture sans geste.' ,
             download    : 'Télécharger' ,
             keys        : 'Au clavier, une fois dans le lecteur :' ,
             shortcuts   :
@@ -44,6 +45,11 @@ const videoPlayer =
         bare :
         {
             description : 'Le lecteur montre l’image où la vidéo commence : ici, à neuf secondes. Il est aussi sans le choix de la vitesse ni l’image dans l’image.' ,
+        } ,
+
+        resume :
+        {
+            description : 'Mettez en pause vers quinze secondes, puis rechargez la page : la vidéo attend au même endroit. Rien n’est retenu dans les dix premières secondes ni dans les dix dernières. La position reste sur l’appareil.' ,
         } ,
 
         narrow :
@@ -86,6 +92,7 @@ const videoPlayer =
         {
             full          : 'With a poster and captions' ,
             bare          : 'Without a poster' ,
+            resume        : 'Starting again where it was left' ,
             narrow        : 'In a narrow column' ,
             error         : 'A file that cannot be played' ,
             assembly      : 'An assembly of your own' ,
@@ -95,7 +102,7 @@ const videoPlayer =
 
         full :
         {
-            description : 'A click plays or pauses, a double click goes full screen ; with a finger, a tap shows or hides the controls. They fade after three seconds of playing without a gesture.' ,
+            description : 'A click plays or pauses, a double click goes full screen ; with a finger, a tap shows or hides the controls, and two taps on the left or the right of the image go back or forward 10 seconds. The controls fade after three seconds of playing without a gesture.' ,
             download    : 'Download' ,
             keys        : 'With the keyboard, once in the player :' ,
             shortcuts   :
@@ -114,6 +121,11 @@ const videoPlayer =
         bare :
         {
             description : 'The player shows the image where the video starts : here, at nine seconds. It is also without the choice of the speed nor the picture in picture.' ,
+        } ,
+
+        resume :
+        {
+            description : 'Pause around fifteen seconds, then reload the page : the video waits at the same place. Nothing is kept in the first ten seconds nor in the last ten. The position stays on the device.' ,
         } ,
 
         narrow :
