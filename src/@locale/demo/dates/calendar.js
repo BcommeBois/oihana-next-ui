@@ -186,6 +186,7 @@ const calendar =
             seconds : { label : 'Sur 12 heures, avec les secondes' } ,
             modal   : { label : 'Toujours au milieu de l’écran' } ,
             footer  : { label : 'Avec Appliquer et Annuler' , helper : 'Rien ne change avant « Appliquer ».' } ,
+            bounds  : { label : 'Avec min et max' , helper : 'D’aujourd’hui 9 h à demain 18 h : une heure tapée en dehors revient à la plus proche quand on quitte le champ.' } ,
         } ,
 
         width :
@@ -387,6 +388,7 @@ const calendar =
             seconds : { label : '12-hour time, with seconds' } ,
             modal   : { label : 'Always in the middle of the screen' } ,
             footer  : { label : 'With Apply and Cancel' , helper : 'Nothing changes before “Apply”.' } ,
+            bounds  : { label : 'With min and max' , helper : 'From today 9:00 to tomorrow 18:00 : an hour typed outside comes back to the nearest one when the field is left.' } ,
         } ,
 
         width :

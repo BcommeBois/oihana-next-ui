@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useMemo , useState } from 'react' ;
+import { useMemo } from 'react' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
@@ -16,6 +16,8 @@ import { getTimeColumnsClasses } from '../../themes/components/timePicker' ;
 import TimeColumn from './timecolumns/TimeColumn' ;
 
 import { MdSchedule as NowIcon } from 'react-icons/md' ;
+
+const isNowOff = ask => Boolean( ask?.( new Date() ) ) ;
 
 const toTime = ( value ) =>
 {
@@ -49,7 +51,7 @@ const toTime = ( value ) =>
  * @param {string} [props.defaultMeridiem] - Initial meridiem (uncontrolled, AM/PM).
  * @param {string} [props.defaultValue] - Initial time string (uncontrolled).
  * @param {boolean} [props.disabled=false] - Disable the whole picker.
- * @param {(now: Date) => boolean} [props.isNowDisabled] - Whether "Now" is out of reach, asked when the picker appears.
+ * @param {(now: Date) => boolean} [props.isNowDisabled] - Whether "Now" is out of reach.
  * @param {Object} [props.labels] - Column titles ({ hour, minute, second }). Default to the i18n keys of the same names read at `path`.
  * @param {Date|string|Time} [props.max] - Latest selectable time (24-hour).
  * @param {string} [props.meridiem] - Controlled meridiem (AM/PM).
@@ -104,8 +106,6 @@ const TimeColumns =
     const { hour = 'Hr' , minute = 'Min' , now : nowFromI18n = 'Now' , second = 'Sec' } = useI18n( path , NO_LOCALE , false ) ;
 
     const nowText = nowLabel ?? nowFromI18n ;
-
-    const [ shownAt ] = useState( () => new Date() ) ;
 
     const { meridiem , time , setValue , setMeridiem } = useTime({
         ampm ,
@@ -176,7 +176,7 @@ const TimeColumns =
             </div>
 
             { showNow && (
-                <button type="button" disabled={ disabled || Boolean( isNowDisabled?.( shownAt ) ) } className="btn btn-ghost btn-sm gap-1 self-center" onClick={ handleNow }>
+                <button type="button" disabled={ disabled || isNowOff( isNowDisabled ) } className="btn btn-ghost btn-sm gap-1 self-center" onClick={ handleNow }>
                     <NowIcon className="size-4" /> { nowText }
                 </button>
             ) }

@@ -2,6 +2,8 @@ import { describe , expect , test } from 'bun:test' ;
 
 import buildDateTime          from '../../../src/helpers/date/buildDateTime' ;
 import buildDateTimeMask      from '../../../src/helpers/date/buildDateTimeMask' ;
+import clampDateTimeText      from '../../../src/helpers/date/clampDateTimeText' ;
+import dateTimeBounds         from '../../../src/helpers/date/dateTimeBounds' ;
 import ceilMinutes            from '../../../src/helpers/date/ceilMinutes' ;
 import clockDuration          from '../../../src/helpers/date/clockDuration' ;
 import formatDateTimeForMode  from '../../../src/helpers/date/formatDateTimeForMode' ;
@@ -157,6 +159,44 @@ describe( 'ceilMinutes' , () =>
         expect( ceilMinutes( at( 14 , 15 , 1 ) , 15 ) ).toEqual( at( 14 , 30 ) ) ;
         expect( ceilMinutes( at( 23 , 50 ) , 15 ) ).toEqual( new Date( 2026 , 11 , 29 ) ) ;
         expect( ceilMinutes( at( 14 , 55 ) , 25 ) ).toEqual( at( 15 , 0 ) ) ;
+    } ) ;
+} ) ;
+
+describe( 'dateTimeBounds' , () =>
+{
+    test( 'a max at midnight is the whole day, and the seconds are rounded inside' , () =>
+    {
+        expect( dateTimeBounds() ).toEqual( { max : null , min : null } ) ;
+        expect( dateTimeBounds( { max : new Date( 2026 , 11 , 28 ) } ).max ).toEqual( new Date( 2026 , 11 , 28 , 23 , 59 ) ) ;
+        expect( dateTimeBounds( { max : new Date( 2026 , 11 , 28 ) , useSeconds : true } ).max ).toEqual( new Date( 2026 , 11 , 28 , 23 , 59 , 59 ) ) ;
+
+        const moment = new Date( 2026 , 11 , 28 , 14 , 7 , 30 ) ;
+
+        expect( dateTimeBounds( { max : moment , min : moment } ) ).toEqual( { max : new Date( 2026 , 11 , 28 , 14 , 7 ) , min : new Date( 2026 , 11 , 28 , 14 , 8 ) } ) ;
+    } ) ;
+} ) ;
+
+describe( 'clampDateTimeText' , () =>
+{
+    const bounds = { max : new Date( 2026 , 11 , 28 , 18 ) , min : new Date( 2026 , 11 , 28 , 9 ) } ;
+
+    test( 'the nearest moment, in the format of the field' , () =>
+    {
+        expect( clampDateTimeText( '28/12/2026 08:00' , bounds ) ).toBe( '28/12/2026 09:00' ) ;
+        expect( clampDateTimeText( '27/12/2026 20:00' , bounds ) ).toBe( '28/12/2026 09:00' ) ;
+        expect( clampDateTimeText( '29/12/2026 10:00' , bounds ) ).toBe( '28/12/2026 18:00' ) ;
+        expect( clampDateTimeText( '28/12/2026 08:00 PM' , { ...bounds , ampm : true } ) ).toBe( '28/12/2026 06:00 PM' ) ;
+        expect( clampDateTimeText( '2026-12-28 08:00' , { ...bounds , mode : 'yyyy/mm/dd' , separator : '-' } ) ).toBe( '2026-12-28 09:00' ) ;
+    } ) ;
+
+    test( 'what is inside, half typed or without an hour stays' , () =>
+    {
+        for ( const text of [ '' , '28/12/2026 09:00' , '28/12/2026 18:00' , '28/12/2026 08:0' , '28/12/20' , '28/12/2026' , '08:00' ] )
+        {
+            expect( clampDateTimeText( text , bounds ) ).toBe( text ) ;
+        }
+
+        expect( clampDateTimeText( '27/12/2026' , bounds ) ).toBe( '28/12/2026' ) ;
     } ) ;
 } ) ;
 

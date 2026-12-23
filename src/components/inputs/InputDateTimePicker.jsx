@@ -20,12 +20,15 @@ import getButtonClassNames , { GHOST , SQUARE } from '../../themes/components/bu
 import dayjs from '../../helpers/date/configureDayjs' ;
 import buildDateTime from '../../helpers/date/buildDateTime' ;
 import buildDateTimeMask from '../../helpers/date/buildDateTimeMask' ;
+import clampDateTimeText from '../../helpers/date/clampDateTimeText' ;
+import dateTimeBounds from '../../helpers/date/dateTimeBounds' ;
 import formatDateForMode from '../../helpers/date/formatDateForMode' ;
 import formatDateTimeForMode , { joinDateTime } from '../../helpers/date/formatDateTimeForMode' ;
 import getDateTimePlaceholder from '../../helpers/date/getDateTimePlaceholder' ;
 import splitDateTime from '../../helpers/date/splitDateTime' ;
 import readInputValue from '../../helpers/react/readInputValue' ;
 import { DD_MM_YYYY } from '../../helpers/date/dateModes' ;
+import isCompleteTime from '../../helpers/time/isCompleteTime' ;
 import { AM , PM } from '../../helpers/time/meridies' ;
 
 import Input from './Input' ;
@@ -35,6 +38,32 @@ import TimeColumns from '../times/TimeColumns' ;
 import Popover from '../Popover' ;
 
 import { MdEditCalendar as DateTimeIcon , MdClose as ClearIcon , MdAccessTime as TimeFieldIcon } from 'react-icons/md' ;
+
+const ENTER = 'Enter' ;
+
+/** A press on `AM` / `PM` leaves the focus in the text : it is not left yet. */
+const keepFocus = event => event.preventDefault() ;
+
+/** The day of a text, between the days of the bounds, or `null`. */
+const readDay = ( text , { max , min , mode } ) =>
+{
+    if ( !text )
+    {
+        return null ;
+    }
+
+    try
+    {
+        const day = maskitoParseDate( text , { max , min , mode } ) ;
+        return day && !Number.isNaN( day.getTime() ) ? day : null ;
+    }
+    catch
+    {
+        return null ;
+    }
+} ;
+
+const sameDay = ( date , other ) => Boolean( date && other ) && dayjs( date ).isSame( other , 'day' ) ;
 
 /** Joins the date / time parts into the field string (no meridiem) — the shape `formatDateTimeForMode` writes. */
 const joinField = ( datePart , timePart ) => joinDateTime( datePart , timePart ) ;
@@ -71,16 +100,16 @@ const joinField = ( datePart , timePart ) => joinDateTime( datePart , timePart )
  * @param {'responsive'|'dropdown'|'modal'} [props.display='responsive'] - Popover display mode.
  * @param {string} [props.error] - Error message shown under the field.
  * @param {'never'|'always'|'mobile'|'desktop'|boolean} [props.footer='never'] - Apply / Cancel footer (deferred commit).
- * @param {Date} [props.max] - Latest selectable date (Calendar + date bound).
- * @param {Date} [props.min] - Earliest selectable date (Calendar + date bound).
+ * @param {Date} [props.max] - Latest moment, hour included ; at midnight, the whole day. An hour typed after it comes back to it when the field is left, or on Enter.
+ * @param {Date} [props.min] - Earliest moment, hour included.
  * @param {string} [props.mode='dd/mm/yyyy'] - Date format mode (see `dateModes`).
  * @param {number} [props.minuteStep=1] - Minutes increment in the picker.
  * @param {(value: string) => void} [props.onChange] - Change handler (combined string).
- * @param {(date: Date|null) => void} [props.onDateTime] - Parsed date-time handler.
+ * @param {(date: Date|null) => void} [props.onDateTime] - Parsed date-time handler. `null` while the text is half typed ; midnight for a day without its hour.
  * @param {(date: Date) => void} [props.onDisabledDate] - Called instead of `onDateTime` when `strict` refuses the typed date.
  * @param {number} [props.secondStep=1] - Seconds increment in the picker.
  * @param {string} [props.separator='/'] - Date segment separator.
- * @param {boolean} [props.strict=false] - Refuse, rather than emit, a typed date the calendar would not let you click : `onDateTime` stays silent, the text stays in the field and the field goes into error. The rules apply to the **date** part only — the time columns are not filtered.
+ * @param {boolean} [props.strict=false] - Refuse, rather than emit, a typed date the calendar would not let you click : `onDateTime` stays silent, the text stays in the field and the field goes into error. The blocked days have no hour ; `min` and `max` do.
  * @param {boolean} [props.showIcon=true] - Show the left icon of the field.
  * @param {import('../../themes/sizing/sizes').Size} [props.size] - Field + button size.
  * @param {string} [props.triggerLabel='Open date-time picker'] - Trigger button aria-label (localizable).
@@ -154,6 +183,28 @@ const InputDateTimePicker =
 
     const withMeridiem = ( field , mer ) => ( ampm && mer ) ? joinDateTime( field , '' , mer ) : field ;
 
+    // ---- The hours the bounds allow. A text typed waits to be left ; a pick is brought back at once.
+    const bounds = dateTimeBounds({ max , min , useSeconds }) ;
+
+    const fit = ( text ) => clampDateTimeText( text , { ampm , mode , separator , useSeconds , ...bounds } ) ;
+
+    const typedRef = useRef( false ) ;
+
+    /** The text once it is left. Not typed, it is the host's : passing through the field changes nothing. */
+    const settle = () =>
+    {
+        const text = typedRef.current ? fit( value ) : value ;
+
+        typedRef.current = false ;
+
+        if ( text !== value )
+        {
+            setValue( text ) ;
+        }
+
+        return text ;
+    } ;
+
     // ---- Combined mask (date pattern + ' ' + HH:MM[:SS]) with per-segment clamping.
     const maskOptions = useMemo(
         () => buildDateTimeMask({ ampm , mode , separator , useSeconds }) ,
@@ -167,26 +218,7 @@ const InputDateTimePicker =
     const placeholder = getDateTimePlaceholder({ mode , separator , useSeconds }) ;
 
     // ---- Parsed Date (date part only) + emit the full Date-time on change.
-    const dateObj = useMemo( () =>
-    {
-        if ( !datePart )
-        {
-            return null ;
-        }
-        try
-        {
-            // Every mode parses through Maskito, the ISO one included : `parseISO`
-            // never clamped to the bounds, so a date typed outside them was emitted
-            // as typed here and nowhere else.
-            const d = maskitoParseDate( datePart , { mode , min , max } ) ;
-            return d && !isNaN( d.getTime() ) ? d : null ;
-        }
-        catch ( error )
-        {
-            return null ;
-        }
-    }
-    , [ datePart , mode , separator , min , max ] ) ;
+    const dateObj = useMemo( () => readDay( datePart , { mode , min , max } ) , [ datePart , mode , min , max ] ) ;
 
     // The date part is parsed from the field, never from the grid, so the rules
     // have to be asked here too — otherwise the keyboard accepts what the click
@@ -201,7 +233,7 @@ const InputDateTimePicker =
             onDisabledDate?.( dateObj ) ;
             return ;
         }
-        onDateTime?.( buildDateTime( dateObj , timePart , { ampm , meridiem } ) ) ;
+        onDateTime?.( !timePart || isCompleteTime( timePart ) ? buildDateTime( dateObj , timePart , { ampm , meridiem } ) : null ) ;
     }
     , [ dateObj , timePart , meridiem , refused ] ) ;
 
@@ -230,10 +262,13 @@ const InputDateTimePicker =
     {
         if ( !open )
         {
-            committedRef.current = { date : dateObj , time : timePart , meridiem } ;
-            setDraftDate( dateObj ) ;
-            setDraftTime( timePart ) ;
-            setDraftMeridiem( meridiem ) ;
+            const { datePart : day , meridiem : half , timePart : time } = splitDateTime( settle() ) ;
+            const date = readDay( day , { max , min , mode } ) ;
+
+            committedRef.current = { date , time , meridiem : half } ;
+            setDraftDate( date ) ;
+            setDraftTime( time ) ;
+            setDraftMeridiem( half ) ;
             recalculate() ;
         }
         setOpen( ( previous ) => !previous ) ;
@@ -243,43 +278,64 @@ const InputDateTimePicker =
     const handleFieldChange = ( event ) =>
     {
         const fv = readInputValue( event ) ;
+        typedRef.current = true ;
         setValue( withMeridiem( fv , meridiem ) ) ;
     } ;
 
-    const toggleMeridiem = () => setValue( withMeridiem( fieldValue , ( meridiem ?? AM ) === AM ? PM : AM ) ) ;
+    const toggleMeridiem = () => setValue( fit( withMeridiem( fieldValue , ( meridiem ?? AM ) === AM ? PM : AM ) ) ) ;
+
+    const handleBlur = ( event ) =>
+    {
+        // From the text to a button of the same field : still the same gesture.
+        if ( !event.currentTarget.contains( event.relatedTarget ) )
+        {
+            settle() ;
+        }
+    } ;
+
+    const handleKeyDown = ( event ) =>
+    {
+        // Not prevented : in a form, Enter still submits.
+        if ( event.key === ENTER && event.target === internalRef.current )
+        {
+            settle() ;
+        }
+    } ;
 
     // ---- Picker → draft ; commit live only when there is no footer.
+    const pick = ( { date , time , half } ) =>
+    {
+        const text = fit( withMeridiem( joinField( date , time ) , half ) ) ;
+        const next = splitDateTime( text ) ;
+
+        setDraftTime( next.timePart ) ;
+        setDraftMeridiem( next.meridiem ?? half ) ;
+
+        if ( !footerActive )
+        {
+            setValue( text ) ;
+        }
+    } ;
+
+    /** What a pick starts from : the draft with a footer, the field without one. */
+    const current = footerActive
+        ? { date : draftDate ? formatDateForMode( draftDate , mode , separator ) : datePart , half : draftMeridiem , time : draftTime }
+        : { date : datePart , half : meridiem , time : timePart } ;
+
     const handlePickDate = ( d ) =>
     {
         setDraftDate( d ) ;
-        if ( !footerActive )
-        {
-            setValue( withMeridiem( joinField( d ? formatDateForMode( d , mode , separator ) : '' , timePart ) , meridiem ) ) ;
-        }
+        pick( { ...current , date : d ? formatDateForMode( d , mode , separator ) : '' } ) ;
     } ;
 
-    const handlePickTime = ( t ) =>
-    {
-        setDraftTime( t ) ;
-        if ( !footerActive )
-        {
-            setValue( withMeridiem( joinField( datePart , t ) , meridiem ) ) ;
-        }
-    } ;
+    const handlePickTime = ( t ) => pick( { ...current , time : t } ) ;
 
-    const handlePickMeridiem = ( m ) =>
-    {
-        setDraftMeridiem( m ) ;
-        if ( !footerActive )
-        {
-            setValue( withMeridiem( joinField( datePart , timePart ) , m ) ) ;
-        }
-    } ;
+    const handlePickMeridiem = ( m ) => pick( { ...current , half : m } ) ;
 
     // The day and the hour in one write : two would each keep the other half of the old value.
     const handlePickNow = ( now ) =>
     {
-        const text = formatDateTimeForMode( now , { ampm , mode , separator , useSeconds } ) ;
+        const text = fit( formatDateTimeForMode( now , { ampm , mode , separator , useSeconds } ) ) ;
         const next = splitDateTime( text ) ;
 
         setDraftDate( now ) ;
@@ -294,8 +350,7 @@ const InputDateTimePicker =
 
     const handleApply = () =>
     {
-        const dp = draftDate ? formatDateForMode( draftDate , mode , separator ) : datePart ;
-        setValue( withMeridiem( joinField( dp , draftTime ) , draftMeridiem ) ) ;
+        setValue( fit( withMeridiem( joinField( current.date , current.time ) , current.half ) ) ) ;
         setOpen( false ) ;
     } ;
 
@@ -332,13 +387,14 @@ const InputDateTimePicker =
     const meridiemButton = ampm
         ? (
             <SwapButton
-                key       = "meridiem"
-                className = "join-item"
-                checked   = { ( meridiem ?? AM ) === AM }
-                disabled  = { disabled }
-                on        = { AM }
-                off       = { PM }
-                onChange  = { toggleMeridiem }
+                key         = "meridiem"
+                className   = "join-item"
+                checked     = { ( meridiem ?? AM ) === AM }
+                disabled    = { disabled }
+                on          = { AM }
+                off         = { PM }
+                onChange    = { toggleMeridiem }
+                onMouseDown = { keepFocus }
             />
         )
         : null ;
@@ -378,22 +434,25 @@ const InputDateTimePicker =
     ) ;
 
     return (
-        <div ref={ anchorRef }>
-            <Input
-                { ...rest }
-                type         = "text"
-                inputMode    = "numeric"
-                autoComplete = "off"
-                ref          = { mergedRef }
-                size         = { size }
-                disabled     = { disabled }
-                icon         = { iconElement }
-                value        = { fieldValue }
-                onChange     = { handleFieldChange }
-                error        = { refused ? disabledText : error }
-                placeholder  = { placeholder }
-                actions      = { [ meridiemButton , clearButton , trigger ] }
-            />
+        <>
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: it listens to its own text, and offers nothing to press. */}
+            <div onBlur={ handleBlur } onKeyDown={ handleKeyDown } ref={ anchorRef }>
+                <Input
+                    { ...rest }
+                    type         = "text"
+                    inputMode    = "numeric"
+                    autoComplete = "off"
+                    ref          = { mergedRef }
+                    size         = { size }
+                    disabled     = { disabled }
+                    icon         = { iconElement }
+                    value        = { fieldValue }
+                    onChange     = { handleFieldChange }
+                    error        = { refused ? disabledText : error }
+                    placeholder  = { placeholder }
+                    actions      = { [ meridiemButton , clearButton , trigger ] }
+                />
+            </div>
 
             <Popover
                 anchorRef   = { anchorRef }
@@ -426,7 +485,9 @@ const InputDateTimePicker =
                         minuteStep       = { minuteStep }
                         secondStep       = { secondStep }
                         disabled         = { disabled }
-                        isNowDisabled    = { now => isDayDisabled( dayjs( now ) ) }
+                        max              = { sameDay( draftDate , bounds.max ) ? bounds.max : undefined }
+                        min              = { sameDay( draftDate , bounds.min ) ? bounds.min : undefined }
+                        isNowDisabled    = { now => isDayDisabled( dayjs( now ) ) || dayjs( now ).isBefore( min ?? now , 'minute' ) || dayjs( now ).isAfter( bounds.max ?? now , 'minute' ) }
                         value            = { draftTime }
                         meridiem         = { ampm ? draftMeridiem : undefined }
                         onChange         = { handlePickTime }
@@ -435,7 +496,7 @@ const InputDateTimePicker =
                     />
                 </div>
             </Popover>
-        </div>
+        </>
     ) ;
 } ;
 

@@ -134,7 +134,7 @@ const RangePanel =
                 />
                 <TimeColumns
                     ampm             = { ampm }
-                    isNowDisabled    = { now => isBlocked( now ) || Boolean( min && now < min ) || Boolean( max && now > max ) }
+                    isNowDisabled    = { now => isBlocked( now ) || dayjs( now ).isBefore( min ?? now , 'minute' ) || dayjs( now ).isAfter( max ?? now , 'minute' ) }
                     max              = { sameDay( date , max ) ? max : undefined }
                     meridiem         = { ampm ? meridiem : undefined }
                     min              = { sameDay( date , min ) ? min : undefined }

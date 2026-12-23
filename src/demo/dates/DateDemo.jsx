@@ -383,6 +383,11 @@ const DateDemo = ( { path = 'demo.dates.calendar' } ) =>
                 <InputDateTimePicker { ...t.dateTimePicker?.seconds } ampm useSeconds />
                 <InputDateTimePicker { ...t.dateTimePicker?.modal } display="modal" />
                 <InputDateTimePicker { ...t.dateTimePicker?.footer } footer="always" minuteStep={ 15 } />
+                <InputDateTimePicker
+                    { ...t.dateTimePicker?.bounds }
+                    max = { new Date( today.getFullYear() , today.getMonth() , today.getDate() + 1 , 18 ) }
+                    min = { new Date( today.getFullYear() , today.getMonth() , today.getDate() , 9 ) }
+                />
             </div>
 
             <Reading label={ t.selected }>

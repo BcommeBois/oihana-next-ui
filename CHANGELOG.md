@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - `InputDateTimePicker` gave 14:03 on the way to 14:30, and let the hours out of `min` and `max` (2026-12-23)
+
+- `onDateTime` gives `null` while the hour is half typed. A day without its hour is still its midnight.
+- `min` and `max` hold the hour as well as the day. The panel turns off the hours outside them, on the day of the bound.
+- An hour typed outside comes back to the nearest moment when the field is left, or on Enter, never while typing. A value that comes from the
+  outside is not touched until it is typed over or picked again.
+- **To check** : a `min` or a `max` that carries an hour now counts. A `max` at midnight is still the whole day.
+- New helpers : `clampDateTimeText` and `dateTimeBounds` in `helpers/date`, `isCompleteTime` in `helpers/time`.
+
 ### Added - `InputDateTimeRangePicker`, the panel of the start and the end (2026-12-23)
 
 - The two fields of `InputDateTimeRange`, and a button in each that opens one panel : a tab for the start, a tab for the end, the calendar,
