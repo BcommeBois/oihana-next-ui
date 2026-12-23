@@ -94,7 +94,10 @@ variable length that is not the last, checks the predefined lengths and check di
 🔑 **One code, one call.** A code held in view is reported once, then again only after it has
 left the view for `dedupeDelay` (1.5 s). 🔑 **The camera is held only while it films** : it opens
 when the scanner is active and the page visible, and every track stops when either stops — a
-hidden tab keeps no camera light on.
+hidden tab keeps no camera light on. It is the camera of `useMediaStream`, as for a photo.
+
+`useBarcodeScanner` (in `components/barcodes/hooks`) is the same without the drawing : give it the
+`ref` of a `<video>`, it answers `{ status , retry , torch , toggleTorch }`.
 
 ### Two engines, one API
 

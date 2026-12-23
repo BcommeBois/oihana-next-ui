@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useEffect , useRef , useState } from 'react' ;
+import { useRef } from 'react' ;
 
 import { MdFlashOff , MdFlashOn , MdLockOutline , MdNoPhotography , MdVideocamOff } from 'react-icons/md' ;
 
@@ -12,17 +12,13 @@ import Loading from '../Loading' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
-import normalizeScan from '../../helpers/barcodes/normalizeScan' ;
+import useBarcodeScanner from './hooks/useBarcodeScanner' ;
 
-import { SCANNER_FORMATS , createDetector } from './engine' ;
+import { SCANNER_FORMATS } from './engine' ;
 
-export const IDLE      = 'idle' ;
-export const STARTING  = 'starting' ;
-export const SCANNING  = 'scanning' ;
-export const DENIED    = 'denied' ;
-export const NO_CAMERA = 'noCamera' ;
-export const INSECURE  = 'insecure' ;
-export const ERROR     = 'error' ;
+import { DENIED , ERROR , INSECURE , NO_CAMERA , SCANNING , STARTING } from './scannerStatus' ;
+
+export { DENIED , ERROR , IDLE , INSECURE , NO_CAMERA , SCANNING , STARTING } from './scannerStatus' ;
 
 const ICONS =
 {
@@ -30,48 +26,6 @@ const ICONS =
     [ ERROR     ] : MdVideocamOff ,
     [ INSECURE  ] : MdLockOutline ,
     [ NO_CAMERA ] : MdVideocamOff ,
-} ;
-
-/**
- * What a `getUserMedia` failure means for the person holding the device.
- *
- * @param {Error} error
- * @returns {string}
- */
-const statusOf = error =>
-{
-    switch ( error?.name )
-    {
-        case 'NotAllowedError' :
-        case 'SecurityError' :
-            return DENIED ;
-        case 'NotFoundError' :
-        case 'NotReadableError' :
-        case 'OverconstrainedError' :
-            return NO_CAMERA ;
-        default :
-            return ERROR ;
-    }
-} ;
-
-/**
- * Whether the page is shown — the camera stops while it is not.
- *
- * @returns {boolean}
- */
-const usePageVisible = () =>
-{
-    const [ visible , setVisible ] = useState( true ) ;
-
-    useEffect( () =>
-    {
-        const onChange = () => setVisible( document.visibilityState !== 'hidden' ) ;
-        onChange() ;
-        document.addEventListener( 'visibilitychange' , onChange ) ;
-        return () => document.removeEventListener( 'visibilitychange' , onChange ) ;
-    } , [] ) ;
-
-    return visible ;
 } ;
 
 /**
@@ -104,7 +58,8 @@ const usePageVisible = () =>
  *
  * 🔑 **The camera is held only while it films.** It opens when `active` and the
  * page is shown, and every track is stopped when either stops, and on unmount :
- * a hidden tab does not keep the camera light on, nor drain the battery.
+ * a hidden tab does not keep the camera light on, nor drain the battery. It is
+ * the camera of {@link module:hooks/useMediaStream}, as for a photo.
  *
  * 🔑 **One code, one call.** A code held in view is read many times a second ;
  * it is reported once, then again only after it has left the view for
@@ -168,200 +123,21 @@ const BarcodeScanner =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? {} ;
 
-    const visible = usePageVisible() ;
-
-    const [ status  , setStatus  ] = useState( IDLE ) ;
-    const [ attempt , setAttempt ] = useState( 0 ) ;
-    const [ torch   , setTorch   ] = useState( { available : false , on : false } ) ;
-
     const videoRef = useRef( null ) ;
-    const trackRef = useRef( null ) ;
 
-    // The latest callbacks, read by the loop without restarting the camera when they change.
-    const callbacks = useRef( { onDetect , onError , onReady } ) ;
-
-    useEffect( () =>
-    {
-        callbacks.current = { onDetect , onError , onReady } ;
-    } , [ onDetect , onError , onReady ] ) ;
-
-    const formatsKey = formats.join( ',' ) ;
-
-    // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` is read by no line, it is what « Try again » changes to start the camera over
-    useEffect( () =>
-    {
-        if ( !active || !visible )
-        {
-            setStatus( IDLE ) ;
-            return undefined ;
-        }
-
-        if ( !window.isSecureContext )
-        {
-            setStatus( INSECURE ) ;
-            return undefined ;
-        }
-
-        if ( typeof navigator.mediaDevices?.getUserMedia !== 'function' )
-        {
-            setStatus( NO_CAMERA ) ;
-            return undefined ;
-        }
-
-        const requested = formatsKey.split( ',' ) ;
-        const seen      = new Map() ;
-
-        let cancelled = false ;
-        let failed    = false ;
-        let stream    = null ;
-        let timer     = null ;
-
-        const stop = () =>
-        {
-            clearTimeout( timer ) ;
-
-            for ( const track of stream?.getTracks() ?? [] )
-            {
-                track.stop() ;
-            }
-
-            stream           = null ;
-            trackRef.current = null ;
-
-            if ( videoRef.current )
-            {
-                videoRef.current.srcObject = null ;
-            }
-        } ;
-
-        const report = codes =>
-        {
-            const now = performance.now() ;
-
-            for ( const code of codes )
-            {
-                const reading = normalizeScan( code ) ;
-                const key     = `${ reading.format }:${ reading.value }` ;
-                const last    = seen.get( key ) ;
-
-                seen.set( key , now ) ;
-
-                if ( last === undefined || now - last > dedupeDelay )
-                {
-                    callbacks.current.onDetect?.( { ...reading , boundingBox : code.boundingBox , cornerPoints : code.cornerPoints } ) ;
-                }
-            }
-        } ;
-
-        setStatus( STARTING ) ;
-
-        const start = async () =>
-        {
-            try
-            {
-                // The camera and the engine start together. Whichever settles last must not outlive a failure of
-                // the other : a stream that arrives after the engine failed, or after unmount, is stopped on arrival.
-                const media = navigator.mediaDevices
-                    .getUserMedia( { audio : false , video : { facingMode : { ideal : facingMode } , height : { ideal : 720 } , width : { ideal : 1280 } } } )
-                    .then( opened =>
-                    {
-                        if ( cancelled || failed )
-                        {
-                            for ( const track of opened.getTracks() )
-                            {
-                                track.stop() ;
-                            }
-                        }
-                        else
-                        {
-                            stream = opened ;
-                        }
-                        return opened ;
-                    } ) ;
-
-                const [ , { detector , engine : running } ] = await Promise.all( [ media , createDetector( requested , { engine } ) ] ) ;
-
-                if ( cancelled )
-                {
-                    stop() ;
-                    return ;
-                }
-
-                const video = videoRef.current ;
-                video.srcObject = stream ;
-                await video.play().catch( () => null ) ;
-
-                const [ track ] = stream.getVideoTracks() ;
-                trackRef.current = track ;
-                setTorch( { available : Boolean( track?.getCapabilities?.().torch ) , on : false } ) ;
-
-                setStatus( SCANNING ) ;
-                callbacks.current.onReady?.( { engine : running , formats : requested } ) ;
-
-                const tick = async () =>
-                {
-                    if ( cancelled )
-                    {
-                        return ;
-                    }
-
-                    if ( video.readyState >= 2 )
-                    {
-                        try
-                        {
-                            report( await detector.detect( video ) ) ;
-                        }
-                        catch
-                        {
-                            // A frame that cannot be read is skipped : the next one may.
-                        }
-                    }
-
-                    timer = setTimeout( tick , interval ) ;
-                } ;
-
-                tick() ;
-            }
-            catch ( error )
-            {
-                failed = true ;
-                stop() ;
-
-                if ( cancelled )
-                {
-                    return ;
-                }
-
-                const next = statusOf( error ) ;
-                setStatus( next ) ;
-                callbacks.current.onError?.( error , next ) ;
-            }
-        } ;
-
-        start() ;
-
-        return () =>
-        {
-            cancelled = true ;
-            stop() ;
-        } ;
-    }
-    , [ active , attempt , dedupeDelay , engine , facingMode , formatsKey , interval , visible ] ) ;
-
-    const toggleTorch = async () =>
-    {
-        const on = !torch.on ;
-
-        try
-        {
-            await trackRef.current?.applyConstraints( { advanced : [ { torch : on } ] } ) ;
-            setTorch( { available : true , on } ) ;
-        }
-        catch
-        {
-            setTorch( { available : false , on : false } ) ;
-        }
-    } ;
+    const { retry , status , toggleTorch , torch } = useBarcodeScanner
+    ({
+        active ,
+        dedupeDelay ,
+        engine ,
+        facingMode ,
+        formats ,
+        interval ,
+        onDetect ,
+        onError ,
+        onReady ,
+        videoRef ,
+    }) ;
 
     const Icon     = ICONS[ status ] ;
     const failed   = Boolean( Icon ) ;
@@ -403,7 +179,7 @@ const BarcodeScanner =
                     <Icon aria-hidden="true" className="h-10 w-10 opacity-80" />
                     <p className="max-w-sm text-sm">{ message }</p>
                     { status !== INSECURE && (
-                        <Button onClick={ () => setAttempt( count => count + 1 ) } size="sm" style="outline" className="text-neutral-content">
+                        <Button onClick={ retry } size="sm" style="outline" className="text-neutral-content">
                             { labels.retry }
                         </Button>
                     ) }

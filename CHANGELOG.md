@@ -28,6 +28,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - Closed from the keyboard, the bubble returns the focus to the marker, or to the row, it was opened from. It was lost.
 
+### Changed - `BarcodeScanner` opens its camera with `useMediaStream` (2026-12-23)
+
+- The same camera as `CameraCapture`, opened and closed in one place. Its props, its statuses and its texts are the same.
+- A camera unplugged, or taken back by the system, while it films is now said (`noCamera`), with « Try again ». The image stayed frozen.
+- Changing `formats` or `engine` no longer closes the camera ; `dedupeDelay` and `interval` no longer restart anything.
+- `useBarcodeScanner`, in `components/barcodes/hooks`, is the scanner without its drawing.
+
 ### Added - `FilterBar` : the filters of a list, from their description (2026-12-23)
 
 - The application describes its criteria, the bar draws the rest : a button for each, the panel it opens, a chip for each applied choice, « clear
