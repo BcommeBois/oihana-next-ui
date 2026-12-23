@@ -15,6 +15,9 @@ import NO_LOCALE       from '../../contexts/locale/noLocale' ;
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 import useValue        from '../../hooks/useValue' ;
 
+import CropButton  from './cropper/CropButton' ;
+import useFileCrop from './cropper/useFileCrop' ;
+
 import resizeImage , { ImageResizeError , RESIZE_DEFAULTS } from '../../helpers/images/resizeImage' ;
 import { EXIF_READ_LENGTH , readGpsLocation } from '../../helpers/images/exif' ;
 
@@ -32,22 +35,26 @@ const nextId = () => `photo-${ Date.now().toString( 36 ) }-${ ++lastId }` ;
  * Prepares one file : shrunk, stripped, with a preview address — and its
  * position, read from the original, when asked.
  *
+ * @param {File} file - The original.
+ * @param {Object} resize
+ * @param {boolean} readLocation
+ * @param {File} [cropped=file] - What was kept of it.
  * @returns {Promise<Object>} The photo.
  */
-const prepare = async ( file , resize , readLocation ) =>
+const prepare = async ( file , resize , readLocation , cropped = file ) =>
 {
     const location = readLocation
         ? readGpsLocation( await file.slice( 0 , EXIF_READ_LENGTH ).arrayBuffer() )
         : undefined ;
 
-    const { file : resized , height , originalSize , width } = await resizeImage( file , resize ) ;
+    const { file : resized , height , width } = await resizeImage( cropped , resize ) ;
 
     return {
         file : resized ,
         height ,
         id   : nextId() ,
         ...readLocation && { location } ,
-        originalSize ,
+        originalSize : file.size ,
         size : resized.size ,
         url  : URL.createObjectURL( resized ) ,
         width ,
@@ -70,6 +77,10 @@ const prepare = async ( file , resize , readLocation ) =>
  * `location : { latitude , longitude , elevation? }`, schema.org's
  * `GeoCoordinates`, or `null` when the photo has none (most do not : iOS takes
  * it out before the page sees the file).
+ *
+ * With `crop`, each photo has a button to crop it, from the original as long as the page
+ * is there. With `crop={ { required : true } }`, the dialog opens as soon as the photo is
+ * taken, and a photo given up is not kept.
  *
  * `onChange( photos )` receives every photo, each
  * `{ id , file , url , width , height , size , originalSize , location? }` :
@@ -99,6 +110,7 @@ const prepare = async ( file , resize , readLocation ) =>
  * @param {boolean} [props.allowGallery=false] - A second button, for a photo already taken.
  * @param {'environment'|'user'} [props.capture='environment'] - The camera a phone opens : the back one, or the front.
  * @param {string} [props.className] - Additional classes for the container.
+ * @param {boolean|Object} [props.crop=false] - A button to crop each photo ; an object for the props of {@link module:components/media/ImageCropperModal}, and `required` to crop it as it is taken.
  * @param {Array} [props.defaultValue=[]] - The initial photos (uncontrolled).
  * @param {boolean} [props.disabled=false] - Disable the buttons and the remove buttons.
  * @param {string} [props.error] - An error of the host's, under the photos.
@@ -119,6 +131,7 @@ const PhotoCapture =
     allowGallery = false ,
     capture      = 'environment' ,
     className ,
+    crop         = false ,
     defaultValue = NO_PHOTOS ,
     disabled     = false ,
     error ,
@@ -197,6 +210,8 @@ const PhotoCapture =
     }
     , [ name , photos ] ) ;
 
+    const cropping = useFileCrop( crop ) ;
+
     const list  = photos ?? NO_PHOTOS ;
     const room  = Math.max( 0 , max - list.length - pending ) ;
     const full  = room === 0 ;
@@ -216,7 +231,22 @@ const PhotoCapture =
         setPending( count => count + files.length ) ;
         setRefused( [] ) ;
 
-        const results = await Promise.allSettled( files.map( file => prepare( file , resize , readLocation ) ) ) ;
+        // What each photo became, one dialog after the other.
+        const cropped = new Map() ;
+
+        for ( const file of files )
+        {
+            const result = cropping.mustAsk( file ) ? await cropping.ask( file ) : { file } ;
+
+            if ( result )
+            {
+                cropped.set( file , result.file ) ;
+            }
+        }
+
+        const kept = [ ...cropped.keys() ] ;
+
+        const results = await Promise.allSettled( kept.map( file => prepare( file , resize , readLocation , cropped.get( file ) ) ) ) ;
 
         const added    = [] ;
         const failures = [] ;
@@ -226,16 +256,17 @@ const PhotoCapture =
             if ( result.status === 'fulfilled' )
             {
                 urlsRef.current.add( result.value.url ) ;
+                cropping.follow( cropped.get( kept[ index ] ) , result.value.file ) ;
                 added.push( result.value ) ;
                 return ;
             }
 
             const failure = result.reason instanceof ImageResizeError
                 ? result.reason
-                : new ImageResizeError( 'decode' , files[ index ] , result.reason ) ;
+                : new ImageResizeError( 'decode' , kept[ index ] , result.reason ) ;
 
-            failures.push( { name : files[ index ].name , reason : failure.reason } ) ;
-            onError?.( failure , files[ index ] ) ;
+            failures.push( { name : kept[ index ].name , reason : failure.reason } ) ;
+            onError?.( failure , kept[ index ] ) ;
         } ) ;
 
         setPending( count => count - files.length ) ;
@@ -247,14 +278,57 @@ const PhotoCapture =
         }
     } ;
 
+    const releaseUrl = url =>
+    {
+        if ( urlsRef.current.has( url ) )
+        {
+            URL.revokeObjectURL( url ) ;
+            urlsRef.current.delete( url ) ;
+        }
+    } ;
+
     const remove = photo =>
     {
         setPhotos( list.filter( item => item.id !== photo.id ) ) ;
+        releaseUrl( photo.url ) ;
+    } ;
 
-        if ( urlsRef.current.has( photo.url ) )
+    /**
+     * Crops a photo of the list : the new file, shrunk as the others, takes its place.
+     */
+    const onCrop = async photo =>
+    {
+        const result = await cropping.ask( photo.file ) ;
+
+        if ( !result )
         {
-            URL.revokeObjectURL( photo.url ) ;
-            urlsRef.current.delete( photo.url ) ;
+            return ;
+        }
+
+        setRefused( [] ) ;
+
+        try
+        {
+            const { file , height , width } = await resizeImage( result.file , resize ) ;
+
+            // Removed meanwhile.
+            if ( !photosRef.current?.some( ( { id } ) => id === photo.id ) )
+            {
+                return ;
+            }
+
+            cropping.follow( result.file , file ) ;
+
+            const url = URL.createObjectURL( file ) ;
+            urlsRef.current.add( url ) ;
+
+            setPhotos( photosRef.current.map( item => item.id === photo.id ? { ...item , file , height , size : file.size , url , width } : item ) ) ;
+            releaseUrl( photo.url ) ;
+        }
+        catch ( error )
+        {
+            setRefused( [ { name : photo.file.name , reason : error.reason ?? 'decode' } ] ) ;
+            onError?.( error , photo.file ) ;
         }
     } ;
 
@@ -344,6 +418,11 @@ const PhotoCapture =
                                 width     = { photo.width }
                             />
                             <span className="text-center text-xs text-base-content/60 tabular-nums">{ kilobytes( photo.size ) }</span>
+                            { cropping.can( photo.file ) && (
+                                <div className="absolute right-1 top-15">
+                                    <CropButton className="shadow" disabled={ disabled } label={ format( labels.crop ?? 'Crop photo {0}' , index + 1 ) } onClick={ () => onCrop( photo ) } tip={ labels.cropTip } tooltipPosition="bottom" />
+                                </div>
+                            ) }
                             <button
                                 aria-label = { format( labels.remove ?? '{0}' , index + 1 ) }
                                 className  = { cn( getButtonClassNames( { shape : CIRCLE , size : 'sm' } ) , 'absolute -right-2 -top-2 shadow' ) }
@@ -373,6 +452,10 @@ const PhotoCapture =
                     { format( labels.errors?.[ reason ] ?? '{0}' , file ) }
                 </p>
             ) ) }
+
+            { cropping.failed && <p className="text-xs text-error" role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</p> }
+
+            { cropping.modal }
 
             { ( error || helper ) && (
                 <p className={ cn( 'text-xs' , error ? 'text-error' : 'text-base-content/70' ) }>

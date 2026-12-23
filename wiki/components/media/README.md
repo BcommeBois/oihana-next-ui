@@ -386,6 +386,26 @@ for a server to crop by itself.
   with its metadata : use `resizeImage` to take them out in any case.
 - An animated GIF and an SVG are refused with a sentence.
 
+### Before it is sent
+
+`FileDropzone`, `PhotoCapture` and `UploadQueue` take `crop` (off) : each image has a button to crop it, and
+the new file takes its place. `true`, or the props of the dialog :
+
+```jsx
+<FileDropzone accept="image/*" crop={ { aspect : 4 / 3 } } onChange={ setPhotos } />
+
+// An avatar : the dialog opens as soon as the image is chosen
+<FileDropzone accept="image/*" crop={ { required : true , round : true } } maxFiles={ 1 } onChange={ setAvatar } />
+```
+
+- **`required`** : giving up does not take the image. Several images come one after the other. For the files
+  of a queue, set it on the zone that feeds it.
+- **An image cropped again opens from the original**, with its frame, as long as the page is there.
+- The rules of `FileDropzone` are checked on the file chosen, then on the file cropped : its dimensions as
+  cropped, its weight as it will be sent. `minWidth` and `minHeight` hold the frame too.
+- **In a queue, only before the file is asked to leave.** `queue.replace( id , file )` does it from your own
+  code, and answers `false` when it was too late.
+
 `helpers/images/cropImage( file , { crop , rotation , flip , maxSize , quality , type } )` does it without a screen.
 
 ## In a form

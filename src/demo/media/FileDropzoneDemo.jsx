@@ -68,6 +68,7 @@ const FileDropzoneDemo = ( { path = 'demo.media.dropzone' } = {} ) =>
                     <h4 className="font-semibold">{ t.images?.title }</h4>
                     <FileDropzone
                         accept    = "image/*"
+                        crop
                         helper    = { t.images?.helper }
                         label     = { t.images?.label }
                         minHeight = { 600 }
@@ -78,6 +79,20 @@ const FileDropzoneDemo = ( { path = 'demo.media.dropzone' } = {} ) =>
                     />
                 </div>
 
+            </div>
+
+            <div className="flex max-w-2xl flex-col gap-3">
+                <h4 className="font-semibold">{ t.avatar?.title }</h4>
+                <p className="text-sm text-base-content/70">{ t.avatar?.note }</p>
+                <FileDropzone
+                    accept   = "image/*"
+                    crop     = { { minHeight : 128 , minWidth : 128 , required : true , round : true } }
+                    helper   = { t.avatar?.helper }
+                    label    = { t.avatar?.label }
+                    onChange = { onChange }
+                    onReject = { onReject }
+                    resize   = { { maxSize : 512 } }
+                />
             </div>
 
             <div className="flex max-w-2xl flex-col gap-3">

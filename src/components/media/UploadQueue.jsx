@@ -26,6 +26,9 @@ import formatFileSize from '../../helpers/files/formatFileSize' ;
 import Progress     from '../progress/Progress' ;
 import fileTypeIcon from './fileTypeIcon' ;
 
+import CropButton  from './cropper/CropButton' ;
+import useFileCrop from './cropper/useFileCrop' ;
+
 import FileFacts       from './preview/FileFacts' ;
 import FileName        from './preview/FileName' ;
 import useFilesPreview from './preview/useFilesPreview' ;
@@ -56,9 +59,9 @@ const ACTION = getButtonClassNames( { shape : CIRCLE , size : 'sm' , style : GHO
  * One file of the queue : its thumbnail or its icon, its name, its weight, its
  * state, its bar while it leaves, and its gestures.
  */
-const UploadQueueItem = ( { action , busy , describe , disabled , item , labels , locale , onCancel , onOpen , onRemove , onRetry } ) =>
+const UploadQueueItem = ( { action , busy , describe , disabled , item , labels , locale , onCancel , onCrop , onOpen , onRemove , onRetry } ) =>
 {
-    const [ broken , setBroken ] = useState( false ) ;
+    const [ broken , setBroken ] = useState( null ) ;
 
     const { asked , info , name , path , preview , ratio , size , status , type } = item ;
 
@@ -85,9 +88,9 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
     return (
         <li className="relative flex items-center gap-3 p-2" data-status={ status }>
 
-            { preview && !broken
+            { preview && broken !== preview
                 // biome-ignore lint/performance/noImgElement: a local object URL, nothing for next/image to optimise.
-                ? <img alt="" className="size-10 shrink-0 rounded-field bg-base-200 object-cover" onError={ () => setBroken( true ) } src={ preview } />
+                ? <img alt="" className="size-10 shrink-0 rounded-field bg-base-200 object-cover" onError={ () => setBroken( preview ) } src={ preview } />
                 : <Icon aria-hidden="true" className="size-10 shrink-0 p-1.5 text-base-content/50" /> }
 
             <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -113,6 +116,7 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
 
             <span className="relative flex shrink-0 items-center gap-1">
                 { action?.( item ) }
+                { ( status === READY || ( read && !asked ) ) && onCrop && <CropButton disabled={ disabled } label={ format( labels.crop ?? 'Crop “{0}”' , name ) } onClick={ onCrop } style="ghost" tip={ labels.cropTip } /> }
                 { ( moving || status === WAITING || ( read && asked ) ) && onCancel && button( labels.cancel , onCancel , MdOutlineCancel ) }
                 { ( status === FAILED || status === CANCELLED ) && onRetry && button( labels.retry , onRetry , MdRefresh ) }
                 { ( status === READY || ( read && !asked ) || status === REFUSED || status === FAILED || status === CANCELLED ) && onRemove && button( labels.remove , onRemove , MdClose ) }
@@ -146,6 +150,9 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
  * others beside it as an album. Nothing is sent for that : the file is read on
  * the device.
  *
+ * With `crop`, an image that has not been asked to leave has a button to crop it : the
+ * new file takes its place, and is read again when the queue prepares its files.
+ *
  * Starting the queue is the host's : a button calling `queue.start()`, the
  * queue showing the files `ready` until then.
  *
@@ -166,6 +173,7 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
  * @param {Object} props.queue - What `useUploadQueue` returns.
  * @param {Function} [props.action] - `( item ) => ReactNode`, a gesture of the host's on a line.
  * @param {string} [props.className] - Additional classes for the container.
+ * @param {boolean|Object} [props.crop=false] - A button to crop each image ; an object for the props of {@link module:components/media/ImageCropperModal}.
  * @param {Function} [props.describe] - `( item ) => ?string`, the words of a state ; `null` keeps the default.
  * @param {boolean} [props.disabled=false] - Disable the gestures.
  * @param {string} [props.path='components.media.uploadQueue'] - i18n path of the labels.
@@ -176,6 +184,7 @@ const UploadQueue =
 ({
     action ,
     className ,
+    crop      = false ,
     describe ,
     disabled  = false ,
     path      = 'components.media.uploadQueue' ,
@@ -192,6 +201,18 @@ const UploadQueue =
     const total = queue?.total ;
 
     const files = useFilesPreview( items.map( ( { file , id , info , preview : poster } ) => ( { file , id , info , poster } ) ) , preview ) ;
+
+    const cropping = useFileCrop( crop ) ;
+
+    const onCrop = async ( { file , id } ) =>
+    {
+        const result = await cropping.ask( file ) ;
+
+        if ( result && result.file !== file )
+        {
+            queue.replace( id , result.file ) ;
+        }
+    } ;
 
     if ( items.length === 0 )
     {
@@ -225,6 +246,7 @@ const UploadQueue =
                         labels   = { labels }
                         locale   = { locale }
                         onCancel = { queue.cancel }
+                        onCrop   = { cropping.can( item.file ) ? () => onCrop( item ) : undefined }
                         onOpen   = { files.open && ( () => files.open( item.id ) ) }
                         onRemove = { queue.remove }
                         onRetry  = { queue.retry }
@@ -234,7 +256,11 @@ const UploadQueue =
 
             { files.failed && <p className="text-xs text-error" role="alert">{ labels.previewFailed ?? 'The viewer could not open. Try again.' }</p> }
 
+            { cropping.failed && <p className="text-xs text-error" role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</p> }
+
             { files.viewer }
+
+            { cropping.modal }
 
         </div>
     ) ;

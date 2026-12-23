@@ -12,6 +12,7 @@ const photo =
             type         : 'type' ,
             readLocation : 'readLocation : lire la position de l’original' ,
             allowGallery : 'allowGallery : bouton Galerie' ,
+            crop         : 'crop : bouton Recadrer sur chaque photo' ,
         } ,
 
         single :
@@ -64,6 +65,7 @@ const photo =
             type         : 'type' ,
             readLocation : 'readLocation : read the original’s position' ,
             allowGallery : 'allowGallery : a Gallery button' ,
+            crop         : 'crop : a Crop button on each photo' ,
         } ,
 
         single :

@@ -26,6 +26,9 @@
  * it — and what was found is in `item.info`, for `send` to join to the file.
  * One file at a time ; a failure leaves `info` empty and stops nothing.
  *
+ * `replace( id , file )` puts another file in the place of one that has not left,
+ * and answers `false` when it was too late.
+ *
  * `start()` may come before the end : a file still being read is then `asked`,
  * and leaves as soon as it is ready.
  *
@@ -47,7 +50,7 @@
  * @param {Function} [options.onSettled] - `( item ) => void`, once a file is done, refused, failed or cancelled.
  * @param {Function} [options.prepare] - `( file , { signal } ) => Promise<Object>`, {@link module:helpers/media/readMediaInfo} most often : its result is `item.info`. Off by default.
  *
- * @returns {{ items : Array , total : Object , counts : Object , busy : boolean , stopped : boolean , add : Function , start : Function , cancel : Function , retry : Function , remove : Function , clear : Function , reset : Function }}
+ * @returns {{ items : Array , total : Object , counts : Object , busy : boolean , stopped : boolean , add : Function , start : Function , cancel : Function , retry : Function , remove : Function , replace : Function , clear : Function , reset : Function }}
  *
  * @example
  * ```jsx
@@ -105,6 +108,10 @@ export const UPLOAD_VERDICTS = Object.freeze(
 const { CANCELLED , DONE , FAILED , PREPARING , PROCESSING , READY , REFUSED , SENDING , WAITING } = UPLOAD_STATUS ;
 
 const IN_FLIGHT = new Set( [ SENDING , PROCESSING ] ) ;
+
+// Not on its way yet.
+const REPLACEABLE = new Set( [ PREPARING , READY , WAITING ] ) ;
+
 const SETTLED   = new Set( [ CANCELLED , DONE , FAILED , REFUSED ] ) ;
 
 const NO_ITEMS = [] ;
@@ -498,6 +505,35 @@ const useUploadQueue =
     } ;
 
     /**
+     * Puts another file in the place of one that has not left : an image that was cropped, most often. It is read
+     * again when `prepare` is on.
+     * @param {string} id
+     * @param {File|Blob} file
+     * @returns {boolean} `false` when it was too late.
+     */
+    const replace = ( id , file ) =>
+    {
+        const item = itemsRef.current.find( entry => entry.id === id ) ;
+        const next = REPLACEABLE.has( item?.status ) ? toItem( { file , path : item.path } , READY ) : null ;
+
+        if ( !next )
+        {
+            return false ;
+        }
+
+        const asked = item.status === WAITING || Boolean( item.asked ) ;
+
+        stopPreparing( id ) ;
+        release( [ item ] ) ;
+        patch( id , { ...next , asked , id , status : latest.current.prepare ? PREPARING : asked ? WAITING : READY } ) ;
+
+        pump() ;
+        prepareNext() ;
+
+        return true ;
+    } ;
+
+    /**
      * Takes an item out of the queue — never one on its way : cancel it first.
      * @param {string} id
      */
@@ -586,7 +622,7 @@ const useUploadQueue =
 
     const busy = counts.sending + counts.processing > 0 || ( !stopped && ( expected || counts.waiting > 0 ) ) ;
 
-    return { add , busy , cancel , clear , counts , items , remove , reset , retry , start , stopped , total } ;
+    return { add , busy , cancel , clear , counts , items , remove , replace , reset , retry , start , stopped , total } ;
 } ;
 
 export default useUploadQueue ;

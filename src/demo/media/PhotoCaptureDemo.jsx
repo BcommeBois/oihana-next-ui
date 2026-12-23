@@ -52,6 +52,7 @@ const PhotoCaptureDemo = ( { path = 'demo.media.photo' } = {} ) =>
     const [ type         , setType         ] = useState( 'image/jpeg' ) ;
     const [ readLocation , setReadLocation ] = useState( false ) ;
     const [ allowGallery , setAllowGallery ] = useState( false ) ;
+    const [ crop         , setCrop         ] = useState( true ) ;
 
     const [ received   , setReceived   ] = useState( null ) ;
     const [ sent       , setSent       ] = useState( null ) ;
@@ -145,6 +146,7 @@ const PhotoCaptureDemo = ( { path = 'demo.media.photo' } = {} ) =>
                 <div className="flex flex-wrap gap-6">
                     <Toggle checked={ readLocation } color="primary" inline label={ t.settings?.readLocation } onChange={ event => setReadLocation( event.target.checked ) } />
                     <Toggle checked={ allowGallery } color="primary" inline label={ t.settings?.allowGallery } onChange={ event => setAllowGallery( event.target.checked ) } />
+                    <Toggle checked={ crop } color="primary" inline label={ t.settings?.crop } onChange={ event => setCrop( event.target.checked ) } />
                 </div>
             </section>
 
@@ -154,6 +156,7 @@ const PhotoCaptureDemo = ( { path = 'demo.media.photo' } = {} ) =>
                     <h4 className="font-semibold">{ t.single?.title }</h4>
                     <PhotoCapture
                         allowGallery = { allowGallery }
+                        crop         = { crop }
                         helper       = { t.single?.helper }
                         label        = { t.single?.label }
                         onChange     = { photos => setReceived( photos.map( describe ) ) }
@@ -166,6 +169,7 @@ const PhotoCaptureDemo = ( { path = 'demo.media.photo' } = {} ) =>
                     <h4 className="font-semibold">{ t.several?.title }</h4>
                     <PhotoCapture
                         allowGallery = { allowGallery }
+                        crop         = { crop }
                         helper       = { t.several?.helper }
                         label        = { t.several?.label }
                         max          = { 3 }

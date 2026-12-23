@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Cropping an image before it is sent (2026-12-23)
+
+- `FileDropzone`, `PhotoCapture` and `UploadQueue` take `crop` (off) : a button on each image opens `ImageCropperModal`, and the new
+  file takes the place of the other one, in the form too. An object gives the props of the dialog : `crop={ { aspect : 1 } }`.
+- `crop={ { required : true } }`, on `FileDropzone` and `PhotoCapture` : the dialog opens as soon as an image is chosen, one after the
+  other, and an image given up is not taken.
+- An image cropped again opens from the original, with its frame. In the drop zone, the rules are checked again on the cropped file.
+- `useUploadQueue` : `replace( id , file )` puts another file in the place of one that has not left, and reads it again with `prepare`.
+- The dialog is loaded at the first press.
+
 ### Added - ImageCropper : a part of an image, as a new file (2026-12-23)
 
 - `components/media/ImageCropper` : a frame moved over the image, pulled by its corners and its sides, with quarter turns, a mirror,

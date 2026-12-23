@@ -33,6 +33,9 @@ import resizeImage    from '../../helpers/images/resizeImage' ;
 import mapPool        from '../../helpers/promises/mapPool' ;
 import fileTypeIcon   from './fileTypeIcon' ;
 
+import CropButton  from './cropper/CropButton' ;
+import useFileCrop from './cropper/useFileCrop' ;
+
 import FileFacts       from './preview/FileFacts' ;
 import FileName        from './preview/FileName' ;
 import useFilesPreview from './preview/useFilesPreview' ;
@@ -129,6 +132,11 @@ const zoneLooks =
  * are taken instead, those of its own folders included, and a button chooses one. The
  * hidden files of the system are passed over ; each file says where it was in `path`.
  *
+ * With `crop`, each image of the list has a button to crop it : the new file takes its
+ * place, in the form too. With `crop={ { required : true } }`, for an avatar, the dialog
+ * opens as soon as an image is chosen, one after the other, and an image given up is not
+ * taken. The rules are checked on the file chosen, then on the file cropped.
+ *
  * With `preview`, a file of the list opens in the viewer when it is pressed,
  * the others beside it as an album. Nothing is sent for that.
  *
@@ -153,6 +161,7 @@ const zoneLooks =
  * @param {Object} props
  * @param {string|string[]} [props.accept] - The types taken : MIME types, wildcards (`image/*`), extensions (`.pdf`).
  * @param {string} [props.className] - Additional classes for the container.
+ * @param {boolean|Object} [props.crop=false] - A button to crop each image ; an object for the props of {@link module:components/media/ImageCropperModal}, and `required` to crop it as it is chosen.
  * @param {Array} [props.defaultValue=[]] - The initial files (uncontrolled).
  * @param {boolean} [props.disabled=false] - Disable the zone and the remove buttons.
  * @param {string} [props.error] - An error of the host's, under the zone.
@@ -183,6 +192,7 @@ const FileDropzone =
 ({
     accept ,
     className ,
+    crop         = false ,
     defaultValue = NO_FILES ,
     disabled     = false ,
     error ,
@@ -320,6 +330,8 @@ const FileDropzone =
 
     const files = useFilesPreview( list.map( ( { file , id , info , url } ) => ( { file , id , info , poster : url } ) ) , preview ) ;
 
+    const cropping = useFileCrop( crop , { minHeight , minWidth } ) ;
+
     // `maxFiles` refuses the files in excess with its own sentence : fewer than it are never read.
     const folderFiles = Math.max( FOLDER_FILES , maxFiles ?? 0 ) ;
 
@@ -356,8 +368,63 @@ const FileDropzone =
         }
     } ;
 
-    // Reading takes a while : files taken meanwhile would not count those on their way.
-    const reading = pending && Boolean( prepare ) ;
+    // Reading and cropping take a while : files taken meanwhile would not count those on their way.
+    const reading = pending && Boolean( prepare || crop?.required ) ;
+
+    /**
+     * Shrinks an image, when it is asked for.
+     * @param {File} file
+     * @returns {Promise<Object>}
+     */
+    const shrink = async file =>
+    {
+        if ( !resize || !RESIZABLE.test( file.type ) )
+        {
+            return { file } ;
+        }
+
+        const { file : shrunk , height , originalSize , width } = await resizeImage( file , resize === true ? undefined : resize ) ;
+
+        cropping.follow( file , shrunk ) ;
+
+        return { file : shrunk , height , originalSize , width } ;
+    } ;
+
+    /**
+     * Checks a cropped file : its weight as it will be sent, its dimensions as they were cropped. It may be lighter than what was chosen.
+     * @param {File} file
+     * @param {{ height : number , width : number }} size
+     * @returns {?{ file : File , reason : string }}
+     */
+    const checkCropped = ( file , size ) =>
+        checkFiles( [ file ] , { ...rules , maxFiles : undefined , minSize : undefined } , { dimensions : new Map( [ [ file , size ] ] ) } ).rejected[ 0 ] ;
+
+    /**
+     * Shows the files refused, each with its sentence.
+     * @param {Array} rejected
+     * @param {Map} dimensions
+     */
+    const refuse = ( rejected , dimensions ) =>
+    {
+        const rejections = rejected.map( rejection =>
+        {
+            const size = dimensions.get( rejection.file ) ;
+            const file =
+            {
+                dimensions : size ? `${ size.width } × ${ size.height } px` : undefined ,
+                name       : rejection.file.name ,
+                size       : rejection.file.size ,
+            } ;
+            return { ...rejection , message : message( { ...rejection , file } ) } ;
+        } ) ;
+
+        setRefused( rejections ) ;
+
+        if ( rejections.length > 0 )
+        {
+            onReject?.( rejections ) ;
+        }
+    } ;
 
     /**
      * @param {Array<{ file : File , path? : string }>} entries
@@ -398,53 +465,93 @@ const FileDropzone =
 
         rejected.unshift( ...refusedBefore ) ;
 
-        const results = await mapPool( accepted , async file =>
-        {
-            const from = paths.get( file ) ;
-            const size = dimensions.get( file ) ;
+        // What each image became, one dialog after the other.
+        const cropped = new Map() ;
+        const chosen  = [] ;
 
-            if ( resize && RESIZABLE.test( file.type ) )
+        for ( const file of accepted )
+        {
+            const result = cropping.mustAsk( file ) ? await cropping.ask( file ) : undefined ;
+
+            if ( leaving.current.aborted )
             {
-                const shrunk = await resizeImage( file , resize === true ? undefined : resize ) ;
-                return { file : shrunk.file , height : shrunk.height , originalSize : shrunk.originalSize , width : shrunk.width , ...from && { path : from } } ;
+                return ;
             }
 
-            return { file , ...from && { path : from } , ...size && { height : size.height , width : size.width } } ;
+            if ( result )
+            {
+                cropped.set( file , result ) ;
+            }
+
+            // `null` : given up.
+            if ( result !== null )
+            {
+                chosen.push( file ) ;
+            }
+        }
+
+        const results = await mapPool( chosen , async file =>
+        {
+            const from = paths.get( file ) ;
+            const size = cropped.get( file ) ?? dimensions.get( file ) ;
+
+            const shrunk = await shrink( cropped.get( file )?.file ?? file ) ;
+
+            return {
+                ...size && { height : size.height , width : size.width } ,
+                ...shrunk ,
+                ...from && { path : from } ,
+                ...shrunk.originalSize && { originalSize : file.size } ,
+            } ;
+        } ) ;
+
+        const taken = [] ;
+
+        results.forEach( ( { status , value } , index ) =>
+        {
+            const file = chosen[ index ] ;
+
+            if ( status === 'rejected' )
+            {
+                rejected.push( { file , reason : FILE_REFUSALS.DECODE } ) ;
+                return ;
+            }
+
+            const size    = cropped.get( file ) ;
+            const refusal = size && checkCropped( value.file , size ) ;
+
+            if ( refusal )
+            {
+                dimensions.set( value.file , size ) ;
+                rejected.push( refusal ) ;
+                return ;
+            }
+
+            taken.push( value ) ;
         } ) ;
 
         // One after the other : a video is heavy to open.
         if ( prepare )
         {
-            for ( const { status , value } of results )
+            for ( const value of taken )
             {
-                if ( status === 'fulfilled' )
+                try
                 {
-                    try
+                    value.info = await prepare( value.file , { signal : leaving.current } ) ;
+                }
+                catch
+                {
+                    if ( leaving.current.aborted )
                     {
-                        value.info = await prepare( value.file , { signal : leaving.current } ) ;
-                    }
-                    catch
-                    {
-                        if ( leaving.current.aborted )
-                        {
-                            return ;
-                        }
+                        return ;
                     }
                 }
             }
         }
 
-        const added = [] ;
-
-        results.forEach( ( result , index ) =>
+        const added = taken.map( value =>
         {
-            if ( result.status === 'rejected' )
-            {
-                rejected.push( { file : accepted[ index ] , reason : FILE_REFUSALS.DECODE } ) ;
-                return ;
-            }
-
-            const item = { id : nextId() , ...result.value } ;
+            const item = { id : nextId() , ...value } ;
 
             const picture = item.file.type.startsWith( 'image/' ) ? item.file : item.info?.poster ;
 
@@ -454,28 +561,11 @@ const FileDropzone =
                 urlsRef.current.add( item.url ) ;
             }
 
-            added.push( item ) ;
-        } ) ;
-
-        const rejections = rejected.map( rejection =>
-        {
-            const size = dimensions.get( rejection.file ) ;
-            const file =
-            {
-                dimensions : size ? `${ size.width } × ${ size.height } px` : undefined ,
-                name       : rejection.file.name ,
-                size       : rejection.file.size ,
-            } ;
-            return { ...rejection , message : message( { ...rejection , file } ) } ;
+            return item ;
         } ) ;
 
         setPending( false ) ;
-        setRefused( rejections ) ;
-
-        if ( rejections.length > 0 )
-        {
-            onReject?.( rejections ) ;
-        }
+        refuse( rejected , dimensions ) ;
 
         if ( added.length > 0 )
         {
@@ -518,15 +608,72 @@ const FileDropzone =
         onPaste  : ( files , given ) => takeAll( { files , folders : given } ) ,
     }) ;
 
+    const releaseUrl = url =>
+    {
+        if ( url && urlsRef.current.has( url ) )
+        {
+            URL.revokeObjectURL( url ) ;
+            urlsRef.current.delete( url ) ;
+        }
+    } ;
+
     const remove = item =>
     {
         setItems( list.filter( entry => entry.id !== item.id ) ) ;
+        releaseUrl( item.url ) ;
+    } ;
 
-        if ( item.url && urlsRef.current.has( item.url ) )
+    /**
+     * Crops an image of the list : the new file takes its place, unless a rule refuses it.
+     */
+    const onCrop = async item =>
+    {
+        const result = await cropping.ask( item.file ) ;
+
+        if ( !result || result.file === item.file )
         {
-            URL.revokeObjectURL( item.url ) ;
-            urlsRef.current.delete( item.url ) ;
+            return ;
         }
+
+        const shrunk  = await shrink( result.file ).catch( () => null ) ;
+        const refusal = shrunk ? checkCropped( shrunk.file , result ) : { file : result.file , reason : FILE_REFUSALS.DECODE } ;
+
+        if ( leaving.current.aborted )
+        {
+            return ;
+        }
+
+        refuse( refusal ? [ refusal ] : [] , new Map( refusal ? [ [ refusal.file , result ] ] : [] ) ) ;
+
+        if ( refusal )
+        {
+            return ;
+        }
+
+        let info ;
+
+        try
+        {
+            info = await prepare?.( shrunk.file , { signal : leaving.current } ) ;
+        }
+        catch
+        {
+            // Nothing is known of it : it is taken all the same.
+        }
+
+        // Removed meanwhile, or the page was left.
+        if ( leaving.current.aborted || !itemsRef.current?.some( ( { id } ) => id === item.id ) )
+        {
+            return ;
+        }
+
+        const { height , width } = { ...result , ...shrunk } ;
+
+        const url = URL.createObjectURL( shrunk.file ) ;
+        urlsRef.current.add( url ) ;
+
+        setItems( itemsRef.current.map( entry => entry.id === item.id ? { ...entry , file : shrunk.file , height , url , width , ...prepare && { info } } : entry ) ) ;
+        releaseUrl( item.url ) ;
     } ;
 
     // --------- Dragging over the zone
@@ -710,6 +857,7 @@ const FileDropzone =
                                         <FileFacts info={ item.info } unplayable={ labels.unplayable } />
                                     </span>
                                 </span>
+                                { cropping.can( item.file ) && <CropButton disabled={ disabled } label={ format( labels.crop ?? 'Crop “{0}”' , item.file.name ) } onClick={ () => onCrop( item ) } style="ghost" tip={ labels.cropTip } /> }
                                 <button
                                     aria-label = { format( labels.remove ?? '{0}' , item.file.name ) }
                                     className  = { cn( 'relative' , getButtonClassNames( { shape : CIRCLE , size : 'sm' , style : GHOST } ) ) }
@@ -730,7 +878,11 @@ const FileDropzone =
 
             { error && <p className="text-xs text-error">{ error }</p> }
 
+            { cropping.failed && <p className="text-xs text-error" role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</p> }
+
             { showList && files.viewer }
+
+            { cropping.modal }
 
         </div>
     ) ;

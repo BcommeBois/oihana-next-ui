@@ -33,6 +33,9 @@ const media =
             accept        : 'Lâchez pour ajouter' ,
             reject        : 'Ces fichiers ne sont pas acceptés ici' ,
             remove        : 'Retirer « {0} »' ,
+            crop          : 'Recadrer « {0} »' ,
+            cropTip       : 'Recadrer' ,
+            cropFailed    : 'La fenêtre de recadrage n’a pas pu s’ouvrir. Réessayez.' ,
             processing    : 'Vérification des fichiers…' ,
             open          : 'Voir « {0} »' ,
             previewFailed : 'La visionneuse n’a pas pu s’ouvrir. Réessayez.' ,
@@ -82,6 +85,9 @@ const media =
             cancel        : 'Annuler l’envoi de « {0} »' ,
             retry         : 'Renvoyer « {0} »' ,
             remove        : 'Retirer « {0} »' ,
+            crop          : 'Recadrer « {0} »' ,
+            cropTip       : 'Recadrer' ,
+            cropFailed    : 'La fenêtre de recadrage n’a pas pu s’ouvrir. Réessayez.' ,
         } ,
 
         photo :
@@ -90,6 +96,9 @@ const media =
             gallery    : 'Galerie' ,
             alt        : 'Photo {0}' ,
             remove     : 'Retirer la photo {0}' ,
+            crop       : 'Recadrer la photo {0}' ,
+            cropTip    : 'Recadrer' ,
+            cropFailed : 'La fenêtre de recadrage n’a pas pu s’ouvrir. Réessayez.' ,
             processing : 'Préparation de la photo…' ,
             count      : '{0} / {1}' ,
             errors     :
@@ -112,6 +121,9 @@ const media =
             accept        : 'Drop to add' ,
             reject        : 'These files are not accepted here' ,
             remove        : 'Remove “{0}”' ,
+            crop          : 'Crop “{0}”' ,
+            cropTip       : 'Crop' ,
+            cropFailed    : 'The crop could not open. Try again.' ,
             processing    : 'Checking the files…' ,
             open          : 'See “{0}”' ,
             previewFailed : 'The viewer could not open. Try again.' ,
@@ -161,6 +173,9 @@ const media =
             cancel        : 'Cancel the upload of “{0}”' ,
             retry         : 'Send “{0}” again' ,
             remove        : 'Remove “{0}”' ,
+            crop          : 'Crop “{0}”' ,
+            cropTip       : 'Crop' ,
+            cropFailed    : 'The crop could not open. Try again.' ,
         } ,
 
         photo :
@@ -169,6 +184,9 @@ const media =
             gallery    : 'Gallery' ,
             alt        : 'Photo {0}' ,
             remove     : 'Remove photo {0}' ,
+            crop       : 'Crop photo {0}' ,
+            cropTip    : 'Crop' ,
+            cropFailed : 'The crop could not open. Try again.' ,
             processing : 'Preparing the photo…' ,
             count      : '{0} / {1}' ,
             errors     :

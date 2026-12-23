@@ -4,12 +4,7 @@ import { useEffect , useRef , useState } from 'react' ;
 
 import fileItem from '../../../helpers/files/fileItem' ;
 
-import Portal from '../../Portal' ;
-
-/**
- * Keeps what a form around the list would take for its own : the viewer has one for the password of a PDF.
- */
-const stop = event => event.stopPropagation() ;
+import Detached from './Detached' ;
 
 /**
  * Opens the files of a list in the viewer, as an album, without sending them.
@@ -28,14 +23,14 @@ const useFilesPreview = ( files , load ) =>
     const [ loading , setLoading ] = useState( false ) ;
     const [ opened  , setOpened  ] = useState( false ) ;
 
-    // The addresses of the files, by their id : made when the viewer opens.
+    // The addresses of the files, by their id : made when the viewer opens, again for a file that was replaced.
     const [ addresses , setAddresses ] = useState( () => new Map() ) ;
 
     const made = useRef( addresses ) ;
 
     useEffect( () => () =>
     {
-        for ( const address of made.current.values() )
+        for ( const { address } of made.current.values() )
         {
             URL.revokeObjectURL( address ) ;
         }
@@ -45,11 +40,15 @@ const useFilesPreview = ( files , load ) =>
 
     const open = async id =>
     {
-        const next = new Map( files.map( ( { file , id : key } ) => [ key , made.current.get( key ) ?? URL.createObjectURL( file ) ] ) ) ;
-
-        for ( const [ key , address ] of made.current )
+        const next = new Map( files.map( ( { file , id : key } ) =>
         {
-            if ( !next.has( key ) )
+            const before = made.current.get( key ) ;
+            return [ key , before?.file === file ? before : { address : URL.createObjectURL( file ) , file } ] ;
+        } ) ) ;
+
+        for ( const [ key , { address } ] of made.current )
+        {
+            if ( next.get( key )?.address !== address )
             {
                 URL.revokeObjectURL( address ) ;
             }
@@ -85,20 +84,17 @@ const useFilesPreview = ( files , load ) =>
     const shown = files.filter( ( { id } ) => addresses.has( id ) ) ;
 
     const viewer = load && Viewer && shown.length > 0 ? (
-        // Out of the page's tree : the list may be in a dialog, and one dialog in another closes it.
-        <Portal>
-            <div className="contents" onSubmit={ stop }>
-                <Viewer
-                    index         = { Math.max( 0 , shown.findIndex( ( { id } ) => id === current ) ) }
-                    info
-                    items         = { shown.map( ( { file , id , info , poster } ) => fileItem( file , { id , info , poster , src : addresses.get( id ) } ) ) }
-                    navigation    = { shown.length > 1 }
-                    onClose       = { () => setOpened( false ) }
-                    onIndexChange = { rank => setCurrent( shown[ rank ].id ) }
-                    open          = { opened }
-                />
-            </div>
-        </Portal>
+        <Detached>
+            <Viewer
+                index         = { Math.max( 0 , shown.findIndex( ( { id } ) => id === current ) ) }
+                info
+                items         = { shown.map( ( { file , id , info , poster } ) => fileItem( file , { id , info , poster , src : addresses.get( id ).address } ) ) }
+                navigation    = { shown.length > 1 }
+                onClose       = { () => setOpened( false ) }
+                onIndexChange = { rank => setCurrent( shown[ rank ].id ) }
+                open          = { opened }
+            />
+        </Detached>
     ) : null ;
 
     return { failed , loading , open : load ? open : undefined , viewer } ;

@@ -190,4 +190,47 @@ describe( 'useUploadQueue' , () =>
         expect( statuses( queue ) ).toEqual( [ 'ready' ] ) ;
         expect( queue.current.items[ 0 ].info ).toBe( info ) ;
     } ) ;
+
+    test( 'another file in the place of one that has not left' , async () =>
+    {
+        const sent  = [] ;
+        const queue = run( { send : async item => { sent.push( item.file.name ) ; return { status : 201 } ; } } ) ;
+
+        const [ first , second ] = queue.current.add( [ { file : file( 'a.png' , 'image/png' ) , path : 'Harbour/a.png' } , file( 'b.png' , 'image/png' ) ] ) ;
+
+        expect( queue.current.replace( first , file( 'a.jpg' , 'image/jpeg' ) ) ).toBe( true ) ;
+        expect( queue.current.replace( 'nobody' , file( 'c.jpg' ) ) ).toBe( false ) ;
+
+        expect( queue.current.items.map( ( { id } ) => id ) ).toEqual( [ first , second ] ) ;
+        expect( queue.current.items[ 0 ] ).toMatchObject( { name : 'a.jpg' , path : 'Harbour/a.png' , status : 'ready' , type : 'image/jpeg' } ) ;
+
+        queue.current.start() ;
+        await settle() ;
+
+        expect( sent ).toEqual( [ 'a.jpg' , 'b.png' ] ) ;
+        expect( queue.current.replace( first , file( 'd.jpg' ) ) ).toBe( false ) ;
+    } ) ;
+
+    test( 'a file replaced is read again, the reading of the other one given up' , async () =>
+    {
+        const { calls , prepare } = byHand() ;
+
+        const queue = run( { prepare , send : accepted } ) ;
+
+        const [ first ] = queue.current.add( [ file( 'a.png' ) ] ) ;
+        await settle() ;
+
+        queue.current.start() ;
+        queue.current.replace( first , file( 'a.jpg' ) ) ;
+        await settle() ;
+
+        expect( calls.map( ( { signal } ) => signal.aborted ) ).toEqual( [ true , false ] ) ;
+
+        calls[ 0 ].give( { width : 1 } ) ;
+        calls[ 1 ].give( { width : 2 } ) ;
+        await settle() ;
+
+        // It was asked to leave before it was replaced.
+        expect( queue.current.items[ 0 ] ).toMatchObject( { info : { width : 2 } , name : 'a.jpg' , status : 'done' } ) ;
+    } ) ;
 } ) ;
