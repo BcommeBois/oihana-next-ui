@@ -220,6 +220,7 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
                     navigation
                     navigationPosition = { large ? NAVIGATION_POSITIONS.BOTH : NAVIGATION_POSITIONS.TOOLBAR }
                     schema
+                    shortcuts
                     skipUnsupported    = { skipped }
                 />
                 <p className="text-xs text-base-content/60">{ CREDIT }</p>
@@ -240,6 +241,7 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
                             label        = { presentations[ presentation ] ?? presentation }
                             presentation = { presentation }
                             schema
+                            shortcuts
                         />
                     ) ) }
                 </div>

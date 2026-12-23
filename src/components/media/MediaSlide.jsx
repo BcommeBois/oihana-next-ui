@@ -20,7 +20,7 @@ const OWN_POINTER = Object.freeze( { [ OWN_POINTER_ATTRIBUTE ] : '' } ) ;
  * @module components/media/MediaSlide
  *
  * @param {Object} props
- * @param {React.ReactNode} [props.actions] - The host's buttons, offered with a file that has no viewer.
+ * @param {React.ReactNode} [props.actions] - The host's buttons, offered again with a file that has no viewer. With them, a PDF leaves its own download button out.
  * @param {Object} [props.audioProps]
  * @param {import('./MediaViewer').MediaViewerItem} props.item
  * @param {string} props.kind - One of `MEDIA_KINDS`, except `image`.
@@ -87,8 +87,8 @@ const MediaSlide = ( { actions , audioProps , item , kind , labels , pdfProps , 
                         { ...pdfProps }
                         className    = "min-w-0 flex-1 focus-visible:outline-transparent"
                         ref          = { pdfRef }
-                        // The full screen is the one of the viewer around.
-                        toolbarProps = { { showFullscreen : false , ...pdfProps?.toolbarProps } }
+                        // The full screen is the one of the viewer around, and so is the download when the host has its buttons there.
+                        toolbarProps = { { showDownload : !actions , showFullscreen : false , ...pdfProps?.toolbarProps } }
                     />
                 </div>
             ) ;

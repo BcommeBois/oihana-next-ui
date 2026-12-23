@@ -34,7 +34,7 @@
  *
  * ### Full screen
  *
- * The toolbar's button covers the application's window with the viewer — never
+ * The toolbar's button, or the F key, covers the application's window with the viewer — never
  * the browser's own full screen, which is the application's to take or not.
  * The same on every device, an iPhone included ; Escape leaves. Inside a
  * `<dialog>`, the viewer is portaled to the dialog while it covers the window :
@@ -1063,6 +1063,20 @@ const ImageViewer =
                 {
                     event.preventDefault() ;
                     reset() ;
+                }
+                break ;
+            }
+            case 'f' :
+            case 'F' :
+            {
+                if ( showFullscreen )
+                {
+                    event.preventDefault() ;
+
+                    if ( !event.repeat )
+                    {
+                        toggleFullscreen() ;
+                    }
                 }
                 break ;
             }

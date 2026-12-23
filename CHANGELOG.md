@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - MediaViewer : the list of the keys, and F for the full screen (2026-12-23)
+
+- `MediaViewer`, `MediaViewerModal` : `shortcuts` adds a button, or the « ? » key, for the keys that do something for the file shown.
+  Off by default. `components/media/MediaShortcuts` and `helpers/media/viewerShortcuts` are the two parts of it.
+- `ImageViewer`, `PdfViewer` : F covers the window with the viewer, and leaves it. Not when the full screen button is taken away.
+- `helpers/pdf/handlePdfKey` : the keys of a PDF. `helpers/keyboard/isApplePlatform` : ⌘ or Ctrl.
+
+### Changed - MediaViewer : one download button over a PDF (2026-12-23)
+
+- With `actions`, the PDF reader leaves its own download button out : the one of the host is at the same place for every file.
+  `pdfProps={ { toolbarProps : { showDownload : true } } }` puts it back.
+
+### Fixed - MediaViewer : the keys of a PDF without a click in it (2026-12-23)
+
+- + and −, R and Ctrl or ⌘ F work as soon as the viewer has the focus. Only the keys of the pages did, and Ctrl F searched the page around.
+
 ### Added - MediaViewer : schema.org medias, and what is known of a file (2026-12-23)
 
 - `MediaViewer`, `MediaViewerModal` : `schema` reads the items as schema.org medias, by their properties and never by `@type`. An

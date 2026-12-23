@@ -55,12 +55,14 @@ sound to [their players](../players/README.md) ; anything else has a card with i
 - **← and → always change the file** in an album, a video being played included : J and L skip in it, and the time bar has
   its arrows once it has the focus. In the browser's full screen, the video is alone and takes them back. A file shown
   alone keeps its own.
-- **The keys of a player need no click in it** : Space, K, M, F, C work once the viewer has the focus. So do Page Up and
-  Page Down in a PDF.
+- **The keys of a player need no click in it** : Space, K, M, F, C work once the viewer has the focus. So do those of
+  a PDF : its pages, + and −, R, and Ctrl or ⌘ F, which searches the document.
 - **Previous and next are in the toolbar**, around the counter, and large ones are on the sides, except over a PDF, whose
   text they would hide. `navigationPosition="toolbar"` takes the large ones away, `"sides"` leaves them alone.
 - **`skipUnsupported` passes over the files that only have a card.** The counter knows the others alone, but `index` and
   `onIndexChange` stay those of `items`.
+- **A PDF leaves its own download button out** when you give `actions`, whose place is the same for every file.
+  `pdfProps={ { toolbarProps : { showDownload : true } } }` puts it back.
 - **An address without an extension nor a type** cannot be told : the file gets the card. Give the `type`.
 
 ### The medias of an API
@@ -99,6 +101,15 @@ for a panel with the rest : beside the file, below it where there is no room. It
   in the title, not in the band.
 - 🔑 **Where a photo was taken is never shown unless asked for**, with `contentLocation` in `fields`.
 - Without `schema`, the items carry the same facts : `size`, `width`, `height`, `keywords`, `author`, `created`…
+
+### The keys
+
+`shortcuts` (off) adds a button, or the ? key, for the list of the keys that do something **for the file shown** : no captions
+for a video without any, no arrows in an album of one file. It takes the place of the panel of `info`. The button is not there on
+a touch screen. `helpers/media/viewerShortcuts` gives the list, `components/media/MediaShortcuts` draws it.
+
+F covers the window with the viewer, as its button does, and nothing when `toolbarProps={ { showFullscreen : false } }`. A video
+keeps its own F, the full screen of the browser.
 
 In a page of your own : `components/media/MediaInfo`, or `helpers/media/mediaRows` for the rows alone.
 

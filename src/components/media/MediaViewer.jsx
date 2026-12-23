@@ -56,6 +56,12 @@
  * facts — and a button, or the I key, for a panel with the rest. What the panel
  * says is chosen by kind of file.
  *
+ * ### The keys
+ *
+ * `shortcuts` adds a button, or the « ? » key, for the list of the keys that do
+ * something for the file shown. It takes the place of the panel of `info` :
+ * one of the two is open at a time.
+ *
  * @module components/media/MediaViewer
  *
  * @example
@@ -89,7 +95,7 @@
 
 import { useCallback , useMemo , useRef , useState } from 'react' ;
 
-import { MdInfoOutline } from 'react-icons/md' ;
+import { MdInfoOutline , MdKeyboard } from 'react-icons/md' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
@@ -103,7 +109,10 @@ import isEditableTarget            from '../../helpers/keyboard/isEditableTarget
 import nearestPosition             from '../../helpers/lists/nearestPosition' ;
 
 import getFullscreenElement from '../../helpers/fullscreen/getFullscreenElement' ;
+import viewerShortcuts      from '../../helpers/media/viewerShortcuts' ;
+import handlePdfKey         from '../../helpers/pdf/handlePdfKey' ;
 import handlePlayerKey      from '../../helpers/players/handlePlayerKey' ;
+import { PLAYER_ACTIONS }   from '../../helpers/players/playerKeyAction' ;
 
 import Button from '../Button' ;
 
@@ -111,15 +120,22 @@ import ImageViewer , { NAVIGATION_POSITIONS } from '../images/ImageViewer' ;
 
 import useMediaItems from './hooks/useMediaItems' ;
 
-import MediaInfo  from './MediaInfo' ;
-import MediaSlide from './MediaSlide' ;
-import MediaStrip from './MediaStrip' ;
+import MediaInfo      from './MediaInfo' ;
+import MediaShortcuts from './MediaShortcuts' ;
+import MediaSlide     from './MediaSlide' ;
+import MediaStrip     from './MediaStrip' ;
 
 /**
- * The key of the panel.
- * @type {string}
+ * The panels beside the file, one at a time.
+ * @type {Readonly<{ INFO : string , SHORTCUTS : string }>}
  */
-const INFO_KEY = 'i' ;
+const PANELS = Object.freeze( { INFO : 'info' , SHORTCUTS : 'shortcuts' } ) ;
+
+/**
+ * The key of each panel.
+ * @type {Readonly<Object<string, string>>}
+ */
+const PANEL_KEYS = Object.freeze( { '?' : PANELS.SHORTCUTS , i : PANELS.INFO } ) ;
 
 /**
  * A file of the viewer. An image takes everything `ImageViewer` does :
@@ -171,17 +187,27 @@ const readPlayer = player =>
 } ;
 
 /**
- * The page of a PDF each key leads to, from the one shown. The reader keeps it
- * within the document.
- * @type {Readonly<Object<string, function(number): number>>}
+ * A button that opens a panel. Declared at module level, so it keeps its focus across renders.
+ *
+ * @param {Object} props
+ * @param {string} props.label
+ * @param {boolean} props.open
+ * @returns {React.JSX.Element}
  */
-const PAGES = Object.freeze(
-{
-    End      : () => Number.POSITIVE_INFINITY ,
-    Home     : () => 1 ,
-    PageDown : page => page + 1 ,
-    PageUp   : page => page - 1 ,
-} ) ;
+const PanelButton = ( { label , open , ...rest } ) => (
+    <Button
+        aria-expanded   = { open }
+        className       = { open ? 'btn-active' : undefined }
+        shape           = "square"
+        size            = "sm"
+        style           = "ghost"
+        title           = { label }
+        tooltip         = { label }
+        tooltipAlign    = "end"
+        tooltipPosition = "bottom"
+        { ...rest }
+    />
+) ;
 
 /**
  * @param {Object} props
@@ -196,9 +222,10 @@ const PAGES = Object.freeze(
  * @param {Function} [props.onIndexChange] - `( index , item ) => void` when another file is shown.
  * @param {Function} [props.onReachEnd] - `( index ) => void` once the last file is shown : the host may load more.
  * @param {string} [props.path='components.mediaViewer'] - i18n path the labels are read from.
- * @param {Object} [props.pdfProps] - Props of every `PdfViewer`.
+ * @param {Object} [props.pdfProps] - Props of every `PdfViewer`. Its download button is left out when there are `actions` ; `toolbarProps : { showDownload : true }` puts it back.
  * @param {React.Ref} [props.ref] - The handle of `ImageViewer` : `next`, `previous`, `goTo`, `toggleFullscreen`…
  * @param {boolean|{ addressOf : Function , prefer : string }} [props.schema=false] - Read the items as schema.org medias. An object gives the options of {@link module:helpers/media/fromSchema} : declare its functions outside the component.
+ * @param {boolean} [props.shortcuts=false] - The list of the keys, opened by a button or by « ? ». No button on a touch screen.
  * @param {boolean} [props.skipUnsupported=false] - Pass over the files nothing here can show, instead of showing their card.
  * @param {Object} [props.videoProps] - Props of every `VideoPlayer` : `autoPlay`, `controls`…
  * @param {Object} [props.rest] - Every other prop goes to {@link module:components/images/ImageViewer} : `className`, `caption`, `loop`, `preload`, `toolbar`, `zoom`…
@@ -220,6 +247,7 @@ const MediaViewer =
     pdfProps ,
     ref ,
     schema = false ,
+    shortcuts = false ,
     skipUnsupported = false ,
     videoProps ,
     ...rest
@@ -279,36 +307,49 @@ const MediaViewer =
     const told     = Boolean( info ) && item !== null ;
     const hasPanel = told && panel ;
 
+    // --------- The panel beside the file
+
+    const panels = [ hasPanel && PANELS.INFO , shortcuts && item !== null && PANELS.SHORTCUTS ].filter( Boolean ) ;
+
     // Kept from one file to the next.
-    const [ open , setOpen ] = useState( false ) ;
+    const [ asked , setAsked ] = useState( null ) ;
 
-    const toggleInfo = () => setOpen( value => !value ) ;
+    const opened = panels.includes( asked ) ? asked : null ;
 
-    const infoLabel = labels.info ?? 'Information' ;
+    const toggle = name => setAsked( value => ( value === name ? null : name ) ) ;
 
-    const tools = hasPanel ? (
+    const tools = panels.length > 0 ? (
         <>
             { buttons }
-            <Button
-                aria-expanded   = { open }
-                className       = { open ? 'btn-active' : undefined }
-                icon            = { MdInfoOutline }
-                onClick         = { toggleInfo }
-                shape           = "square"
-                size            = "sm"
-                style           = "ghost"
-                title           = { infoLabel }
-                tooltip         = { infoLabel }
-                tooltipAlign    = "end"
-                tooltipPosition = "bottom"
-            />
+            { shortcuts && (
+                <PanelButton
+                    icon             = { MdKeyboard }
+                    label            = { labels.shortcuts ?? 'Keyboard shortcuts' }
+                    onClick          = { () => toggle( PANELS.SHORTCUTS ) }
+                    open             = { opened === PANELS.SHORTCUTS }
+                    tooltipClassName = "pointer-coarse:hidden"
+                />
+            ) }
+            { hasPanel && (
+                <PanelButton
+                    icon    = { MdInfoOutline }
+                    label   = { labels.info ?? 'Information' }
+                    onClick = { () => toggle( PANELS.INFO ) }
+                    open    = { opened === PANELS.INFO }
+                />
+            ) }
         </>
     ) : buttons ;
 
     // --------- The keyboard
 
     const isPdf    = kind === MEDIA_KINDS.PDF ;
-    const isPlayer = kind === MEDIA_KINDS.AUDIO || kind === MEDIA_KINDS.VIDEO ;
+    const isVideo  = kind === MEDIA_KINDS.VIDEO ;
+    const isPlayer = kind === MEDIA_KINDS.AUDIO || isVideo ;
+
+    // The full screen of a video is its own, unless its button was taken away ; the others have the one of the viewer.
+    const videoCovers  = isVideo && videoProps?.controls?.fullscreen !== false ;
+    const viewerCovers = rest.toolbarProps?.showFullscreen !== false ;
 
     // On the way down : a player would skip in the video before the album hears of it.
     const onSlideKey = event =>
@@ -340,10 +381,12 @@ const MediaViewer =
     {
         const held = event.altKey || event.ctrlKey || event.metaKey ;
 
-        if ( hasPanel && !event.defaultPrevented && !held && !isEditableTarget( event.target ) && event.key.toLowerCase() === INFO_KEY )
+        const asking = event.defaultPrevented || held || isEditableTarget( event.target ) ? null : PANEL_KEYS[ event.key.toLowerCase() ] ;
+
+        if ( panels.includes( asking ) )
         {
             event.preventDefault() ;
-            toggleInfo() ;
+            toggle( asking ) ;
             return ;
         }
 
@@ -354,12 +397,11 @@ const MediaViewer =
 
         if ( isPlayer && player.current?.element )
         {
-            handlePlayerKey( event , readPlayer( player.current ) ) ;
+            handlePlayerKey( event , readPlayer( player.current ) , { except : videoCovers ? [] : [ PLAYER_ACTIONS.FULLSCREEN ] } ) ;
         }
-        else if ( isPdf && event.key in PAGES )
+        else if ( isPdf && pdf.current )
         {
-            event.preventDefault() ;
-            pdf.current?.goTo( PAGES[ event.key ]( page.current ) ) ;
+            handlePdfKey( event , { ...pdf.current , page : page.current } , { fullscreen : false } ) ;
         }
     } ;
 
@@ -401,15 +443,31 @@ const MediaViewer =
         ) ;
     } ;
 
+    let aside = null ;
+
+    if ( opened === PANELS.INFO )
+    {
+        aside = <MediaInfo fields={ fields?.[ kind ] } item={ item } key={ item.id ?? current } path={ path }>{ render?.( item ) }</MediaInfo> ;
+    }
+    else if ( opened === PANELS.SHORTCUTS )
+    {
+        const keys = viewerShortcuts( kind ,
+        {
+            album ,
+            captions   : item.tracks?.length > 0 ,
+            fullscreen : videoCovers || viewerCovers ,
+            info       : hasPanel ,
+            zoom       : rest.zoom !== false ,
+        } ) ;
+
+        aside = <MediaShortcuts path={ path } shortcuts={ keys } /> ;
+    }
+
     return (
         <ImageViewer
             { ...rest }
             actions            = { tools }
-            aside              = { hasPanel && open ? (
-                <MediaInfo fields={ fields?.[ kind ] } item={ item } key={ item.id ?? current } path={ path }>
-                    { render?.( item ) }
-                </MediaInfo>
-            ) : null }
+            aside              = { aside }
             footer             = { told && strip ? <MediaStrip item={ item } path={ path } title={ named } /> : null }
             index              = { current }
             items              = { slides }

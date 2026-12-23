@@ -44,7 +44,7 @@
  * highlights them in the text layer and walks them with Enter / Shift+Enter.
  * **Thumbnails** open beside the pages on a desktop ; **rotate** turns the
  * whole document by quarter turns. With the focus on the viewer : Page Up /
- * Page Down, Home / End, `+` / `−`, `r`, Ctrl+F.
+ * Page Down, Home / End, `+` / `−`, `r`, `f` for the full screen, Ctrl+F.
  *
  * **A protected document** asks its password in a dialog, and asks again when
  * the one given is wrong.
@@ -94,6 +94,7 @@ import format from 'vegas-js-core/src/strings/fastformat' ;
 
 import forceDownload           from '../../helpers/net/forceDownload' ;
 import findInText              from '../../helpers/pdf/findInText' ;
+import handlePdfKey            from '../../helpers/pdf/handlePdfKey' ;
 import mostVisiblePage         from '../../helpers/pdf/mostVisiblePage' ;
 import printImages             from '../../helpers/pdf/printImages' ;
 import renderPagesToImages     from '../../helpers/pdf/renderPagesToImages' ;
@@ -704,44 +705,33 @@ const PdfViewer =
 
     // --------- Keyboard, with the focus on the viewer
 
-    const onKeyDown = useCallback( event =>
+    const coverable = toolbarProps?.showFullscreen !== false ;
+
+    // In a dialog, the full screen is another node : the keys would be lost with the first one.
+    const keyed = useRef( false ) ;
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `fullscreen` gives a new root node, which takes the focus.
+    useEffect( () =>
     {
-        const target = event.target ;
-
-        if ( target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable )
+        if ( keyed.current )
         {
-            return ;
-        }
-
-        const meta = event.ctrlKey || event.metaKey ;
-
-        if ( meta && event.key.toLowerCase() === 'f' )
-        {
-            event.preventDefault() ;
-            openSearch() ;
-            return ;
-        }
-
-        if ( meta || event.altKey )
-        {
-            return ;
-        }
-
-        switch ( event.key )
-        {
-            case 'PageDown' : event.preventDefault() ; goTo( page + 1 ) ; break ;
-            case 'PageUp'   : event.preventDefault() ; goTo( page - 1 ) ; break ;
-            case 'Home'     : event.preventDefault() ; goTo( 1 ) ; break ;
-            case 'End'      : event.preventDefault() ; goTo( pages ) ; break ;
-            case '+' :
-            case '='        : event.preventDefault() ; zoomIn() ; break ;
-            case '-'        : event.preventDefault() ; zoomOut() ; break ;
-            case 'r' :
-            case 'R'        : event.preventDefault() ; rotate() ; break ;
-            default : break ;
+            keyed.current = false ;
+            root.current?.focus( { preventScroll : true } ) ;
         }
     }
-    , [ goTo , openSearch , page , pages , rotate , zoomIn , zoomOut ] ) ;
+    , [ fullscreen ] ) ;
+
+    const onKeyDown = useCallback( event =>
+    {
+        const coverWithKey = () =>
+        {
+            keyed.current = true ;
+            toggleFullscreen() ;
+        } ;
+
+        handlePdfKey( event , { goTo , openSearch , page , rotate , toggleFullscreen : coverWithKey , zoomIn , zoomOut } , { fullscreen : coverable } ) ;
+    }
+    , [ coverable , goTo , openSearch , page , rotate , toggleFullscreen , zoomIn , zoomOut ] ) ;
 
     // --------- The handle, and what the toolbar reads
 

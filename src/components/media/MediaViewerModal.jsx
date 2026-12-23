@@ -94,7 +94,7 @@ const OpenViewer = props =>
  * @param {string} [props.viewerClassName] - Classes on the viewer.
  * @param {React.Ref} [props.viewerRef] - The handle of the viewer, `null` while the dialog is closed.
  * @param {string} [props.width] - The width of the panel (`'panel'`).
- * @param {Object} [props.viewerProps] - Every other prop goes to {@link module:components/media/MediaViewer}.
+ * @param {Object} [props.viewerProps] - Every other prop, `shortcuts` for one, goes to {@link module:components/media/MediaViewer}.
  * @returns {React.JSX.Element}
  */
 const MediaViewerModal =

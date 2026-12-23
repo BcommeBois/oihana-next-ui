@@ -171,6 +171,35 @@ describe( 'MediaViewer' , () =>
         expect( html( { title : false } ) ).not.toContain( '>Harbour</p>' ) ;
     } ) ;
 
+    test( 'shortcuts : the button, closed, and none of it without them' , () =>
+    {
+        const files = [ { src : '/a.jpg' , title : 'Harbour' } ] ;
+
+        expect( render( <MediaViewer items={ files } /> ) ).not.toContain( 'Raccourcis clavier' ) ;
+
+        const html = render( <MediaViewer items={ files } shortcuts /> ) ;
+
+        expect( html ).toContain( 'Raccourcis clavier' ) ;
+        expect( html ).toContain( 'aria-expanded="false"' ) ;
+        expect( html ).not.toContain( '<kbd' ) ;
+    } ) ;
+
+    test( 'a PDF has one download button : the one of the host, else its own' , () =>
+    {
+        const OWN = 'Download the PDF' ;
+
+        const texts = { components : { document : { download : OWN } , mediaViewer : mediaViewer.fr } } ;
+
+        const plan = props => renderToStaticMarkup( withLocale( texts , <MediaViewer index={ 3 } items={ items } { ...props } /> ) ) ;
+
+        const actions = <a href="/d.pdf">Get it</a> ;
+
+        expect( plan() ).toContain( OWN ) ;
+        expect( plan( { actions : () => null } ) ).toContain( OWN ) ;
+        expect( plan( { actions } ) ).not.toContain( OWN ) ;
+        expect( plan( { actions , pdfProps : { toolbarProps : { showDownload : true } } } ) ).toContain( OWN ) ;
+    } ) ;
+
     test( 'nothing to show, and nothing breaks' , () =>
     {
         expect( render( <MediaViewer /> ) ).toContain( 'aria-label="Visionneuse"' ) ;

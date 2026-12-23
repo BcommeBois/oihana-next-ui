@@ -21,23 +21,9 @@ import useNumberFormat from '../../hooks/useNumberFormat' ;
 
 import mediaRows from '../../helpers/media/mediaRows' ;
 
-import cn from '../../themes/helpers/cn' ;
-
 import FieldTable from '../tables/FieldTable' ;
 
-/**
- * The keys that move a page : here they move the panel, not the file beside it.
- * @type {ReadonlyArray<string>}
- */
-const SCROLL_KEYS = Object.freeze( [ ' ' , 'ArrowDown' , 'ArrowUp' , 'End' , 'Home' , 'PageDown' , 'PageUp' ] ) ;
-
-const onKeyDown = event =>
-{
-    if ( SCROLL_KEYS.includes( event.key ) )
-    {
-        event.stopPropagation() ;
-    }
-} ;
+import MediaPanel from './MediaPanel' ;
 
 /**
  * @param {Object} props
@@ -58,18 +44,12 @@ const MediaInfo = ( { children , className , fields , item , path = 'components.
     const rows = children ? [] : mediaRows( item , { fields , formatDate , labels : labels.fields , locale } ) ;
 
     return (
-        <section
-            aria-label = { labels.info ?? 'Information' }
-            className  = { cn( 'min-h-0 flex-1 overflow-y-auto p-3 focus-visible:outline-2 focus-visible:-outline-offset-2' , className ) }
-            onKeyDown  = { onKeyDown }
-            // biome-ignore lint/a11y/noNoninteractiveTabindex: a panel that scrolls has to be reached with the keyboard.
-            tabIndex   = { 0 }
-        >
+        <MediaPanel className={ className } label={ labels.info ?? 'Information' }>
             { children ?? ( rows.length > 0
                 ? <FieldTable rows={ rows.map( row => ( { ...row , valueClassName : 'whitespace-pre-line' } ) ) } />
                 : <p className="text-sm text-base-content/60">{ labels.noInfo ?? 'Nothing more is known of this file.' }</p>
             ) }
-        </section>
+        </MediaPanel>
     ) ;
 } ;
 
