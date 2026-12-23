@@ -2,6 +2,8 @@
 
 import { useState } from 'react' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import Container from '@/display/Container' ;
 
 import PopoverButton from '@/components/PopoverButton' ;
@@ -14,26 +16,29 @@ import MonthYearPicker from '@/components/dates/MonthYearPicker' ;
 import YearPicker      from '@/components/dates/YearPicker' ;
 
 import useLang from '@/contexts/lang/useLang' ;
+import useI18n from '@/contexts/locale/useI18n' ;
 
 import dayjs from '@/helpers/date/configureDayjs' ;
 
 import { MdCalendarMonth as PeriodIcon } from 'react-icons/md' ;
 
-/** The frame every inline picker sits in — the one the calendars already use. */
-const Panel = ({ children }) =>
-(
-    <div className="w-fit max-w-full overflow-x-auto rounded-box border border-base-300 bg-base-100 p-3 shadow-sm">
-        { children }
-    </div>
-) ;
+import Block   from './Block' ;
+import Frame   from './Frame' ;
+import Heading from './Heading' ;
+import Reading from './Reading' ;
 
 /**
  * Showcase for the pickers that select a period without ever showing a day : the
  * three grids (YearPicker, MonthPicker, MonthYearPicker) inline, then behind a
  * PopoverButton, then the two masked fields built on them.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.dates.monthYear'] - Dot notation path to the demo locale.
  */
-const MonthYearDemo = () =>
+const MonthYearDemo = ( { path = 'demo.dates.monthYear' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const { lang } = useLang() ;
 
     const [ year     , setYear     ] = useState( new Date().getFullYear() ) ;
@@ -53,333 +58,205 @@ const MonthYearDemo = () =>
 
     const thisYear = new Date().getFullYear() ;
 
-    const monthName  = ( m ) => ( m === null ? '—' : dayjs( new Date( 2021 , m , 1 ) ).locale( lang ).format( 'MMMM' ) ) ;
-    const periodName = ( date ) => ( date ? dayjs( date ).locale( lang ).format( 'MMMM YYYY' ) : '—' ) ;
+    const monthName  = ( m ) => ( m === null ? null : dayjs( new Date( 2021 , m , 1 ) ).locale( lang ).format( 'MMMM' ) ) ;
+    const periodName = ( date ) => ( date ? dayjs( date ).locale( lang ).format( 'MMMM YYYY' ) : null ) ;
 
     return (
         <Container className="flex flex-col gap-8 bg-base-200/60 p-4 sm:p-8 rounded-box" maxWidth="max-w-5xl">
 
             {/* ---------------------------------------------------------------- Year picker */}
 
-            <h2 className="text-3xl font-bold">Year picker</h2>
-            <p className="text-sm opacity-70 -mt-4">
-                The 12-year grid the calendar navigates with, turned into a control that owns a
-                value : clicking a year selects it instead of jumping somewhere. The value is a
-                plain <span className="font-mono">number</span>. Paged ±12 by the « » chevrons.
-            </p>
+            <Heading { ...t.year } />
 
             <div className="flex flex-wrap items-start gap-8">
-                <Panel>
+                <Frame>
                     <YearPicker clearable value={ year } onChange={ setYear } />
-                </Panel>
+                </Frame>
                 <div className="flex flex-col gap-1">
-                    <p className="text-sm opacity-70">
-                        Selected : <span className="font-mono">{ year ?? '—' }</span>
-                    </p>
-                    <p className="text-xs opacity-50">
-                        clearable — click the selected year again, or press Esc, to clear.
-                    </p>
+                    <Reading label={ t.selected }>{ year }</Reading>
+                    <p className="text-xs opacity-50">{ t.year?.note }</p>
                 </div>
             </div>
 
-            <div className="flex flex-col gap-3">
-                <span className="font-semibold">Bounds and blocked years</span>
-                <p className="text-xs opacity-50">
-                    The <span className="font-mono">min</span> and <span className="font-mono">max</span> bounds
-                    take a <span className="font-mono">Date</span> or a year, and a year bound covers the
-                    whole year. They also stop the paging : a page whose every year is out is unreachable
-                    rather than empty. <span className="font-mono">disabledYears</span> greys years out
-                    without blocking navigation — here, everything that is not a leap year.
-                </p>
+            <Block { ...t.yearBounds }>
                 <div className="flex flex-wrap items-start gap-8">
-                    <Panel>
+                    <Frame>
                         <YearPicker
-                            value         = { bounded }
-                            onChange      = { setBounded }
-                            min           = { thisYear - 6 }
+                            disabledYears = { y => y % 4 !== 0 }
                             max           = { thisYear + 6 }
-                            disabledYears = { ( y ) => y % 4 !== 0 }
+                            min           = { thisYear - 6 }
+                            onChange      = { setBounded }
+                            value         = { bounded }
                         />
-                    </Panel>
-                    <p className="text-sm opacity-70">
-                        Selected : <span className="font-mono">{ bounded ?? '—' }</span>
-                    </p>
+                    </Frame>
+                    <Reading label={ t.selected }>{ bounded }</Reading>
                 </div>
-            </div>
+            </Block>
 
             {/* ---------------------------------------------------------------- Month picker */}
 
-            <h2 className="text-3xl font-bold">Month picker</h2>
-            <p className="text-sm opacity-70 -mt-4">
-                A month of the year with <span className="font-semibold">no year attached</span> — a
-                recurring month, an anniversary, a season. The value is the month index,
-                from <span className="font-mono">0</span> to <span className="font-mono">11</span>.
-                Names and their order follow the language (switch 🇫🇷 / 🇬🇧).
-            </p>
+            <Heading { ...t.month } />
 
             <div className="flex flex-wrap items-start gap-8">
-                <Panel>
+                <Frame>
                     <MonthPicker clearable value={ month } onChange={ setMonth } />
-                </Panel>
+                </Frame>
                 <div className="flex flex-col gap-1">
-                    <p className="text-sm opacity-70">
-                        Selected : <span className="font-mono">{ month ?? '—' }</span> — { monthName( month ) }
-                    </p>
-                    <p className="text-xs opacity-50">
-                        clearable — click the selected month again, or press Esc, to clear.
-                    </p>
+                    <Reading label={ t.selected }>{ month === null ? null : `${ month } · ${ monthName( month ) }` }</Reading>
+                    <p className="text-xs opacity-50">{ t.month?.note }</p>
                 </div>
             </div>
 
-            <div className="flex flex-col gap-3">
-                <span className="font-semibold">Full names, three per row — and no summer</span>
-                <p className="text-xs opacity-50">
-                    Abbreviations fit four to a row ; whole names ask for three, through
-                    the <span className="font-mono">columns</span> and
-                    the <span className="font-mono">labelFormat</span> props. Blocked months come from
-                    the <span className="font-mono">disabledMonths</span> rule, which takes an index,
-                    a <span className="font-mono">{ '{ year , month }' }</span> pair, an array of those,
-                    or a predicate.
-                </p>
+            <Block { ...t.monthNames }>
                 <div className="flex flex-wrap items-start gap-8">
-                    <Panel>
+                    <Frame>
                         <MonthPicker
                             columns        = { 3 }
-                            labelFormat    = "MMMM"
-                            value          = { longName }
-                            onChange       = { setLongName }
                             disabledMonths = { [ 6 , 7 ] }
+                            labelFormat    = "MMMM"
+                            onChange       = { setLongName }
+                            value          = { longName }
                         />
-                    </Panel>
-                    <p className="text-sm opacity-70">
-                        Selected : <span className="font-mono">{ monthName( longName ) }</span>
-                    </p>
+                    </Frame>
+                    <Reading label={ t.selected }>{ monthName( longName ) }</Reading>
                 </div>
-            </div>
+            </Block>
 
             {/* ---------------------------------------------------------------- Month and year picker */}
 
-            <h2 className="text-3xl font-bold">Month and year picker</h2>
-            <p className="text-sm opacity-70 -mt-4">
-                The calendar's quick navigation promoted to a control of its own : the months grid with its
-                ‹ year › header, and the year itself opening the 12-year grid behind it. The same chain as
-                the calendar, one step shorter — years → month, where the calendar goes years → month → day.
-                Only the month commits ; a year merely carries you to its months. The value is
-                a <span className="font-mono">Date</span> on the first day of the month.
-            </p>
+            <Heading { ...t.period } />
 
             <div className="flex flex-wrap items-start gap-8">
-                <Panel>
+                <Frame>
                     <MonthYearPicker clearable value={ period } onChange={ setPeriod } />
-                </Panel>
+                </Frame>
                 <div className="flex flex-col gap-1">
-                    <p className="text-sm opacity-70">
-                        Selected : <span className="font-mono">{ periodName( period ) }</span>
-                    </p>
-                    <p className="text-xs opacity-50">
-                        Click the year in the header to open the year grid.
-                    </p>
+                    <Reading label={ t.selected }>{ periodName( period ) }</Reading>
+                    <p className="text-xs opacity-50">{ t.period?.note }</p>
                 </div>
             </div>
 
-            <div className="flex flex-col gap-3">
-                <span className="font-semibold">Bounded to the current year</span>
-                <p className="text-xs opacity-50">
-                    With <span className="font-mono">min</span> on the 1st of January
-                    and <span className="font-mono">max</span> on today, the ‹ › chevrons of the header
-                    go dead at both ends and the months still to come are out of reach — a billing
-                    period cannot be in the future.
-                </p>
+            <Block { ...t.billing }>
                 <div className="flex flex-wrap items-start gap-8">
-                    <Panel>
+                    <Frame>
                         <MonthYearPicker
-                            value    = { billing }
-                            onChange = { setBilling }
-                            min      = { new Date( thisYear , 0 , 1 ) }
                             max      = { new Date() }
+                            min      = { new Date( thisYear , 0 , 1 ) }
+                            onChange = { setBilling }
+                            value    = { billing }
                         />
-                    </Panel>
-                    <p className="text-sm opacity-70">
-                        Billing period : <span className="font-mono">{ periodName( billing ) }</span>
-                    </p>
+                    </Frame>
+                    <Reading label={ t.billing?.selected }>{ periodName( billing ) }</Reading>
                 </div>
-            </div>
+            </Block>
 
             {/* ---------------------------------------------------------------- In a popover */}
 
-            <h2 className="text-3xl font-bold">In a popover, or a modal</h2>
-            <p className="text-sm opacity-70 -mt-4">
-                The three are plain blocks with no opinion about where they live : a page, a card, or
-                the <span className="font-mono">Popover</span>, which is a dropdown anchored to its
-                trigger on md+ screens and a bottom-sheet below
-                (<span className="font-mono">display=&quot;responsive&quot;</span>). Closing on pick is
-                the caller's decision — a picker that closes itself could not be used inline — which is
-                exactly what the <span className="font-mono">close</span> handed to
-                the <span className="font-mono">panel</span> function is for.
-            </p>
-            <p className="text-xs opacity-50 -mt-4">
-                Both buttons below are
-                a <span className="font-mono">PopoverButton</span>, which owns the position hook, the
-                open state and the anchoring. Nothing is left at the call site but the button and the
-                panel — the trigger is its own anchor, and it carries
-                the <span className="font-mono">type=&quot;button&quot;</span>,
-                the <span className="font-mono">aria-haspopup</span> and
-                the <span className="font-mono">aria-expanded</span> a hand-written one forgets.
-            </p>
+            <Heading { ...t.popover } />
 
             <div className="flex flex-wrap items-start gap-8">
 
                 <div className="flex flex-col gap-1">
                     <PopoverButton
+                        ariaLabel   = { t.popover?.pickPeriod }
                         icon        = { PeriodIcon }
-                        ariaLabel   = "Pick a period"
-                        panelWidth  = { 280 }
-                        panelHeight = { 260 }
                         panel       = { ({ close }) => (
                             <MonthYearPicker
-                                value    = { period }
                                 onChange = { ( value ) => { setPeriod( value ) ; close() ; } }
+                                value    = { period }
                             />
                         ) }
+                        panelHeight = { 260 }
+                        panelWidth  = { 280 }
                     >
-                        { periodName( period ) === '—' ? 'Pick a period' : periodName( period ) }
+                        { periodName( period ) ?? t.popover?.pickPeriod }
                     </PopoverButton>
-                    <span className="text-xs opacity-50">responsive — dropdown on md+, sheet below</span>
+                    <span className="text-xs opacity-50">{ t.popover?.responsive }</span>
                 </div>
 
                 <div className="flex flex-col gap-1">
                     <PopoverButton
-                        style     = "outline"
+                        ariaLabel = { t.popover?.pickYear }
                         display   = "modal"
-                        ariaLabel = "Pick a year"
                         panel     = { ({ close }) => (
                             <YearPicker
-                                value    = { year }
                                 onChange = { ( value ) => { setYear( value ) ; close() ; } }
+                                value    = { year }
                             />
                         ) }
+                        style     = "outline"
                     >
-                        { year ? `Year ${ year }` : 'Pick a year' }
+                        { year ? format( t.popover?.chosenYear , year ) : t.popover?.pickYear }
                     </PopoverButton>
-                    <span className="text-xs opacity-50">display=&quot;modal&quot; — centered card, backdrop</span>
+                    <span className="text-xs opacity-50">{ t.popover?.modal }</span>
                 </div>
 
             </div>
 
             {/* ---------------------------------------------------------------- Input month-year picker */}
 
-            <h2 className="text-3xl font-bold">Input month and year picker</h2>
-            <p className="text-sm opacity-70 -mt-4">
-                The packaged version of what the section above assembles by hand : the masked
-                field <span className="font-mono">InputDate</span> in its
-                mode <span className="font-mono">mm/yyyy</span>, with the grid in the same responsive
-                popover. The twin of <span className="font-mono">InputDatePicker</span> one granularity up
-                — same props, same handlers, no days. Typing moves the grid, picking a month fills the
-                field and closes the popover, and <span className="font-mono">onDate</span> always hands
-                back the first day of the month, whichever side it came from.
-            </p>
+            <Heading { ...t.inputPeriod } />
 
             <div className="flex flex-wrap items-start gap-8">
                 <div className="w-full max-w-xs">
                     <InputMonthYearPicker
-                        label    = "Billing period"
-                        value    = { billingText }
+                        { ...t.inputPeriod?.field }
+                        max      = { new Date() }
                         onChange = { setBillingText }
                         onDate   = { setBillingDate }
-                        max      = { new Date() }
-                        helper   = "Type 09/2026, or open the grid"
+                        value    = { billingText }
                     />
                 </div>
                 <div className="flex flex-col gap-1">
-                    <p className="text-sm opacity-70">
-                        Text : <span className="font-mono">{ billingText || '—' }</span>
-                    </p>
-                    <p className="text-sm opacity-70">
-                        Date : <span className="font-mono">{ billingDate ? billingDate.toDateString() : '—' }</span>
-                    </p>
-                    <p className="text-xs opacity-50">
-                        Bounded to today — a billing period cannot be in the future.
-                    </p>
+                    <Reading label={ t.text }>{ billingText || null }</Reading>
+                    <Reading label={ t.date }>{ billingDate ? dayjs( billingDate ).locale( lang ).format( 'LL' ) : null }</Reading>
+                    <p className="text-xs opacity-50">{ t.inputPeriod?.note }</p>
                 </div>
             </div>
 
-            <div className="flex flex-col gap-3">
-                <span className="font-semibold">strict — refusing what the grid would refuse</span>
-                <p className="text-xs opacity-50">
-                    A month typed at the keyboard never goes through the grid, so the rules are asked
-                    here too. The second half of the year is blocked : typing
-                    a <span className="font-mono">09/2026</span> puts the field into error rather than
-                    emitting. The question asked is
-                    the <span className="font-mono">getMonthReason</span> one, never the day rules — a
-                    month partly inside the bounds is not blocked, its days are.
-                </p>
+            <Block { ...t.strict }>
                 <div className="flex flex-wrap items-start gap-8">
                     <div className="w-full max-w-xs">
                         <InputMonthYearPicker
+                            { ...t.strict?.field }
+                            disabledMonths = { [ 6 , 7 , 8 , 9 , 10 , 11 ] }
+                            max            = { thisYear + 2 }
+                            min            = { thisYear - 2 }
+                            onChange       = { setStrictText }
+                            onDate         = { setStrictDate }
+                            onDisabledDate = { setLastRefused }
                             strict
-                            label            = "Semester"
-                            value            = { strictText }
-                            onChange         = { setStrictText }
-                            onDate           = { setStrictDate }
-                            onDisabledDate   = { setLastRefused }
-                            disabledMonths   = { [ 6 , 7 , 8 , 9 , 10 , 11 ] }
-                            min              = { thisYear - 2 }
-                            max              = { thisYear + 2 }
+                            value          = { strictText }
                         />
                     </div>
                     <div className="flex flex-col gap-1">
-                        <p className="text-sm opacity-70">
-                            Accepted : <span className="font-mono">{ strictDate ? periodName( strictDate ) : '—' }</span>
-                        </p>
-                        <p className="text-sm opacity-70">
-                            Last refused : <span className="font-mono">{ lastRefused ? periodName( lastRefused ) : '—' }</span>
-                        </p>
-                        <p className="text-xs opacity-50">
-                            Bounds given as years cover the whole year.
-                        </p>
+                        <Reading label={ t.accepted }>{ periodName( strictDate ) }</Reading>
+                        <Reading label={ t.refused }>{ periodName( lastRefused ) }</Reading>
+                        <p className="text-xs opacity-50">{ t.strict?.note }</p>
                     </div>
                 </div>
-            </div>
+            </Block>
 
             {/* ---------------------------------------------------------------- Input year picker */}
 
-            <h2 className="text-3xl font-bold">Input year picker</h2>
-            <p className="text-sm opacity-70 -mt-4">
-                One granularity further up : four digits and nothing to separate. It speaks the language
-                of the grid it wraps — <span className="font-mono">onYear</span> hands back a plain
-                number, as <span className="font-mono">YearPicker</span> does, rather than
-                a <span className="font-mono">Date</span> standing in for an integer.
-                An <span className="font-mono">onDate</span> on the 1st of January is offered beside it
-                for symmetry with the rest of the family. Only the
-                rule <span className="font-mono">disabledYears</span> is accepted : neither a day nor a
-                month exists here.
-            </p>
+            <Heading { ...t.inputYear } />
 
             <div className="flex flex-wrap items-start gap-8">
                 <div className="w-full max-w-xs">
                     <InputYearPicker
-                        label         = "Vintage"
-                        value         = { vintageText }
+                        { ...t.inputYear?.field }
+                        disabledYears = { y => y % 10 === 0 }
+                        max           = { thisYear }
+                        min           = { 1950 }
                         onChange      = { setVintageText }
                         onYear        = { setVintageYear }
-                        min           = { 1950 }
-                        max           = { thisYear }
-                        disabledYears = { ( y ) => y % 10 === 0 }
-                        helper        = "Type four digits, or open the grid"
+                        value         = { vintageText }
                     />
                 </div>
                 <div className="flex flex-col gap-1">
-                    <p className="text-sm opacity-70">
-                        Text : <span className="font-mono">{ vintageText || '—' }</span>
-                    </p>
-                    <p className="text-sm opacity-70">
-                        Year : <span className="font-mono">{ vintageYear ?? '—' }</span>
-                    </p>
-                    <p className="text-xs opacity-50">
-                        Bounded 1950 → this year, and every decade's first year greyed out. The mask
-                        rewrites a year typed outside the bounds onto the nearest one, so the field and
-                        the value never disagree.
-                    </p>
+                    <Reading label={ t.text }>{ vintageText || null }</Reading>
+                    <Reading label={ t.yearRead }>{ vintageYear }</Reading>
+                    <p className="text-xs opacity-50">{ t.inputYear?.note }</p>
                 </div>
             </div>
 

@@ -25,7 +25,13 @@ import Divider   from '@/components/Divider' ;
 import DateLabel from '@/components/labels/DateLabel' ;
 import MetaDates from '@/components/labels/MetaDates' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
 import Container from '@/display/Container' ;
+
+import Heading from './Heading' ;
 
 /** The demo ticks faster than a real screen would, so the move can be watched. */
 const DEMO_TICK = 5000 ;
@@ -56,121 +62,120 @@ const DAY_ALONE = '2017-05-31' ;
  * renders that must agree — so the label writes nothing but its icon until
  * the effect has run.
  */
-const LiveExample = () =>
+const LiveExample = ( { label } ) =>
 {
     const [ since , setSince ] = useState( null ) ;
 
     useEffect( () => { setSince( Date.now() ) ; } , [] ) ;
 
-    return <DateLabel label="Opened : {0}" relative tick={ DEMO_TICK } value={ since } /> ;
+    return <DateLabel label={ label } relative tick={ DEMO_TICK } value={ since } /> ;
 } ;
 
-const DateLabelDemo = () =>
+/** A paragraph under a divider. */
+const Note = ( { children , values } ) =>
 (
-    <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
-
-        <h2 className="text-3xl font-bold">Date label</h2>
-
-        <Divider>Written in full</Divider>
-
-        <div className="flex flex-col gap-2">
-            <DateLabel value={ RECORD.created } />
-            <DateLabel pattern="L" value={ RECORD.created } />
-            <DateLabel pattern="LLL" value={ RECORD.created } />
-            <DateLabel pattern="L" showIcon={ false } value={ RECORD.created } />
-        </div>
-
-        <Divider>In a sentence the screen owns</Divider>
-
-        <div className="flex flex-col gap-2">
-            <DateLabel Icon={ MdOutlineFlag } label="Opened : {0}" value={ RECORD.openedAt } />
-            <DateLabel Icon={ MdOutlineInventory2 } label="Last counted : {0}" pattern="L" value={ RECORD.modified } />
-        </div>
-
-        <Divider>A day served alone</Divider>
-
-        <p className="text-sm text-base-content/70 max-w-2xl">
-            « { DAY_ALONE } » names a day, with no hour and no zone. It is read in the application&apos;s
-            time zone, so a server running UTC and a browser elsewhere write the same text. With a
-            pattern carrying the hour it still reads midnight — an hour nobody stated ; <code>datePattern</code> writes
-            such a value without it.
-        </p>
-
-        <div className="flex flex-col gap-2">
-            <DateLabel label="Created : {0}" pattern="L LTS" value={ DAY_ALONE } />
-            <DateLabel datePattern="L" label="Created : {0}" pattern="L LTS" value={ DAY_ALONE } />
-            <MetaDates datePattern="L" value={ { created : DAY_ALONE , modified : RECORD.modified } } />
-        </div>
-
-        <Divider>Against the clock</Divider>
-
-        <p className="text-sm text-base-content/70 max-w-2xl">
-            Reload and watch these two : they are written in full for an instant — what the server
-            sent — then turn relative, once the page is past hydration.
-        </p>
-
-        <div className="flex flex-col gap-2">
-            <DateLabel relative value={ RECORD.modified } />
-            <DateLabel relative value={ RECORD.created } />
-        </div>
-
-        <Divider>And it moves</Divider>
-
-        <p className="text-sm text-base-content/70 max-w-2xl">
-            This one takes its instant after mount, so it starts at « a few seconds ago » and moves
-            on its own — every { DEMO_TICK / 1000 } seconds here, once a minute by default. It
-            carries nothing but its icon until the effect has run.
-        </p>
-
-        <LiveExample />
-
-        <Divider>Nothing to write</Divider>
-
-        <div className="flex flex-col gap-2">
-            <span className="text-sm text-base-content/70">No date, no stand-in : a lone icon.</span>
-            <DateLabel value={ null } />
-            <span className="text-sm text-base-content/70">No date, with a stand-in :</span>
-            <DateLabel empty="Never" value={ null } />
-            <span className="text-sm text-base-content/70">An unreadable date, with a stand-in :</span>
-            <DateLabel empty="Unknown" value="not-a-date" />
-        </div>
-
-        <h2 className="text-3xl font-bold mt-4">Meta dates</h2>
-
-        <Divider>The pair</Divider>
-
-        <div className="flex flex-col gap-3">
-            <MetaDates value={ RECORD } />
-            <MetaDates relative value={ RECORD } />
-        </div>
-
-        <Divider>One of the two, under another name</Divider>
-
-        <div className="flex flex-col gap-3">
-            <MetaDates showModified={ false } value={ RECORD } />
-            <MetaDates createdMember="openedAt" showModified={ false } value={ RECORD } />
-            <MetaDates showCreated={ false } showIcon={ false } value={ RECORD } />
-        </div>
-
-        <Divider>Narrow</Divider>
-
-        <p className="text-sm text-base-content/70 max-w-2xl">
-            The pair wraps rather than overflowing — the box below is 260 px wide.
-        </p>
-
-        <div className="w-[260px] rounded-box border border-base-300 p-3">
-            <MetaDates value={ RECORD } />
-        </div>
-
-        <Divider>Nothing at all</Divider>
-
-        <p className="text-sm text-base-content/70">
-            A record carrying neither date renders nothing — there is no row below this line.
-        </p>
-        <MetaDates value={ {} } />
-
-    </Container>
+    <p className="text-sm text-base-content/70 max-w-2xl"><RichText values={ values }>{ children }</RichText></p>
 ) ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.dates.dateLabel'] - Dot notation path to the demo locale.
+ */
+const DateLabelDemo = ( { path = 'demo.dates.dateLabel' } ) =>
+{
+    const t = useI18n( path ) ;
+
+    return (
+        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+
+            <Heading title={ t.title } />
+
+            <Divider>{ t.full }</Divider>
+
+            <div className="flex flex-col gap-2">
+                <DateLabel value={ RECORD.created } />
+                <DateLabel pattern="L" value={ RECORD.created } />
+                <DateLabel pattern="LLL" value={ RECORD.created } />
+                <DateLabel pattern="L" showIcon={ false } value={ RECORD.created } />
+            </div>
+
+            <Divider>{ t.sentence?.title }</Divider>
+
+            <div className="flex flex-col gap-2">
+                <DateLabel Icon={ MdOutlineFlag } label={ t.opened } value={ RECORD.openedAt } />
+                <DateLabel Icon={ MdOutlineInventory2 } label={ t.sentence?.counted } pattern="L" value={ RECORD.modified } />
+            </div>
+
+            <Divider>{ t.day?.title }</Divider>
+
+            <Note values={ [ DAY_ALONE ] }>{ t.day?.text }</Note>
+
+            <div className="flex flex-col gap-2">
+                <DateLabel label={ t.day?.created } pattern="L LTS" value={ DAY_ALONE } />
+                <DateLabel datePattern="L" label={ t.day?.created } pattern="L LTS" value={ DAY_ALONE } />
+                <MetaDates datePattern="L" value={ { created : DAY_ALONE , modified : RECORD.modified } } />
+            </div>
+
+            <Divider>{ t.relative?.title }</Divider>
+
+            <Note>{ t.relative?.text }</Note>
+
+            <div className="flex flex-col gap-2">
+                <DateLabel relative value={ RECORD.modified } />
+                <DateLabel relative value={ RECORD.created } />
+            </div>
+
+            <Divider>{ t.live?.title }</Divider>
+
+            <Note values={ [ DEMO_TICK / 1000 ] }>{ t.live?.text }</Note>
+
+            <LiveExample label={ t.opened } />
+
+            <Divider>{ t.empty?.title }</Divider>
+
+            <div className="flex flex-col gap-2">
+                <Note>{ t.empty?.alone }</Note>
+                <DateLabel value={ null } />
+                <Note>{ t.empty?.standIn }</Note>
+                <DateLabel empty={ t.empty?.never } value={ null } />
+                <Note>{ t.empty?.unreadable }</Note>
+                <DateLabel empty={ t.empty?.unknown } value="not-a-date" />
+            </div>
+
+            <Heading title={ t.meta?.title } />
+
+            <Divider>{ t.meta?.pair }</Divider>
+
+            <div className="flex flex-col gap-3">
+                <MetaDates value={ RECORD } />
+                <MetaDates relative value={ RECORD } />
+            </div>
+
+            <Divider>{ t.meta?.one }</Divider>
+
+            <div className="flex flex-col gap-3">
+                <MetaDates showModified={ false } value={ RECORD } />
+                <MetaDates createdMember="openedAt" showModified={ false } value={ RECORD } />
+                <MetaDates showCreated={ false } showIcon={ false } value={ RECORD } />
+            </div>
+
+            <Divider>{ t.meta?.narrow }</Divider>
+
+            <Note>{ t.meta?.wraps }</Note>
+
+            <div className="w-[260px] rounded-box border border-base-300 p-3">
+                <MetaDates value={ RECORD } />
+            </div>
+
+            <Divider>{ t.meta?.none }</Divider>
+
+            <Note>{ t.meta?.nothing }</Note>
+
+            <MetaDates value={ {} } />
+
+        </Container>
+    ) ;
+} ;
 
 DateLabelDemo.displayName = 'DateLabelDemo' ;
 

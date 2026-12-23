@@ -1,7 +1,7 @@
 'use client' ;
 
 /**
- * DateFormatDemo — one instant, written in three time zones.
+ * DateFormatDemo : one instant, written in three time zones.
  *
  * The `useDateFormat` column follows the language switch of the navbar and the
  * `intl.timeZone` of the lab's configuration. The « machine » column is what a
@@ -12,10 +12,16 @@
  * @module demo/dates/DateFormatDemo
  */
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import useDateFormat from '@/hooks/useDateFormat' ;
 import useIsHydrated from '@/hooks/useIsHydrated' ;
 
 import formatDate from '@/helpers/date/formatDate' ;
+
+import Heading from './Heading' ;
+
+const NONE = '—' ;
 
 /**
  * Instants as an API serves them, in UTC. The last two sit either side of
@@ -48,8 +54,14 @@ const PATTERN = 'LLL' ;
  */
 const EMPTIES = [ null , undefined , '' , 'not a date' ] ;
 
-const DateFormatDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.dates.dateFormat'] - Dot notation path to the demo locale.
+ */
+const DateFormatDemo = ( { path = 'demo.dates.dateFormat' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const { formatDate : write , lang , timeZone } = useDateFormat() ;
 
     const hydrated = useIsHydrated() ;
@@ -58,18 +70,16 @@ const DateFormatDemo = () =>
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-6">
 
-                <h2 className="card-title">
-                    useDateFormat — <code>{ lang ?? '—' }</code> · <code>{ timeZone ?? '—' }</code>
-                </h2>
+                <Heading text={ t.text } title={ t.title } values={ [ lang ?? NONE , timeZone ?? NONE ] } />
 
                 <div className="overflow-x-auto">
                     <table className="table table-sm">
                         <thead>
                             <tr>
-                                <th>Instant (UTC)</th>
+                                <th>{ t.instant }</th>
                                 <th>useDateFormat</th>
                                 <th>UTC</th>
-                                <th className="text-base-content/65">Machine (sans fuseau)</th>
+                                <th className="text-base-content/65">{ t.machine }</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -89,7 +99,7 @@ const DateFormatDemo = () =>
                     <table className="table table-sm">
                         <thead>
                             <tr>
-                                <th>Pattern</th>
+                                <th>{ t.pattern }</th>
                                 <th>fr</th>
                                 <th>en</th>
                             </tr>
@@ -107,7 +117,7 @@ const DateFormatDemo = () =>
                 </div>
 
                 <p className="text-sm">
-                    Valeurs vides :{ ' ' }
+                    { t.empties }{ ' ' }
                     { EMPTIES.map( value => (
                         <code key={ String( value ) } className="mr-2">
                             { JSON.stringify( value ) ?? 'undefined' } → { String( write( value ) ) }

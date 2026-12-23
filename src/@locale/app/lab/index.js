@@ -3,6 +3,7 @@ import assignments    from './assignments'
 import badges         from './badges'
 import barcodes       from './barcodes'
 import buttons        from './buttons'
+import dates          from './dates'
 import documents      from './documents'
 import documentsCreate from './documentsCreate'
 import documentsEdit   from './documentsEdit'
@@ -52,6 +53,7 @@ const lab =
     badges         ,
     barcodes       ,
     buttons        ,
+    dates          ,
     documents      ,
     documentsCreate ,
     documentsEdit ,
