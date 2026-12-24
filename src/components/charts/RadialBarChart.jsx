@@ -77,6 +77,7 @@ const readCategories = ( data ) =>
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {number} [props.cornerRadius=2] - Rounding of the bar ends.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=400] - Frame height.
  * @param {number} [props.innerRadius=0.3] - Size of the hole, `0` to `1`.
@@ -115,6 +116,7 @@ const RadialBarChart =
     cornerRadius = 2 ,
     data ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     height = 400 ,
     innerRadius = 0.3 ,
@@ -185,6 +187,7 @@ const RadialBarChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

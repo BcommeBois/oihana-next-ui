@@ -70,6 +70,7 @@ const outgoingTotal = ( data , row ) => ( data?.[ row ] ?? [] ).reduce
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {number[][]} props.data - Square matrix of flows, `keys.length` on each side.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=460] - Frame height.
  * @param {number} [props.innerRadiusRatio=0.9] - Where the arcs start, as a share of the radius.
@@ -113,6 +114,7 @@ const ChordChart =
     className ,
     data ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     height = 460 ,
     innerRadiusRatio = 0.9 ,
@@ -228,6 +230,7 @@ const ChordChart =
             data            = { data }
             empty           = { invalid }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

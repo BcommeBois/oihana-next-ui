@@ -11,7 +11,6 @@ import MarimekkoChart from '@/components/charts/MarimekkoChart' ;
 
 import Button     from '@/components/Button' ;
 import Divider    from '@/components/Divider' ;
-import EmptyState from '@/components/EmptyState' ;
 import Select     from '@/components/selects/Select' ;
 
 import { MdBarChart as NoChartIcon , MdRefresh as RefreshIcon } from 'react-icons/md' ;
@@ -412,21 +411,17 @@ const CartesianChartsDemo = ( { path = 'demo.charts.cartesian' } ) =>
                             height     = { 260 }
                             legend     = { false }
                             loading    = { loading }
-                            emptyState = {
-                                <EmptyState
-                                    className   = "size-full"
-                                    size        = "sm"
-                                    icon        = { <NoChartIcon /> }
-                                    title       = { states.none }
-                                    description = { states.advice }
-                                    actions     = {
-                                        <Button size="sm" style="outline">
-                                            <RefreshIcon size={ 16 } />
-                                            { states.reset }
-                                        </Button>
-                                    }
-                                />
-                            }
+                            emptyLabel = { states.none }
+                            emptyProps = { {
+                                actions : (
+                                    <Button size="sm" style="outline">
+                                        <RefreshIcon size={ 16 } />
+                                        { states.reset }
+                                    </Button>
+                                ) ,
+                                description : states.advice ,
+                                icon        : <NoChartIcon /> ,
+                            } }
                         />
                     </div>
                 </div>

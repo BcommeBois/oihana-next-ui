@@ -105,6 +105,7 @@ const defaultRadialAxis = ( startAngle , endAngle ) =>
  * @param {number} [props.cornerRadius=2] - Rounding of the bar ends.
  * @param {Object[]} props.data - One object per index.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number} [props.endAngle=360] - Where the circle ends, in degrees.
  * @param {number|string} [props.height=460] - Frame height.
@@ -147,6 +148,7 @@ const PolarBarChart =
     cornerRadius = 2 ,
     data ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     endAngle = 360 ,
     height = 460 ,
@@ -228,6 +230,7 @@ const PolarBarChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

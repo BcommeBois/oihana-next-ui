@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `Stats` : with `wrap`, the blocks that do not fit go to the next line, in place of scrolling sideways. Off by default.
 
+### Added - a richer empty chart (2026-12-24)
+
+- Every chart takes `emptyProps`, as `ChartFrame` did alone : an icon, a description or a button next to the message of an empty chart.
+
 ## [0.64.1] — 2026-12-24
 
 **Repairs for the phone.** The image of a video can be chosen in a heavy one, a video in full screen hides the page behind it, and the

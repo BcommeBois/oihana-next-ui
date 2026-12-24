@@ -56,6 +56,7 @@ import ChartTooltip from './ChartTooltip' ;
  * @param {string} [props.direction='horizontal'] - `'horizontal'` or `'vertical'`.
  * @param {string} [props.emptyColor] - Color of days with no data ; defaults to a DaisyUI theme color.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {string|number|Date} props.from - First day shown.
  * @param {number|string} [props.height=260] - Frame height.
@@ -99,6 +100,7 @@ const CalendarChart =
     direction = 'horizontal' ,
     emptyColor ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     from ,
     height = 260 ,
@@ -178,6 +180,7 @@ const CalendarChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

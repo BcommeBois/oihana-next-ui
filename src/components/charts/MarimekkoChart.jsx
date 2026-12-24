@@ -56,6 +56,7 @@ import ChartTooltip from './ChartTooltip' ;
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {Object[]} props.data - The raw bars.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=420] - Frame height.
  * @param {string|Function} props.id - Accessor naming each bar.
@@ -101,6 +102,7 @@ const MarimekkoChart =
     data ,
     dimensions ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     height = 420 ,
     id ,
@@ -197,6 +199,7 @@ const MarimekkoChart =
             data            = { data }
             empty           = { invalid }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

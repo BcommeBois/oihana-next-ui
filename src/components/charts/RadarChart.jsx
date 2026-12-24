@@ -71,6 +71,7 @@ const inferKeys = ( data , indexBy ) =>
  * @param {Object[]} props.data - One object per dimension.
  * @param {number} [props.dotSize=8] - Size of the dots on each spoke.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {boolean} [props.enableDots=true] - Draw the dots.
  * @param {number} [props.fillOpacity=0.25] - Opacity of the filled polygons.
@@ -110,6 +111,7 @@ const RadarChart =
     data ,
     dotSize = 8 ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     enableDots = true ,
     fillOpacity = 0.25 ,
@@ -190,6 +192,7 @@ const RadarChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

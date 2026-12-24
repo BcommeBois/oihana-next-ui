@@ -54,6 +54,7 @@ import ChartTooltip from './ChartTooltip' ;
  * @param {number} [props.dayRadius=2] - Corner rounding of each day cell.
  * @param {string} [props.emptyColor] - Color of days with no data ; defaults to a DaisyUI theme color.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number} [props.firstWeekday] - Index of the first weekday shown.
  * @param {string|number|Date} [props.from] - First day shown ; inferred from the data when omitted.
@@ -95,6 +96,7 @@ const TimeRangeChart =
     dayRadius = 2 ,
     emptyColor ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     firstWeekday ,
     from ,
@@ -165,6 +167,7 @@ const TimeRangeChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

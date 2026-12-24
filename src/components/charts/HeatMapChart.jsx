@@ -60,6 +60,7 @@ import ChartTooltip from './ChartTooltip' ;
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {string} [props.emptyColor] - Color of cells with a `null` value ; defaults to a DaisyUI theme color.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=460] - Frame height.
  * @param {boolean} [props.labels=true] - Draw the value inside each cell.
@@ -102,6 +103,7 @@ const HeatMapChart =
     data ,
     emptyColor ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     height = 460 ,
     labels = true ,
@@ -197,6 +199,7 @@ const HeatMapChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

@@ -89,7 +89,7 @@ to diagnose.
 | `margin` | Merged **over** the computed one, so `margin={{ left : 90 }}` overrides one side |
 | `theme` | A partial nivo theme, deeply merged over the DaisyUI one |
 | `animate` | Forced off under `prefers-reduced-motion`, everywhere, without asking |
-| `loading` · `emptyLabel` · `emptyState` | The two states every chart fed by an API needs |
+| `loading` · `emptyLabel` · `emptyProps` · `emptyState` | The two states every chart fed by an API needs |
 | `ariaLabel` / `ariaLabelledBy` / `ariaDescribedBy` | See [Accessibility](#accessibility) |
 | `nivoProps` | The escape hatch, spread last |
 

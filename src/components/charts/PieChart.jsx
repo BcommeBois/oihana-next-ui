@@ -115,6 +115,7 @@ const defaultArcLinkLabel = ( datum ) => `${ datum.id } (${ datum.formattedValue
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {number} [props.cornerRadius=3] - Rounding of the arc corners.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=400] - Frame height.
  * @param {number} [props.innerRadius=0.5] - Hole size, `0` to `1`. `0` gives a full pie.
@@ -159,6 +160,7 @@ const PieChart =
     cornerRadius = 3 ,
     data ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     height = 400 ,
     innerRadius = 0.5 ,
@@ -235,6 +237,7 @@ const PieChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

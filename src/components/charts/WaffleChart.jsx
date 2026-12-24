@@ -52,6 +52,7 @@ import ChartTooltip from './ChartTooltip' ;
  * @param {number} [props.columns=14] - Grid width, in cells.
  * @param {string} [props.emptyColor] - Color of the unfilled cells ; defaults to a DaisyUI theme color.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {string} [props.fillDirection='bottom'] - Where filling starts — `'bottom'`, `'top'`, `'left'`, `'right'`.
  * @param {number|string} [props.height=400] - Frame height.
@@ -90,6 +91,7 @@ const WaffleChart =
     data ,
     emptyColor ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     fillDirection = 'bottom' ,
     height = 400 ,
@@ -168,6 +170,7 @@ const WaffleChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

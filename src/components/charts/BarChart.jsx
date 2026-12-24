@@ -71,6 +71,7 @@ const inferKeys = ( data , indexBy ) =>
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {Object[]} props.data - One object per index.
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=400] - Frame height.
  * @param {string} [props.indexBy='id'] - Field holding the index value.
@@ -114,6 +115,7 @@ const BarChart =
     className ,
     data ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     height = 400 ,
     indexBy = 'id' ,
@@ -202,6 +204,7 @@ const BarChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }

@@ -119,6 +119,7 @@ const formatTooltipX = ( value ) => ( value instanceof Date ? formatTimeTick( va
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {string} [props.curve='linear'] - Interpolation — `'linear'`, `'monotoneX'`, `'step'`…
  * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
+ * @param {Object} [props.emptyProps] - Spread onto the default empty state : `icon`, `description`, `actions`… Left aside with `emptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {boolean} [props.enableArea=false] - Fill the area below each line.
  * @param {boolean} [props.enablePoints=true] - Draw the data points.
@@ -176,6 +177,7 @@ const LineChart =
     curve = 'linear' ,
     data ,
     emptyLabel ,
+    emptyProps ,
     emptyState ,
     enableArea = false ,
     enablePoints = true ,
@@ -259,6 +261,7 @@ const LineChart =
             className       = { className }
             data            = { data }
             emptyLabel      = { emptyLabel }
+            emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
             legend          = { legendProps }
