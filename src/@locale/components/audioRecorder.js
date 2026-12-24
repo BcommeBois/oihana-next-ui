@@ -36,6 +36,8 @@ const audioRecorder =
         silent    : 'On ne vous entend pas. Vérifiez le micro.' ,
         starting  : 'Ouverture du micro…' ,
         stop      : 'Terminer' ,
+        trim      : 'Couper' ,
+        trimFailed : 'La fenêtre de découpe n’a pas pu s’ouvrir. Réessayez.' ,
     } ,
     en :
     {
@@ -69,6 +71,8 @@ const audioRecorder =
         silent    : 'You cannot be heard. Check the microphone.' ,
         starting  : 'Opening the microphone…' ,
         stop      : 'Finish' ,
+        trim      : 'Cut' ,
+        trimFailed : 'The window that cuts could not open. Try again.' ,
     } ,
 } ;
 

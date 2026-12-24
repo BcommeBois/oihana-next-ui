@@ -36,6 +36,9 @@ const media =
             crop          : 'Recadrer « {0} »' ,
             cropTip       : 'Recadrer' ,
             cropFailed    : 'La fenêtre de recadrage n’a pas pu s’ouvrir. Réessayez.' ,
+            trim          : 'Couper « {0} »' ,
+            trimTip       : 'Couper' ,
+            trimFailed    : 'La fenêtre de découpe n’a pas pu s’ouvrir. Réessayez.' ,
             processing    : 'Vérification des fichiers…' ,
             open          : 'Voir « {0} »' ,
             previewFailed : 'La visionneuse n’a pas pu s’ouvrir. Réessayez.' ,
@@ -88,6 +91,9 @@ const media =
             crop          : 'Recadrer « {0} »' ,
             cropTip       : 'Recadrer' ,
             cropFailed    : 'La fenêtre de recadrage n’a pas pu s’ouvrir. Réessayez.' ,
+            trim          : 'Couper « {0} »' ,
+            trimTip       : 'Couper' ,
+            trimFailed    : 'La fenêtre de découpe n’a pas pu s’ouvrir. Réessayez.' ,
         } ,
 
         photo :
@@ -125,6 +131,9 @@ const media =
             crop          : 'Crop “{0}”' ,
             cropTip       : 'Crop' ,
             cropFailed    : 'The crop could not open. Try again.' ,
+            trim          : 'Cut “{0}”' ,
+            trimTip       : 'Cut' ,
+            trimFailed    : 'The window that cuts could not open. Try again.' ,
             processing    : 'Checking the files…' ,
             open          : 'See “{0}”' ,
             previewFailed : 'The viewer could not open. Try again.' ,
@@ -177,6 +186,9 @@ const media =
             crop          : 'Crop “{0}”' ,
             cropTip       : 'Crop' ,
             cropFailed    : 'The crop could not open. Try again.' ,
+            trim          : 'Cut “{0}”' ,
+            trimTip       : 'Cut' ,
+            trimFailed    : 'The window that cuts could not open. Try again.' ,
         } ,
 
         photo :

@@ -92,6 +92,13 @@ describe( 'trimSound' , () =>
         expect( file.name ).toBe( 'sound.mp3' ) ;
     } ) ;
 
+    test( 'the type a file had stays, as the rules of a list know it' , async () =>
+    {
+        const given = new File( [ await sound( 'm4a' ).arrayBuffer() ] , 'a.m4a' , { type : 'audio/x-m4a' } ) ;
+
+        expect( ( await trimSound( given , RANGE ) ).file.type ).toBe( 'audio/x-m4a' ) ;
+    } ) ;
+
     test( 'refused : an extract that holds nothing, a file that is not a sound, a video' , async () =>
     {
         const file = sound( 'ogg' ) ;

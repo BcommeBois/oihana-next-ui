@@ -17,6 +17,9 @@
  * - **`onStatus` says where it stands**, for the page to keep its window open while one speaks. `onChange` comes
  *   first, then `idle` : the page never sees an instant with no recording and no note.
  *
+ * - **With `trim`, a « Cut » button removes the start and the end of the note** : `onChange` gets the new one, with its
+ *   length and its waveform. Cut again, it opens from the whole note. It needs the optional `mediabunny`.
+ *
  * To draw it all yourself : {@link module:hooks/useAudioRecorder}.
  *
  * 🚨 HTTPS only, `localhost` aside, and never on a site that sends `Permissions-Policy: microphone=()`.
@@ -38,7 +41,7 @@
 
 import { useEffect , useId , useRef , useState } from 'react' ;
 
-import { MdMic , MdMicOff , MdPause , MdStop } from 'react-icons/md' ;
+import { MdContentCut , MdMic , MdMicOff , MdPause , MdStop } from 'react-icons/md' ;
 
 import cn from '../../themes/helpers/cn' ;
 
@@ -55,6 +58,7 @@ import Button      from '../Button' ;
 import AudioPlayer from '../players/AudioPlayer' ;
 
 import LiveWaveform from './recorder/LiveWaveform' ;
+import useFileTrim  from './trimmer/useFileTrim' ;
 
 const { BUSY , DENIED , ERROR , IDLE , INSECURE , NO_DEVICE , PAUSED , RECORDING , STARTING , UNSUPPORTED } = RECORDER_STATUS ;
 
@@ -157,6 +161,7 @@ const useFileUrl = ( file ) =>
  * @param {Function} [props.onStatus] - `( status ) => void`, each time the status changes, never at mount : one of `RECORDER_STATUS`, from {@link module:hooks/useAudioRecorder}. At the end of a note, after `onChange`. Taken out of the page in the middle, it gives `idle`.
  * @param {string} [props.path='components.audioRecorder'] - i18n path of the labels.
  * @param {string} [props.size='md'] - The size of the button.
+ * @param {boolean|Object} [props.trim=false] - A button to cut the note ; an object for the props of {@link module:components/media/AudioTrimmerModal}.
  * @param {?{ duration : number , file : File , peaks? : number[] }} [props.value] - The note (controlled).
  * @returns {React.JSX.Element}
  */
@@ -175,6 +180,7 @@ const AudioRecorder =
     onStatus ,
     path         = 'components.audioRecorder' ,
     size         = 'md' ,
+    trim         = false ,
     value : valueFromProps ,
 }) =>
 {
@@ -210,6 +216,8 @@ const AudioRecorder =
     const failed = SENTENCES[ status ] !== undefined ;
 
     useStatusListener( status , onStatus ) ;
+
+    const trimming = useFileTrim( trim ) ;
 
     const url = useFileUrl( note?.file ) ;
 
@@ -271,6 +279,20 @@ const AudioRecorder =
         setNotice( null ) ;
         setNote( null ) ;
     } ) ;
+
+    const cut = async () =>
+    {
+        const result = await trimming.ask( note.file , note ) ;
+
+        // The whole note comes back when nothing was cut : it has not changed.
+        if ( result && result.file !== note.file )
+        {
+            const { duration , file , peaks } = result ;
+
+            setNotice( null ) ;
+            setNote( { duration , file , peaks } ) ;
+        }
+    } ;
 
     const said = status === RECORDING
         ? labels.recording ?? 'Recording'
@@ -341,8 +363,9 @@ const AudioRecorder =
             { idle && note && (
                 <div className={ FRAME }>
                     { url && <AudioPlayer className="min-w-48 flex-1" compact duration={ note.duration } peaks={ note.peaks } src={ url } title={ labels.note ?? 'The note' } waveform={ !note.peaks } /> }
-                    <div className="ms-auto flex items-center gap-2">
+                    <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
                         <Button disabled={ disabled } onClick={ remove } size="sm" style="ghost">{ labels.remove ?? 'Remove' }</Button>
+                        { trim && <Button disabled={ disabled } icon={ MdContentCut } onClick={ cut } size="sm" style="outline">{ labels.trim ?? 'Cut' }</Button> }
                         <Button disabled={ disabled } icon={ MdMic } onClick={ start } ref={ startRef } size="sm" style="outline">{ labels.again ?? 'Do it again' }</Button>
                     </div>
                 </div>
@@ -350,9 +373,13 @@ const AudioRecorder =
 
             { idle && note && NOTICES[ notice ] && <p className="text-sm text-base-content/70" role="status">{ labels.notices?.[ notice ] ?? NOTICES[ notice ] }</p> }
 
+            { trimming.failed && <p className="text-sm text-error" role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</p> }
+
             <p aria-live="polite" className="sr-only">{ said }</p>
 
             { name && <input className="hidden" name={ name } ref={ formRef } tabIndex={ -1 } type="file" /> }
+
+            { trimming.modal }
 
             { ( error || helper ) && <p className={ cn( 'text-xs' , error ? 'text-error' : 'text-base-content/70' ) }>{ error || helper }</p> }
         </div>

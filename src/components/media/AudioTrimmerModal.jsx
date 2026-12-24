@@ -2,7 +2,7 @@
 
 /**
  * AudioTrimmerModal — the {@link module:components/media/AudioTrimmer} in a dialog, with
- * its two buttons : give up, or cut. On a phone it covers the whole screen.
+ * its two buttons : give up, or cut. On a phone it sits at the bottom of the screen.
  *
  * It opens and closes as every modal does, with `useModal`'s `modalRef`. `onTrim` gets
  * the new file with what was done, and the dialog closes ; when the sound could not be
@@ -25,6 +25,8 @@ import { useEffect , useLayoutEffect , useRef , useState } from 'react' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
+import cn from '../../themes/helpers/cn' ;
+
 import useDialogOpen from '../../hooks/useDialogOpen' ;
 import useMergeRefs  from '../../hooks/useMergeRefs' ;
 
@@ -38,7 +40,7 @@ import trimErrors from './trimmer/trimErrors' ;
 /**
  * What the dialog holds while it is open.
  */
-const Content = ( { dialog , labels , onTrim , trimmerRef , ...rest } ) =>
+const Content = ( { className , dialog , labels , onTrim , trimmerRef , ...rest } ) =>
 {
     const [ busy   , setBusy   ] = useState( false ) ;
     const [ failed , setFailed ] = useState( null ) ;
@@ -87,6 +89,7 @@ const Content = ( { dialog , labels , onTrim , trimmerRef , ...rest } ) =>
         <>
             <AudioTrimmer
                 { ...rest }
+                className = { cn( 'min-h-32 flex-1 justify-start overflow-y-auto' , className ) }
                 onChange  = { value =>
                 {
                     setReady( true ) ;
@@ -112,7 +115,7 @@ const Content = ( { dialog , labels , onTrim , trimmerRef , ...rest } ) =>
 /**
  * @param {Object} props
  * @param {string} [props.className] - Classes on the dialog.
- * @param {string} [props.fullScreenBreakpoint='sm'] - Below this breakpoint the dialog covers the whole screen ; `null` never.
+ * @param {string} [props.fullScreenBreakpoint='sm'] - Below this breakpoint the modal sits at the bottom of the screen, and a panel covers it ; `null` never.
  * @param {React.ReactNode} [props.icon] - The icon of the title.
  * @param {string} [props.maxWidth='max-w-2xl'] - The width of the modal (`'modal'`).
  * @param {Function} [props.onClose] - Called when the dialog closes, cut or not.
@@ -121,6 +124,7 @@ const Content = ( { dialog , labels , onTrim , trimmerRef , ...rest } ) =>
  * @param {'modal'|'panel'|'fullscreen'} [props.presentation='modal'] - How the dialog is shown.
  * @param {React.Ref} [props.ref] - The dialog — `modalRef` from `useModal`.
  * @param {React.ReactNode} [props.title] - Defaults to the i18n `title`.
+ * @param {string} [props.trimmerClassName] - Classes on the trimmer.
  * @param {React.Ref} [props.trimmerRef] - The handle of the trimmer, `null` while the dialog is closed.
  * @param {string} [props.width] - The width of the panel (`'panel'`).
  * @param {Object} [props.trimmerProps] - Every other prop goes to {@link module:components/media/AudioTrimmer}.
@@ -138,6 +142,7 @@ const AudioTrimmerModal =
     presentation ,
     ref ,
     title ,
+    trimmerClassName ,
     trimmerRef ,
     width ,
     ...trimmerProps
@@ -167,11 +172,12 @@ const AudioTrimmerModal =
             onClose              = { onClose }
             presentation         = { presentation }
             ref                  = { ref }
+            sheet
             title                = { title ?? labels.title ?? 'Cut the sound' }
             width                = { width }
         >
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" ref={ frame }>
-                { open && <Content { ...trimmerProps } dialog={ dialog } labels={ labels } onTrim={ onTrim } path={ path } trimmerRef={ trimmerRef } /> }
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden" ref={ frame }>
+                { open && <Content { ...trimmerProps } className={ trimmerClassName } dialog={ dialog } labels={ labels } onTrim={ onTrim } path={ path } trimmerRef={ trimmerRef } /> }
             </div>
         </ViewerDialog>
     ) ;

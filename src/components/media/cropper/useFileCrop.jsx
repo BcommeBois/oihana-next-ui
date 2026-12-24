@@ -1,11 +1,8 @@
 'use client' ;
 
-import { useEffect , useRef , useState } from 'react' ;
-
 import { isCroppable } from '../../../helpers/images/cropImage' ;
 
-import useModal from '../../modals/hooks/useModal' ;
-import Detached from '../preview/Detached' ;
+import useFileEdit from '../preview/useFileEdit' ;
 
 /**
  * Some systems give no type to the photo of a phone.
@@ -16,33 +13,12 @@ const isImage = file => file?.type ? file.type.startsWith( 'image/' ) : PHOTO.te
 
 const load = () => import( '../ImageCropperModal' ).then( module => module.default ) ;
 
-/**
- * The dialog of one image, open as soon as it is there. `onDone` is called once it is
- * closed, so that the next one does not hear it close.
- */
-const Asked = ( { Modal , onDone , ...rest } ) =>
-{
-    const result = useRef( null ) ;
-
-    const { modalRef } = useModal( { onClose : () => onDone( result.current ) , openOnMount : true } ) ;
-
-    return (
-        <Modal
-            { ...rest }
-            onCrop = { value =>
-            {
-                result.current = value ;
-            } }
-            ref    = { modalRef }
-        />
-    ) ;
-} ;
+const keep = ( { crop , flip , rotation } ) => ( { crop , flip , rotation } ) ;
 
 /**
- * Crops the images of a list, one at a time, in a dialog loaded at the first one.
- *
- * An image cropped again opens from the one it came from, with its frame : nothing is
- * lost by cropping too much. `follow` says which file another was made of.
+ * Crops the images of a list, one at a time, by the rules of
+ * {@link module:components/media/preview/useFileEdit} : an image cropped again opens from
+ * the one it came from, with its frame.
  *
  * @module components/media/cropper/useFileCrop
  *
@@ -54,95 +30,12 @@ const useFileCrop = ( crop = false , { minHeight , minWidth } = {} ) =>
 {
     const { required = false , ...settings } = crop === true ? {} : crop || {} ;
 
-    const [ Modal   , setModal   ] = useState( null ) ;
-    const [ failed  , setFailed  ] = useState( false ) ;
-    const [ request , setRequest ] = useState( null ) ;
-
-    // What each file was made of : `{ source , value }`.
-    const origins = useRef( null ) ;
-    origins.current ??= new WeakMap() ;
-
-    const rank    = useRef( 0 ) ;
-    const mounted = useRef( false ) ;
-
-    useEffect( () =>
-    {
-        mounted.current = true ;
-        return () =>
-        {
-            mounted.current = false ;
-        } ;
-    }
-    , [] ) ;
-
-    const ask = async file =>
-    {
-        setFailed( false ) ;
-
-        if ( !Modal )
-        {
-            const loaded = await load().catch( () => null ) ;
-
-            if ( !mounted.current )
-            {
-                return null ;
-            }
-
-            if ( !loaded )
-            {
-                setFailed( true ) ;
-                return null ;
-            }
-
-            setModal( () => loaded ) ;
-        }
-
-        const { source , value } = origins.current.get( file ) ?? { source : file } ;
-
-        rank.current += 1 ;
-
-        const result = await new Promise( resolve => setRequest( { id : rank.current , resolve , source , value } ) ) ;
-
-        if ( result )
-        {
-            const { crop : frame , flip , rotation } = result ;
-            origins.current.set( result.file , { source , value : { crop : frame , flip , rotation } } ) ;
-        }
-
-        return result ;
-    } ;
-
-    const follow = ( from , to ) =>
-    {
-        const origin = origins.current.get( from ) ?? ( isImage( from ) && isCroppable( from ) ? { source : from } : null ) ;
-
-        if ( origin )
-        {
-            origins.current.set( to , origin ) ;
-        }
-    } ;
-
-    const modal = Modal && request ? (
-        <Detached>
-            <Asked
-                minHeight    = { minHeight }
-                minWidth     = { minWidth }
-                { ...settings }
-                defaultValue = { request.value ?? settings.defaultValue }
-                file         = { request.source }
-                key          = { request.id }
-                Modal        = { Modal }
-                onDone       = { request.resolve }
-            />
-        </Detached>
-    ) : null ;
+    const { follow , ...edit } = useFileEdit( { event : 'onCrop' , keep , load , settings : { minHeight , minWidth , ...settings } } ) ;
 
     return {
-        ask ,
+        ...edit ,
         can     : file => Boolean( crop ) && isImage( file ) && isCroppable( file ) ,
-        failed ,
-        follow ,
-        modal ,
+        follow  : ( from , to ) => follow( from , to , isImage( from ) && isCroppable( from ) ) ,
         // A GIF is asked for too : the dialog says why it is not taken.
         mustAsk : file => required && isImage( file ) ,
     } ;

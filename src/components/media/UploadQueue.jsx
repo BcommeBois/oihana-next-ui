@@ -33,6 +33,9 @@ import FileFacts       from './preview/FileFacts' ;
 import FileName        from './preview/FileName' ;
 import useFilesPreview from './preview/useFilesPreview' ;
 
+import TrimButton  from './trimmer/TrimButton' ;
+import useFileTrim from './trimmer/useFileTrim' ;
+
 const { CANCELLED , DONE , FAILED , PREPARING , PROCESSING , READY , REFUSED , SENDING , WAITING } = UPLOAD_STATUS ;
 
 const NO_ITEMS = [] ;
@@ -59,7 +62,7 @@ const ACTION = getButtonClassNames( { shape : CIRCLE , size : 'sm' , style : GHO
  * One file of the queue : its thumbnail or its icon, its name, its weight, its
  * state, its bar while it leaves, and its gestures.
  */
-const UploadQueueItem = ( { action , busy , describe , disabled , item , labels , locale , onCancel , onCrop , onOpen , onRemove , onRetry } ) =>
+const UploadQueueItem = ( { action , busy , describe , disabled , item , labels , locale , onCancel , onCrop , onOpen , onRemove , onRetry , onTrim } ) =>
 {
     const [ broken , setBroken ] = useState( null ) ;
 
@@ -69,6 +72,7 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
     const percent = Math.round( ratio * 100 ) ;
     const moving  = status === SENDING || status === PROCESSING ;
     const read    = status === PREPARING ;
+    const here    = status === READY || ( read && !asked ) ;
 
     const words = describe?.( item ) ?? format( labels.status?.[ status ] ?? status , percent ) ;
 
@@ -116,10 +120,11 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
 
             <span className="relative flex shrink-0 items-center gap-1">
                 { action?.( item ) }
-                { ( status === READY || ( read && !asked ) ) && onCrop && <CropButton disabled={ disabled } label={ format( labels.crop ?? 'Crop “{0}”' , name ) } onClick={ onCrop } style="ghost" tip={ labels.cropTip } /> }
+                { here && onCrop && <CropButton disabled={ disabled } label={ format( labels.crop ?? 'Crop “{0}”' , name ) } onClick={ onCrop } style="ghost" tip={ labels.cropTip } /> }
+                { here && onTrim && <TrimButton disabled={ disabled } label={ format( labels.trim ?? 'Cut “{0}”' , name ) } onClick={ onTrim } style="ghost" tip={ labels.trimTip } /> }
                 { ( moving || status === WAITING || ( read && asked ) ) && onCancel && button( labels.cancel , onCancel , MdOutlineCancel ) }
                 { ( status === FAILED || status === CANCELLED ) && onRetry && button( labels.retry , onRetry , MdRefresh ) }
-                { ( status === READY || ( read && !asked ) || status === REFUSED || status === FAILED || status === CANCELLED ) && onRemove && button( labels.remove , onRemove , MdClose ) }
+                { ( here || status === REFUSED || status === FAILED || status === CANCELLED ) && onRemove && button( labels.remove , onRemove , MdClose ) }
             </span>
 
         </li>
@@ -151,7 +156,8 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
  * the device.
  *
  * With `crop`, an image that has not been asked to leave has a button to crop it : the
- * new file takes its place, and is read again when the queue prepares its files.
+ * new file takes its place, and is read again when the queue prepares its files. With
+ * `trim`, a sound has one to cut its start and its end ; it needs the optional `mediabunny`.
  *
  * Starting the queue is the host's : a button calling `queue.start()`, the
  * queue showing the files `ready` until then.
@@ -179,6 +185,7 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
  * @param {string} [props.path='components.media.uploadQueue'] - i18n path of the labels.
  * @param {Function} [props.preview] - {@link module:components/media/preview/filesViewer}, for the files to be seen. It needs `react-pdf`, as `MediaViewer` does.
  * @param {boolean|'auto'} [props.showTotal='auto'] - Show the bar of the whole : `auto` when more than one file is on the way.
+ * @param {boolean|Object} [props.trim=false] - A button to cut each sound ; an object for the props of {@link module:components/media/AudioTrimmerModal}.
  */
 const UploadQueue =
 ({
@@ -191,6 +198,7 @@ const UploadQueue =
     preview ,
     queue ,
     showTotal = 'auto' ,
+    trim      = false ,
 }) =>
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? {} ;
@@ -203,10 +211,11 @@ const UploadQueue =
     const files = useFilesPreview( items.map( ( { file , id , info , preview : poster } ) => ( { file , id , info , poster } ) ) , preview ) ;
 
     const cropping = useFileCrop( crop ) ;
+    const trimming = useFileTrim( trim ) ;
 
-    const onCrop = async ( { file , id } ) =>
+    const change = async ( { file , id } , asked ) =>
     {
-        const result = await cropping.ask( file ) ;
+        const result = await asked ;
 
         if ( result && result.file !== file )
         {
@@ -246,10 +255,11 @@ const UploadQueue =
                         labels   = { labels }
                         locale   = { locale }
                         onCancel = { queue.cancel }
-                        onCrop   = { cropping.can( item.file ) ? () => onCrop( item ) : undefined }
+                        onCrop   = { cropping.can( item.file ) ? () => change( item , cropping.ask( item.file ) ) : undefined }
                         onOpen   = { files.open && ( () => files.open( item.id ) ) }
                         onRemove = { queue.remove }
                         onRetry  = { queue.retry }
+                        onTrim   = { trimming.can( item.file , item.info ) ? () => change( item , trimming.ask( item.file , item.info ) ) : undefined }
                     />
                 ) ) }
             </ul>
@@ -258,9 +268,13 @@ const UploadQueue =
 
             { cropping.failed && <p className="text-xs text-error" role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</p> }
 
+            { trimming.failed && <p className="text-xs text-error" role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</p> }
+
             { files.viewer }
 
             { cropping.modal }
+
+            { trimming.modal }
 
         </div>
     ) ;

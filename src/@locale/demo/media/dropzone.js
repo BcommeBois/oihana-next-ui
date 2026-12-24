@@ -49,7 +49,7 @@ const dropzone =
         queue :
         {
             title     : 'Envoyer, et suivre chaque fichier' ,
-            intro     : 'useUploadQueue tient la file, UploadQueue la montre, useFileDrop fait de toute la carte une cible de dépôt. Le serveur est simulé, assez lent pour voir les barres : choisissez ce qu’il répond. Trois choix restent à l’écran qui envoie : un fichier ou plusieurs, l’un après l’autre ou trois à la fois, envoyés tout de suite ou après un coup d’œil. Un appui sur un fichier l’ouvre, et une image se recadre tant qu’elle n’est pas partie. Avec prepare, chaque fichier est lu avant de partir : sa durée, une image. Un dossier peut être déposé sur la carte.' ,
+            intro     : 'useUploadQueue tient la file, UploadQueue la montre, useFileDrop fait de toute la carte une cible de dépôt. Le serveur est simulé, assez lent pour voir les barres : choisissez ce qu’il répond. Trois choix restent à l’écran qui envoie : un fichier ou plusieurs, l’un après l’autre ou trois à la fois, envoyés tout de suite ou après un coup d’œil. Un appui sur un fichier l’ouvre, une image se recadre et un son se coupe tant que le fichier n’est pas parti. Avec prepare, chaque fichier est lu avant de partir : sa durée, une image. Un dossier peut être déposé sur la carte.' ,
             helper    : 'Tout type, autant de fichiers que voulu — ou déposez-les n’importe où sur la carte' ,
             helperOne : 'Un seul fichier' ,
             veil      : 'Lâchez pour ajouter à la file' ,
@@ -142,7 +142,7 @@ const dropzone =
         queue :
         {
             title     : 'Upload, and follow each file' ,
-            intro     : 'useUploadQueue holds the queue, UploadQueue shows it, useFileDrop makes the whole card a drop target. The server is pretended, slow enough to watch the bars : choose what it answers. Three choices are left to the screen that uploads : one file or several, one after the other or three at once, sent at once or after a look. Press a file to open it ; an image can be cropped as long as it has not left. With prepare, each file is read before it leaves : its length, an image. A folder can be dropped on the card.' ,
+            intro     : 'useUploadQueue holds the queue, UploadQueue shows it, useFileDrop makes the whole card a drop target. The server is pretended, slow enough to watch the bars : choose what it answers. Three choices are left to the screen that uploads : one file or several, one after the other or three at once, sent at once or after a look. Press a file to open it ; an image can be cropped, and a sound cut, as long as it has not left. With prepare, each file is read before it leaves : its length, an image. A folder can be dropped on the card.' ,
             helper    : 'Any type, as many files as wanted — or drop them anywhere on the card' ,
             helperOne : 'One file' ,
             veil      : 'Drop to add to the queue' ,

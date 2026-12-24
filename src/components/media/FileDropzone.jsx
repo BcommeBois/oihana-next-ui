@@ -40,6 +40,9 @@ import FileFacts       from './preview/FileFacts' ;
 import FileName        from './preview/FileName' ;
 import useFilesPreview from './preview/useFilesPreview' ;
 
+import TrimButton  from './trimmer/TrimButton' ;
+import useFileTrim from './trimmer/useFileTrim' ;
+
 const NO_FILES = [] ;
 
 /**
@@ -137,6 +140,9 @@ const zoneLooks =
  * opens as soon as an image is chosen, one after the other, and an image given up is not
  * taken. The rules are checked on the file chosen, then on the file cropped.
  *
+ * With `trim`, each sound of the list has a button to cut its start and its end, in the
+ * same way. It needs the optional `mediabunny`.
+ *
  * With `preview`, a file of the list opens in the viewer when it is pressed,
  * the others beside it as an album. Nothing is sent for that.
  *
@@ -185,6 +191,7 @@ const zoneLooks =
  * @param {React.ReactNode} [props.prompt] - The zone's sentence. Defaults to the i18n `prompt` (a mouse) and `touch` (a finger) keys.
  * @param {boolean|{ maxSize? : ?number , quality? : number , type? : string }} [props.resize=false] - Shrink the images ; `true` for the defaults of `resizeImage`.
  * @param {boolean} [props.showList=true] - Show the files taken, under the zone.
+ * @param {boolean|Object} [props.trim=false] - A button to cut each sound ; an object for the props of {@link module:components/media/AudioTrimmerModal}.
  * @param {Function} [props.validate] - `( file ) => true | string`, a rule of the host's.
  * @param {Array} [props.value] - The files (controlled).
  */
@@ -216,6 +223,7 @@ const FileDropzone =
     prompt ,
     resize       = false ,
     showList     = true ,
+    trim         = false ,
     validate ,
     value : valueFromProps ,
 }) =>
@@ -331,6 +339,7 @@ const FileDropzone =
     const files = useFilesPreview( list.map( ( { file , id , info , url } ) => ( { file , id , info , poster : url } ) ) , preview ) ;
 
     const cropping = useFileCrop( crop , { minHeight , minWidth } ) ;
+    const trimming = useFileTrim( trim ) ;
 
     // `maxFiles` refuses the files in excess with its own sentence : fewer than it are never read.
     const folderFiles = Math.max( FOLDER_FILES , maxFiles ?? 0 ) ;
@@ -391,13 +400,34 @@ const FileDropzone =
     } ;
 
     /**
-     * Checks a cropped file : its weight as it will be sent, its dimensions as they were cropped. It may be lighter than what was chosen.
+     * Checks a file that was cropped or cut : its weight as it will be sent, its dimensions as they were cropped. It may be lighter than what was chosen.
      * @param {File} file
-     * @param {{ height : number , width : number }} size
+     * @param {{ height? : number , width? : number }} size
      * @returns {?{ file : File , reason : string }}
      */
     const checkCropped = ( file , size ) =>
         checkFiles( [ file ] , { ...rules , maxFiles : undefined , minSize : undefined } , { dimensions : new Map( [ [ file , size ] ] ) } ).rejected[ 0 ] ;
+
+    /**
+     * The address of what shows a file, itself or the image found in it.
+     * @param {File} file
+     * @param {Object} [info]
+     * @returns {string|undefined}
+     */
+    const pictureOf = ( file , info ) =>
+    {
+        const picture = file.type.startsWith( 'image/' ) ? file : info?.poster ;
+
+        if ( !picture )
+        {
+            return undefined ;
+        }
+
+        const url = URL.createObjectURL( picture ) ;
+        urlsRef.current.add( url ) ;
+
+        return url ;
+    } ;
 
     /**
      * Shows the files refused, each with its sentence.
@@ -553,15 +583,9 @@ const FileDropzone =
         {
             const item = { id : nextId() , ...value } ;
 
-            const picture = item.file.type.startsWith( 'image/' ) ? item.file : item.info?.poster ;
+            const picture = pictureOf( item.file , item.info ) ;
 
-            if ( picture )
-            {
-                item.url = URL.createObjectURL( picture ) ;
-                urlsRef.current.add( item.url ) ;
-            }
-
-            return item ;
+            return picture ? { ...item , url : picture } : item ;
         } ) ;
 
         setPending( false ) ;
@@ -624,11 +648,11 @@ const FileDropzone =
     } ;
 
     /**
-     * Crops an image of the list : the new file takes its place, unless a rule refuses it.
+     * Crops an image of the list, or cuts a sound : the new file takes its place, unless a rule refuses it.
      */
-    const onCrop = async item =>
+    const change = async ( item , asked ) =>
     {
-        const result = await cropping.ask( item.file ) ;
+        const result = await asked ;
 
         if ( !result || result.file === item.file )
         {
@@ -669,11 +693,14 @@ const FileDropzone =
 
         const { height , width } = { ...result , ...shrunk } ;
 
-        const url = URL.createObjectURL( shrunk.file ) ;
-        urlsRef.current.add( url ) ;
+        const picture = pictureOf( shrunk.file , info ) ;
 
-        setItems( itemsRef.current.map( entry => entry.id === item.id ? { ...entry , file : shrunk.file , height , url , width , ...prepare && { info } } : entry ) ) ;
-        releaseUrl( item.url ) ;
+        setItems( itemsRef.current.map( entry => entry.id === item.id ? { ...entry , file : shrunk.file , ...width && { height , width } , ...picture && { url : picture } , ...prepare && { info } } : entry ) ) ;
+
+        if ( picture )
+        {
+            releaseUrl( item.url ) ;
+        }
     } ;
 
     // --------- Dragging over the zone
@@ -857,7 +884,8 @@ const FileDropzone =
                                         <FileFacts info={ item.info } unplayable={ labels.unplayable } />
                                     </span>
                                 </span>
-                                { cropping.can( item.file ) && <CropButton disabled={ disabled } label={ format( labels.crop ?? 'Crop “{0}”' , item.file.name ) } onClick={ () => onCrop( item ) } style="ghost" tip={ labels.cropTip } /> }
+                                { cropping.can( item.file ) && <CropButton disabled={ disabled } label={ format( labels.crop ?? 'Crop “{0}”' , item.file.name ) } onClick={ () => change( item , cropping.ask( item.file ) ) } style="ghost" tip={ labels.cropTip } /> }
+                                { trimming.can( item.file , item.info ) && <TrimButton disabled={ disabled } label={ format( labels.trim ?? 'Cut “{0}”' , item.file.name ) } onClick={ () => change( item , trimming.ask( item.file , item.info ) ) } style="ghost" tip={ labels.trimTip } /> }
                                 <button
                                     aria-label = { format( labels.remove ?? '{0}' , item.file.name ) }
                                     className  = { cn( 'relative' , getButtonClassNames( { shape : CIRCLE , size : 'sm' , style : GHOST } ) ) }
@@ -880,9 +908,13 @@ const FileDropzone =
 
             { cropping.failed && <p className="text-xs text-error" role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</p> }
 
+            { trimming.failed && <p className="text-xs text-error" role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</p> }
+
             { showList && files.viewer }
 
             { cropping.modal }
+
+            { trimming.modal }
 
         </div>
     ) ;

@@ -3,7 +3,7 @@ const filePreparation =
     fr :
     {
         title : 'Connaître et voir un fichier avant de l’envoyer' ,
-        intro : 'readMediaInfo lit sur l’appareil la durée d’une vidéo ou d’un son, ses dimensions, une image de la vidéo ou de la première page d’un PDF, et la forme d’onde. Un appui sur un fichier de la liste l’ouvre dans la visionneuse. Rien n’est envoyé pour cela.' ,
+        intro : 'readMediaInfo lit sur l’appareil la durée d’une vidéo ou d’un son, ses dimensions, une image de la vidéo ou de la première page d’un PDF, et la forme d’onde. Un appui sur un fichier de la liste l’ouvre dans la visionneuse, et un son se coupe (trim). Rien n’est envoyé pour cela.' ,
 
         files :
         {
@@ -30,7 +30,7 @@ const filePreparation =
     en :
     {
         title : 'Know and see a file before it is sent' ,
-        intro : 'readMediaInfo reads on the device the length of a video or of a sound, its size, an image of the video or of the first page of a PDF, and the waveform. Press a file of the list to open it in the viewer. Nothing is sent for that.' ,
+        intro : 'readMediaInfo reads on the device the length of a video or of a sound, its size, an image of the video or of the first page of a PDF, and the waveform. Press a file of the list to open it in the viewer ; a sound can be cut (trim). Nothing is sent for that.' ,
 
         files :
         {

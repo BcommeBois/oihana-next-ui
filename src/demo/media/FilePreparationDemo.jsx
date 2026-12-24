@@ -105,6 +105,7 @@ const FilePreparationDemo = ( { path = 'demo.media.filePreparation' } = {} ) =>
                         onChange = { setFiles }
                         prepare  = { prepare }
                         preview  = { filesViewer }
+                        trim
                         value    = { files }
                     />
                     <div className="flex flex-wrap gap-2">

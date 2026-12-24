@@ -48,7 +48,7 @@ const AudioRecorderDemo = ( { path = 'demo.media.audioRecorder' } = {} ) =>
 
             <p className="text-base-content/70">{ t.description }</p>
 
-            <AudioRecorder className="max-w-2xl" helper={ t.helper } label={ t.label } name="note" onChange={ setNote } onStatus={ setStatus } value={ note } />
+            <AudioRecorder className="max-w-2xl" helper={ t.helper } label={ t.label } name="note" onChange={ setNote } onStatus={ setStatus } trim value={ note } />
 
             <p className="flex items-center gap-2 text-sm">
                 { t.status }

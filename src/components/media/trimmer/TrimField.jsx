@@ -23,7 +23,7 @@ const TrimField = ( { children , label , onChange , separator , value } ) =>
     return (
         <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-2 text-sm">
-                <span className="text-base-content/70">{ label }</span>
+                <span className="min-w-10 text-base-content/70">{ label }</span>
                 <input
                     autoComplete = "off"
                     className    = "input input-sm w-24 tabular-nums"

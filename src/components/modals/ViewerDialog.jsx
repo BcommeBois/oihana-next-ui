@@ -44,6 +44,25 @@ const FIT_HEIGHTS =
 } ;
 
 /**
+ * A sheet : at the bottom of the screen, then in the middle from the breakpoint — literal
+ * classes, for Tailwind to see them.
+ * @type {Object<string, string>}
+ */
+const SHEET_PLACEMENTS =
+{
+    sm : 'modal-bottom sm:modal-middle' ,
+    md : 'modal-bottom md:modal-middle' ,
+    lg : 'modal-bottom lg:modal-middle' ,
+    xl : 'modal-bottom xl:modal-middle' ,
+} ;
+
+/**
+ * The box of a sheet : never the whole height, and its buttons above the bar of a phone.
+ * @type {string}
+ */
+const SHEET_CLASS = 'max-h-[85dvh] pb-[max(0.75rem,env(safe-area-inset-bottom))]' ;
+
+/**
  * The content of every presentation : a column the viewer fills.
  * @type {string}
  */
@@ -71,6 +90,7 @@ const BOX_CLASS = 'flex flex-col overflow-hidden' ;
  * @param {Function} [props.onClose]
  * @param {'modal'|'panel'|'fullscreen'} [props.presentation='modal']
  * @param {React.Ref} [props.ref] - The dialog — `modalRef` from `useModal`.
+ * @param {boolean} [props.sheet=false] - Below the breakpoint, the modal (`'modal'`) sits at the bottom of the screen with the height of its content, instead of covering it : for a content that is short. It goes with `fit`.
  * @param {React.ReactNode} [props.title]
  * @param {string} [props.width='w-full sm:w-[36rem] lg:w-[48rem]'] - The width of the panel (`'panel'`).
  * @returns {React.JSX.Element}
@@ -93,6 +113,7 @@ const ViewerDialog =
     onClose ,
     presentation = VIEWER_PRESENTATIONS.MODAL ,
     ref ,
+    sheet = false ,
     title ,
     width = 'w-full sm:w-[36rem] lg:w-[48rem]' ,
 }) =>
@@ -119,17 +140,20 @@ const ViewerDialog =
         ) ;
     }
 
+    const low = sheet && !fullscreen ? SHEET_PLACEMENTS[ fullScreenBreakpoint ] : undefined ;
+
     return (
         <Modal
             className            = { className }
             contentClassName     = { CONTENT_CLASS }
             fullScreen           = { fullscreen }
-            fullScreenBreakpoint = { fullscreen ? undefined : fullScreenBreakpoint }
+            fullScreenBreakpoint = { fullscreen || low ? undefined : fullScreenBreakpoint }
             icon                 = { icon }
             maxWidth             = { maxWidth }
-            modalBoxClassName    = { cn( BOX_CLASS , !fullscreen && ( fit ? FIT_HEIGHTS : MODAL_HEIGHTS )[ fullScreenBreakpoint ?? 'none' ] ) }
+            modalBoxClassName    = { cn( BOX_CLASS , low && SHEET_CLASS , !fullscreen && ( fit ? FIT_HEIGHTS : MODAL_HEIGHTS )[ fullScreenBreakpoint ?? 'none' ] ) }
             onClose              = { onClose }
             ref                  = { ref }
+            responsivePlacement  = { low }
             showFooter           = { false }
             title                = { title }
         >

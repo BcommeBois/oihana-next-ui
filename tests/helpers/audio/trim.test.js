@@ -1,10 +1,27 @@
 import { describe , expect , test } from 'bun:test' ;
 
 import formatTrimTime             from '../../../src/helpers/audio/trim/formatTrimTime' ;
+import isTrimmable                from '../../../src/helpers/audio/trim/isTrimmable' ;
 import moveTrim , { END , START } from '../../../src/helpers/audio/trim/moveTrim' ;
 import parseTrimTime              from '../../../src/helpers/audio/trim/parseTrimTime' ;
 
 const LIMITS = { duration : 33 , min : 1 } ;
+
+describe( 'isTrimmable' , () =>
+{
+    test( 'by its type, by its name without one, or by what is known of it' , () =>
+    {
+        const yes = [ 'audio/mpeg' , 'audio/x-m4a' , 'audio/webm;codecs=opus' , 'audio/x-wav' , 'audio/vnd.wave' ].map( type => ( { name : 'a' , type } ) ) ;
+
+        expect( [ ...yes , { name : 'a.MP3' , type : '' } ].map( file => isTrimmable( file ) ) ).toEqual( Array( 6 ).fill( true ) ) ;
+
+        const no = [ { name : 'a.aiff' , type : 'audio/aiff' } , { name : 'a.mid' , type : 'audio/midi' } , { name : 'a.webm' , type : 'video/webm' } , { name : 'a.png' , type : 'image/png' } , { name : 'a.pdf' , type : '' } , undefined ] ;
+
+        expect( no.map( file => isTrimmable( file ) ) ).toEqual( Array( 6 ).fill( false ) ) ;
+
+        expect( isTrimmable( { name : 'a.webm' , type : 'video/webm' } , 'audio' ) ).toBe( true ) ;
+    } ) ;
+} ) ;
 
 describe( 'moveTrim' , () =>
 {

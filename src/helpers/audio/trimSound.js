@@ -67,7 +67,7 @@ const durationOf = async ( engine , format , buffer ) =>
  *
  * @param {File|Blob} file
  * @param {{ start : number , end : number }} range - In seconds.
- * @returns {Promise<{ duration : number , file : File }>} The name stays.
+ * @returns {Promise<{ duration : number , file : File }>} The name and the type stay.
  * @throws {SoundTrimError}
  *
  * @example
@@ -131,7 +131,7 @@ const trimSound = async ( file , { start , end } ) =>
 
         return {
             duration : Math.round( duration * 1000 ) / 1000 ,
-            file     : new File( [ buffer ] , file.name ?? `sound.${ extension }` , { type } ) ,
+            file     : new File( [ buffer ] , file.name ?? `sound.${ extension }` , { type : file.type || type } ) ,
         } ;
     }
     catch ( error )

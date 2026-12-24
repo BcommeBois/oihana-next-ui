@@ -215,7 +215,7 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
 
                 { refusals.length > 0 && <p className="text-xs text-error" role="alert">{ format( t.refusals ?? '{0}' , refusals.length , refusals.slice( 0 , 3 ).map( ( { file } ) => file.name ).join( ', ' ) ) }</p> }
 
-                <UploadQueue action={ action } crop describe={ describe } preview={ filesViewer } queue={ queue } />
+                <UploadQueue action={ action } crop describe={ describe } preview={ filesViewer } queue={ queue } trim />
 
                 { queue.stopped && <p className="text-sm text-error" role="alert">{ t.stopped }</p> }
 

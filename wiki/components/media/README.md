@@ -202,7 +202,7 @@ microphone, closes it, and says where it stands.
 ## Recording a voice
 
 `AudioRecorder` is a field with three moments : a button, the voice being recorded, and the note to be
-listened to, done again or removed.
+listened to, done again or removed — and cut, with [`trim`](#in-the-lists-and-in-the-recorder).
 
 ```jsx
 <AudioRecorder label="Voice note" name="note" onChange={ setNote } />
@@ -236,7 +236,8 @@ For a drawing of your own, `hooks/useAudioRecorder` gives `start`, `pause`, `res
 ## Cutting a sound
 
 `AudioTrimmer` keeps an extract of a sound **as a new file : the original is not touched**.
-`AudioTrimmerModal` is the same in a dialog, with its buttons. It needs `mediabunny`, loaded when it cuts :
+`AudioTrimmerModal` is the same in a dialog, with its buttons ; on a phone, it sits at the bottom of the screen.
+It needs `mediabunny`, loaded when it cuts :
 
 ```bash
 bun add mediabunny
@@ -270,6 +271,27 @@ const { modalRef , open } = useModal()
 
 **To cut again later**, keep the original with `start` and `end`, and give them back : `defaultValue={ { start , end } }`.
 Cut from the original each time, not from the extract.
+
+### In the lists, and in the recorder
+
+`AudioRecorder`, `FileDropzone` and `UploadQueue` take `trim` (off) : a « Cut » button on the note, or on each
+sound of the list, and the new file takes the place of the other. `true`, or the props of the dialog :
+
+```jsx
+<AudioRecorder label="Voice note" onChange={ setNote } trim />
+
+<FileDropzone accept="audio/*" onChange={ setSounds } trim={ { minDuration : 5 } } />
+```
+
+- `onChange` of the recorder gets the note once cut, with its own `duration` and `peaks`. `onStatus` does not move :
+  cutting is not recording.
+- **A sound cut again opens from the whole one**, with its extract, as long as the page is there.
+- The rules of `FileDropzone` are checked again on the new file, `minSize` aside.
+- **In a queue, only before the file is asked to leave.**
+- The button shows on the formats above. A WebM or an MP4 named as a video gets it once `prepare` has found that it
+  holds a sound alone.
+
+### Offline, and without a screen
 
 **Offline**, a sound is cut on the device, but `mediabunny` is fetched at the first cut. To have it there before the
 network goes, call `preloadTrimmer()` ( `helpers/audio/preloadTrimmer` ) while online : the offline service worker
