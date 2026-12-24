@@ -213,7 +213,7 @@ const BottomSheet =
 
     return (
         <Modal
-            aria-label           = { ariaLabel }
+            ariaLabel            = { ariaLabel }
             contentClassName     = "p-0"
             disableBackdropClick
             disableEscapeKeyDown

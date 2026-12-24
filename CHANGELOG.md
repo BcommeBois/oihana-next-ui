@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - the name of a bottom sheet (2026-12-24)
+
+- `BottomSheet` : `ariaLabel` names the dialog for a screen reader. It was lost on the way.
+
 ### Fixed - the controls of the navbar on a phone (2026-12-24)
 
 - `Navbar` : without a `center`, the controls take the width they need and the title is cut to the rest. With four or five of them, they covered the
