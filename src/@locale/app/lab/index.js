@@ -8,6 +8,7 @@ import breadcrumbs    from './breadcrumbs'
 import buttons        from './buttons'
 import card           from './card'
 import charts         from './charts'
+import checkboxes     from './checkboxes'
 import circulars      from './circulars'
 import collapse       from './collapse'
 import colors         from './colors'
@@ -33,8 +34,10 @@ import headers        from './headers'
 import images         from './images'
 import infiniteScroll from './infiniteScroll'
 import inputs         from './inputs'
+import kanban         from './kanban'
 import layout         from './layout'
 import lists          from './lists'
+import markdown       from './markdown'
 import loading        from './loading'
 import mapsMarkers    from './mapsMarkers'
 import mapsModel      from './mapsModel'
@@ -43,10 +46,12 @@ import mapsRoutes     from './mapsRoutes'
 import mapsZones      from './mapsZones'
 import mapsView       from './mapsView'
 import masonry        from './masonry'
+import masks          from './masks'
 import megamenu       from './megamenu'
 import metrics        from './metrics'
 import menus          from './menus'
 import modals         from './modals'
+import motion         from './motion'
 import scheduler      from './scheduler'
 import schedulerModel from './schedulerModel'
 import schedulerMonth from './schedulerMonth'
@@ -54,15 +59,20 @@ import schedulerSlots from './schedulerSlots'
 import schedulerTimeline from './schedulerTimeline'
 import pagination     from './pagination'
 import panels         from './panels'
+import patterns       from './patterns'
 import photo          from './photo'
+import pickers        from './pickers'
 import imageCropper   from './imageCropper'
 import indicator      from './indicator'
 import mediaGallery   from './mediaGallery'
 import mediaViewer    from './mediaViewer'
+import network        from './network'
 import players        from './players'
 import progress       from './progress'
 import radialProgress from './radialProgress'
 import rating         from './rating'
+import ranges         from './ranges'
+import radios         from './radios'
 import scanField      from './scanField'
 import scanner        from './scanner'
 import schedulerWeek  from './schedulerWeek'
@@ -79,9 +89,12 @@ import tabs           from './tabs'
 import textareas      from './textareas'
 import tree           from './tree'
 import search         from './search'
+import selects        from './selects'
 import texts          from './texts'
+import times          from './times'
 import toasts         from './toasts'
 import tooltips       from './tooltips'
+import toggles        from './toggles'
 import typography     from './typography'
 
 const lab =
@@ -96,6 +109,7 @@ const lab =
     buttons        ,
     card           ,
     charts         ,
+    checkboxes     ,
     circulars      ,
     collapse       ,
     colors         ,
@@ -121,8 +135,10 @@ const lab =
     images         ,
     infiniteScroll ,
     inputs         ,
+    kanban         ,
     layout         ,
     lists          ,
+    markdown       ,
     loading        ,
     mapsMarkers    ,
     mapsModel      ,
@@ -131,10 +147,12 @@ const lab =
     mapsZones      ,
     mapsView       ,
     masonry        ,
+    masks          ,
     megamenu       ,
     metrics        ,
     menus          ,
     modals         ,
+    motion         ,
     scheduler      ,
     schedulerModel ,
     schedulerMonth ,
@@ -142,11 +160,14 @@ const lab =
     schedulerTimeline ,
     pagination     ,
     panels         ,
+    patterns       ,
     photo          ,
+    pickers        ,
     imageCropper   ,
     indicator      ,
     mediaGallery   ,
     mediaViewer    ,
+    network        ,
     players        ,
     progress       ,
     radialProgress ,
@@ -159,6 +180,8 @@ const lab =
     table          ,
     tabs           ,
     rating         ,
+    ranges         ,
+    radios         ,
     scanField      ,
     scanner        ,
     schedulerWeek ,
@@ -167,9 +190,12 @@ const lab =
     textareas      ,
     tree           ,
     search         ,
+    selects        ,
     texts          ,
+    times          ,
     toasts         ,
     tooltips       ,
+    toggles        ,
     typography     ,
 };
 

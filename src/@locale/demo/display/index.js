@@ -8,6 +8,8 @@ import emptyState     from './emptyState' ;
 import indicator      from './indicator' ;
 import labelBadge     from './labelBadge' ;
 import loading        from './loading' ;
+import markdown       from './markdown' ;
+import mask           from './mask' ;
 import progress       from './progress' ;
 import radialProgress from './radialProgress' ;
 import retryState     from './retryState' ;
@@ -31,6 +33,8 @@ const display =
     indicator ,
     labelBadge ,
     loading ,
+    markdown ,
+    mask ,
     progress ,
     radialProgress ,
     retryState ,

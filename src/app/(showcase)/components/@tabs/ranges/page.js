@@ -1,31 +1,25 @@
 'use client' ;
 
-import RangeDemo from '@/demo/ranges/RangeDemo';
-import Container from '@/display/Container';
-import Page      from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import RangeDemo    from '@/demo/ranges/RangeDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Ranges showcase page.
  *
- * Displays all ranges components with variations.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.ranges'] - Dot notation path to the page locale.
  */
-const RangesShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const RangesPage = ( { path = 'app.lab.ranges' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Range Components
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <RangeDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default RangesShowcase ;
+export default RangesPage ;

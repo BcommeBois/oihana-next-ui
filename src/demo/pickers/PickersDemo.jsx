@@ -1,24 +1,16 @@
 'use client' ;
 
 /**
- * PickersDemo — the choosing family : `PickerTrigger` in a form, and the modal
- * it opens.
- *
- *  - **Options held in hand** — 30 cities, searched in memory, accents folded :
- *    type `zurich`, `krakow` or a hidden airport code (`ZRH`). « None » is
- *    pinned.
- *  - **A collection** — 240 members on a fake server, searched there and loaded
- *    page by page, with an avatar, a « nobody » row and « the server fails ».
- *    Scroll down, then type : the list opens on its first results. The same
- *    member is shown a second time with the whole box clickable and a search
- *    glyph on its button (`clickable`, `icon`).
- *  - **A disabled field**, a `PickerOption` on its own, and the three sorts of
- *    choice card (radio, checkbox, button) on the same look.
+ * PickersDemo — `PickerTrigger`, the field that opens a list in a window, and
+ * the two windows : `OptionPickerModal` for options held in memory,
+ * `PagedPickerModal` for a collection read page by page.
  *
  * @module demo/pickers/PickersDemo
  */
 
-import { useCallback , useRef , useState } from 'react' ;
+import { useCallback , useMemo , useRef , useState } from 'react' ;
+
+import format from 'vegas-js-core/src/strings/fastformat' ;
 
 import { MdPersonSearch } from 'react-icons/md' ;
 
@@ -29,6 +21,12 @@ import PagedPickerModal  from '@/components/pickers/PagedPickerModal' ;
 import PickerOption      from '@/components/pickers/PickerOption' ;
 import PickerTrigger     from '@/components/pickers/PickerTrigger' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+
+import useNumberFormat from '@/hooks/useNumberFormat' ;
+
 import getChoiceCardClasses from '@/themes/components/choiceCard' ;
 
 /**
@@ -38,48 +36,34 @@ import getChoiceCardClasses from '@/themes/components/choiceCard' ;
 const NONE = 'none' ;
 
 /**
- * The fake cities : name, country, airport code (searched, never shown), capital.
+ * The cities : name, country, airport code (searched, never shown), capital.
+ * The countries are named in the reader's language by `Intl.DisplayNames`.
  * @type {Array<[string, string, string, boolean]>}
  */
-const CITY_ROWS =
+const CITIES =
 [
-    [ 'Zürich'      , 'Suisse'      , 'ZRH' , false ] , [ 'Kraków'     , 'Pologne'     , 'KRK' , false ] ,
-    [ 'Málaga'      , 'Espagne'     , 'AGP' , false ] , [ 'São Paulo'  , 'Brésil'      , 'GRU' , false ] ,
-    [ 'Besançon'    , 'France'      , 'BSN' , false ] , [ 'Reykjavík'  , 'Islande'     , 'KEF' , true  ] ,
-    [ 'Genève'      , 'Suisse'      , 'GVA' , false ] , [ 'Montréal'   , 'Canada'      , 'YUL' , false ] ,
-    [ 'Bogotá'      , 'Colombie'    , 'BOG' , true  ] , [ 'Łódź'       , 'Pologne'     , 'LCJ' , false ] ,
-    [ 'Köln'        , 'Allemagne'   , 'CGN' , false ] , [ 'Göteborg'   , 'Suède'       , 'GOT' , false ] ,
-    [ 'Brasília'    , 'Brésil'      , 'BSB' , true  ] , [ 'Asunción'   , 'Paraguay'    , 'ASU' , true  ] ,
-    [ 'Dubrovnik'   , 'Croatie'     , 'DBV' , false ] , [ 'Porto'      , 'Portugal'    , 'OPO' , false ] ,
-    [ 'Nîmes'       , 'France'      , 'FNI' , false ] , [ 'Québec'     , 'Canada'      , 'YQB' , false ] ,
-    [ 'Tromsø'      , 'Norvège'     , 'TOS' , false ] , [ 'Mérida'     , 'Mexique'     , 'MID' , false ] ,
-    [ 'Ljubljana'   , 'Slovénie'    , 'LJU' , true  ] , [ 'Plzeň'      , 'Tchéquie'    , 'PRG' , false ] ,
-    [ 'Tórshavn'    , 'Féroé'       , 'FAE' , true  ] , [ 'Hà Nội'     , 'Viêt Nam'    , 'HAN' , true  ] ,
-    [ 'Düsseldorf'  , 'Allemagne'   , 'DUS' , false ] , [ 'Córdoba'    , 'Argentine'   , 'COR' , false ] ,
-    [ 'Chișinău'    , 'Moldavie'    , 'KIV' , true  ] , [ 'Nouméa'     , 'France'      , 'NOU' , false ] ,
-    [ 'Ålesund'     , 'Norvège'     , 'AES' , false ] , [ 'Luxembourg' , 'Luxembourg'  , 'LUX' , true  ] ,
+    [ 'Zürich'      , 'CH' , 'ZRH' , false ] , [ 'Kraków'      , 'PL' , 'KRK' , false ] ,
+    [ 'Málaga'      , 'ES' , 'AGP' , false ] , [ 'São Paulo'   , 'BR' , 'GRU' , false ] ,
+    [ 'Besançon'    , 'FR' , 'BSN' , false ] , [ 'Reykjavík'   , 'IS' , 'KEF' , true  ] ,
+    [ 'Genève'      , 'CH' , 'GVA' , false ] , [ 'Montréal'    , 'CA' , 'YUL' , false ] ,
+    [ 'Bogotá'      , 'CO' , 'BOG' , true  ] , [ 'Łódź'        , 'PL' , 'LCJ' , false ] ,
+    [ 'Köln'        , 'DE' , 'CGN' , false ] , [ 'Göteborg'    , 'SE' , 'GOT' , false ] ,
+    [ 'Brasília'    , 'BR' , 'BSB' , true  ] , [ 'Asunción'    , 'PY' , 'ASU' , true  ] ,
+    [ 'Dubrovnik'   , 'HR' , 'DBV' , false ] , [ 'Porto'       , 'PT' , 'OPO' , false ] ,
+    [ 'Nîmes'       , 'FR' , 'FNI' , false ] , [ 'Québec'      , 'CA' , 'YQB' , false ] ,
+    [ 'Tromsø'      , 'NO' , 'TOS' , false ] , [ 'Mérida'      , 'MX' , 'MID' , false ] ,
+    [ 'Ljubljana'   , 'SI' , 'LJU' , true  ] , [ 'Plzeň'       , 'CZ' , 'PRG' , false ] ,
+    [ 'Tórshavn'    , 'FO' , 'FAE' , true  ] , [ 'Hà Nội'      , 'VN' , 'HAN' , true  ] ,
+    [ 'Düsseldorf'  , 'DE' , 'DUS' , false ] , [ 'Córdoba'     , 'AR' , 'COR' , false ] ,
+    [ 'Chișinău'    , 'MD' , 'KIV' , true  ] , [ 'Nouméa'      , 'FR' , 'NOU' , false ] ,
+    [ 'Ålesund'     , 'NO' , 'AES' , false ] , [ 'Luxembourg'  , 'LU' , 'LUX' , true  ] ,
 ] ;
 
-/**
- * The fake options of the city picker.
- * @type {Object[]}
- */
-const CITIES = CITY_ROWS.map( ( [ name , country , code , capital ] ) => (
-{
-    value    : code ,
-    title    : name ,
-    subtitle : country ,
-    note     : capital ? 'Capitale' : undefined ,
-    search   : `${ name } ${ country } ${ code }` ,
-    badges   : capital ? <Badge color="info" size="xs" style="soft">Capitale</Badge> : undefined ,
-} ) ) ;
+/** The city shown alone, and its country. */
+const ALONE = { country : 'IS' , name : 'Reykjavík' } ;
 
-/**
- * The first names and teams of the fake members.
- * @type {string[]}
- */
 const FIRST_NAMES = [ 'Amélie' , 'Björn' , 'Chloé' , 'Dário' , 'Éloïse' , 'Noël' , 'Zoé' ] ;
-const TEAMS       = [ 'Équipe Alpha' , 'Équipe Bêta' , 'Équipe Gamma' , 'Équipe Delta' ] ;
+const TEAMS       = [ 'Alpha' , 'Beta' , 'Gamma' , 'Delta' ] ;
 
 /**
  * The fake member directory.
@@ -106,8 +90,20 @@ const LATENCY = 500 ;
  */
 const initialsOf = ( name = '' ) => name.split( /\s+/ ).slice( 0 , 2 ).map( word => word.charAt( 0 ) ).join( '' ).toUpperCase() ;
 
-const PickersDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.forms.pickers'] - Dot notation path to the demo locale.
+ */
+const PickersDemo = ( { path = 'demo.forms.pickers' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const { capital , cards , city : town , member : person } = t ;
+
+    const { locale } = useNumberFormat() ;
+
+    const countries = useMemo( () => new Intl.DisplayNames( [ locale ] , { type : 'region' } ) , [ locale ] ) ;
+
     const [ picking  , setPicking  ] = useState( null ) ;
     const [ city     , setCity     ] = useState( NONE ) ;
     const [ member   , setMember   ] = useState( null ) ;
@@ -121,129 +117,140 @@ const PickersDemo = () =>
     const loader = useCallback( async ( { search , limit , offset } ) =>
     {
         await new Promise( resolve => setTimeout( resolve , LATENCY ) ) ;
-        if ( failRef.current && offset > 0 ) { throw new Error( 'The server failed' ) ; }
+
+        if ( failRef.current && offset > 0 )
+        {
+            throw new Error( 'The server failed' ) ;
+        }
+
         const query    = search.trim().toLowerCase() ;
         const matching = MEMBERS.filter( row => row.name.toLowerCase().includes( query ) ) ;
         return { result : matching.slice( offset , offset + limit ) , total : matching.length } ;
     } , [] ) ;
 
-    const picked = CITIES.find( option => option.value === city ) ;
+    const badge = <Badge color="info" size="xs" style="soft">{ capital }</Badge> ;
+
+    const cities = CITIES.map( ( [ name , code , airport , isCapital ] ) =>
+    {
+        const country = countries.of( code ) ;
+
+        return {
+            badges   : isCapital ? badge : undefined ,
+            note     : isCapital ? capital : undefined ,
+            search   : `${ name } ${ country } ${ airport }` ,
+            subtitle : country ,
+            title    : name ,
+            value    : airport ,
+        } ;
+    } ) ;
+
+    const picked = cities.find( option => option.value === city ) ;
+
+    const team = row => ( row ? format( person.team , row.team ) : undefined ) ;
 
     return (
         <div className="flex flex-col gap-6">
 
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-4">
+            <ExampleCard text={ town.text } title={ town.title }>
 
-                    <h2 className="card-title">PickerTrigger + OptionPickerModal</h2>
+                <PickerTrigger
+                    badges      = { picked?.badges }
+                    label       = { town.label }
+                    note        = { picked?.note }
+                    placeholder = { town.placeholder }
+                    subtitle    = { picked?.subtitle }
+                    title       = { picked?.title }
+                    onOpen      = { () => setPicking( 'city' ) }
+                />
 
-                    <PickerTrigger
-                        badges      = { picked?.badges }
-                        label       = "Ville"
-                        note        = { picked?.note }
-                        placeholder = "Aucune : le fuseau horaire par défaut"
-                        subtitle    = { picked?.subtitle }
-                        title       = { picked?.title }
-                        onOpen      = { () => setPicking( 'city' ) }
-                    />
+            </ExampleCard>
 
-                </div>
-            </div>
+            <ExampleCard text={ person.text } title={ person.title }>
 
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-4">
+                <label className="flex items-center gap-2 text-sm">
+                    <input checked={ fail } className="toggle toggle-sm" onChange={ event => setFail( event.target.checked ) } type="checkbox" />
+                    { person.fail }
+                </label>
 
-                    <h2 className="card-title">PickerTrigger + PagedPickerModal</h2>
+                <PickerTrigger
+                    label       = { person.label }
+                    placeholder = { person.nobody }
+                    subtitle    = { team( member ) }
+                    title       = { member?.name }
+                    onOpen      = { () => setPicking( 'member' ) }
+                />
 
-                    <label className="flex items-center gap-2 text-sm">
-                        <input checked={ fail } className="toggle toggle-sm" onChange={ event => setFail( event.target.checked ) } type="checkbox" />
-                        Le serveur échoue (à partir de la 2ᵉ page)
+                <PickerTrigger
+                    clickable
+                    changeLabel = { person.change }
+                    icon        = { MdPersonSearch }
+                    label       = { person.whole }
+                    placeholder = { person.which }
+                    subtitle    = { team( member ) }
+                    title       = { member?.name }
+                    onOpen      = { () => setPicking( 'member' ) }
+                />
+
+                <PickerTrigger
+                    disabled
+                    label       = { person.district }
+                    placeholder = { person.first }
+                    onOpen      = { () => {} }
+                />
+
+            </ExampleCard>
+
+            <ExampleCard title={ cards.title }>
+
+                <PickerOption
+                    checked
+                    badges   = { badge }
+                    name     = "standalone"
+                    note     = { cards.note }
+                    subtitle = { countries.of( ALONE.country ) }
+                    title    = { ALONE.name }
+                    onSelect = { () => {} }
+                />
+
+                <div className="grid gap-2 sm:grid-cols-3">
+
+                    <label className={ getChoiceCardClasses( { checked : checked === 'radio' , className : 'flex items-center gap-3 p-2 text-sm' } ) }>
+                        <input checked={ checked === 'radio' } className="radio radio-sm" name="choice-card" onChange={ () => setChecked( 'radio' ) } type="radio" />
+                        { cards.radio }
                     </label>
 
-                    <PickerTrigger
-                        label       = "Membre"
-                        placeholder = "Personne"
-                        subtitle    = { member?.team }
-                        title       = { member?.name }
-                        onOpen      = { () => setPicking( 'member' ) }
-                    />
+                    <label className={ getChoiceCardClasses( { checked : ticked , className : 'flex items-center gap-3 p-2 text-sm' } ) }>
+                        <input checked={ ticked } className="checkbox checkbox-sm" onChange={ () => setTicked( value => !value ) } type="checkbox" />
+                        { cards.checkbox }
+                    </label>
 
-                    <PickerTrigger
-                        clickable
-                        changeLabel = "Chercher"
-                        icon        = { MdPersonSearch }
-                        label       = "Membre — tout le cadre ouvre la liste"
-                        placeholder = "Quel membre ?"
-                        subtitle    = { member?.team }
-                        title       = { member?.name }
-                        onOpen      = { () => setPicking( 'member' ) }
-                    />
+                    <button
+                        className = { getChoiceCardClasses( { checked : checked === 'button' , className : 'flex items-center gap-3 p-2 text-left text-sm' } ) }
+                        type      = "button"
+                        onClick   = { () => setChecked( 'button' ) }
+                    >
+                        { cards.button }
+                    </button>
 
-                    <PickerTrigger
+                    <button
                         disabled
-                        label       = "Quartier"
-                        placeholder = "Choisir d’abord une ville"
-                        onOpen      = { () => {} }
-                    />
+                        className = { getChoiceCardClasses( { disabled : true , className : 'flex items-center gap-3 p-2 text-left text-sm' } ) }
+                        type      = "button"
+                    >
+                        { cards.disabled }
+                    </button>
 
                 </div>
-            </div>
 
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-4">
-
-                    <h2 className="card-title">PickerOption + choiceCard</h2>
-
-                    <PickerOption
-                        checked
-                        badges   = { <Badge color="info" size="xs" style="soft">Capitale</Badge> }
-                        name     = "standalone"
-                        note     = "Hors modale : la ligne qu’un sélecteur aurait ouverte"
-                        subtitle = "Islande"
-                        title    = "Reykjavík"
-                        onSelect = { () => {} }
-                    />
-
-                    <div className="grid gap-2 sm:grid-cols-3">
-
-                        <label className={ getChoiceCardClasses( { checked : checked === 'radio' , className : 'flex items-center gap-3 p-2 text-sm' } ) }>
-                            <input checked={ checked === 'radio' } className="radio radio-sm" name="choice-card" onChange={ () => setChecked( 'radio' ) } type="radio" />
-                            Radio
-                        </label>
-
-                        <label className={ getChoiceCardClasses( { checked : ticked , className : 'flex items-center gap-3 p-2 text-sm' } ) }>
-                            <input checked={ ticked } className="checkbox checkbox-sm" onChange={ () => setTicked( value => !value ) } type="checkbox" />
-                            Case à cocher
-                        </label>
-
-                        <button
-                            className = { getChoiceCardClasses( { checked : checked === 'button' , className : 'flex items-center gap-3 p-2 text-left text-sm' } ) }
-                            type      = "button"
-                            onClick   = { () => setChecked( 'button' ) }
-                        >
-                            Bouton
-                        </button>
-
-                        <button
-                            disabled
-                            className = { getChoiceCardClasses( { disabled : true , className : 'flex items-center gap-3 p-2 text-left text-sm' } ) }
-                            type      = "button"
-                        >
-                            Indisponible
-                        </button>
-
-                    </div>
-
-                </div>
-            </div>
+            </ExampleCard>
 
             { picking === 'city' && (
                 <OptionPickerModal
                     name              = "demo-city"
-                    options           = { CITIES }
-                    pinned            = { [ { value : NONE , title : 'Aucune' , subtitle : 'Le fuseau horaire par défaut' } ] }
-                    searchPlaceholder = "Rechercher une ville, un pays, un code d’aéroport"
-                    title             = "Ville"
+                    options           = { cities }
+                    pinned            = { [ { value : NONE , title : town.none , subtitle : town.noneText } ] }
+                    searchPlaceholder = { town.search }
+                    title             = { town.label }
                     value             = { city }
                     onClose           = { () => setPicking( null ) }
                     onSelect          = { setCity }
@@ -252,16 +259,16 @@ const PickersDemo = () =>
 
             { picking === 'member' && (
                 <PagedPickerModal
-                    clearLabel     = "Personne"
+                    clearLabel     = { person.nobody }
                     loader         = { loader }
-                    placeholder    = "Rechercher un membre"
+                    placeholder    = { person.search }
                     renderAvatar   = { ( _row , title ) => (
                         <Avatar placeholder innerClassName="w-10 rounded-full bg-neutral text-neutral-content">
                             <span className="text-sm">{ initialsOf( title ) }</span>
                         </Avatar>
                     ) }
-                    renderSubtitle = { row => row.team }
-                    title          = "Membre"
+                    renderSubtitle = { team }
+                    title          = { person.label }
                     value          = { member }
                     onClose        = { () => setPicking( null ) }
                     onSelect       = { setMember }

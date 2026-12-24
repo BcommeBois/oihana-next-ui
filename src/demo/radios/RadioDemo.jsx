@@ -1,313 +1,202 @@
 'use client' ;
 
+/**
+ * RadioDemo — `Radio` and `RadioGroup`, to choose a single answer.
+ *
+ * @module demo/radios/RadioDemo
+ */
+
 import { useState } from 'react' ;
 
-import Container   from '@/display/Container' ;
-import Badge       from '@/components/Badge' ;
-import Button      from '@/components/Button' ;
-import Divider     from '@/components/Divider' ;
-import Radio       from '@/components/radios/Radio' ;
-import RadioGroup  from '@/components/radios/RadioGroup' ;
+import format from 'vegas-js-core/src/strings/fastformat' ;
 
-const RadioDemo = () =>
+import Badge      from '@/components/Badge' ;
+import Button     from '@/components/Button' ;
+import Radio      from '@/components/radios/Radio' ;
+import RadioGroup from '@/components/radios/RadioGroup' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+import useNumberFormat from '@/hooks/useNumberFormat' ;
+
+const COLORS = [ 'primary' , 'secondary' , 'accent' , 'neutral' , 'info' , 'success' , 'warning' , 'error' ] ;
+const SIZES  = [ 'xs' , 'sm' , 'md' , 'lg' , 'xl' ] ;
+
+const OPTIONS = [ 1 , 2 , 3 ] ;
+
+const GARMENT_SIZES = [ 'S' , 'M' , 'L' , 'XL' ].map( value => ( { label : value , value } ) ) ;
+
+const DELIVERIES = [ 'standard' , 'express' , 'overnight' , 'pickup' ] ;
+
+const PRICES = { free : 0 , monthly : 29 , yearly : 290 } ;
+
+const CARD_BRANDS = 'Visa, Mastercard, Amex' ;
+
+const FRAME = 'flex flex-col gap-4 rounded-box bg-base-100 p-6 shadow-sm' ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.radios.radio'] - Dot notation path to the demo locale.
+ */
+const RadioDemo = ( { path = 'demo.radios.radio' } ) =>
 {
-    const [ plan, setPlan ] = useState( 'pro' ) ;
-    const [ size, setSize ] = useState( 'medium' ) ;
-    const [ delivery, setDelivery ] = useState( 'standard' ) ;
+    const t = useI18n( path ) ;
+
+    const { delivery , disabled , garment , helper , plans , position , simple , uses } = t ;
+    const { payment , subscription , survey } = uses ;
+
+    const { formatNumber } = useNumberFormat() ;
+
+    const [ plan     , setPlan     ] = useState( 'pro' ) ;
+    const [ size     , setSize     ] = useState( 'M' ) ;
+    const [ shipping , setShipping ] = useState( 'standard' ) ;
+
+    const euros = value => formatNumber( value , { currency : 'EUR' , maximumFractionDigits : 0 , style : 'currency' } ) ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            <h2 className="text-3xl font-bold">Radio Examples</h2>
+            <ExampleCard title={ simple.title }>
+                { OPTIONS.map( ( option , index ) => (
+                    <Radio defaultChecked={ index === 0 } key={ option } label={ format( simple.option , option ) } name="radio-simple" value={ String( option ) } />
+                ) ) }
+            </ExampleCard>
 
-            {/* Simple Radio */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Simple Radio Buttons</h3>
+            <ExampleCard title={ position.title }>
+                <Radio defaultChecked label={ position.right } labelPosition="right" name="radio-right" />
+                <Radio defaultChecked label={ position.left }  labelPosition="left"  name="radio-left" />
+            </ExampleCard>
 
-                <div className="flex flex-col gap-2">
-                    <Radio name="radio-simple" value="option1" label="Option 1" defaultChecked />
-                    <Radio name="radio-simple" value="option2" label="Option 2" />
-                    <Radio name="radio-simple" value="option3" label="Option 3" />
-                </div>
-            </div>
+            <ExampleCard title={ t.sizes }>
+                { SIZES.map( name => <Radio defaultChecked key={ name } label={ name } name={ `radio-${ name }` } size={ name } /> ) }
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard title={ t.colors }>
+                { COLORS.map( color => <Radio color={ color } defaultChecked key={ color } label={ color } name={ `radio-${ color }` } /> ) }
+            </ExampleCard>
 
-            {/* Label Position */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Label Position</h3>
+            <ExampleCard title={ helper.title }>
+                <Radio defaultChecked helper={ helper.freeHelp } label={ helper.free } name="radio-helper" value="free" />
+                <Radio helper={ helper.proHelp } label={ helper.pro } name="radio-helper" value="pro" />
+            </ExampleCard>
 
-                <div className="flex flex-col gap-3">
-                    <Radio name="radio-pos-1" label="Label on right (default)" labelPosition="right" defaultChecked />
-                    <Radio name="radio-pos-2" label="Label on left" labelPosition="left" defaultChecked />
-                </div>
-            </div>
+            <ExampleCard title={ disabled.title }>
+                <Radio disabled label={ disabled.off } name="radio-disabled-off" />
+                <Radio defaultChecked disabled label={ disabled.on } name="radio-disabled-on" />
+            </ExampleCard>
 
-            <Divider />
-
-            {/* All Sizes */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Sizes</h3>
-
-                <div className="flex flex-col gap-3">
-                    <Radio name="radio-xs" label="Extra Small" size="xs" defaultChecked />
-                    <Radio name="radio-sm" label="Small" size="sm" defaultChecked />
-                    <Radio name="radio-md" label="Medium (Default)" size="md" defaultChecked />
-                    <Radio name="radio-lg" label="Large" size="lg" defaultChecked />
-                    <Radio name="radio-xl" label="Extra Large" size="xl" defaultChecked />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* All Colors */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Colors</h3>
-
-                <div className="flex flex-col gap-3">
-                    <Radio name="radio-primary" label="Primary" color="primary" defaultChecked />
-                    <Radio name="radio-secondary" label="Secondary" color="secondary" defaultChecked />
-                    <Radio name="radio-accent" label="Accent" color="accent" defaultChecked />
-                    <Radio name="radio-neutral" label="Neutral" color="neutral" defaultChecked />
-                    <Radio name="radio-info" label="Info" color="info" defaultChecked />
-                    <Radio name="radio-success" label="Success" color="success" defaultChecked />
-                    <Radio name="radio-warning" label="Warning" color="warning" defaultChecked />
-                    <Radio name="radio-error" label="Error" color="error" defaultChecked />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* With Helper Text */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Helper Text</h3>
-
-                <div className="flex flex-col gap-2">
-                    <Radio
-                        name="radio-helper"
-                        value="free"
-                        label="Free Plan"
-                        helper="Perfect for trying out our service"
-                        defaultChecked
-                    />
-                    <Radio
-                        name="radio-helper"
-                        value="pro"
-                        label="Pro Plan"
-                        helper="For professionals and small teams"
-                    />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Disabled */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Disabled</h3>
-
-                <div className="flex flex-col gap-3">
-                    <Radio name="radio-disabled-1" label="Disabled unchecked" disabled />
-                    <Radio name="radio-disabled-2" label="Disabled checked" disabled defaultChecked />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* RadioGroup - Vertical */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">RadioGroup (Vertical)</h3>
-
+            <ExampleCard title={ plans.title }>
                 <RadioGroup
-                    name="plan-group"
-                    label="Choose your plan"
-                    value={ plan }
-                    onChange={ setPlan }
-                    color="primary"
-                    options={[
-                        { value: 'free', label: 'Free', helper: '$0/month - Basic features' },
-                        { value: 'pro', label: 'Pro', helper: '$29/month - All features' },
-                        { value: 'enterprise', label: 'Enterprise', helper: 'Custom pricing' },
-                    ]}
+                    color    = "primary"
+                    label    = { plans.label }
+                    name     = "plan-group"
+                    onChange = { setPlan }
+                    options  =
+                    { [
+                        { helper : format( plans.freeHelp , euros( PRICES.free ) )   , label : plans.free , value : 'free' } ,
+                        { helper : format( plans.proHelp , euros( PRICES.monthly ) ) , label : plans.pro  , value : 'pro'  } ,
+                        { helper : plans.enterpriseHelp , label : plans.enterprise , value : 'enterprise' } ,
+                    ] }
+                    value    = { plan }
                 />
-
-                <div className="flex items-center gap-2">
-                    <span>Selected plan:</span>
-                    <Badge color="primary">{ plan }</Badge>
+                <div className="flex items-center gap-2 text-sm">
+                    <span>{ plans.chosen }</span>
+                    <Badge color="primary">{ plans[ plan ] }</Badge>
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
-
-            {/* RadioGroup - Horizontal */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">RadioGroup (Horizontal)</h3>
-
-                <RadioGroup
-                    name="size-group"
-                    label="Select size"
-                    value={ size }
-                    onChange={ setSize }
-                    color="secondary"
-                    layout="horizontal"
-                    options={[
-                        { value: 'small', label: 'S' },
-                        { value: 'medium', label: 'M' },
-                        { value: 'large', label: 'L' },
-                        { value: 'xlarge', label: 'XL' },
-                    ]}
-                />
-
-                <div className="flex items-center gap-2">
-                    <span>Selected size:</span>
+            <ExampleCard title={ garment.title }>
+                <RadioGroup color="secondary" label={ garment.label } layout="horizontal" name="size-group" onChange={ setSize } options={ GARMENT_SIZES } value={ size } />
+                <div className="flex items-center gap-2 text-sm">
+                    <span>{ garment.chosen }</span>
                     <Badge color="secondary">{ size }</Badge>
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
-
-            {/* RadioGroup - Grid */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">RadioGroup (Grid)</h3>
-
+            <ExampleCard className="lg:col-span-2" title={ delivery.title }>
                 <RadioGroup
-                    name="delivery-group"
+                    color    = "accent"
+                    layout   = "grid"
+                    legend   = { delivery.legend }
+                    name     = "delivery-group"
+                    onChange = { setShipping }
+                    options  = { DELIVERIES.map( value => ( { helper : delivery[ `${ value }Help` ] , label : delivery[ value ] , value } ) ) }
                     useFieldset
-                    legend="Delivery options"
-                    value={ delivery }
-                    onChange={ setDelivery }
-                    color="accent"
-                    layout="grid"
-                    options={[
-                        { value: 'standard', label: 'Standard Delivery', helper: '5-7 business days' },
-                        { value: 'express', label: 'Express Delivery', helper: '2-3 business days' },
-                        { value: 'overnight', label: 'Overnight', helper: 'Next business day' },
-                        { value: 'pickup', label: 'Store Pickup', helper: 'Pick up in store' },
-                    ]}
+                    value    = { shipping }
                 />
-            </div>
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard className="lg:col-span-2" title={ uses.title }>
+                <div className="grid items-start gap-8 md:grid-cols-3">
 
-            {/* Practical Use Cases */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Practical Use Cases</h3>
-
-                {/* Payment method */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">Payment Method</h2>
-
-                        <RadioGroup
-                            name="payment"
-                            defaultValue="card"
-                            color="primary"
-                            options={[
-                                {
-                                    value: 'card',
-                                    label: '💳 Credit/Debit Card',
-                                    helper: 'Visa, Mastercard, Amex'
-                                },
-                                {
-                                    value: 'paypal',
-                                    label: '🅿️ PayPal',
-                                    helper: 'Pay with your PayPal account'
-                                },
-                                {
-                                    value: 'bank',
-                                    label: '🏦 Bank Transfer',
-                                    helper: 'Direct bank transfer'
-                                },
-                            ]}
-                        />
-
-                        <div className="card-actions justify-end mt-4">
-                            <Button color="primary">Continue</Button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Subscription */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">Choose Plan</h2>
-
-                        <div className="flex flex-col gap-2">
-                            <div className="card bg-base-200">
-                                <div className="card-body p-4">
-                                    <Radio
-                                        name="subscription"
-                                        value="monthly"
-                                        label="Monthly"
-                                        color="primary"
-                                        defaultChecked
-                                    />
-                                    <div className="ml-8">
-                                        <p className="text-2xl font-bold">$29<span className="text-sm font-normal">/mo</span></p>
-                                        <p className="text-sm text-base-content/70">Cancel anytime</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="card bg-base-200">
-                                <div className="card-body p-4">
-                                    <Radio
-                                        name="subscription"
-                                        value="yearly"
-                                        label="Yearly"
-                                        color="primary"
-                                    />
-                                    <div className="ml-8">
-                                        <p className="text-2xl font-bold">$290<span className="text-sm font-normal">/year</span></p>
-                                        <p className="text-sm text-base-content/70">Save 20%</p>
-                                        <div className="badge badge-success badge-sm mt-1">Best Value</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <Button className="mt-4" color="primary">Subscribe</Button>
-                    </div>
-                </div>
-
-                {/* Survey */}
-                <div className="card bg-base-100 shadow-xl max-w-lg">
-                    <div className="card-body">
-                        <h2 className="card-title">Customer Survey</h2>
-
-                        <div className="flex flex-col gap-4">
+                    <Sample title={ payment.title }>
+                        <div className={ FRAME }>
                             <RadioGroup
-                                name="satisfaction"
-                                label="How satisfied are you with our service?"
-                                color="success"
-                                options={[
-                                    { value: '5', label: '⭐⭐⭐⭐⭐ Extremely satisfied' },
-                                    { value: '4', label: '⭐⭐⭐⭐ Very satisfied' },
-                                    { value: '3', label: '⭐⭐⭐ Satisfied' },
-                                    { value: '2', label: '⭐⭐ Unsatisfied' },
-                                    { value: '1', label: '⭐ Very unsatisfied' },
-                                ]}
+                                color        = "primary"
+                                defaultValue = "card"
+                                name         = "payment"
+                                options      =
+                                { [
+                                    { helper : CARD_BRANDS        , label : payment.card   , value : 'card'   } ,
+                                    { helper : payment.paypalHelp , label : payment.paypal , value : 'paypal' } ,
+                                    { helper : payment.bankHelp   , label : payment.bank   , value : 'bank'   } ,
+                                ] }
                             />
-
-                            <RadioGroup
-                                name="recommend"
-                                label="Would you recommend us to a friend?"
-                                color="primary"
-                                layout="horizontal"
-                                options={[
-                                    { value: 'yes', label: '👍 Yes' },
-                                    { value: 'no', label: '👎 No' },
-                                    { value: 'maybe', label: '🤔 Maybe' },
-                                ]}
-                            />
+                            <Button color="primary">{ payment.next }</Button>
                         </div>
+                    </Sample>
 
-                        <Button className="mt-4" color="primary">Submit Survey</Button>
-                    </div>
+                    <Sample title={ subscription.title }>
+                        <div className={ FRAME }>
+                            <div className="flex flex-col gap-2 rounded-box bg-base-200 p-4">
+                                <Radio color="primary" defaultChecked label={ subscription.monthly } name="subscription" value="monthly" />
+                                <p className="text-2xl font-bold">{ euros( PRICES.monthly ) } <span className="text-sm font-normal">{ subscription.perMonth }</span></p>
+                                <p className="text-sm text-base-content/70">{ subscription.monthlyText }</p>
+                            </div>
+                            <div className="flex flex-col gap-2 rounded-box bg-base-200 p-4">
+                                <Radio color="primary" label={ subscription.yearly } name="subscription" value="yearly" />
+                                <p className="text-2xl font-bold">{ euros( PRICES.yearly ) } <span className="text-sm font-normal">{ subscription.perYear }</span></p>
+                                <p className="text-sm text-base-content/70">{ subscription.yearlyText }</p>
+                                <Badge color="success" size="sm">{ subscription.best }</Badge>
+                            </div>
+                            <Button color="primary">{ subscription.submit }</Button>
+                        </div>
+                    </Sample>
+
+                    <Sample title={ survey.title }>
+                        <div className={ FRAME }>
+                            <RadioGroup
+                                color   = "success"
+                                label   = { survey.question }
+                                name    = "satisfaction"
+                                options = { survey.answers.map( ( label , index ) => ( { label , value : String( survey.answers.length - index ) } ) ) }
+                            />
+                            <RadioGroup
+                                color   = "primary"
+                                label   = { survey.recommend }
+                                layout  = "horizontal"
+                                name    = "recommend"
+                                options =
+                                { [
+                                    { label : survey.yes   , value : 'yes'   } ,
+                                    { label : survey.no    , value : 'no'    } ,
+                                    { label : survey.maybe , value : 'maybe' } ,
+                                ] }
+                            />
+                            <Button color="primary">{ survey.submit }</Button>
+                        </div>
+                    </Sample>
+
                 </div>
-            </div>
+            </ExampleCard>
 
-        </Container>
+        </div>
     ) ;
 } ;
+
+RadioDemo.displayName = 'RadioDemo' ;
 
 export default RadioDemo ;

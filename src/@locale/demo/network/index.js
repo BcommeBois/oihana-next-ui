@@ -1,8 +1,12 @@
+import state from './state' ;
+
 /**
  * Labels of the network demos.
  */
 const network =
 {
+    state ,
+
     cachedQuery :
     {
         fr :

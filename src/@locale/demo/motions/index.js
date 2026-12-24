@@ -1,8 +1,12 @@
+import animation from './animation' ;
+
 /**
  * Labels of the motion demos.
  */
 const motions =
 {
+    animation ,
+
     reducedMotion :
     {
         fr :

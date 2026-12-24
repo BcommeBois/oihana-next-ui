@@ -1,31 +1,25 @@
 'use client' ;
 
-import Container  from '@/display/Container' ;
-import Page       from '@/display/Page' ;
-import SelectDemo from '@/demo/selects/SelectDemo';
+import Container from '@/display/Container' ;
+
+import SelectDemo   from '@/demo/selects/SelectDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
- * Select showcase page.
- *
- * Displays all select components with variations.
+ * Selects showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.selects'] - Dot notation path to the page locale.
  */
-const SelectShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const SelectsPage = ( { path = 'app.lab.selects' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Select Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <SelectDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default SelectShowcase ;
+export default SelectsPage ;

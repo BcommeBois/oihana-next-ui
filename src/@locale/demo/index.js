@@ -10,12 +10,14 @@ import buttons   from './buttons' ;
 import charts    from './charts' ;
 import colors    from './colors' ;
 import filters   from './filters' ;
+import forms     from './forms' ;
 import images    from './images' ;
 import maps      from './maps' ;
 import media     from './media' ;
 import menus     from './menus' ;
 import pageHeader from './pageHeader' ;
 import inputs    from './inputs' ;
+import kanban    from './kanban' ;
 import layouts   from './layouts' ;
 import tables    from './tables' ;
 import tabs      from './tabs' ;
@@ -57,12 +59,14 @@ const demo =
     field ,
     grids ,
     filters ,
+    forms   ,
     images ,
     maps ,
     media ,
     menus ,
     pageHeader ,
     inputs ,
+    kanban ,
     layouts ,
     links ,
     lists ,

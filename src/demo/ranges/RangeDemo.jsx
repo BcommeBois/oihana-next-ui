@@ -1,687 +1,290 @@
 'use client' ;
 
+/**
+ * RangeDemo — `Range` and `DualRange`, to choose a value by moving a handle.
+ *
+ * @module demo/ranges/RangeDemo
+ */
+
 import { useState } from 'react' ;
 
-import Container from '@/display/Container' ;
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import Badge     from '@/components/Badge' ;
 import Button    from '@/components/Button' ;
-import Divider   from '@/components/Divider' ;
-import Range     from '@/components/ranges/Range' ;
 import DualRange from '@/components/ranges/DualRange' ;
+import Range     from '@/components/ranges/Range' ;
 
-const RangeDemo = () =>
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import RichText    from '@/demo/RichText' ;
+import Sample      from '@/demo/Sample' ;
+
+import useNumberFormat from '@/hooks/useNumberFormat' ;
+
+const COLORS = [ 'primary' , 'secondary' , 'accent' , 'neutral' , 'info' , 'success' , 'warning' , 'error' ] ;
+const SIZES  = [ 'xs' , 'sm' , 'md' , 'lg' , 'xl' ] ;
+
+const POSITIONS =
+[
+    { color : 'primary'   , position : 'top'    } ,
+    { color : 'secondary' , position : 'inline' } ,
+    { color : 'accent'    , position : 'bottom' } ,
+] ;
+
+const QUARTERS = [ '0' , '25' , '50' , '75' , '100' ] ;
+const RATINGS  = [ '0' , '1' , '2' , '3' , '4' , '5' ] ;
+const SCORES   = [ '0' , '1' , '2' , '3' , '4' , '5' , '6' , '7' , '8' , '9' , '10' ] ;
+
+const MAX_VOLUME  = 100 ;
+const VOLUME_STEP = 10 ;
+
+const MIN_BUDGET = 500 ;
+
+/** The values the reset button puts back. */
+const RESET_PRICES = [ 250 , 500 ] ;
+
+const VERTICAL =
+[
+    { id : 'plain'  , value : 40 } ,
+    { color : 'primary'   , id : 'primary' , value : 60 } ,
+    { color : 'secondary' , id : 'large'   , size : 'lg' , value : 30 } ,
+    { color : 'accent'    , height : 'h-40' , id : 'short' , size : 'sm' , value : 80 } ,
+] ;
+
+const FRAME = 'flex flex-col gap-4 rounded-box bg-base-100 p-6 shadow-sm' ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.forms.range'] - Dot notation path to the demo locale.
+ */
+const RangeDemo = ( { path = 'demo.forms.range' } ) =>
 {
-    const [ volume, setVolume ] = useState( 50 ) ;
-    const [ price, setPrice ] = useState( 500 ) ;
-    const [ rating, setRating ] = useState( 3 ) ;
-    const [ temperature, setTemperature ] = useState( 20 ) ;
+    const t = useI18n( path ) ;
 
-    const [ priceRange, setPriceRange ] = useState([ 200, 750 ]) ;
-    const [ yearRange, setYearRange ] = useState([ 2010, 2020 ]) ;
-    const [ committedRange, setCommittedRange ] = useState([ 20, 80 ]) ;
+    const { controlled , dual , error , helper , steps , uses , vertical , words } = t ;
+    const { audio , filter , image , survey } = uses ;
+
+    const { formatNumber , formatPercent } = useNumberFormat() ;
+
+    const [ price       , setPrice       ] = useState( 500 ) ;
+    const [ prices      , setPrices      ] = useState( [ 200 , 750 ] ) ;
+    const [ rating      , setRating      ] = useState( 3 ) ;
+    const [ released    , setReleased    ] = useState( [ 20 , 80 ] ) ;
+    const [ temperature , setTemperature ] = useState( 20 ) ;
+    const [ volume      , setVolume      ] = useState( 50 ) ;
+    const [ years       , setYears       ] = useState( [ 2010 , 2020 ] ) ;
+
+    const degrees = value => `${ formatNumber( value ) } °C` ;
+    const euros   = value => formatNumber( value , { currency : 'EUR' , maximumFractionDigits : 0 , style : 'currency' } ) ;
+    const percent = value => formatPercent( value / 100 , { maximumFractionDigits : 0 } ) ;
+    const pixels  = value => `${ value } px` ;
+    const signed  = value => formatNumber( value , { signDisplay : 'exceptZero' } ) ;
+
+    const balance = value =>
+    {
+        if ( value === 0 )
+        {
+            return audio.center ;
+        }
+
+        return format( value < 0 ? audio.left : audio.right , Math.abs( value ) ) ;
+    } ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            <h2 className="text-3xl font-bold">Range Slider Examples</h2>
+            <ExampleCard title={ t.simple }>
+                <Range defaultValue={ 40 } />
+            </ExampleCard>
 
-            {/* Simple Range */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Simple Range</h3>
-                <Range defaultValue={40} />
-            </div>
+            <ExampleCard title={ t.label }>
+                <Range defaultValue={ 50 } label={ words.volume } />
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard className="lg:col-span-2" title={ t.value }>
+                { POSITIONS.map( ( { color , position } ) => (
+                    <Range color={ color } key={ position } label={ `${ words.volume } (${ position })` } onChange={ setVolume } showValue value={ volume } valuePosition={ position } />
+                ) ) }
+            </ExampleCard>
 
-            {/* With Label */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Label</h3>
+            <ExampleCard title={ t.sizes }>
+                { SIZES.map( size => <Range defaultValue={ 50 } key={ size } label={ size } size={ size } /> ) }
+            </ExampleCard>
 
-                <Range label="Volume" defaultValue={50} />
-            </div>
+            <ExampleCard title={ t.colors }>
+                { COLORS.map( color => <Range color={ color } defaultValue={ 40 } key={ color } label={ color } /> ) }
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard title={ steps.title }>
+                <Range color="warning" label={ words.rating } markerLabels={ RATINGS } max={ 5 } min={ 0 } onChange={ setRating } showMarkers showValue step={ 1 } value={ rating } />
+                <Range color="primary" defaultValue={ 25 } label={ steps.quarters } markerLabels={ QUARTERS } max={ 100 } min={ 0 } showMarkers step={ 25 } />
+            </ExampleCard>
 
-            {/* Show Value - Different Positions */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Show Value (Positions)</h3>
+            <ExampleCard title={ t.format.title }>
+                <Range color="success" formatValue={ euros }   label={ words.price }       max={ 1000 } min={ 0 }   onChange={ setPrice }       showValue step={ 50 } value={ price } />
+                <Range color="error"   formatValue={ degrees } label={ words.temperature } max={ 40 }   min={ -10 } onChange={ setTemperature } showValue step={ 1 }  value={ temperature } />
+                <Range color="info"    defaultValue={ 75 } formatValue={ percent } label={ t.format.done } max={ 100 } min={ 0 } showValue step={ 5 } />
+            </ExampleCard>
 
-                <Range
-                    label="Volume (top)"
-                    value={ volume }
-                    onChange={ setVolume }
-                    showValue
-                    valuePosition="top"
-                    color="primary"
-                />
+            <ExampleCard title={ helper.title }>
+                <Range color="primary"   defaultValue={ 80 } helper={ helper.brightness } label={ words.brightness } showValue />
+                <Range color="secondary" defaultValue={ 50 } helper={ helper.volume }     label={ words.volume }     showValue valuePosition="inline" />
+            </ExampleCard>
 
-                <Range
-                    label="Volume (inline)"
-                    value={ volume }
-                    onChange={ setVolume }
-                    showValue
-                    valuePosition="inline"
-                    color="secondary"
-                />
+            <ExampleCard title={ error.title }>
+                <Range defaultValue={ 200 } error={ format( error.text , euros( MIN_BUDGET ) ) } formatValue={ euros } label={ words.budget } max={ 1000 } min={ 0 } showValue />
+            </ExampleCard>
 
-                <Range
-                    label="Volume (bottom)"
-                    value={ volume }
-                    onChange={ setVolume }
-                    showValue
-                    valuePosition="bottom"
-                    color="accent"
-                />
-            </div>
+            <ExampleCard title={ t.disabled }>
+                <Range defaultValue={ 50 } disabled label={ words.volume } />
+            </ExampleCard>
 
-            <Divider />
-
-            {/* All Sizes */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Sizes</h3>
-
-                <div className="flex flex-col gap-4">
-                    <Range label="Extra Small" size="xs" defaultValue={30} />
-                    <Range label="Small" size="sm" defaultValue={40} />
-                    <Range label="Medium (Default)" size="md" defaultValue={50} />
-                    <Range label="Large" size="lg" defaultValue={60} />
-                    <Range label="Extra Large" size="xl" defaultValue={70} />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* All Colors */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Colors</h3>
-
-                <div className="flex flex-col gap-3">
-                    <Range label="Primary" color="primary" defaultValue={40} />
-                    <Range label="Secondary" color="secondary" defaultValue={40} />
-                    <Range label="Accent" color="accent" defaultValue={40} />
-                    <Range label="Neutral" color="neutral" defaultValue={40} />
-                    <Range label="Info" color="info" defaultValue={40} />
-                    <Range label="Success" color="success" defaultValue={40} />
-                    <Range label="Warning" color="warning" defaultValue={40} />
-                    <Range label="Error" color="error" defaultValue={40} />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* With Steps and Markers */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Steps and Markers</h3>
-
-                <Range
-                    label="Rating (1-5)"
-                    min={ 0 }
-                    max={ 5 }
-                    step={ 1 }
-                    value={ rating }
-                    onChange={ setRating }
-                    showValue
-                    showMarkers
-                    markerLabels={[ '0', '1', '2', '3', '4', '5' ]}
-                    color="warning"
-                />
-
-                <Range
-                    label="Quarters"
-                    min={ 0 }
-                    max={ 100 }
-                    step={ 25 }
-                    defaultValue={ 25 }
-                    showMarkers
-                    markerLabels={[ '0', '25', '50', '75', '100' ]}
-                    color="primary"
-                />
-            </div>
-
-            <Divider />
-
-            {/* Custom Format */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Custom Format</h3>
-
-                <Range
-                    label="Price"
-                    min={ 0 }
-                    max={ 1000 }
-                    step={ 50 }
-                    value={ price }
-                    onChange={ setPrice }
-                    showValue
-                    formatValue={ (v) => `$${v}` }
-                    color="success"
-                />
-
-                <Range
-                    label="Temperature"
-                    min={ -10 }
-                    max={ 40 }
-                    step={ 1 }
-                    value={ temperature }
-                    onChange={ setTemperature }
-                    showValue
-                    formatValue={ (v) => `${v}°C` }
-                    color="error"
-                />
-
-                <Range
-                    label="Percentage"
-                    min={ 0 }
-                    max={ 100 }
-                    step={ 5 }
-                    defaultValue={ 75 }
-                    showValue
-                    formatValue={ (v) => `${v}%` }
-                    color="info"
-                />
-            </div>
-
-            <Divider />
-
-            {/* With Helper Text */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Helper Text</h3>
-
-                <Range
-                    label="Brightness"
-                    helper="Adjust screen brightness"
-                    defaultValue={ 80 }
-                    showValue
-                    color="primary"
-                />
-
-                <Range
-                    label="Volume"
-                    helper="Volume level from 0 to 100"
-                    defaultValue={ 50 }
-                    showValue
-                    valuePosition="inline"
-                    color="secondary"
-                />
-            </div>
-
-            <Divider />
-
-            {/* With Error */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Error</h3>
-
-                <Range
-                    label="Budget"
-                    error="Value must be at least $500"
-                    defaultValue={ 200 }
-                    min={ 0 }
-                    max={ 1000 }
-                    showValue
-                    formatValue={ (v) => `$${v}` }
-                />
-            </div>
-
-            <Divider />
-
-            {/* Disabled */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Disabled</h3>
-
-                <Range label="Disabled Range" defaultValue={ 50 } disabled />
-            </div>
-
-            <Divider />
-
-            {/* Controlled Range */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Controlled Range</h3>
-
-                <Range
-                    label="Volume Control"
-                    value={ volume }
-                    onChange={ setVolume }
-                    showValue
-                    valuePosition="inline"
-                    color="primary"
-                />
-
-                <div className="flex items-center gap-2">
-                    <span>Current value:</span>
+            <ExampleCard title={ controlled.title }>
+                <Range color="primary" label={ words.volume } onChange={ setVolume } showValue value={ volume } valuePosition="inline" />
+                <div className="flex items-center gap-2 text-sm">
+                    <span>{ controlled.current }</span>
                     <Badge color="primary">{ volume }</Badge>
                 </div>
-
-                <div className="flex gap-2">
-                    <Button size="sm" onClick={() => setVolume( Math.max( 0, volume - 10 ))}>
-                        - 10
-                    </Button>
-                    <Button size="sm" onClick={() => setVolume( Math.min( 100, volume + 10 ))}>
-                        + 10
-                    </Button>
-                    <Button color="error" size="sm" onClick={() => setVolume( 0 )}>
-                        Mute
-                    </Button>
-                    <Button color="success" size="sm" onClick={() => setVolume( 100 )}>
-                        Max
-                    </Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button onClick={ () => setVolume( Math.max( 0 , volume - VOLUME_STEP ) ) } size="sm">− { VOLUME_STEP }</Button>
+                    <Button onClick={ () => setVolume( Math.min( MAX_VOLUME , volume + VOLUME_STEP ) ) } size="sm">+ { VOLUME_STEP }</Button>
+                    <Button color="error" onClick={ () => setVolume( 0 ) } size="sm">{ controlled.mute }</Button>
+                    <Button color="success" onClick={ () => setVolume( MAX_VOLUME ) } size="sm">{ controlled.max }</Button>
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard className="lg:col-span-2" title={ uses.title }>
+                <div className="grid items-start gap-8 md:grid-cols-2">
 
-            {/* Practical Use Cases */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Practical Use Cases</h3>
-
-                {/* Settings panel */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">Audio Settings</h2>
-
-                        <div className="flex flex-col gap-4">
-                            <Range
-                                label="🔊 Volume"
-                                min={ 0 }
-                                max={ 100 }
-                                defaultValue={ 70 }
-                                showValue
-                                valuePosition="inline"
-                                formatValue={ (v) => `${v}%` }
-                                color="primary"
-                            />
-
-                            <Range
-                                label="🎵 Bass"
-                                min={ -10 }
-                                max={ 10 }
-                                defaultValue={ 0 }
-                                showValue
-                                valuePosition="inline"
-                                formatValue={ (v) => v > 0 ? `+${v}` : `${v}` }
-                                color="success"
-                            />
-
-                            <Range
-                                label="🎼 Treble"
-                                min={ -10 }
-                                max={ 10 }
-                                defaultValue={ 0 }
-                                showValue
-                                valuePosition="inline"
-                                formatValue={ (v) => v > 0 ? `+${v}` : `${v}` }
-                                color="info"
-                            />
-
-                            <Range
-                                label="⚖️ Balance"
-                                min={ -10 }
-                                max={ 10 }
-                                defaultValue={ 0 }
-                                showValue
-                                valuePosition="inline"
-                                formatValue={ (v) =>
-                                    v === 0 ? 'Center' :
-                                    v < 0 ? `L ${Math.abs(v)}` :
-                                    `R ${v}`
-                                }
-                                color="secondary"
-                            />
+                    <Sample title={ audio.title }>
+                        <div className={ FRAME }>
+                            <Range color="primary"   defaultValue={ 70 } formatValue={ percent } label={ audio.volume }  max={ 100 } min={ 0 }   showValue valuePosition="inline" />
+                            <Range color="success"   defaultValue={ 0 }  formatValue={ signed }  label={ audio.bass }    max={ 10 }  min={ -10 } showValue valuePosition="inline" />
+                            <Range color="info"      defaultValue={ 0 }  formatValue={ signed }  label={ audio.treble }  max={ 10 }  min={ -10 } showValue valuePosition="inline" />
+                            <Range color="secondary" defaultValue={ 0 }  formatValue={ balance } label={ audio.balance } max={ 10 }  min={ -10 } showValue valuePosition="inline" />
                         </div>
-                    </div>
-                </div>
+                    </Sample>
 
-                {/* Product filter */}
-                <div className="card bg-base-100 shadow-xl max-w-sm">
-                    <div className="card-body">
-                        <h2 className="card-title">Filter Products</h2>
-
-                        <div className="flex flex-col gap-4">
-                            <Range
-                                label="Price Range"
-                                min={ 0 }
-                                max={ 5000 }
-                                step={ 100 }
-                                defaultValue={ 2500 }
-                                showValue
-                                formatValue={ (v) => `€${v}` }
-                                helper="Maximum price"
-                                color="success"
-                            />
-
-                            <Range
-                                label="Rating"
-                                min={ 0 }
-                                max={ 5 }
-                                step={ 1 }
-                                defaultValue={ 3 }
-                                showValue
-                                showMarkers
-                                markerLabels={[ '⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐⭐⭐', '' ]}
-                                formatValue={ (v) => `${v}+ stars` }
-                                color="warning"
-                            />
-
-                            <Button color="primary">Apply Filters</Button>
+                    <Sample title={ filter.title }>
+                        <div className={ FRAME }>
+                            <Range color="success" defaultValue={ 2500 } formatValue={ euros } helper={ filter.helper } label={ filter.price } max={ 5000 } min={ 0 } showValue step={ 100 } />
+                            <Range color="warning" defaultValue={ 3 } formatValue={ value => format( filter.stars , value ) } label={ filter.rating } markerLabels={ RATINGS } max={ 5 } min={ 0 } showMarkers showValue step={ 1 } />
+                            <Button color="primary">{ filter.apply }</Button>
                         </div>
-                    </div>
-                </div>
+                    </Sample>
 
-                {/* Survey */}
-                <div className="card bg-base-100 shadow-xl max-w-lg">
-                    <div className="card-body">
-                        <h2 className="card-title">Customer Satisfaction Survey</h2>
-
-                        <div className="flex flex-col gap-4">
-                            <Range
-                                label="How satisfied are you with our service?"
-                                min={ 0 }
-                                max={ 10 }
-                                step={ 1 }
-                                defaultValue={ 7 }
-                                showValue
-                                showMarkers
-                                markerLabels={[ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10' ]}
-                                color="primary"
-                            />
-
-                            <Range
-                                label="How likely are you to recommend us?"
-                                min={ 0 }
-                                max={ 10 }
-                                step={ 1 }
-                                defaultValue={ 8 }
-                                showValue
-                                showMarkers
-                                helper="0 = Not at all likely, 10 = Extremely likely"
-                                color="success"
-                            />
-
-                            <Button color="primary">Submit Survey</Button>
+                    <Sample title={ survey.title }>
+                        <div className={ FRAME }>
+                            <Range color="primary" defaultValue={ 7 } label={ survey.happy } markerLabels={ SCORES } max={ 10 } min={ 0 } showMarkers showValue step={ 1 } />
+                            <Range color="success" defaultValue={ 8 } helper={ survey.helper } label={ survey.recommend } max={ 10 } min={ 0 } showMarkers showValue step={ 1 } />
+                            <Button color="primary">{ survey.submit }</Button>
                         </div>
-                    </div>
-                </div>
+                    </Sample>
 
-                {/* Image editor */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">Image Adjustments</h2>
-
-                        <div className="flex flex-col gap-4">
-                            <Range
-                                label="Brightness"
-                                min={ -100 }
-                                max={ 100 }
-                                defaultValue={ 0 }
-                                showValue
-                                valuePosition="inline"
-                                color="warning"
-                            />
-
-                            <Range
-                                label="Contrast"
-                                min={ -100 }
-                                max={ 100 }
-                                defaultValue={ 0 }
-                                showValue
-                                valuePosition="inline"
-                                color="info"
-                            />
-
-                            <Range
-                                label="Saturation"
-                                min={ 0 }
-                                max={ 200 }
-                                defaultValue={ 100 }
-                                showValue
-                                valuePosition="inline"
-                                formatValue={ (v) => `${v}%` }
-                                color="secondary"
-                            />
-
-                            <Range
-                                label="Blur"
-                                min={ 0 }
-                                max={ 20 }
-                                step={ 1 }
-                                defaultValue={ 0 }
-                                showValue
-                                valuePosition="inline"
-                                formatValue={ (v) => `${v}px` }
-                                color="accent"
-                            />
-
+                    <Sample title={ image.title }>
+                        <div className={ FRAME }>
+                            <Range color="warning"   defaultValue={ 0 }   label={ words.brightness } max={ 100 } min={ -100 } showValue valuePosition="inline" />
+                            <Range color="info"      defaultValue={ 0 }   label={ image.contrast }   max={ 100 } min={ -100 } showValue valuePosition="inline" />
+                            <Range color="secondary" defaultValue={ 100 } formatValue={ percent } label={ image.saturation } max={ 200 } min={ 0 } showValue valuePosition="inline" />
+                            <Range color="accent"    defaultValue={ 0 }   formatValue={ pixels }  label={ image.blur }       max={ 20 }  min={ 0 } showValue step={ 1 } valuePosition="inline" />
                             <div className="flex gap-2">
-                                <Button className="flex-1" color="primary" size="sm">Apply</Button>
-                                <Button color="info" size="sm">Reset</Button>
+                                <Button className="flex-1" color="primary" size="sm">{ image.apply }</Button>
+                                <Button color="info" size="sm">{ image.reset }</Button>
                             </div>
                         </div>
-                    </div>
+                    </Sample>
+
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard className="lg:col-span-2" text={ dual.text } title={ dual.title }>
+                <div className="grid items-start gap-8 md:grid-cols-2">
 
-            {/* Dual Range (start + end) */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Dual Range (start + end)</h3>
-                <p className="text-sm text-base-content/70">
-                    <code>range</code> — two draggable handles pick a start and an end value.
-                    <code>value</code>/<code>defaultValue</code> are <code>[start, end]</code> tuples and
-                    <code>onChange</code> returns a sorted <code>[start, end]</code>. Horizontal only.
-                </p>
+                    <Sample title={ dual.simple }>
+                        <Range defaultValue={ [ 30 , 70 ] } label={ words.volume } range />
+                    </Sample>
 
-                {/* Uncontrolled, simple */}
-                <Range range defaultValue={[ 30, 70 ]} />
+                    <Sample title={ dual.alone }>
+                        <DualRange color="secondary" defaultValue={ [ 25 , 65 ] } label={ words.volume } max={ 100 } min={ 0 } showValue />
+                    </Sample>
 
-                {/* Standalone DualRange component (same result, imported directly) */}
-                <div className="flex flex-col gap-1">
-                    <p className="text-sm text-base-content/70">
-                        Same thing via the dedicated <code>DualRange</code> component
-                        (<code>import DualRange from &apos;.../components/ranges/DualRange&apos;</code>) —
-                        no <code>range</code> prop needed.
-                    </p>
-                    <DualRange
-                        label="Standalone DualRange"
-                        min={ 0 }
-                        max={ 100 }
-                        defaultValue={[ 25, 65 ]}
-                        showValue
-                        color="secondary"
-                    />
+                    <Sample title={ dual.names }>
+                        <p className="text-xs text-base-content/70"><RichText>{ dual.namesText }</RichText></p>
+                        <DualRange
+                            color          = "info"
+                            defaultValue   = { [ 5 , 25 ] }
+                            endAriaLabel   = { dual.hottest }
+                            formatValue    = { degrees }
+                            label          = { words.temperature }
+                            max            = { 40 }
+                            min            = { -10 }
+                            showValue
+                            startAriaLabel = { dual.coldest }
+                            step           = { 1 }
+                        />
+                    </Sample>
+
+                    <Sample title={ dual.gap }>
+                        <p className="text-xs text-base-content/70">{ dual.gapText }</p>
+                        <DualRange color="primary" defaultValue={ [ 30 , 60 ] } formatValue={ euros } label={ words.price } max={ 100 } min={ 0 } minGap={ 10 } showValue step={ 1 } />
+                    </Sample>
+
+                    <Sample title={ dual.rail }>
+                        <p className="text-xs text-base-content/70">{ dual.railText }</p>
+                        <DualRange color="success" defaultValue={ [ 30 , 70 ] } label={ words.volume } max={ 100 } min={ 0 } showValue />
+                    </Sample>
+
+                    <Sample title={ dual.release }>
+                        <p className="text-xs text-base-content/70"><RichText>{ dual.releaseText }</RichText></p>
+                        <DualRange color="accent" defaultValue={ [ 20 , 80 ] } label={ words.volume } max={ 100 } min={ 0 } onChangeEnd={ setReleased } showValue />
+                        <div className="flex items-center gap-2 text-sm">
+                            <span>{ dual.released }</span>
+                            <Badge color="accent">{ released[ 0 ] } → { released[ 1 ] }</Badge>
+                        </div>
+                    </Sample>
+
+                    <Sample title={ dual.controlled }>
+                        <Range color="primary" formatValue={ euros } label={ words.price } max={ 1000 } min={ 0 } onChange={ setPrices } range showValue step={ 10 } value={ prices } valuePosition="top" />
+                        <div className="flex flex-wrap items-center gap-2 text-sm">
+                            <span>{ dual.chosen }</span>
+                            <Badge color="primary">{ euros( prices[ 0 ] ) } → { euros( prices[ 1 ] ) }</Badge>
+                            <Button onClick={ () => setPrices( RESET_PRICES ) } size="sm">{ format( dual.reset , ...RESET_PRICES.map( euros ) ) }</Button>
+                        </div>
+                    </Sample>
+
+                    <Sample title={ dual.year }>
+                        <Range color="accent" label={ dual.years } max={ 2026 } min={ 2000 } onChange={ setYears } range showValue step={ 1 } value={ years } valuePosition="inline" />
+                    </Sample>
+
+                    <Sample title={ dual.looks }>
+                        { COLORS.slice( 4 ).map( color => <Range color={ color } defaultValue={ [ 30 , 70 ] } key={ color } label={ color } range /> ) }
+                        { SIZES.map( size => <Range color="primary" defaultValue={ [ 30 , 70 ] } key={ size } label={ size } range size={ size } /> ) }
+                    </Sample>
+
+                    <Sample title={ dual.states }>
+                        <Range color="success" defaultValue={ [ 1000 , 3500 ] } formatValue={ euros } helper={ dual.helper } label={ words.budget } max={ 5000 } min={ 0 } range showValue step={ 100 } />
+                        <Range defaultValue={ [ 100 , 400 ] } error={ format( dual.error , euros( MIN_BUDGET ) ) } formatValue={ euros } label={ words.price } max={ 1000 } min={ 0 } range showValue />
+                        <Range defaultValue={ [ 30 , 70 ] } disabled label={ dual.off } range />
+                    </Sample>
+
                 </div>
+            </ExampleCard>
 
-                {/* Accessibility: labeled handles + formatted value text */}
-                <div className="flex flex-col gap-1">
-                    <p className="text-sm text-base-content/70">
-                        Each handle is now labeled for screen readers
-                        (<code>aria-label</code> « start » / « end ») and exposes the
-                        <strong> formatted</strong> value (<code>aria-valuetext</code>, here « 5°C » / « 25°C »).
-                        Override the names with <code>startAriaLabel</code> / <code>endAriaLabel</code>.
-                        Inspect the two inputs to verify.
-                    </p>
-                    <DualRange
-                        label="Temperature"
-                        min={ -10 }
-                        max={ 40 }
-                        step={ 1 }
-                        defaultValue={[ 5, 25 ]}
-                        showValue
-                        formatValue={ (v) => `${v}°C` }
-                        startAriaLabel="Minimum temperature"
-                        endAriaLabel="Maximum temperature"
-                        color="info"
-                    />
+            <ExampleCard className="lg:col-span-2" text={ vertical.text } title={ vertical.title }>
+                <div className="flex flex-wrap items-end gap-10">
+                    { VERTICAL.map( ( { id , value , ...rest } ) => (
+                        <Range aria-label={ words.volume } defaultValue={ value } key={ id } orientation="vertical" { ...rest } />
+                    ) ) }
+                    <Range color="success" defaultValue={ 55 } formatValue={ percent } label={ words.volume } orientation="vertical" showValue valuePosition="bottom" />
                 </div>
+            </ExampleCard>
 
-                {/* minGap — minimum distance between handles */}
-                <div className="flex flex-col gap-1">
-                    <p className="text-sm text-base-content/70">
-                        <code>minGap</code> — the handles keep at least a fixed distance apart
-                        (here <code>minGap={ 10 }</code>, so start and end can never get closer than 10).
-                    </p>
-                    <DualRange
-                        label="Price range (min gap 10)"
-                        min={ 0 }
-                        max={ 100 }
-                        step={ 1 }
-                        minGap={ 10 }
-                        defaultValue={[ 30, 60 ]}
-                        showValue
-                        formatValue={ (v) => `€${v}` }
-                        color="primary"
-                    />
-                </div>
-
-                {/* Click on the rail moves the nearest handle */}
-                <div className="flex flex-col gap-1">
-                    <p className="text-sm text-base-content/70">
-                        Click anywhere on the rail below — the <strong>nearest handle</strong> jumps to
-                        that spot (like a native slider). Works on every dual range now.
-                    </p>
-                    <DualRange
-                        label="Click the rail"
-                        min={ 0 }
-                        max={ 100 }
-                        defaultValue={[ 30, 70 ]}
-                        showValue
-                        color="success"
-                    />
-                </div>
-
-                {/* onChangeEnd — commit on release */}
-                <div className="flex flex-col gap-2">
-                    <p className="text-sm text-base-content/70">
-                        <code>onChangeEnd</code> fires <strong>once on release</strong> (not on every tick) —
-                        ideal for API-backed filters. Drag below : the live value updates continuously,
-                        the badge only updates when you let go.
-                    </p>
-                    <DualRange
-                        label="Filter (commits on release)"
-                        min={ 0 }
-                        max={ 100 }
-                        defaultValue={[ 20, 80 ]}
-                        showValue
-                        onChangeEnd={ setCommittedRange }
-                        color="accent"
-                    />
-                    <div className="flex items-center gap-2">
-                        <span>Committed on release:</span>
-                        <Badge color="accent">{ committedRange[ 0 ] } → { committedRange[ 1 ] }</Badge>
-                    </div>
-                </div>
-
-                {/* Controlled price range */}
-                <Range
-                    range
-                    label="Price range"
-                    min={ 0 }
-                    max={ 1000 }
-                    step={ 10 }
-                    value={ priceRange }
-                    onChange={ setPriceRange }
-                    showValue
-                    valuePosition="top"
-                    formatValue={ (v) => `€${v}` }
-                    color="primary"
-                />
-
-                <div className="flex items-center gap-2">
-                    <span>Selected:</span>
-                    <Badge color="primary">{ priceRange[ 0 ] } → { priceRange[ 1 ] }</Badge>
-                    <Button size="sm" onClick={() => setPriceRange([ 250, 500 ])}>
-                        Reset to 250–500
-                    </Button>
-                </div>
-
-                {/* Inline value + custom format */}
-                <Range
-                    range
-                    label="Year"
-                    min={ 2000 }
-                    max={ 2026 }
-                    step={ 1 }
-                    value={ yearRange }
-                    onChange={ setYearRange }
-                    showValue
-                    valuePosition="inline"
-                    color="accent"
-                />
-
-                {/* Colors */}
-                <div className="flex flex-col gap-3">
-                    <Range range label="Secondary" color="secondary" defaultValue={[ 20, 60 ]} />
-                    <Range range label="Success" color="success" defaultValue={[ 40, 80 ]} />
-                    <Range range label="Warning" color="warning" defaultValue={[ 10, 50 ]} />
-                    <Range range label="Error" color="error" defaultValue={[ 30, 90 ]} />
-                </div>
-
-                {/* Sizes */}
-                <div className="flex flex-col gap-3">
-                    <Range range label="Extra Small" size="xs" color="primary" defaultValue={[ 20, 60 ]} />
-                    <Range range label="Small" size="sm" color="primary" defaultValue={[ 25, 65 ]} />
-                    <Range range label="Medium" size="md" color="primary" defaultValue={[ 30, 70 ]} />
-                    <Range range label="Large" size="lg" color="primary" defaultValue={[ 35, 75 ]} />
-                    <Range range label="Extra Large" size="xl" color="primary" defaultValue={[ 40, 80 ]} />
-                </div>
-
-                {/* With helper + error */}
-                <Range
-                    range
-                    label="Budget"
-                    helper="Drag both handles to set a min and max"
-                    min={ 0 }
-                    max={ 5000 }
-                    step={ 100 }
-                    defaultValue={[ 1000, 3500 ]}
-                    showValue
-                    formatValue={ (v) => `€${v}` }
-                    color="success"
-                />
-
-                <Range
-                    range
-                    label="Invalid range"
-                    error="Start must be at least 500"
-                    min={ 0 }
-                    max={ 1000 }
-                    defaultValue={[ 100, 400 ]}
-                    showValue
-                    formatValue={ (v) => `€${v}` }
-                />
-
-                {/* Disabled */}
-                <Range range label="Disabled" defaultValue={[ 30, 70 ]} disabled />
-            </div>
-
-            <Divider />
-
-            {/* Vertical (daisyUI 5.6) */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Vertical</h3>
-                <p className="text-sm text-base-content/70">
-                    <code>orientation="vertical"</code> — height adjustable via the <code>height</code> prop
-                    (default <code>h-64</code>). Markers are not rendered in vertical mode.
-                </p>
-
-                <div className="flex items-end gap-10">
-                    <Range orientation="vertical" defaultValue={ 40 } />
-                    <Range orientation="vertical" defaultValue={ 60 } color="primary" />
-                    <Range orientation="vertical" defaultValue={ 30 } color="secondary" size="lg" />
-                    <Range orientation="vertical" defaultValue={ 80 } color="accent" size="sm" height="h-40" />
-
-                    <Range
-                        label="Volume"
-                        orientation="vertical"
-                        defaultValue={ 55 }
-                        color="success"
-                        showValue
-                        valuePosition="bottom"
-                        formatValue={ (v) => `${v}%` }
-                    />
-                </div>
-            </div>
-
-        </Container>
+        </div>
     ) ;
 } ;
+
+RangeDemo.displayName = 'RangeDemo' ;
 
 export default RangeDemo ;

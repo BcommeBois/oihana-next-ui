@@ -1,315 +1,197 @@
 'use client' ;
 
+/**
+ * CheckBoxDemo — `Checkbox`, to choose one answer, several or none.
+ *
+ * @module demo/checkboxes/CheckBoxDemo
+ */
+
 import { useState } from 'react' ;
 
-import Container from '@/display/Container' ;
-import Badge     from '@/components/Badge' ;
-import Button    from '@/components/Button' ;
-import Checkbox  from '@/components/checkboxes/Checkbox' ;
-import Divider   from '@/components/Divider' ;
+import format from 'vegas-js-core/src/strings/fastformat' ;
 
-const CheckboxDemo = () =>
+import Badge    from '@/components/Badge' ;
+import Button   from '@/components/Button' ;
+import Checkbox from '@/components/checkboxes/Checkbox' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+import useNumberFormat from '@/hooks/useNumberFormat' ;
+
+const COLORS = [ 'primary' , 'secondary' , 'accent' , 'neutral' , 'info' , 'success' , 'warning' , 'error' ] ;
+const SIZES  = [ 'xs' , 'sm' , 'md' , 'lg' , 'xl' ] ;
+
+/**
+ * The messages a reader may receive, by the key of their name.
+ * @type {Object<string, boolean>}
+ */
+const MESSAGES = { notifications : true , updates : false , marketing : false } ;
+
+/**
+ * The features of the grid, by the key of their name.
+ * @type {Object<string, boolean>}
+ */
+const FEATURES = { dark : true , analytics : false , autosave : true , twoSteps : false , api : false , export : true } ;
+
+const CATEGORIES = { electronics : true , furniture : false , clothing : true } ;
+
+const LOW_PRICE  = 50 ;
+const HIGH_PRICE = 100 ;
+
+const FIELDSET = 'fieldset rounded-box border border-base-300 bg-base-100 p-4' ;
+const FRAME    = 'flex flex-col gap-4 rounded-box bg-base-100 p-6 shadow-sm' ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.forms.checkbox'] - Dot notation path to the demo locale.
+ */
+const CheckBoxDemo = ( { path = 'demo.forms.checkbox' } ) =>
 {
-    const [ checked, setChecked ] = useState( true ) ;
-    const [ terms, setTerms ] = useState( false ) ;
-    const [ features, setFeatures ] = useState({
-        notifications: true,
-        updates: false,
-        marketing: false,
-    }) ;
+    const t = useI18n( path ) ;
+
+    const { controlled , disabled , error , grid , group , helper , partial , position , simple , uses } = t ;
+
+    const { formatNumber } = useNumberFormat() ;
+
+    const [ checked  , setChecked  ] = useState( true ) ;
+    const [ messages , setMessages ] = useState( MESSAGES ) ;
+    const [ terms    , setTerms    ] = useState( false ) ;
+
+    const euros = value => formatNumber( value , { currency : 'EUR' , maximumFractionDigits : 0 , style : 'currency' } ) ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            <h2 className="text-3xl font-bold">Checkbox Examples</h2>
+            <ExampleCard title={ simple.title }>
+                <Checkbox defaultChecked label={ simple.remember } />
+                <Checkbox label={ simple.terms } />
+            </ExampleCard>
 
-            {/* Simple Checkbox */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Simple Checkbox</h3>
+            <ExampleCard title={ position.title }>
+                <Checkbox defaultChecked label={ position.right } labelPosition="right" />
+                <Checkbox defaultChecked label={ position.left }  labelPosition="left" />
+            </ExampleCard>
 
-                <Checkbox label="Remember me" defaultChecked />
-                <Checkbox label="Accept terms and conditions" />
-            </div>
+            <ExampleCard title={ t.sizes }>
+                { SIZES.map( size => <Checkbox defaultChecked key={ size } label={ size } size={ size } /> ) }
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard title={ t.colors }>
+                { COLORS.map( color => <Checkbox color={ color } defaultChecked key={ color } label={ color } /> ) }
+            </ExampleCard>
 
-            {/* Label Position */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Label Position</h3>
+            <ExampleCard title={ helper.title }>
+                <Checkbox helper={ helper.newsHelp } label={ helper.news } />
+                <Checkbox color="info" helper={ helper.alertsHelp } label={ helper.alerts } />
+            </ExampleCard>
 
-                <div className="flex flex-col gap-3">
-                    <Checkbox label="Label on right (default)" labelPosition="right" defaultChecked />
-                    <Checkbox label="Label on left" labelPosition="left" defaultChecked />
+            <ExampleCard title={ error.title }>
+                <Checkbox error={ error.termsError } label={ error.terms } />
+                <Checkbox error={ error.joinError }  label={ error.join } />
+            </ExampleCard>
+
+            <ExampleCard title={ disabled.title }>
+                <Checkbox disabled label={ disabled.off } />
+                <Checkbox defaultChecked disabled label={ disabled.on } />
+            </ExampleCard>
+
+            <ExampleCard text={ partial.text } title={ partial.title }>
+                <Checkbox color="primary" indeterminate label={ partial.all } />
+            </ExampleCard>
+
+            <ExampleCard className="lg:col-span-2" title={ controlled.title }>
+                <Checkbox checked={ checked } color="primary" label={ controlled.label } onChange={ event => setChecked( event.target.checked ) } />
+                <div className="flex items-center gap-2 text-sm">
+                    <span>{ controlled.state }</span>
+                    <Badge color={ checked ? 'success' : 'neutral' }>{ checked ? controlled.on : controlled.off }</Badge>
                 </div>
-            </div>
-
-            <Divider />
-
-            {/* All Sizes */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Sizes</h3>
-
-                <div className="flex flex-col gap-3">
-                    <Checkbox label="Extra Small" size="xs" defaultChecked />
-                    <Checkbox label="Small" size="sm" defaultChecked />
-                    <Checkbox label="Medium (Default)" size="md" defaultChecked />
-                    <Checkbox label="Large" size="lg" defaultChecked />
-                    <Checkbox label="Extra Large" size="xl" defaultChecked />
+                <div className="flex flex-wrap gap-2">
+                    <Button onClick={ () => setChecked( true ) } size="sm">{ controlled.check }</Button>
+                    <Button onClick={ () => setChecked( false ) } size="sm">{ controlled.uncheck }</Button>
+                    <Button color="primary" onClick={ () => setChecked( !checked ) } size="sm">{ controlled.toggle }</Button>
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
-
-            {/* All Colors */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Colors</h3>
-
-                <div className="flex flex-col gap-3">
-                    <Checkbox label="Primary" color="primary" defaultChecked />
-                    <Checkbox label="Secondary" color="secondary" defaultChecked />
-                    <Checkbox label="Accent" color="accent" defaultChecked />
-                    <Checkbox label="Neutral" color="neutral" defaultChecked />
-                    <Checkbox label="Info" color="info" defaultChecked />
-                    <Checkbox label="Success" color="success" defaultChecked />
-                    <Checkbox label="Warning" color="warning" defaultChecked />
-                    <Checkbox label="Error" color="error" defaultChecked />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* With Helper Text */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Helper Text</h3>
-
-                <Checkbox
-                    label="Subscribe to newsletter"
-                    helper="You can unsubscribe at any time"
-                />
-
-                <Checkbox
-                    label="Enable notifications"
-                    helper="Receive alerts about important updates"
-                    color="info"
-                />
-            </div>
-
-            <Divider />
-
-            {/* With Error */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Error</h3>
-
-                <Checkbox
-                    label="I accept the terms and conditions"
-                    error="You must accept the terms to continue"
-                />
-
-                <Checkbox
-                    label="Subscribe"
-                    error="This field is required"
-                />
-            </div>
-
-            <Divider />
-
-            {/* Disabled */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Disabled</h3>
-
-                <div className="flex flex-col gap-3">
-                    <Checkbox label="Disabled unchecked" disabled />
-                    <Checkbox label="Disabled checked" disabled defaultChecked />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Indeterminate */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Indeterminate State</h3>
-
-                <Checkbox
-                    label="Select all"
-                    indeterminate
-                    color="primary"
-                />
-
-                <p className="text-sm text-base-content/70">
-                    Indeterminate state is useful for "select all" checkboxes
-                </p>
-            </div>
-
-            <Divider />
-
-            {/* Controlled Checkbox */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Controlled Checkbox</h3>
-
-                <Checkbox
-                    label="Toggle me"
-                    checked={ checked }
-                    onChange={ (e) => setChecked( e.target.checked ) }
-                    color="primary"
-                />
-
-                <div className="flex items-center gap-2">
-                    <span>Current state:</span>
-                    <Badge color={ checked ? 'success' : 'neutral' }>
-                        { checked ? 'Checked' : 'Unchecked' }
-                    </Badge>
-                </div>
-
-                <div className="flex gap-2">
-                    <Button size="sm" onClick={() => setChecked( true )}>
-                        Check
-                    </Button>
-                    <Button size="sm" onClick={() => setChecked( false )}>
-                        Uncheck
-                    </Button>
-                    <Button color="primary" size="sm" onClick={() => setChecked( !checked )}>
-                        Toggle
-                    </Button>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Multiple Checkboxes - Vertical */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Multiple Checkboxes (Vertical)</h3>
-
-                <fieldset className="fieldset bg-base-100 p-4 rounded-box border border-base-300">
-                    <legend className="fieldset-legend">Notification Preferences</legend>
-
+            <ExampleCard title={ group.title }>
+                <fieldset className={ FIELDSET }>
+                    <legend className="fieldset-legend">{ group.legend }</legend>
                     <div className="flex flex-col gap-2">
-                        <Checkbox
-                            label="Email notifications"
-                            checked={ features.notifications }
-                            onChange={ (e) => setFeatures({ ...features, notifications: e.target.checked }) }
-                        />
-                        <Checkbox
-                            label="Product updates"
-                            checked={ features.updates }
-                            onChange={ (e) => setFeatures({ ...features, updates: e.target.checked }) }
-                        />
-                        <Checkbox
-                            label="Marketing emails"
-                            checked={ features.marketing }
-                            onChange={ (e) => setFeatures({ ...features, marketing: e.target.checked }) }
-                        />
-                    </div>
-                </fieldset>
-            </div>
-
-            <Divider />
-
-            {/* Multiple Checkboxes - Horizontal (Grid) */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Multiple Checkboxes (Grid)</h3>
-
-                <fieldset className="fieldset bg-base-100 p-4 rounded-box border border-base-300">
-                    <legend className="fieldset-legend">Select Features</legend>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                        <Checkbox label="Dark Mode" defaultChecked color="primary" />
-                        <Checkbox label="Analytics" color="primary" />
-                        <Checkbox label="Auto-save" defaultChecked color="primary" />
-                        <Checkbox label="2FA" color="primary" />
-                        <Checkbox label="API Access" color="primary" />
-                        <Checkbox label="Export Data" defaultChecked color="primary" />
-                    </div>
-                </fieldset>
-            </div>
-
-            <Divider />
-
-            {/* Practical Use Cases */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Practical Use Cases</h3>
-
-                {/* Login form */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">Login</h2>
-
-                        <div className="flex flex-col gap-4">
-                            <input
-                                type="email"
-                                placeholder="Email"
-                                className="input input-primary"
-                            />
-                            <input
-                                type="password"
-                                placeholder="Password"
-                                className="input input-primary"
-                            />
-
-                            <Checkbox label="Remember me" size="sm" />
-
-                            <div className="card-actions">
-                                <Button className="btn-block" color="primary">Login</Button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Terms acceptance */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">Sign Up</h2>
-
-                        <div className="flex flex-col gap-4">
+                        { Object.keys( MESSAGES ).map( name => (
                             <Checkbox
-                                label="I accept the terms and conditions"
-                                checked={ terms }
-                                onChange={ (e) => setTerms( e.target.checked ) }
-                                error={ !terms ? 'You must accept to continue' : '' }
-                                color="primary"
+                                checked  = { messages[ name ] }
+                                key      = { name }
+                                label    = { group[ name ] }
+                                onChange = { event => setMessages( { ...messages , [ name ] : event.target.checked } ) }
                             />
-
-                            <Button
-                                color="primary"
-                                disabled={ !terms }
-                            >
-                                Create Account
-                            </Button>
-                        </div>
+                        ) ) }
                     </div>
-                </div>
+                </fieldset>
+            </ExampleCard>
 
-                {/* Filter sidebar */}
-                <div className="card bg-base-100 shadow-xl max-w-sm">
-                    <div className="card-body">
-                        <h2 className="card-title">Filters</h2>
-
-                        <div className="flex flex-col gap-4">
-                            <div>
-                                <p className="font-semibold mb-2">Category</p>
-                                <div className="flex flex-col gap-2">
-                                    <Checkbox label="Electronics" size="sm" defaultChecked />
-                                    <Checkbox label="Furniture" size="sm" />
-                                    <Checkbox label="Clothing" size="sm" defaultChecked />
-                                </div>
-                            </div>
-
-                            <div>
-                                <p className="font-semibold mb-2">Price Range</p>
-                                <div className="flex flex-col gap-2">
-                                    <Checkbox label="Under $50" size="sm" />
-                                    <Checkbox label="$50 - $100" size="sm" defaultChecked />
-                                    <Checkbox label="Over $100" size="sm" />
-                                </div>
-                            </div>
-
-                            <Button color="primary" size="sm">Apply Filters</Button>
-                        </div>
+            <ExampleCard title={ grid.title }>
+                <fieldset className={ FIELDSET }>
+                    <legend className="fieldset-legend">{ grid.legend }</legend>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        { Object.entries( FEATURES ).map( ( [ name , on ] ) => (
+                            <Checkbox color="primary" defaultChecked={ on } key={ name } label={ grid[ name ] } />
+                        ) ) }
                     </div>
-                </div>
-            </div>
+                </fieldset>
+            </ExampleCard>
 
-        </Container>
+            <ExampleCard className="lg:col-span-2" title={ uses.title }>
+                <div className="grid items-start gap-8 md:grid-cols-3">
+
+                    <Sample title={ uses.login.title }>
+                        <div className={ FRAME }>
+                            <input aria-label={ uses.login.email }    className="input input-primary w-full" placeholder={ uses.login.email }    type="email" />
+                            <input aria-label={ uses.login.password } className="input input-primary w-full" placeholder={ uses.login.password } type="password" />
+                            <Checkbox label={ uses.login.remember } size="sm" />
+                            <Button color="primary">{ uses.login.submit }</Button>
+                        </div>
+                    </Sample>
+
+                    <Sample title={ uses.signup.title }>
+                        <div className={ FRAME }>
+                            <Checkbox
+                                checked  = { terms }
+                                color    = "primary"
+                                error    = { terms ? '' : uses.signup.error }
+                                label    = { uses.signup.terms }
+                                onChange = { event => setTerms( event.target.checked ) }
+                            />
+                            <Button color="primary" disabled={ !terms }>{ uses.signup.submit }</Button>
+                        </div>
+                    </Sample>
+
+                    <Sample title={ uses.filters.title }>
+                        <div className={ FRAME }>
+                            <div className="flex flex-col gap-2">
+                                <p className="font-semibold">{ uses.filters.category }</p>
+                                { Object.entries( CATEGORIES ).map( ( [ name , on ] ) => (
+                                    <Checkbox defaultChecked={ on } key={ name } label={ uses.filters[ name ] } size="sm" />
+                                ) ) }
+                            </div>
+                            <div className="flex flex-col gap-2">
+                                <p className="font-semibold">{ uses.filters.price }</p>
+                                <Checkbox label={ format( uses.filters.under , euros( LOW_PRICE ) ) } size="sm" />
+                                <Checkbox defaultChecked label={ format( uses.filters.between , euros( LOW_PRICE ) , euros( HIGH_PRICE ) ) } size="sm" />
+                                <Checkbox label={ format( uses.filters.over , euros( HIGH_PRICE ) ) } size="sm" />
+                            </div>
+                            <Button color="primary" size="sm">{ uses.filters.apply }</Button>
+                        </div>
+                    </Sample>
+
+                </div>
+            </ExampleCard>
+
+        </div>
     ) ;
 } ;
 
-export default CheckboxDemo ;
+CheckBoxDemo.displayName = 'CheckBoxDemo' ;
+
+export default CheckBoxDemo ;

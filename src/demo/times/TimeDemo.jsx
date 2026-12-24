@@ -1,95 +1,91 @@
 'use client' ;
 
+/**
+ * TimeDemo — `TimeColumns`, a time chosen in columns, and `InputTimePicker`,
+ * the field that opens them.
+ *
+ * @module demo/times/TimeDemo
+ */
+
 import { useState } from 'react' ;
 
-import Container from '@/display/Container' ;
-import Divider   from '@/components/Divider' ;
+import format from 'vegas-js-core/src/strings/fastformat' ;
 
-import TimeColumns     from '@/components/times/TimeColumns' ;
 import InputTimePicker from '@/components/inputs/InputTimePicker' ;
+import TimeColumns     from '@/components/times/TimeColumns' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+const EMPTY = '—' ;
+
+const MIN = '09:00' ;
+const MAX = '17:30' ;
+
+const FRAME = 'w-fit rounded-box border border-base-300 bg-base-100 p-3 shadow-sm' ;
 
 /**
- * Showcase for the time components : the standalone TimeColumns picker and the
- * InputTimePicker (masked field + popover). Built on the Time class / useTime — no
- * analog clock.
+ * @param {Object} props
+ * @param {string} [props.path='demo.forms.time'] - Dot notation path to the demo locale.
  */
-const TimeDemo = () =>
+const TimeDemo = ( { path = 'demo.forms.time' } ) =>
 {
-    const [ cols24 , setCols24 ] = useState( '09:30' ) ;
-    const [ cols12 , setCols12 ] = useState( '02:15' ) ;
-    const [ pick24 , setPick24 ] = useState( '' ) ;
+    const { columns , field } = useI18n( path ) ;
+
+    const [ day    , setDay    ] = useState( '09:30' ) ;
+    const [ half   , setHalf   ] = useState( '02:15' ) ;
+    const [ picked , setPicked ] = useState( '' ) ;
 
     return (
-        <Container className="flex flex-col gap-8 bg-base-200/60 p-4 sm:p-8 rounded-box" maxWidth="max-w-5xl">
+        <div className="flex flex-col gap-6">
 
-            <h2 className="text-3xl font-bold">TimeColumns — column picker</h2>
-            <p className="text-sm opacity-70 -mt-4">
-                A column / list time picker on the Time class — not the analog clock. Scroll a column or
-                click a value; the selected value centers when off-screen. "Now" jumps to the current time.
-            </p>
+            <ExampleCard text={ columns.text } title={ columns.title }>
+                <div className="flex flex-wrap items-start gap-8">
 
-            <div className="flex flex-wrap items-start gap-8">
-                <div className="flex flex-col items-center gap-2">
-                    <span className="font-semibold">24h · minuteStep 5</span>
-                    <div className="rounded-box border border-base-300 bg-base-100 p-3 shadow-sm">
-                        <TimeColumns value={ cols24 } onChange={ setCols24 } minuteStep={ 5 } />
-                    </div>
-                    <span className="font-mono text-sm opacity-70">{ cols24 || '—' }</span>
+                    <Sample title={ columns.day }>
+                        <div className={ FRAME }>
+                            <TimeColumns minuteStep={ 5 } onChange={ setDay } value={ day } />
+                        </div>
+                        <span className="font-mono text-sm">{ day || EMPTY }</span>
+                    </Sample>
+
+                    <Sample title={ columns.half }>
+                        <div className={ FRAME }>
+                            <TimeColumns ampm defaultMeridiem="PM" onChange={ setHalf } useSeconds value={ half } />
+                        </div>
+                        <span className="font-mono text-sm">{ half || EMPTY }</span>
+                    </Sample>
+
+                    <Sample title={ format( columns.bounds , MIN , MAX ) }>
+                        <div className={ FRAME }>
+                            <TimeColumns defaultValue="10:00" max={ MAX } min={ MIN } minuteStep={ 15 } />
+                        </div>
+                        <span className="text-xs text-base-content/70">{ columns.boundsText }</span>
+                    </Sample>
+
                 </div>
+            </ExampleCard>
 
-                <div className="flex flex-col items-center gap-2">
-                    <span className="font-semibold">12h · AM/PM · seconds</span>
-                    <div className="rounded-box border border-base-300 bg-base-100 p-3 shadow-sm">
-                        <TimeColumns ampm useSeconds value={ cols12 } onChange={ setCols12 } defaultMeridiem="PM" />
-                    </div>
-                    <span className="font-mono text-sm opacity-70">{ cols12 || '—' }</span>
+            <ExampleCard text={ field.text } title={ field.title }>
+                <div className="grid gap-6 md:grid-cols-2">
+                    <InputTimePicker helper={ field.autoHelp } label={ field.auto } minuteStep={ 5 } onChange={ setPicked } value={ picked } />
+                    <InputTimePicker ampm defaultMeridiem="PM" label={ field.half } />
+                    <InputTimePicker display="dropdown" label={ field.dropdown } />
+                    <InputTimePicker display="modal" label={ field.modal } />
+                    <InputTimePicker label={ field.seconds } useSeconds />
+                    <InputTimePicker footer="always" helper={ field.footerHelp } label={ field.footer } minuteStep={ 15 } />
                 </div>
+                <p className="text-sm text-base-content/70">
+                    { field.chosen } <span className="font-mono">{ picked || EMPTY }</span>
+                </p>
+            </ExampleCard>
 
-                <div className="flex flex-col items-center gap-2">
-                    <span className="font-semibold">Bounds 09:00 → 17:30</span>
-                    <div className="rounded-box border border-base-300 bg-base-100 p-3 shadow-sm">
-                        <TimeColumns defaultValue="10:00" min="09:00" max="17:30" minuteStep={ 15 } />
-                    </div>
-                    <span className="text-xs opacity-50">Out-of-range hours / minutes disabled</span>
-                </div>
-            </div>
-
-            <Divider />
-
-            <h2 className="text-3xl font-bold">InputTimePicker — field + popover</h2>
-            <p className="text-sm opacity-70 -mt-4">
-                The masked InputTime + the column picker in a popover : a <span className="font-mono">dropdown</span> on
-                desktop, a centered <span className="font-mono">modal</span> on mobile — force either with
-                <span className="font-mono"> display="dropdown" | "modal"</span>. Type or pick; the popover stays
-                open and closes on outside-click / Esc — or via the optional Apply / Cancel
-                <span className="font-mono"> footer</span> (deferred commit).
-            </p>
-
-            <div className="grid max-w-3xl grid-cols-1 gap-6 md:grid-cols-2">
-                <InputTimePicker
-                    label="Time (responsive)"
-                    helper="Type or pick; × to clear."
-                    value={ pick24 }
-                    onChange={ setPick24 }
-                    minuteStep={ 5 }
-                />
-                <InputTimePicker ampm label="12h with AM/PM" defaultMeridiem="PM" />
-                <InputTimePicker label="Forced dropdown" display="dropdown" />
-                <InputTimePicker label="Forced modal" display="modal" />
-                <InputTimePicker useSeconds label="With seconds" />
-                <InputTimePicker
-                    footer="always"
-                    label="With Apply / Cancel footer"
-                    helper="Picks are deferred until Apply"
-                    minuteStep={ 15 }
-                />
-            </div>
-            <p className="text-sm opacity-70">
-                Selected (responsive) : <span className="font-mono">{ pick24 || '—' }</span>
-            </p>
-
-        </Container>
+        </div>
     ) ;
 } ;
+
+TimeDemo.displayName = 'TimeDemo' ;
 
 export default TimeDemo ;

@@ -1,263 +1,127 @@
 'use client' ;
 
-import Container from '@/display/Container' ;
-import Button from '@/components/Button' ;
-import getMaskClasses from '@/themes/components/mask' ;
+/**
+ * MaskDemo — `getMaskClasses`, the classes that cut an element to a shape.
+ *
+ * @module demo/masks/MaskDemo
+ */
 
-const MaskDemo = () =>
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import Button from '@/components/Button' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+import getMaskClasses , { masks } from '@/themes/components/mask' ;
+
+const PHOTO = 'https://picsum.photos/200?random=' ;
+
+const COLORS =
+[
+    { color : 'primary'   , shape : 'star-2' } ,
+    { color : 'secondary' , shape : 'star-2' } ,
+    { color : 'accent'    , shape : 'star-2' } ,
+    { color : 'error'     , shape : 'heart'  } ,
+    { color : 'warning'   , shape : 'heart'  } ,
+    { color : 'success'   , shape : 'heart'  } ,
+    { color : 'info'      , shape : 'circle' } ,
+    { color : 'neutral'   , shape : 'circle' } ,
+] ;
+
+const GALLERY = [ 'hexagon' , 'circle' , 'squircle' , 'diamond' , 'star' , 'heart' ] ;
+
+const HALVES = [ 'half-1' , 'half-2' ] ;
+
+const SIZES = [ 'size-12' , 'size-20' , 'size-32' , 'size-40' ] ;
+
+/** The first photo number of each example, so that the photos differ. */
+const FIRST = { gallery : 31 , shapes : 1 , sizes : 20 } ;
+
+const PERSON = { name : 'Camille Martin' , photo : 30 } ;
+
+const halfStar = half => getMaskClasses( { className : 'size-20' , color : 'warning' , half , shape : 'star-2' } ) ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.display.mask'] - Dot notation path to the demo locale.
+ */
+const MaskDemo = ( { path = 'demo.display.mask' } ) =>
 {
-    const imageSrc = 'https://picsum.photos/200?random=' ;
+    const { colors , half , shapes , sizes , uses } = useI18n( path ) ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            {/* All Mask Shapes */}
-            <div className="flex flex-col gap-8">
-                <h3 className="text-xl font-semibold">All Mask Shapes</h3>
-
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}1`}
-                            alt="Squircle mask"
-                            className={getMaskClasses({ shape: 'squircle', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Squircle</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}2`}
-                            alt="Heart mask"
-                            className={getMaskClasses({ shape: 'heart', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Heart</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}3`}
-                            alt="Hexagon mask"
-                            className={getMaskClasses({ shape: 'hexagon', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Hexagon</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}4`}
-                            alt="Hexagon-2 mask"
-                            className={getMaskClasses({ shape: 'hexagon-2', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Hexagon-2</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}5`}
-                            alt="Decagon mask"
-                            className={getMaskClasses({ shape: 'decagon', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Decagon</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}6`}
-                            alt="Pentagon mask"
-                            className={getMaskClasses({ shape: 'pentagon', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Pentagon</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}7`}
-                            alt="Diamond mask"
-                            className={getMaskClasses({ shape: 'diamond', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Diamond</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}8`}
-                            alt="Square mask"
-                            className={getMaskClasses({ shape: 'square', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Square</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}9`}
-                            alt="Circle mask"
-                            className={getMaskClasses({ shape: 'circle', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Circle</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}10`}
-                            alt="Star mask"
-                            className={getMaskClasses({ shape: 'star', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Star</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}11`}
-                            alt="Star-2 mask"
-                            className={getMaskClasses({ shape: 'star-2', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Star-2 (Bold)</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}12`}
-                            alt="Triangle mask"
-                            className={getMaskClasses({ shape: 'triangle', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Triangle ↑</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}13`}
-                            alt="Triangle-2 mask"
-                            className={getMaskClasses({ shape: 'triangle-2', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Triangle ↓</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}14`}
-                            alt="Triangle-3 mask"
-                            className={getMaskClasses({ shape: 'triangle-3', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Triangle ←</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <img
-                            src={`${imageSrc}15`}
-                            alt="Triangle-4 mask"
-                            className={getMaskClasses({ shape: 'triangle-4', className: 'w-32 h-32' })}
-                        />
-                        <span className="text-sm font-medium">Triangle →</span>
-                    </div>
+            <ExampleCard className="lg:col-span-2" title={ shapes.title }>
+                <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
+                    { masks.map( ( shape , index ) => (
+                        <div className="flex flex-col items-center gap-2" key={ shape }>
+                            <img alt={ format( shapes.alt , shape ) } className={ getMaskClasses( { className : 'size-32' , shape } ) } src={ `${ PHOTO }${ FIRST.shapes + index }` } />
+                            <span className="font-mono text-sm">{ shape }</span>
+                        </div>
+                    ) ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* With Background Colors */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Background Colors (No Image)</h3>
-
+            <ExampleCard title={ colors.title }>
                 <div className="flex flex-wrap gap-4">
-                    <div className={getMaskClasses({ shape: 'star-2', color: 'primary', className: 'w-20 h-20' })} />
-                    <div className={getMaskClasses({ shape: 'star-2', color: 'secondary', className: 'w-20 h-20' })} />
-                    <div className={getMaskClasses({ shape: 'star-2', color: 'accent', className: 'w-20 h-20' })} />
-                    <div className={getMaskClasses({ shape: 'heart', color: 'error', className: 'w-20 h-20' })} />
-                    <div className={getMaskClasses({ shape: 'heart', color: 'warning', className: 'w-20 h-20' })} />
-                    <div className={getMaskClasses({ shape: 'heart', color: 'success', className: 'w-20 h-20' })} />
-                    <div className={getMaskClasses({ shape: 'circle', color: 'info', className: 'w-20 h-20' })} />
-                    <div className={getMaskClasses({ shape: 'circle', color: 'neutral', className: 'w-20 h-20' })} />
+                    { COLORS.map( ( { color , shape } ) => <div className={ getMaskClasses( { className : 'size-20' , color , shape } ) } key={ color } /> ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Half Masks */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Half Masks (for Ratings)</h3>
-
-                <div className="flex items-center gap-4">
-                    <div className="flex flex-col items-center gap-2">
-                        <div className={getMaskClasses({ shape: 'star-2', color: 'warning', half: 'half-1', className: 'w-20 h-20' })} />
-                        <span className="text-sm">Half 1 (Left)</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                        <div className={getMaskClasses({ shape: 'star-2', color: 'warning', half: 'half-2', className: 'w-20 h-20' })} />
-                        <span className="text-sm">Half 2 (Right)</span>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-2">
+            <ExampleCard text={ half.text } title={ half.title }>
+                <div className="flex flex-wrap items-start gap-6">
+                    { HALVES.map( name => (
+                        <Sample className="items-center" key={ name } title={ `\`${ name }\`` }>
+                            <div className={ halfStar( name ) } />
+                        </Sample>
+                    ) ) }
+                    <Sample className="items-center" title={ half.both }>
                         <div className="flex">
-                            <div className={getMaskClasses({ shape: 'star-2', color: 'warning', half: 'half-1', className: 'w-20 h-20' })} />
-                            <div className={getMaskClasses({ shape: 'star-2', color: 'warning', half: 'half-2', className: 'w-20 h-20' })} />
+                            { HALVES.map( name => <div className={ halfStar( name ) } key={ name } /> ) }
                         </div>
-                        <span className="text-sm">Combined</span>
-                    </div>
+                    </Sample>
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Different Sizes */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Different Sizes</h3>
-
-                <div className="flex items-end gap-4">
-                    <img
-                        src={`${imageSrc}20`}
-                        alt="Small"
-                        className={getMaskClasses({ shape: 'squircle', className: 'w-12 h-12' })}
-                    />
-                    <img
-                        src={`${imageSrc}21`}
-                        alt="Medium"
-                        className={getMaskClasses({ shape: 'squircle', className: 'w-20 h-20' })}
-                    />
-                    <img
-                        src={`${imageSrc}22`}
-                        alt="Large"
-                        className={getMaskClasses({ shape: 'squircle', className: 'w-32 h-32' })}
-                    />
-                    <img
-                        src={`${imageSrc}23`}
-                        alt="Extra Large"
-                        className={getMaskClasses({ shape: 'squircle', className: 'w-40 h-40' })}
-                    />
+            <ExampleCard className="lg:col-span-2" text={ sizes.text } title={ sizes.title }>
+                <div className="flex flex-wrap items-end gap-4">
+                    { SIZES.map( ( size , index ) => (
+                        <img alt={ sizes.alt } className={ getMaskClasses( { className : size , shape : 'squircle' } ) } key={ size } src={ `${ PHOTO }${ FIRST.sizes + index }` } />
+                    ) ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Practical Use Cases */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Practical Use Cases</h3>
+            <ExampleCard className="lg:col-span-2" title={ uses.title }>
+                <div className="grid items-start gap-8 md:grid-cols-2">
 
-                {/* Profile card with masked avatar */}
-                <div className="card bg-base-100 shadow-xl max-w-sm">
-                    <div className="card-body items-center text-center">
-                        <img
-                            src={`${imageSrc}30`}
-                            alt="Profile"
-                            className={getMaskClasses({ shape: 'squircle', className: 'w-32 h-32 mb-4' })}
-                        />
-                        <h2 className="card-title">John Doe</h2>
-                        <p>Software Developer</p>
-                        <div className="card-actions">
-                            <Button color="primary" size="sm">Follow</Button>
+                    <Sample title={ uses.profile }>
+                        <div className="flex flex-col items-center gap-3 rounded-box bg-base-100 p-6 text-center shadow-sm">
+                            <img alt={ format( uses.portrait , PERSON.name ) } className={ getMaskClasses( { className : 'size-32' , shape : 'squircle' } ) } src={ `${ PHOTO }${ PERSON.photo }` } />
+                            <span className="text-lg font-semibold">{ PERSON.name }</span>
+                            <span className="text-sm">{ uses.job }</span>
+                            <Button color="primary" size="sm">{ uses.follow }</Button>
                         </div>
-                    </div>
-                </div>
+                    </Sample>
 
-                {/* Gallery with different masks */}
-                <div>
-                    <h4 className="text-lg font-medium mb-3">Gallery</h4>
-                    <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-                        <img src={`${imageSrc}31`} alt="" className={getMaskClasses({ shape: 'hexagon', className: 'w-24 h-24' })} />
-                        <img src={`${imageSrc}32`} alt="" className={getMaskClasses({ shape: 'circle', className: 'w-24 h-24' })} />
-                        <img src={`${imageSrc}33`} alt="" className={getMaskClasses({ shape: 'squircle', className: 'w-24 h-24' })} />
-                        <img src={`${imageSrc}34`} alt="" className={getMaskClasses({ shape: 'diamond', className: 'w-24 h-24' })} />
-                        <img src={`${imageSrc}35`} alt="" className={getMaskClasses({ shape: 'star', className: 'w-24 h-24' })} />
-                        <img src={`${imageSrc}36`} alt="" className={getMaskClasses({ shape: 'heart', className: 'w-24 h-24' })} />
-                    </div>
-                </div>
-            </div>
+                    <Sample title={ uses.gallery }>
+                        <div className="grid grid-cols-3 justify-items-center gap-4">
+                            { GALLERY.map( ( shape , index ) => (
+                                <img alt="" className={ getMaskClasses( { className : 'size-24' , shape } ) } key={ shape } src={ `${ PHOTO }${ FIRST.gallery + index }` } />
+                            ) ) }
+                        </div>
+                    </Sample>
 
-        </Container>
+                </div>
+            </ExampleCard>
+
+        </div>
     ) ;
 } ;
+
+MaskDemo.displayName = 'MaskDemo' ;
 
 export default MaskDemo ;

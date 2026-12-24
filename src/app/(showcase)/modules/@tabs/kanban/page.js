@@ -1,26 +1,25 @@
 'use client' ;
 
-import Container  from '@/display/Container' ;
-import Page       from '@/display/Page' ;
-import KanbanDemo from '@/demo/kanban/KanbanDemo' ;
+import Container from '@/display/Container' ;
+
+import KanbanDemo   from '@/demo/kanban/KanbanDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Kanban showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.kanban'] - Dot notation path to the page locale.
  */
-const KanbanPage = () =>
+const KanbanPage = ( { path = 'app.lab.kanban' } ) =>
 (
-    <Page className="gap-8" full>
-        {/* Header */}
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Kanban Component
-            </h1>
-        </Container>
+    <ShowcasePage path={ path }>
 
         <Container maxWidth="max-w-7xl">
             <KanbanDemo />
         </Container>
-    </Page>
+
+    </ShowcasePage>
 ) ;
 
 export default KanbanPage ;

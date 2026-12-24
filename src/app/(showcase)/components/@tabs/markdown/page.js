@@ -1,142 +1,98 @@
-import Container from '@/display/Container' ;
-import Page      from '@/display/Page' ;
+'use client' ;
 
 import Markdown from '@/components/typography/Markdown' ;
 
-import simpleMarkdown     from './examples/simple.md' ;
-import codeMarkdown       from './examples/code.md' ;
-import linksMarkdown      from './examples/links.md' ;
-import tableMarkdown      from './examples/table.md' ;
-import blockquoteMarkdown from './examples/blockquote.md' ;
-import complexMarkdown    from './examples/complex.md' ;
+import useLang from '@/contexts/lang/useLang' ;
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import Container from '@/display/Container' ;
+
+import ExampleCard  from '@/demo/ExampleCard' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
+
+import blockquoteFr from './examples/blockquote.md' ;
+import codeFr       from './examples/code.md' ;
+import complexFr    from './examples/complex.md' ;
+import linksFr      from './examples/links.md' ;
+import simpleFr     from './examples/simple.md' ;
+import tableFr      from './examples/table.md' ;
+
+import blockquoteEn from './examples/en/blockquote.md' ;
+import codeEn       from './examples/en/code.md' ;
+import complexEn    from './examples/en/complex.md' ;
+import linksEn      from './examples/en/links.md' ;
+import simpleEn     from './examples/en/simple.md' ;
+import tableEn      from './examples/en/table.md' ;
+
+/** The texts shown, in each language. */
+const TEXTS =
+{
+    en : { blockquote : blockquoteEn , code : codeEn , complex : complexEn , links : linksEn , simple : simpleEn , table : tableEn } ,
+    fr : { blockquote : blockquoteFr , code : codeFr , complex : complexFr , links : linksFr , simple : simpleFr , table : tableFr } ,
+} ;
 
 /**
  * Markdown showcase page.
  *
- * Displays Markdown component with various examples and configurations.
+ * @param {Object} props
+ * @param {string} [props.demo='demo.display.markdown'] - Dot notation path to the names of the examples.
+ * @param {string} [props.path='app.lab.markdown'] - Dot notation path to the page locale.
  */
-export default async function MarkdownShowcase()
+const MarkdownPage = ( { demo = 'demo.display.markdown' , path = 'app.lab.markdown' } ) =>
 {
+    const { lang } = useLang() ;
+
+    const t = useI18n( demo ) ;
+
+    const texts = TEXTS[ lang ] ?? TEXTS.en ;
+
     return (
-        <Page full className='gap-8'>
+        <ShowcasePage path={ path }>
+            <Container className="flex flex-col gap-6" maxWidth="max-w-7xl">
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Markdown Components
-                </h1>
-                <p className="text-base-content/70">
-                    Démonstration du composant Markdown avec différentes options
-                </p>
-            </Container>
+                <ExampleCard title={ t.simple }>
+                    <Markdown>{ texts.simple }</Markdown>
+                </ExampleCard>
 
-            <Container className="flex flex-col gap-6 py-6" maxWidth="max-w-7xl">
+                <ExampleCard title={ t.code }>
+                    <Markdown showCopyButton showLineNumbers>{ texts.code }</Markdown>
+                </ExampleCard>
 
-                {/* Simple Markdown */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Markdown simple</h3>
-                        <Markdown>{ simpleMarkdown }</Markdown>
-                    </div>
-                </section>
+                <ExampleCard title={ t.mockup }>
+                    <Markdown mockup showCopyButton showLineNumbers>{ texts.code }</Markdown>
+                </ExampleCard>
 
-                {/* Code Highlighting */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Code avec coloration syntaxique</h3>
-                        <Markdown showCopyButton showLineNumbers>
-                            { codeMarkdown }
-                        </Markdown>
-                    </div>
-                </section>
+                <ExampleCard title={ t.links }>
+                    <Markdown linkColor="secondary">{ texts.links }</Markdown>
+                </ExampleCard>
 
-                {/* Mockup Style */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Code style mockup (DaisyUI)</h3>
-                        <Markdown mockup showCopyButton showLineNumbers>
-                            { codeMarkdown }
-                        </Markdown>
-                    </div>
-                </section>
+                <ExampleCard title={ t.table }>
+                    <Markdown>{ texts.table }</Markdown>
+                </ExampleCard>
 
-                {/* Links & Images */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Liens et images</h3>
-                        <Markdown linkColor="secondary">
-                            { linksMarkdown }
-                        </Markdown>
-                    </div>
-                </section>
+                <ExampleCard title={ t.quotes }>
+                    <Markdown blockquoteClassName="border-l-primary" blockquoteShowIcon>{ texts.blockquote }</Markdown>
+                </ExampleCard>
 
-                {/* Tables */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Tableaux</h3>
-                        <Markdown>{ tableMarkdown }</Markdown>
-                    </div>
-                </section>
+                <ExampleCard title={ t.complex }>
+                    <Markdown blockquoteShowIcon linkColor="secondary" showCopyButton showLineNumbers>{ texts.complex }</Markdown>
+                </ExampleCard>
 
-                {/* Blockquotes */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Citations</h3>
-                        <Markdown
-                            blockquoteShowIcon
-                            blockquoteClassName="border-l-primary"
-                        >
-                            { blockquoteMarkdown }
-                        </Markdown>
-                    </div>
-                </section>
+                <ExampleCard title={ t.toast }>
+                    <Markdown showToast toastDelay={ 3000 }>{ texts.code }</Markdown>
+                </ExampleCard>
 
-                {/* Complex Document */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Document complet</h3>
-                        <Markdown
-                            showCopyButton
-                            showLineNumbers
-                            blockquoteShowIcon
-                            linkColor = "secondary"
-                        >
-                            { complexMarkdown }
-                        </Markdown>
-                    </div>
-                </section>
+                <ExampleCard title={ t.noCopy }>
+                    <Markdown showCopyButton={ false }>{ texts.code }</Markdown>
+                </ExampleCard>
 
-                {/* With Toast */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Avec notification toast au copier</h3>
-                        <Markdown showToast toastDelay={ 3000 }>
-                            { codeMarkdown }
-                        </Markdown>
-                    </div>
-                </section>
-
-                {/* Without Copy Button */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Sans bouton copier</h3>
-                        <Markdown showCopyButton={ false }>
-                            { codeMarkdown }
-                        </Markdown>
-                    </div>
-                </section>
-
-                {/* Custom Background */}
-                <section className="card bg-base-200 shadow-xl">
-                    <div className="card-body">
-                        <h3 className="card-title text-sm">Mockup avec fond personnalisé</h3>
-                        <Markdown mockup codeBgColor="bg-primary text-primary-content">
-                            { codeMarkdown }
-                        </Markdown>
-                    </div>
-                </section>
+                <ExampleCard title={ t.background }>
+                    <Markdown codeBgColor="bg-primary text-primary-content" mockup>{ texts.code }</Markdown>
+                </ExampleCard>
 
             </Container>
-
-        </Page>
+        </ShowcasePage>
     ) ;
 } ;
+
+export default MarkdownPage ;

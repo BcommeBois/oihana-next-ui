@@ -1,350 +1,206 @@
 'use client' ;
 
-import { useState } from 'react' ;
+/**
+ * SelectDemo — `Select`, the browser's own list, with a name, a help text, an error or a button.
+ *
+ * @module demo/selects/SelectDemo
+ */
 
-import styles from '../../components/inputs/styles/InputActions.module.css' ;
+import { useMemo , useState } from 'react' ;
 
-import Container from '../../display/Container' ;
+import format from 'vegas-js-core/src/strings/fastformat' ;
 
-import Button from '../../components/Button' ;
-import Select from '../../components/selects/Select' ;
+import { MdClose } from 'react-icons/md' ;
 
-const SelectDemo = () =>
+import Button from '@/components/Button' ;
+import Select from '@/components/selects/Select' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+import useNumberFormat from '@/hooks/useNumberFormat' ;
+
+import styles from '@/components/inputs/styles/InputActions.module.css' ;
+
+const COLORS = [ 'primary' , 'secondary' , 'accent' , 'neutral' , 'info' , 'success' , 'warning' , 'error' ] ;
+const SIZES  = [ 'xs' , 'sm' , 'md' , 'lg' , 'xl' ] ;
+
+const BROWSERS  = [ 'Chrome' , 'Firefox' , 'Safari' , 'Edge' ] ;
+const COUNTRIES = [ 'FR' , 'US' , 'JP' , 'CA' ] ;
+const FONTS     = [ 'Inter' , 'Poppins' , 'Raleway' ] ;
+const LANGUAGES = [ 'JavaScript' , 'TypeScript' , 'Python' , 'Rust' , 'Go' ] ;
+const NUMBERS   = [ 1 , 2 , 3 ] ;
+const SPEECHES  = [ 'English' , 'Français' , '日本語' ] ;
+const STATUSES  = [ 'active' , 'pending' , 'done' ] ;
+const ZONES     = [ 'UTC-8 (PST)' , 'UTC+0 (GMT)' , 'UTC+1 (CET)' , 'UTC+9 (JST)' ] ;
+
+/**
+ * The options of a list, after a first one that names what to choose.
+ *
+ * @param {string} first
+ * @param {Array<[ string , string ]>} entries - The value and the text of each option.
+ * @param {boolean} [disabled=true] - Whether the first one may not be chosen again.
+ * @returns {React.ReactNode}
+ */
+const toOptions = ( first , entries , disabled = true ) => (
+    <>
+        <option disabled={ disabled } value="">{ first }</option>
+        { entries.map( ( [ value , text ] ) => <option key={ value } value={ value }>{ text }</option> ) }
+    </>
+) ;
+
+/**
+ * Entries whose text is the value itself.
+ *
+ * @param {string[]} values
+ * @returns {Array<[ string , string ]>}
+ */
+const asIs = values => values.map( value => [ value , value ] ) ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.forms.select'] - Dot notation path to the demo locale.
+ */
+const SelectDemo = ( { path = 'demo.forms.select' } ) =>
 {
-    const [ controlledValue, setControlledValue ] = useState( '' ) ;
+    const t = useI18n( path ) ;
+
+    const { actions , controlled , disabled , error , fieldset , ghost , helper , label , native , pick , uses , validator } = t ;
+    const { profile , sort } = uses ;
+
+    const { locale } = useNumberFormat() ;
+
+    const [ language , setLanguage ] = useState( '' ) ;
+    const [ status   , setStatus   ] = useState( '' ) ;
+
+    const countries = useMemo( () =>
+    {
+        const names = new Intl.DisplayNames( [ locale ] , { type : 'region' } ) ;
+        return COUNTRIES.map( code => [ code , names.of( code ) ] ) ;
+    }
+    , [ locale ] ) ;
+
+    const colors = toOptions( pick.color , Object.entries( t.colorNames ) ) ;
+    const fruits = toOptions( pick.fruit , Object.entries( t.fruits ) ) ;
+    const themes = toOptions( pick.theme , Object.entries( t.themes ) ) ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            {/* Simple Select */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Simple Select</h3>
+            <ExampleCard title={ t.simple }>
+                <Select defaultValue="">{ colors }</Select>
+            </ExampleCard>
 
-                <Select>
-                    <option disabled value="">Pick a color</option>
-                    <option>Crimson</option>
-                    <option>Amber</option>
-                    <option>Velvet</option>
-                </Select>
-            </div>
+            <ExampleCard title={ label.title }>
+                <Select defaultValue="" label={ label.label }>{ colors }</Select>
+            </ExampleCard>
 
-            {/* With Label */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Label</h3>
+            <ExampleCard title={ ghost.title }>
+                <Select defaultValue="" label={ ghost.label } style="ghost">{ toOptions( pick.font , asIs( FONTS ) ) }</Select>
+            </ExampleCard>
 
-                <Select label="Favorite Color">
-                    <option disabled value="">Pick a color</option>
-                    <option>Crimson</option>
-                    <option>Amber</option>
-                    <option>Velvet</option>
-                </Select>
-            </div>
+            <ExampleCard title={ fieldset.title }>
+                <Select defaultValue="" helper={ fieldset.helper } legend={ fieldset.legend } useFieldset>{ toOptions( pick.browser , asIs( BROWSERS ) ) }</Select>
+            </ExampleCard>
 
-            {/* Ghost Style */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Ghost Style (No Background)</h3>
-
-                <Select label="Font Family" style="ghost">
-                    <option disabled value="">Pick a font</option>
-                    <option>Inter</option>
-                    <option>Poppins</option>
-                    <option>Raleway</option>
-                </Select>
-            </div>
-
-            {/* With Fieldset */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Fieldset and Helper</h3>
-
-                <Select useFieldset legend="Browser" helper="Choose your default browser">
-                    <option disabled value="">Pick a browser</option>
-                    <option>Chrome</option>
-                    <option>Firefox</option>
-                    <option>Safari</option>
-                    <option>Edge</option>
-                </Select>
-            </div>
-
-            {/* All Colors */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Colors</h3>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Select label="Primary" color="primary">
-                        <option disabled value="">Pick a text editor</option>
-                        <option>VSCode</option>
-                        <option>VSCode Fork</option>
-                        <option>Another VSCode Fork</option>
-                    </Select>
-
-                    <Select label="Secondary" color="secondary">
-                        <option disabled value="">Pick a language</option>
-                        <option>Zig</option>
-                        <option>Go</option>
-                        <option>Rust</option>
-                    </Select>
-
-                    <Select label="Accent" color="accent">
-                        <option disabled value="">Color scheme</option>
-                        <option>Light mode</option>
-                        <option>Dark mode</option>
-                        <option>System</option>
-                    </Select>
-
-                    <Select label="Neutral" color="neutral">
-                        <option disabled value="">Server location</option>
-                        <option>North America</option>
-                        <option>EU West</option>
-                        <option>South East Asia</option>
-                    </Select>
-
-                    <Select label="Info" color="info">
-                        <option disabled value="">Pick a Framework</option>
-                        <option>React</option>
-                        <option>Vue</option>
-                        <option>Angular</option>
-                    </Select>
-
-                    <Select label="Success" color="success">
-                        <option disabled value="">Pick a Runtime</option>
-                        <option>npm</option>
-                        <option>Bun</option>
-                        <option>yarn</option>
-                    </Select>
-
-                    <Select label="Warning" color="warning">
-                        <option disabled value="">Pick an OS</option>
-                        <option>Windows</option>
-                        <option>MacOS</option>
-                        <option>Linux</option>
-                    </Select>
-
-                    <Select label="Error" color="error">
-                        <option disabled value="">Pick an AI Model</option>
-                        <option>GPT-4</option>
-                        <option>Claude</option>
-                        <option>Llama</option>
-                    </Select>
+            <ExampleCard title={ t.colors }>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    { COLORS.map( color => <Select color={ color } defaultValue="" key={ color } label={ color }>{ fruits }</Select> ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* All Sizes */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Sizes</h3>
+            <ExampleCard title={ t.sizes }>
+                { SIZES.map( size => <Select defaultValue="" key={ size } label={ size } size={ size }>{ fruits }</Select> ) }
+            </ExampleCard>
 
-                <div className="flex flex-col items-center gap-4">
-                    <Select size="xs" label="Extra Small">
-                        <option disabled value="">Xsmall</option>
-                        <option>Xsmall Apple</option>
-                        <option>Xsmall Orange</option>
-                        <option>Xsmall Tomato</option>
-                    </Select>
-
-                    <Select size="sm" label="Small">
-                        <option disabled value="">Small</option>
-                        <option>Small Apple</option>
-                        <option>Small Orange</option>
-                        <option>Small Tomato</option>
-                    </Select>
-
-                    <Select size="md" label="Medium (Default)">
-                        <option disabled value="">Medium</option>
-                        <option>Medium Apple</option>
-                        <option>Medium Orange</option>
-                        <option>Medium Tomato</option>
-                    </Select>
-
-                    <Select size="lg" label="Large">
-                        <option disabled value="">Large</option>
-                        <option>Large Apple</option>
-                        <option>Large Orange</option>
-                        <option>Large Tomato</option>
-                    </Select>
-
-                    <Select size="xl" label="Extra Large">
-                        <option disabled value="">Xlarge</option>
-                        <option>Xlarge Apple</option>
-                        <option>Xlarge Orange</option>
-                        <option>Xlarge Tomato</option>
-                    </Select>
-                </div>
-            </div>
-
-            {/* Disabled */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Disabled</h3>
-
-                <Select label="Disabled Select" disabled>
-                    <option>You can't touch this</option>
+            <ExampleCard title={ disabled.title }>
+                <Select disabled label={ disabled.label }>
+                    <option>{ disabled.option }</option>
                 </Select>
-            </div>
+            </ExampleCard>
 
-            {/* With Error */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Error</h3>
+            <ExampleCard title={ error.title }>
+                <Select defaultValue="" error={ error.text } label={ error.label } required>{ toOptions( pick.country , countries ) }</Select>
+            </ExampleCard>
 
-                <Select label="Country" error="Please select a country" required>
-                    <option disabled value="">Select a country</option>
-                    <option>France</option>
-                    <option>USA</option>
-                    <option>Japan</option>
-                </Select>
-            </div>
+            <ExampleCard title={ helper.title }>
+                <Select defaultValue="" helper={ helper.text } label={ helper.label }>{ themes }</Select>
+            </ExampleCard>
 
-            {/* With Helper Text */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Helper Text</h3>
-
-                <Select label="Theme" helper="This will affect your entire experience">
-                    <option disabled value="">Select theme</option>
-                    <option>Light</option>
-                    <option>Dark</option>
-                    <option>Auto</option>
-                </Select>
-            </div>
-
-            {/* With Actions */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Action Button</h3>
-
+            <ExampleCard title={ actions.title }>
                 <Select
-                    label="Filter"
-                    actions={
-                        <Button
-                            className = { styles.btnInput }
-                            onClick   = { () => alert('Clear filter') }
-                            shape     = "square"
-                        >
-                            ✕
+                    actions  =
+                    {
+                        <Button aria-label={ actions.clear } className={ styles.btnInput } onClick={ () => setStatus( '' ) } shape="square">
+                            <MdClose aria-hidden="true" />
                         </Button>
                     }
+                    label    = { actions.label }
+                    onChange = { event => setStatus( event.target.value ) }
+                    value    = { status }
                 >
-                    <option disabled value="">Select filter</option>
-                    <option>Active</option>
-                    <option>Pending</option>
-                    <option>Completed</option>
+                    { toOptions( pick.status , STATUSES.map( name => [ name , actions[ name ] ] ) ) }
                 </Select>
-            </div>
+            </ExampleCard>
 
-            {/* Controlled Component */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Controlled Component</h3>
-
+            <ExampleCard title={ controlled.title }>
                 <Select
-                    label="Programming Language"
-                    value={ controlledValue }
-                    onChange={ e => setControlledValue( e.target.value ) }
-                    helper={ controlledValue ? `You selected: ${controlledValue}` : 'No selection yet' }
+                    helper   = { language ? format( controlled.chosen , language ) : controlled.none }
+                    label    = { controlled.label }
+                    onChange = { event => setLanguage( event.target.value ) }
+                    value    = { language }
                 >
-                    <option value="">Select a language</option>
-                    <option value="javascript">JavaScript</option>
-                    <option value="typescript">TypeScript</option>
-                    <option value="python">Python</option>
-                    <option value="rust">Rust</option>
-                    <option value="go">Go</option>
+                    { toOptions( pick.language , asIs( LANGUAGES ) , false ) }
                 </Select>
+            </ExampleCard>
 
-                { controlledValue && (
-                    <div className="alert alert-info">
-                        <span>Current value: <strong>{ controlledValue }</strong></span>
-                    </div>
-                )}
-            </div>
-
-            {/* With Validator */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With HTML5 Validation</h3>
-
-                <Select
-                    label="Required Field"
-                    useValidator
-                    validatorHint="This field is required"
-                    required
-                >
-                    <option value="">Please select an option</option>
-                    <option>Option 1</option>
-                    <option>Option 2</option>
-                    <option>Option 3</option>
+            <ExampleCard title={ validator.title }>
+                <Select label={ validator.label } required useValidator validatorHint={ validator.hint }>
+                    { toOptions( pick.option , NUMBERS.map( value => [ String( value ) , format( validator.option , value ) ] ) , false ) }
                 </Select>
-            </div>
+            </ExampleCard>
 
-            {/* Native Appearance */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Native OS Style (appearance-none)</h3>
+            <ExampleCard className="lg:col-span-2" title={ native.title }>
+                <Select className="[&_select]:appearance-none" defaultValue="" label={ native.label }>{ colors }</Select>
+            </ExampleCard>
 
-                <Select label="Native Dropdown" className="[&_select]:appearance-none">
-                    <option disabled value="">Pick a color</option>
-                    <option>Crimson</option>
-                    <option>Amber</option>
-                    <option>Velvet</option>
-                </Select>
-            </div>
+            <ExampleCard className="lg:col-span-2" title={ uses.title }>
 
-            {/* Practical Use Cases */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Practical Use Cases</h3>
-
-                {/* Form with multiple selects */}
-                <div className="card bg-base-100 shadow-xl">
-                    <div className="card-body">
-                        <h4 className="card-title">User Profile</h4>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Select label="Country" required>
-                                <option value="">Select country</option>
-                                <option>France</option>
-                                <option>USA</option>
-                                <option>Japan</option>
-                                <option>Canada</option>
-                            </Select>
-
-                            <Select label="Language" color="primary">
-                                <option value="">Select language</option>
-                                <option>English</option>
-                                <option>Français</option>
-                                <option>日本語</option>
-                            </Select>
-
-                            <Select label="Timezone" color="secondary">
-                                <option value="">Select timezone</option>
-                                <option>UTC-8 (PST)</option>
-                                <option>UTC+0 (GMT)</option>
-                                <option>UTC+1 (CET)</option>
-                                <option>UTC+9 (JST)</option>
-                            </Select>
-
-                            <Select label="Theme Preference" color="accent">
-                                <option value="">Auto</option>
-                                <option>Light</option>
-                                <option>Dark</option>
-                            </Select>
+                <Sample title={ profile.title }>
+                    <div className="flex flex-col gap-4 rounded-box bg-base-100 p-6 shadow-sm">
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <Select label={ profile.country } required>{ toOptions( pick.country , countries , false ) }</Select>
+                            <Select color="primary" label={ profile.language }>{ toOptions( pick.speech , asIs( SPEECHES ) , false ) }</Select>
+                            <Select color="secondary" label={ profile.zone }>{ toOptions( pick.zone , asIs( ZONES ) , false ) }</Select>
+                            <Select color="accent" defaultValue="auto" label={ profile.theme }>{ themes }</Select>
                         </div>
-
-                        <div className="card-actions justify-end mt-4">
-                            <Button color="primary">Save Profile</Button>
-                        </div>
+                        <Button className="self-end" color="primary">{ profile.save }</Button>
                     </div>
-                </div>
+                </Sample>
 
-                {/* Inline with other inputs */}
-                <div className="flex flex-wrap gap-4 items-end">
-                    <Select label="Sort by" size="sm" className="w-48">
-                        <option>Name</option>
-                        <option>Date</option>
-                        <option>Size</option>
-                    </Select>
+                <Sample title={ sort.title }>
+                    <div className="flex flex-wrap items-end gap-4">
+                        <Select className="w-48" label={ sort.by } size="sm">
+                            <option value="name">{ sort.name }</option>
+                            <option value="date">{ sort.date }</option>
+                            <option value="size">{ sort.size }</option>
+                        </Select>
+                        <Select className="w-40" label={ sort.order } size="sm">
+                            <option value="asc">{ sort.asc }</option>
+                            <option value="desc">{ sort.desc }</option>
+                        </Select>
+                        <Button color="primary" size="sm">{ sort.apply }</Button>
+                    </div>
+                </Sample>
 
-                    <Select label="Order" size="sm" className="w-32">
-                        <option>Asc</option>
-                        <option>Desc</option>
-                    </Select>
+            </ExampleCard>
 
-                    <Button color="primary" size="sm">Apply</Button>
-                </div>
-            </div>
-
-        </Container>
+        </div>
     ) ;
 } ;
+
+SelectDemo.displayName = 'SelectDemo' ;
 
 export default SelectDemo ;

@@ -7,6 +7,8 @@ const shared =
     {
         props : { title : 'Les options' , name : 'Option' , type : 'Type' , text : 'Rôle' } ,
 
+        empty : 'vide' ,
+
         sortable :
         {
             current    : 'Ordre actuel :' ,
@@ -27,6 +29,8 @@ const shared =
     en :
     {
         props : { title : 'The options' , name : 'Option' , type : 'Type' , text : 'Role' } ,
+
+        empty : 'empty' ,
 
         sortable :
         {

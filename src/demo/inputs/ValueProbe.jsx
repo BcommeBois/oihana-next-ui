@@ -1,5 +1,7 @@
 'use client' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import cn from '@/themes/helpers/cn' ;
 
 /**
@@ -11,21 +13,24 @@ import cn from '@/themes/helpers/cn' ;
  *
  * @param {Object} props
  * @param {string} [props.label='value'] - Name of the state slot being probed.
+ * @param {string} [props.path='demo.shared'] - Dot notation path to the demo locale.
  * @param {*} [props.value] - The value to display.
  *
  * @example
  * <InputCurrency value={ price } onChange={ setPrice } />
  * <ValueProbe label="price" value={ price } />
  */
-const ValueProbe = ({ label = 'value' , value }) =>
+const ValueProbe = ({ label = 'value' , path = 'demo.shared' , value }) =>
 {
+    const { empty } = useI18n( path ) ;
+
     const isEmpty = value === null || value === undefined || value === '' ;
 
     return (
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
             <span className="opacity-60">{ label } =</span>
             <span className={ cn( 'badge badge-sm' , isEmpty ? 'badge-ghost' : 'badge-primary' ) }>
-                { isEmpty ? '∅ empty' : JSON.stringify( value ) }
+                { isEmpty ? `∅ ${ empty }` : JSON.stringify( value ) }
             </span>
             <span className="opacity-60">({ typeof value })</span>
         </div>

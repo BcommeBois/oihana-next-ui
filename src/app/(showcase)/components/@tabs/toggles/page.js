@@ -1,31 +1,25 @@
 'use client' ;
 
-import ToggleDemo from '@/demo/checkboxes/ToggleDemo';
-import Container from '@/display/Container';
-import Page       from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import ToggleDemo   from '@/demo/checkboxes/ToggleDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Toggles showcase page.
  *
- * Displays all toggles components with variations.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.toggles'] - Dot notation path to the page locale.
  */
-const TogglesShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const TogglesPage = ( { path = 'app.lab.toggles' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Toggle Components
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <ToggleDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default TogglesShowcase ;
+export default TogglesPage ;

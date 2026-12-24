@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Bienvenue dans notre documentation **Oihana Newt UI**.
+Bienvenue dans notre documentation **Oihana Next UI**.
 
 ### Caractéristiques principales
 
@@ -42,4 +42,4 @@ async function getProducts()
 
 ---
 
-Pour plus d'informations : \`contact@ooop.fr\`
+Pour plus d'informations : `contact@example.com`

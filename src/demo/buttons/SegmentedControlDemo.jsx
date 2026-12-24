@@ -1,118 +1,100 @@
 'use client' ;
 
 /**
- * Two or three joined buttons choosing how the same content is read.
+ * SegmentedControlDemo — two or three joined buttons that choose how the same
+ * content is read.
  *
  * @module demo/buttons/SegmentedControlDemo
  */
 
 import { useState } from 'react' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import { MdCalendarViewDay , MdCalendarViewMonth , MdCalendarViewWeek } from 'react-icons/md' ;
 
-import Divider          from '@/components/Divider' ;
 import SegmentedControl from '@/components/SegmentedControl' ;
 
-import Container from '@/display/Container' ;
+import useI18n from '@/contexts/locale/useI18n' ;
 
-const READINGS =
-[
-    { key : 'cumulative' , label : 'Running total' } ,
-    { key : 'monthly'    , label : 'By month' } ,
-] ;
+import ExampleCard from '@/demo/ExampleCard' ;
 
-const SCALES =
-[
-    { key : 'day'   , label : 'Day' } ,
-    { key : 'week'  , label : 'Week' } ,
-    { key : 'month' , label : 'Month' } ,
-] ;
+const READINGS = [ 'cumulative' , 'monthly' ] ;
+const SCOPES   = [ 'all' , 'mine' , 'archived' ] ;
+const SIZES    = [ 'xs' , 'sm' , 'md' , 'lg' ] ;
 
-const ICON_SCALES =
-[
-    { key : 'day'   , label : <MdCalendarViewDay className="size-4" />   , title : 'Day' } ,
-    { key : 'week'  , label : <MdCalendarViewWeek className="size-4" />  , title : 'Week' } ,
-    { key : 'month' , label : <MdCalendarViewMonth className="size-4" /> , title : 'Month' } ,
-] ;
+/** The scope shown, but not offered. */
+const ARCHIVED = 'archived' ;
 
-const WITH_DISABLED =
-[
-    { key : 'all'      , label : 'All' } ,
-    { key : 'mine'     , label : 'Mine' } ,
-    { key : 'archived' , disabled : true , label : 'Archived' } ,
-] ;
+/** The colours of the choice ; `null` keeps the plain look of daisyUI. */
+const ACTIVE_COLORS = [ 'secondary' , 'accent' , null ] ;
 
-const SegmentedControlDemo = () =>
+/**
+ * The icon of each scale.
+ * @type {Object<string, React.ElementType>}
+ */
+const SCALES = { day : MdCalendarViewDay , week : MdCalendarViewWeek , month : MdCalendarViewMonth } ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.buttons.segmented'] - Dot notation path to the demo locale.
+ */
+const SegmentedControlDemo = ( { path = 'demo.buttons.segmented' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const { disabled , empty , icons , scales : names , two } = t ;
+
+    const [ icon    , setIcon    ] = useState( 'week' ) ;
     const [ reading , setReading ] = useState( 'cumulative' ) ;
     const [ scale   , setScale   ] = useState( 'week' ) ;
-    const [ icon    , setIcon    ] = useState( 'week' ) ;
     const [ scope   , setScope   ] = useState( 'all' ) ;
 
+    const scales = Object.keys( SCALES ).map( key => ( { key , label : names[ key ] } ) ) ;
+
+    const iconScales = Object.entries( SCALES ).map( ( [ key , Icon ] ) => ( { key , label : <Icon className="size-4" /> , title : names[ key ] } ) ) ;
+
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            <h2 className="text-3xl font-bold">Segmented control</h2>
+            <ExampleCard className="lg:col-span-2" text={ t.text } title={ t.title } />
 
-            <p className="text-sm text-base-content/70 max-w-2xl">
-                A group of toggles, not a tab bar : there is no panel, only a reading that changes in
-                place. Each button carries <code>aria-pressed</code>, so the chosen one announces
-                itself to a reader who cannot see the highlight.
-            </p>
+            <ExampleCard title={ two.title }>
+                <div className="flex flex-wrap items-center gap-4">
+                    <SegmentedControl
+                        ariaLabel = { two.label }
+                        items     = { READINGS.map( key => ( { key , label : two[ key ] } ) ) }
+                        onChange  = { setReading }
+                        value     = { reading }
+                    />
+                    <span className="text-sm text-base-content/70">{ format( t.chosen , two[ reading ] ) }</span>
+                </div>
+            </ExampleCard>
 
-            <Divider>Two choices</Divider>
+            <ExampleCard title={ disabled.title }>
+                <div className="flex flex-wrap items-center gap-4">
+                    <SegmentedControl items={ SCOPES.map( key => ( { disabled : key === ARCHIVED , key , label : disabled[ key ] } ) ) } onChange={ setScope } value={ scope } />
+                    <span className="text-sm text-base-content/70">{ format( t.chosen , disabled[ scope ] ) }</span>
+                </div>
+            </ExampleCard>
 
-            <div className="flex flex-wrap items-center gap-4">
-                <SegmentedControl
-                    ariaLabel = "How the comparison is read"
-                    items     = { READINGS }
-                    onChange  = { setReading }
-                    value     = { reading }
-                />
-                <span className="text-sm text-base-content/60">chosen : { reading }</span>
-            </div>
+            <ExampleCard title={ t.sizes }>
+                { SIZES.map( size => <SegmentedControl items={ scales } key={ size } onChange={ setScale } size={ size } value={ scale } /> ) }
+            </ExampleCard>
 
-            <Divider>Three, and the sizes</Divider>
+            <ExampleCard title={ t.colors }>
+                { ACTIVE_COLORS.map( color => <SegmentedControl activeColor={ color } items={ scales } key={ color ?? 'plain' } onChange={ setScale } value={ scale } /> ) }
+            </ExampleCard>
 
-            <div className="flex flex-col gap-3">
-                <SegmentedControl items={ SCALES } onChange={ setScale } size="xs" value={ scale } />
-                <SegmentedControl items={ SCALES } onChange={ setScale } size="sm" value={ scale } />
-                <SegmentedControl items={ SCALES } onChange={ setScale } size="md" value={ scale } />
-                <SegmentedControl items={ SCALES } onChange={ setScale } size="lg" value={ scale } />
-            </div>
+            <ExampleCard text={ icons.text } title={ icons.title }>
+                <SegmentedControl items={ iconScales } onChange={ setIcon } value={ icon } />
+            </ExampleCard>
 
-            <Divider>Another colour, and daisyUI's plain active look</Divider>
+            <ExampleCard text={ empty.text } title={ empty.title }>
+                <SegmentedControl items={ [] } />
+            </ExampleCard>
 
-            <div className="flex flex-wrap items-center gap-4">
-                <SegmentedControl activeColor="secondary" items={ SCALES } onChange={ setScale } value={ scale } />
-                <SegmentedControl activeColor="accent"    items={ SCALES } onChange={ setScale } value={ scale } />
-                <SegmentedControl activeColor={ null }    items={ SCALES } onChange={ setScale } value={ scale } />
-            </div>
-
-            <Divider>Icons alone</Divider>
-
-            <p className="text-sm text-base-content/70 max-w-2xl">
-                A segment whose label is an icon names itself through <code>title</code> — hover one,
-                and check with a screen reader that it is announced.
-            </p>
-
-            <SegmentedControl items={ ICON_SCALES } onChange={ setIcon } value={ icon } />
-
-            <Divider>A choice shown but not offered</Divider>
-
-            <div className="flex flex-wrap items-center gap-4">
-                <SegmentedControl items={ WITH_DISABLED } onChange={ setScope } value={ scope } />
-                <span className="text-sm text-base-content/60">chosen : { scope }</span>
-            </div>
-
-            <Divider>Nothing to choose from</Divider>
-
-            <p className="text-sm text-base-content/70">
-                An empty list renders nothing — there is no group below this line.
-            </p>
-            <SegmentedControl items={ [] } />
-
-        </Container>
+        </div>
     ) ;
 } ;
 

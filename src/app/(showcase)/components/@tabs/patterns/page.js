@@ -1,76 +1,58 @@
 'use client' ;
 
-import cn from '@/themes/helpers/cn' ;
+import leading from 'vegas-js-core/src/numbers/leading' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
 
 import Container from '@/display/Container' ;
-import Page      from '@/display/Page' ;
 
 import SeasonSkinDemo from '@/demo/backgrounds/SeasonSkinDemo' ;
 
-import getBackgroundPattern, { patterns } from '@/themes/effects/backgroundPattern' ;
+import RichText     from '@/demo/RichText' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
-import leading from 'vegas-js-core/src/numbers/leading' ;
+import getBackgroundPattern , { patterns } from '@/themes/effects/backgroundPattern' ;
+
+import cn from '@/themes/helpers/cn' ;
 
 /**
- * Patterns showcase page.
- *
- * Displays all available background patterns with their names and indices.
+ * Patterns showcase page : every background pattern, with its name and its number.
  *
  * @param {Object} props
- * @param {string} [props.path='app.test'] - SEO path identifier.
+ * @param {string} [props.path='app.lab.patterns'] - Dot notation path to the page locale.
  */
-const Patterns = ({ path = 'app.test' }) =>
+const PatternsPage = ( { path = 'app.lab.patterns' } ) =>
 {
-    return (
-        <Page full className='gap-8'>
+    const t = useI18n( path ) ;
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Background Patterns
-                </h1>
-                <p className="text-base-content/70 text-center">
-                    { patterns.length } patterns disponibles avec support de <code className="badge badge-sm">currentColor</code>
-                </p>
-            </Container>
+    return (
+        <ShowcasePage path={ path }>
 
             <SeasonSkinDemo />
 
             <Container className="flex flex-col gap-6" maxWidth="max-w-7xl">
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {
-                        patterns.map( ( pattern , index ) => (
-                            <div
-                                key={ pattern }
-                                className={ cn(
-                                    'relative flex h-40 flex-col overflow-hidden rounded-lg shadow-md transition-transform hover:scale-105' ,
-                                    'bg-base-200' ,
-                                    getBackgroundPattern( { pattern , baseColor: 'base-content' } )
-                                ) }
-                            >
-                                <div className="absolute top-2 left-2 z-10">
-                                    <span className="badge badge-accent badge-sm">
-                                        { leading( index + 1 ) }
-                                    </span>
-                                </div>
+                <p className="text-center text-base-content/70"><RichText values={ [ patterns.length ] }>{ t.count }</RichText></p>
 
-                                <div className="mt-auto bg-base-300/90 backdrop-blur-sm p-3 text-base-content">
-                                    <span className="block font-mono text-sm font-bold">
-                                        { pattern }
-                                    </span>
-                                    <code className="text-xs">
-                                        pattern-{ pattern }
-                                    </code>
-                                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    { patterns.map( ( pattern , index ) => (
+                        <div
+                            className = { cn( 'relative flex h-40 flex-col overflow-hidden rounded-lg bg-base-200 shadow-md transition-transform hover:scale-105' , getBackgroundPattern( { baseColor : 'base-content' , pattern } ) ) }
+                            key       = { pattern }
+                        >
+                            <span className="badge badge-accent badge-sm absolute top-2 left-2 z-10">{ leading( index + 1 ) }</span>
+                            <div className="mt-auto bg-base-300/90 p-3 text-base-content backdrop-blur-sm">
+                                <span className="block font-mono text-sm font-bold">{ pattern }</span>
+                                <code className="text-xs">pattern-{ pattern }</code>
                             </div>
-                        ) )
-                    }
+                        </div>
+                    ) ) }
                 </div>
 
             </Container>
 
-        </Page>
+        </ShowcasePage>
     ) ;
 } ;
 
-export default Patterns ;
+export default PatternsPage ;

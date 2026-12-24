@@ -1,31 +1,25 @@
 'use client' ;
 
-import CheckBoxDemo from '@/demo/checkboxes/CheckBoxDemo';
-import Container from '@/display/Container';
-import Page      from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import CheckBoxDemo from '@/demo/checkboxes/CheckBoxDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
- * CheckBoxes showcase page.
- *
- * Displays all checkBoxes components with variations.
+ * Checkboxes showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.checkboxes'] - Dot notation path to the page locale.
  */
-const CheckBoxesShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const CheckboxesPage = ( { path = 'app.lab.checkboxes' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Checkbox Components
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <CheckBoxDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default CheckBoxesShowcase ;
+export default CheckboxesPage ;

@@ -1,26 +1,25 @@
 'use client' ;
 
-import MaskDemo from '@/demo/masks/MaskDemo';
-import Container from '@/display/Container';
-import Page from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import MaskDemo     from '@/demo/masks/MaskDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
- * Masks showcase page with filter.
+ * Masks showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.masks'] - Dot notation path to the page locale.
  */
-const Masks = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const MasksPage = ( { path = 'app.lab.masks' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Mask Components
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <MaskDemo />
-        </Page>
-    ) ;
-} ;
+        </Container>
 
-export default Masks ;
+    </ShowcasePage>
+) ;
+
+export default MasksPage ;

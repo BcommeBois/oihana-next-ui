@@ -1,25 +1,25 @@
 'use client' ;
 
-import Page        from '@/display/Page' ;
-import Container   from '@/display/Container' ;
-import PickersDemo from '@/demo/pickers/PickersDemo' ;
+import Container from '@/display/Container' ;
+
+import PickersDemo  from '@/demo/pickers/PickersDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Pickers showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.pickers'] - Dot notation path to the page locale.
  */
-const PickersPage = () =>
+const PickersPage = ( { path = 'app.lab.pickers' } ) =>
 (
-    <Page className="gap-8" full>
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Pickers
-            </h1>
-        </Container>
+    <ShowcasePage path={ path }>
 
         <Container maxWidth="max-w-3xl">
             <PickersDemo />
         </Container>
-    </Page>
+
+    </ShowcasePage>
 ) ;
 
 export default PickersPage ;

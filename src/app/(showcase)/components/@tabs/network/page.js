@@ -1,38 +1,30 @@
 'use client' ;
 
-import CachedQueryDemo  from '@/demo/net/CachedQueryDemo' ;
-import NetworkStateDemo from '@/demo/net/NetworkStateDemo';
 import Container from '@/display/Container' ;
-import Page      from '@/display/Page' ;
 
-import NetworkState, { XS , LG, MD, SM, XL } from '@/components/net/NetworkState';
+import NetworkStateDemo from '@/demo/net/NetworkStateDemo' ;
+import CachedQueryDemo  from '@/demo/net/CachedQueryDemo' ;
+import ShowcasePage     from '@/demo/ShowcasePage' ;
 
 /**
- * NetworkState showcase page.
+ * Network showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.network'] - Dot notation path to the page locale.
  */
-const NetworkStateShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full>
+const NetworkPage = ( { path = 'app.lab.network' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="flex flex-col gap-4">
+        <Container maxWidth="max-w-7xl">
+            <NetworkStateDemo />
+        </Container>
 
-                <Container className="text-center" maxWidth="max-w-4xl">
-                    <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                        NetworkState Component
-                    </h1>
-                </Container>
+        <Container maxWidth="max-w-7xl">
+            <CachedQueryDemo />
+        </Container>
 
-                <NetworkStateDemo />
+    </ShowcasePage>
+) ;
 
-                <CachedQueryDemo />
-
-            </Container>
-
-        </Page>
-    ) ;
-} ;
-
-export default NetworkStateShowcase ;
+export default NetworkPage ;

@@ -1,35 +1,30 @@
 'use client' ;
 
-import AnimationDemo from '@/demo/motions/AnimationDemo';
-import Container     from '@/display/Container' ;
-import Page          from '@/display/Page' ;
+import Container from '@/display/Container' ;
 
+import AnimationDemo     from '@/demo/motions/AnimationDemo' ;
 import ReducedMotionDemo from '@/demo/motions/ReducedMotionDemo' ;
+import ShowcasePage      from '@/demo/ShowcasePage' ;
 
 /**
  * Motion showcase page.
  *
- * Displays all motions components with variations.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.motion'] - Dot notation path to the page locale.
  */
-const MotionShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const MotionPage = ( { path = 'app.lab.motion' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Motion Components
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <AnimationDemo />
+        </Container>
 
+        <Container maxWidth="max-w-7xl">
             <ReducedMotionDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default MotionShowcase ;
+export default MotionPage ;

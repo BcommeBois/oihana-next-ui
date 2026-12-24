@@ -1,7 +1,15 @@
 'use client' ;
 
+/**
+ * ButtonDemo — the ready-made buttons, the busy and loading states, the joined
+ * buttons and `SwapButton`.
+ *
+ * @module demo/buttons/ButtonDemo
+ */
+
 import { useCallback , useRef , useState } from 'react' ;
-import { MdCheck, MdClose, MdLock, MdLockOpen, MdSave, MdVisibility, MdVisibilityOff } from 'react-icons/md' ;
+
+import { MdCheck , MdClose , MdLock , MdLockOpen , MdSave , MdVisibility , MdVisibilityOff } from 'react-icons/md' ;
 
 import Button from '@/components/Button' ;
 
@@ -18,14 +26,28 @@ import RevokeButton     from '@/components/buttons/RevokeButton' ;
 import SaveButton       from '@/components/buttons/SaveButton' ;
 import SwapButton       from '@/components/buttons/SwapButton' ;
 
-const SIZES  = [ 'xl', 'lg', 'md', 'sm', 'xs' ] ;
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import RichText    from '@/demo/RichText' ;
+import Sample      from '@/demo/Sample' ;
+
+const COLORS = [ 'primary' , 'secondary' , 'accent' , 'neutral' , 'info' , 'success' , 'warning' , 'error' ] ;
+const SIZES  = [ 'xl' , 'lg' , 'md' , 'sm' , 'xs' ] ;
 
 // How long the busy button stays disabled, as an action in flight would.
 const BUSY_DELAY = 1500 ;
-const COLORS = [ 'primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error' ] ;
 
-const ButtonDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.buttons.button'] - Dot notation path to the demo locale.
+ */
+const ButtonDemo = ( { path = 'demo.buttons.button' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const { actions , busy : busyText , join , loading : loadingText , swap } = t ;
+
     const [ isVisible, setIsVisible ] = useState( false ) ;
     const [ isLocked, setIsLocked ]   = useState( true ) ;
 
@@ -65,162 +87,80 @@ const ButtonDemo = () =>
     } ;
 
     return (
-        <div className="flex flex-col gap-8">
-            {/* Motion Buttons - Sizes */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title mb-4">Action Buttons (Motion)</h2>
-                    <div className="grid grid-cols-1 gap-6">
-                        <div className="flex flex-wrap items-center gap-3 justify-center">
-                            { SIZES.map( s => <AddButton key={ s } size={ s } /> ) }
-                            { SIZES.map( s => <SaveButton key={ s } size={ s } /> ) }
-                            { SIZES.map( s => <CopyButton key={ s } size={ s } /> ) }
-                        </div>
-                        <div className="flex flex-wrap items-center gap-3 justify-center">
-                            { COLORS.map( c => <RemoveButton key={ c } color={ c } /> ) }
-                            { COLORS.map( c => <DownloadButton key={ c } color={ c } style="outline" /> ) }
-                        </div>
-                        <div className="flex flex-wrap items-center gap-3 justify-center">
-                            { COLORS.map( c => <RevokeButton key={ c } color={ c } /> ) }
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div className="flex flex-col gap-6">
 
-            {/* Busy button : unavailable while its action runs */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-3">
-                    <h2 className="card-title">Bouton occupé : busy ou disabled</h2>
-                    <p className="text-sm text-base-content/70">
-                        Deux boutons avec infobulle, indisponibles 1,5 s le temps de leur action. Activez-les au
-                        clavier (Tab puis Entrée). Avec <code>busy</code>, le bouton garde le focus pendant et après
-                        l'action : Entrée le relance aussitôt. Avec <code>disabled</code>, le navigateur retire le
-                        focus d'un bouton qui devient désactivé. Dans les deux cas, le bouton n'est jamais recréé.
-                    </p>
-                    <div className="flex flex-wrap items-center gap-4">
-                        <Button
-                            busy     = { busy }
-                            color    = "primary"
-                            icon     = { MdSave }
-                            onClick  = { runBusy }
-                            ref      = { countMounts }
-                            tooltip  = "Enregistrer"
-                        >
-                            { busy ? 'Enregistrement…' : 'busy' }
-                        </Button>
-                        <Button
-                            color    = "neutral"
-                            disabled = { disabledBusy }
-                            icon     = { MdSave }
-                            onClick  = { runDisabled }
-                            tooltip  = "Enregistrer"
-                        >
-                            { disabledBusy ? 'Enregistrement…' : 'disabled' }
-                        </Button>
-                        <span className="text-sm tabular-nums text-base-content/70">
-                            Bouton « busy » recréé : { Math.max( mounts - 1 , 0 ) } fois
-                        </span>
-                    </div>
+            <ExampleCard text={ actions.text } title={ actions.title }>
+                <div className="flex flex-wrap items-center gap-3">
+                    { SIZES.map( size => <AddButton key={ size } size={ size } /> ) }
+                    { SIZES.map( size => <SaveButton key={ size } size={ size } /> ) }
+                    { SIZES.map( size => <CopyButton key={ size } size={ size } /> ) }
                 </div>
-            </div>
+                <div className="flex flex-wrap items-center gap-3">
+                    { COLORS.map( color => <RemoveButton color={ color } key={ color } /> ) }
+                    { COLORS.map( color => <DownloadButton color={ color } key={ color } style="outline" /> ) }
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                    { COLORS.map( color => <RevokeButton color={ color } key={ color } /> ) }
+                </div>
+            </ExampleCard>
 
-            {/* Loading button : busy, and says so */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-3">
-                    <h2 className="card-title">Bouton en chargement : loading</h2>
-                    <p className="text-sm text-base-content/70">
-                        <code>loading</code> fait tout ce que fait <code>busy</code> — focus gardé, clics et Entrée
-                        ignorés, infobulle éteinte — et remplace l&apos;icône par un indicateur. <code>loadingLabel</code>
-                        change le texte le temps de l&apos;action. Un bouton rond seulement occupé garde
-                        <code>busy</code> : son icône ne change pas.
-                    </p>
-                    <div className="flex flex-wrap items-center gap-4">
-                        <Button
-                            color        = "primary"
-                            icon         = { MdSave }
-                            loading      = { loading }
-                            loadingLabel = "Enregistrement…"
-                            onClick      = { runLoading }
-                            tooltip      = "Enregistrer"
-                        >
-                            Enregistrer
-                        </Button>
-                        { SIZES.map( size => (
-                            <Button
-                                key     = { size }
-                                color   = "secondary"
-                                icon    = { MdSave }
-                                loading = { loading }
-                                onClick = { runLoading }
-                                size    = { size }
-                            >
-                                { size }
-                            </Button>
-                        ) ) }
-                    </div>
+            <ExampleCard text={ busyText.text } title={ busyText.title }>
+                <div className="flex flex-wrap items-center gap-4">
+                    <Button busy={ busy } color="primary" icon={ MdSave } onClick={ runBusy } ref={ countMounts } tooltip={ t.save }>
+                        { busy ? t.saving : 'busy' }
+                    </Button>
+                    <Button color="neutral" disabled={ disabledBusy } icon={ MdSave } onClick={ runDisabled } tooltip={ t.save }>
+                        { disabledBusy ? t.saving : 'disabled' }
+                    </Button>
+                    <span className="text-sm tabular-nums text-base-content/70">
+                        <RichText values={ [ Math.max( mounts - 1 , 0 ) ] }>{ busyText.count }</RichText>
+                    </span>
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Input & Join Groups */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title mb-4">Input & Join Groups</h2>
-                    <div className="flex flex-wrap gap-6 justify-center">
-                        <div className="join shadow-sm">
-                            <LessButton className="join-item" color="neutral" />
-                            <MoreButton className="join-item" color="neutral" />
-                            <InputClearButton className="join-item" color="error" style="soft" />
-                        </div>
-                        <div className="join">
-                            <RefreshButton className="join-item" color="info" />
-                            <ClearButton className="join-item" color="warning" />
-                        </div>
-                    </div>
+            <ExampleCard text={ loadingText.text } title={ loadingText.title }>
+                <div className="flex flex-wrap items-center gap-4">
+                    <Button color="primary" icon={ MdSave } loading={ loading } loadingLabel={ t.saving } onClick={ runLoading } tooltip={ t.save }>
+                        { t.save }
+                    </Button>
+                    { SIZES.map( size => (
+                        <Button color="secondary" icon={ MdSave } key={ size } loading={ loading } onClick={ runLoading } size={ size }>{ size }</Button>
+                    ) ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Swap Buttons */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title mb-4">Swap Components</h2>
-                    <div className="flex flex-wrap gap-8 justify-center">
-                        <div className="flex flex-col items-center gap-2">
-                            <span className="text-xs opacity-50 uppercase font-bold">Visibility</span>
-                            <SwapButton
-                                checked  = { isVisible }
-                                off      = { <MdVisibilityOff /> }
-                                on       = { <MdVisibility /> }
-                                onChange = { () => setIsVisible( !isVisible ) }
-                                size     = "lg"
-                                title    = "Visibility"
-                            />
-                        </div>
-                        <div className="flex flex-col items-center gap-2">
-                            <span className="text-xs opacity-50 uppercase font-bold">Lock State</span>
-                            <SwapButton
-                                checked  = { isLocked }
-                                color    = "warning"
-                                off      = { <MdLockOpen /> }
-                                on       = { <MdLock /> }
-                                onChange = { () => setIsLocked( !isLocked ) }
-                                size     = "lg"
-                                title    = "Lock"
-                            />
-                        </div>
-                        <div className="flex flex-col items-center gap-2">
-                            <span className="text-xs opacity-50 uppercase font-bold">Disabled Swap</span>
-                            <SwapButton
-                                disabled
-                                off      = { <MdClose /> }
-                                on       = { <MdCheck /> }
-                                title    = "Disabled swap"
-                            />
-                        </div>
+            <ExampleCard title={ join.title }>
+                <div className="flex flex-wrap gap-6">
+                    <div className="join">
+                        <LessButton className="join-item" color="neutral" />
+                        <MoreButton className="join-item" color="neutral" />
+                        <InputClearButton className="join-item" color="error" style="soft" />
+                    </div>
+                    <div className="join">
+                        <RefreshButton className="join-item" color="info" />
+                        <ClearButton className="join-item" color="warning" />
                     </div>
                 </div>
-            </div>
+            </ExampleCard>
+
+            <ExampleCard title={ swap.title }>
+                <div className="flex flex-wrap gap-8">
+                    <Sample className="items-center" title={ swap.visibility }>
+                        <SwapButton checked={ isVisible } off={ <MdVisibilityOff /> } on={ <MdVisibility /> } onChange={ () => setIsVisible( !isVisible ) } size="lg" title={ swap.visibility } />
+                    </Sample>
+                    <Sample className="items-center" title={ swap.lock }>
+                        <SwapButton checked={ isLocked } color="warning" off={ <MdLockOpen /> } on={ <MdLock /> } onChange={ () => setIsLocked( !isLocked ) } size="lg" title={ swap.lock } />
+                    </Sample>
+                    <Sample className="items-center" title={ swap.disabled }>
+                        <SwapButton disabled off={ <MdClose /> } on={ <MdCheck /> } title={ swap.disabled } />
+                    </Sample>
+                </div>
+            </ExampleCard>
+
         </div>
     ) ;
 } ;
+
+ButtonDemo.displayName = 'ButtonDemo' ;
 
 export default ButtonDemo ;
