@@ -82,6 +82,55 @@ describe( 'uploadFile' , () =>
         expect( await promise ).toEqual( { data : { id : '7' } , ok : true , status : 201 , text : '{"id":"7"}' } ) ;
     } ) ;
 
+    test( 'a text, a number and a boolean are sent as texts, null and undefined are left out' , () =>
+    {
+        uploadFile( '/api/files' , { fields : { folder : 'a' , rank : 42 , shared : false , none : null , missing : undefined , list : [ 1 , null , undefined , 'b' ] } , file } ) ;
+
+        const { body } = FakeXhr.last ;
+
+        expect( [ ...body.keys() ] ).toEqual( [ 'folder' , 'rank' , 'shared' , 'list' , 'list' , 'file' ] ) ;
+        expect( body.get( 'folder' ) ).toBe( 'a' ) ;
+        expect( body.get( 'rank' ) ).toBe( '42' ) ;
+        expect( body.get( 'shared' ) ).toBe( 'false' ) ;
+        expect( body.getAll( 'list' ) ).toEqual( [ '1' , 'b' ] ) ;
+    } ) ;
+
+    test( 'a Blob in the fields is sent as a file' , async () =>
+    {
+        uploadFile( '/api/files' , { fields : { thumbnail : new Blob( [ 'pixels' ] , { type : 'image/webp' } ) } , file } ) ;
+
+        const { body } = FakeXhr.last ;
+        const sent     = body.get( 'thumbnail' ) ;
+
+        expect( [ ...body.keys() ] ).toEqual( [ 'thumbnail' , 'file' ] ) ;
+        expect( sent ).toBeInstanceOf( Blob ) ;
+        expect( sent.type ).toBe( 'image/webp' ) ;
+        expect( await sent.text() ).toBe( 'pixels' ) ;
+    } ) ;
+
+    test( 'a File in the fields keeps its name' , async () =>
+    {
+        uploadFile( '/api/files' , { fields : { thumbnail : new File( [ 'pixels' ] , 'cover.png' , { type : 'image/png' } ) } , file } ) ;
+
+        const sent = FakeXhr.last.body.get( 'thumbnail' ) ;
+
+        expect( sent.name ).toBe( 'cover.png' ) ;
+        expect( sent.type ).toBe( 'image/png' ) ;
+        expect( await sent.text() ).toBe( 'pixels' ) ;
+    } ) ;
+
+    test( 'a list may mix texts and files, in order' , async () =>
+    {
+        uploadFile( '/api/files' , { fields : { parts : [ 'first' , new Blob( [ 'second' ] ) , 3 , null ] } , file } ) ;
+
+        const parts = FakeXhr.last.body.getAll( 'parts' ) ;
+
+        expect( parts ).toHaveLength( 3 ) ;
+        expect( parts[ 0 ] ).toBe( 'first' ) ;
+        expect( await parts[ 1 ].text() ).toBe( 'second' ) ;
+        expect( parts[ 2 ] ).toBe( '3' ) ;
+    } ) ;
+
     test( 'an HTTP error is an answer, not an exception' , async () =>
     {
         const promise = uploadFile( '/api/files' , { file } ) ;

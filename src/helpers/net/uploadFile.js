@@ -24,7 +24,7 @@
  * @param {Blob|File} options.file - The file.
  * @param {string} [options.fileField='file'] - The name of the file's field.
  * @param {string} [options.fileName] - The name the file is sent under ; the file's own by default.
- * @param {Object} [options.fields] - The other fields : a string, a number, or a list of them each ; `null` and `undefined` are left out.
+ * @param {Object} [options.fields] - The other fields : a string, a number, a `Blob` or a `File`, or a list of them each ; `null` and `undefined` are left out. A `File` keeps its name, a `Blob` is sent under the name `blob`.
  * @param {Object} [options.headers] - Headers of the request.
  * @param {string} [options.method='POST'] - The method.
  * @param {Function} [options.onProgress] - `( { loaded , total , ratio } ) => void`.
@@ -50,6 +50,12 @@
  * {
  *     // The server already has this file : read data.reason.
  * }
+ * ```
+ *
+ * @example
+ * A second file, in the same form
+ * ```js
+ * await uploadFile( '/api/files' , { file : video , fields : { folder : '42' , thumbnail : image } } ) ;
  * ```
  */
 const uploadFile = ( url ,
@@ -80,7 +86,7 @@ const uploadFile = ( url ,
         {
             if ( one !== null && one !== undefined )
             {
-                form.append( name , String( one ) ) ;
+                form.append( name , one instanceof Blob ? one : String( one ) ) ;
             }
         }
     }

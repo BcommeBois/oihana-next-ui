@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - `uploadFile` sent a file of its `fields` as the text « [object Blob] » (2026-12-24)
+
+- A `Blob` or a `File` in `fields`, alone or in a list, is now sent as a file of the form : a video can leave with its thumbnail.
+- A `File` keeps its name. A `Blob` has none : browsers send it under the name `blob`.
+- Texts and numbers are sent as before, `null` and `undefined` are still left out.
+
 ### Fixed - the page kept its old theme when the system changed (2026-12-23)
 
 - With no theme chosen, a system that turned dark while the page was open left `data-theme` and `data-dark` as they were, and the components
