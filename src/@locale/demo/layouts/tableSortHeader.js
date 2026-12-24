@@ -3,7 +3,7 @@ const tableSortHeader =
     fr :
     {
         title : 'Trier par une colonne (`TableSortHeader`)' ,
-        text  : 'Cliquez sur un en-tête pour trier, et encore une fois pour changer le sens. Un lecteur d’écran annonce le tri (`aria-sort`).' ,
+        text  : 'Cliquez sur un en-tête pour trier, et encore une fois pour changer le sens : un montant s’ouvre du plus grand au plus petit, un nom de A à Z. Le tri est gardé dans l’adresse (`?sort=name`), et la double flèche (`hint`) montre les autres colonnes qui se trient. Un lecteur d’écran annonce le tri (`aria-sort`).' ,
         columns : { name : 'Agence' , orders : 'Commandes' , total : 'Total' , rate : 'Taux de marge' } ,
 
         rows :
@@ -36,7 +36,7 @@ const tableSortHeader =
     en :
     {
         title : 'Sorting by a column (`TableSortHeader`)' ,
-        text  : 'Click a header to sort, and once more to change the direction. A screen reader tells the sort (`aria-sort`).' ,
+        text  : 'Click a header to sort, and once more to change the direction: an amount opens from the largest to the smallest, a name from A to Z. The sort is kept in the address (`?sort=name`), and the double arrow (`hint`) shows the other columns that sort. A screen reader tells the sort (`aria-sort`).' ,
         columns : { name : 'Branch' , orders : 'Orders' , total : 'Total' , rate : 'Margin rate' } ,
 
         rows :

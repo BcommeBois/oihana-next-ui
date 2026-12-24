@@ -7,7 +7,7 @@
  * @module demo/layouts/TableSortHeaderDemo
  */
 
-import { useMemo , useState } from 'react' ;
+import { useMemo } from 'react' ;
 
 import Divider         from '@/components/Divider' ;
 import Measure         from '@/components/labels/Measure' ;
@@ -17,7 +17,12 @@ import Container from '@/display/Container' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
+import formatSort from '@/helpers/sort/formatSort' ;
+import nextSort   from '@/helpers/sort/nextSort' ;
+import parseSort  from '@/helpers/sort/parseSort' ;
+
 import useNumberFormat from '@/hooks/useNumberFormat' ;
+import useShallowParam from '@/hooks/useShallowParam' ;
 
 import RichText from '@/demo/RichText' ;
 
@@ -37,6 +42,17 @@ const COLUMNS =
     { align : 'text-right' , column : 'total'  } ,
     { align : 'text-right' , column : 'rate'   } ,
 ] ;
+
+/** The sort in the address : `?sort=name`. */
+const SORT_PARAM = 'sort' ;
+
+/** The sort of an address that names none. */
+const DEFAULT_SORT = '-total' ;
+
+const SORT_OPTIONS = { columns : COLUMNS.map( ( { column } ) => column ) , fallback : DEFAULT_SORT } ;
+
+/** The figures open from the largest down, the names from A to Z. */
+const OPENING = { ascending : [ 'name' ] } ;
 
 const asNumber = value => Number.isFinite( value ) ? value : Number.NEGATIVE_INFINITY ;
 
@@ -59,11 +75,11 @@ const TableSortHeaderDemo = ( { path = 'demo.layouts.tableSortHeader' } ) =>
     const formatTotal = value => formatNumber( value , EUROS ) ;
     const formatRate  = value => formatPercent( value , PERCENT ) ;
 
-    const [ sort , setSort ] = useState( { ascending : false , column : 'total' } ) ;
+    const [ value , setValue ] = useShallowParam( SORT_PARAM , DEFAULT_SORT ) ;
 
-    const toggle = column => setSort( current => (
-        { ascending : current.column === column ? !current.ascending : true , column }
-    ) ) ;
+    const sort = useMemo( () => parseSort( value , SORT_OPTIONS ) , [ value ] ) ;
+
+    const toggle = column => setValue( formatSort( nextSort( sort , column , OPENING ) ) ) ;
 
     const rows = useMemo( () =>
     {
@@ -93,6 +109,7 @@ const TableSortHeaderDemo = ( { path = 'demo.layouts.tableSortHeader' } ) =>
                                     ascending = { sort.ascending }
                                     className = { align }
                                     column    = { column }
+                                    hint
                                     key       = { column }
                                     label     = { t.columns[ column ] }
                                     onSort    = { toggle }

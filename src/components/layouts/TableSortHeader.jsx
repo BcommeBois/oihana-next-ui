@@ -18,15 +18,16 @@
  * contradict each other — which is why the sorted column is named once, from
  * outside, and each header compares itself to it.
  *
+ * `helpers/sort` holds the rest : `nextSort` for what a press does, `parseSort`
+ * and `formatSort` to keep the sort in an address (`?sort=-total`).
+ *
  * @module components/layouts/TableSortHeader
  *
  * @example
  * ```jsx
  * const [ sort , setSort ] = useState( { ascending : true , column : 'name' } ) ;
  *
- * const toggle = column => setSort( current => (
- *     { ascending : current.column === column ? !current.ascending : true , column }
- * ) ) ;
+ * const toggle = column => setSort( current => nextSort( current , column , { ascending : [ 'name' ] } ) ) ;
  *
  * <thead>
  *     <tr>
@@ -37,7 +38,7 @@
  * ```
  */
 
-import { MdArrowDownward , MdArrowUpward } from 'react-icons/md' ;
+import { MdArrowDownward , MdArrowUpward , MdUnfoldMore } from 'react-icons/md' ;
 
 import cn from '../../themes/helpers/cn' ;
 
@@ -64,6 +65,7 @@ export const NONE = 'none' ;
  * @param {boolean}  [props.ascending=true] - Which end the table is read from. Only meaningful on the sorted column.
  * @param {string}   [props.className]      - Additional class names for the header cell.
  * @param {string}   props.column           - What this header sorts on.
+ * @param {boolean}  [props.hint=false]     - A pale double arrow on the columns that are not the sorted one : they show that they sort, and no column changes width when pressed.
  * @param {React.ReactNode} props.label     - What the header reads.
  * @param {Function} [props.onSort]         - Called with `column` when the header is pressed.
  * @param {string}   [props.scope='col']    - The cell's scope, for a header that is not a column's.
@@ -74,6 +76,7 @@ const TableSortHeader =
     ascending = true ,
     className ,
     column ,
+    hint = false ,
     label ,
     onSort ,
     scope = 'col' ,
@@ -97,6 +100,7 @@ const TableSortHeader =
             >
                 { label }
                 { sorted && <Arrow aria-hidden className="size-3.5" /> }
+                { hint && !sorted && <MdUnfoldMore aria-hidden className="size-3.5 opacity-50" /> }
             </button>
         </th>
     ) ;

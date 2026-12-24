@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - the sort of a table, kept in the address (2026-12-24)
+
+- `helpers/sort` : `parseSort` reads `name` or `-total`, and falls back on your default for a column the table does not have ; `formatSort` writes it ;
+  `nextSort` gives the sort after a press : the same column turns around, another one opens from the largest value down, or from the smallest up when you name it.
+  They work with `useShallowParam`, with `useFilterParams`, and on the server with `searchParams`.
+- `TableSortHeader` : `hint` puts a pale double arrow on the columns that sort and are not the sorted one. Their width no longer changes when pressed. Off by default.
+
 ## [0.62.0] — 2026-12-24
 
 **A start, an end, and one language.** `InputDateTimeRange` holds a start and an end to the minute, `InputDateTimeRangePicker` adds
