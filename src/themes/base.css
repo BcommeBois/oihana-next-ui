@@ -81,10 +81,20 @@ html[data-lang-pending] > body
     background-color : transparent !important ;
 }
 
-:fullscreen
+/* In a layer : a component with a background of its own keeps it. A player is black around
+   its image, and with the backdrop above transparent, nothing else hides the page. */
+@layer base
 {
-    z-index          : 1 ;
-    background-color : transparent ;
+    :fullscreen
+    {
+        z-index          : 1 ;
+        background-color : transparent ;
+    }
+
+    video:fullscreen
+    {
+        background-color : black ;
+    }
 }
 
 /* =============================

@@ -149,7 +149,7 @@ const FITS = Object.freeze( { contain : 'object-contain' , cover : 'object-cover
  * knob of the volume is black in every theme.
  * @type {string}
  */
-const PLAYER_FRAME = '@container [--player-thumb:black] relative isolate w-full overflow-hidden bg-black text-white fullscreen:rounded-none' ;
+const PLAYER_FRAME = '@container [--player-thumb:black] relative isolate w-full overflow-hidden bg-black text-white [&:fullscreen]:rounded-none' ;
 
 /**
  * The player behind a page. Neither `isolate` nor a container query : its button

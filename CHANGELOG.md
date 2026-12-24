@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - a video in full screen (2026-12-24)
+
+- `VideoPlayer` : in full screen, the page no longer shows around a video that has not the shape of the screen, and the corners are square.
+- `themes/base.css` : the transparent background of `:fullscreen` is in the `base` layer. An element with a background of its own keeps it in full screen ;
+  one without stays transparent, and a plain `<video>` is on black.
+
 ### Fixed - the name of a bottom sheet (2026-12-24)
 
 - `BottomSheet` : `ariaLabel` names the dialog for a screen reader. It was lost on the way.
