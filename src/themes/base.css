@@ -16,6 +16,8 @@
  *     rotations write `transform` where Tailwind writes `rotate` : `Arrow`
  *     draws its tip with `rotate-225`, `InputAddressSearch` raises its
  *     suggestion list with `z-1000` ;
+ *   - the page hidden while it waits for the language of the reader, when
+ *     `getLangScript` is used ;
  *   - `text-glow` — a halo tinted with the current `primary` ;
  *   - the base layer (body and heading fonts, heading scale, no spinners on a
  *     number input), the transparent fullscreen backdrop, and a thin
@@ -57,6 +59,16 @@
     input[type=number] {
         -moz-appearance: textfield !important;
     }
+}
+
+/* =============================
+   Language
+   ============================= */
+
+/* Opacity alone : the components are measured and focused under it. */
+html[data-lang-pending] > body
+{
+    opacity : 0 ;
 }
 
 /* =============================

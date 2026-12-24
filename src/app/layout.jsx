@@ -8,6 +8,7 @@ import redHatMono    from '@/themes/fonts/redHatMono' ;
 
 
 import getFontClassNames from '@/themes/helpers/getFontClassNames';
+import getLangScript     from '@/contexts/lang/getLangScript' ;
 import getThemeScript    from '@/contexts/themes/getThemeScript' ;
 
 import { initServerI18n } from '@/helpers/i18n/serverI18nConfig' ;
@@ -77,8 +78,9 @@ export default function RootLayout ( { children } )
     ]
     , 'h-full' );
 
-    const { dark , light } = config ;
+    const { dark , languages , light } = config ;
 
+    const langScript  = getLangScript( { lang : initialLang , languages } ) ;
     const themeScript = getThemeScript({ light , dark  } );
 
     // noinspection HtmlRequiredTitleElement
@@ -92,6 +94,7 @@ export default function RootLayout ( { children } )
             <meta name="theme-color" content="#ffffff" />
 
             <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+            <script dangerouslySetInnerHTML={{ __html: langScript }} />
         </head>
 
         <body

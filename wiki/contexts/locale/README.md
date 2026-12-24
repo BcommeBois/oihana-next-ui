@@ -138,6 +138,18 @@ layout must not read it either : hand `defaultLang` to `<html lang>` and to `ini
 price : metadata are served in the default language, and a reader who chose another one sees
 the default for an instant on the first paint.
 
+`getLangScript` (off) takes that instant away. In `<head>`, next to the script of the theme :
+
+```jsx
+import getLangScript from 'oihana-next-ui/contexts/lang/getLangScript'
+
+<script dangerouslySetInnerHTML={ { __html : getLangScript( { lang : defaultLang , languages } ) } } />
+```
+
+- That reader sees the background alone until the language is in place ; the others see no difference.
+- It needs `themes/base.css`, which hides the page, and `suppressHydrationWarning` on `<html>`.
+- The page is back after `timeout` (3 seconds), even if nothing starts.
+
 ## Numbers and dates
 
 The language picks the words ; the **locale** picks the conventions — `en` alone does not say

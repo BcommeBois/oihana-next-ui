@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useEffect , useState } from 'react' ;
+import { useState } from 'react' ;
 
 import get from 'vegas-js-core/src/objects/get' ;
 
@@ -72,26 +72,18 @@ const LocaleProvider =
 {
     const { lang } = useLang() ;
 
-    const getInitialLocale = () =>
-    {
-        if ( mode === SPLIT )
-        {
-            return i18n?.[ defaultLang ] ?? {} ;
-        }
-        return i18n ?? {} ;
-    } ;
+    const source = mode === SPLIT ? i18n?.[ lang ?? defaultLang ] : i18n ;
 
-    const [ locale , _setLocale ] = useState( getInitialLocale ) ;
+    const [ { from , locale } , setState ] = useState( { from : source , locale : source ?? {} } ) ;
 
-    // Sync locale when language changes (split mode only)
-    useEffect( () =>
+    // While rendering, and not in an effect : a language and its texts reach the children together.
+    // A component drawn again for a new language would otherwise start with the words of the one before.
+    if ( mode === SPLIT && from !== source )
     {
-        if ( mode === SPLIT )
-        {
-            _setLocale( i18n?.[ lang ?? defaultLang ] ?? {} ) ;
-        }
+        setState( { from : source , locale : source ?? {} } ) ;
     }
-    , [ defaultLang , i18n , lang , mode ] ) ;
+
+    const _setLocale = value => setState( { from : source , locale : value } ) ;
 
     const getLocale = ( path = null , defaultValue ) =>
     {

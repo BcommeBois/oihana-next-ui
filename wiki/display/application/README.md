@@ -129,7 +129,8 @@ another tab is followed too.
 
 **The language is agreed before React runs too.** `LangProvider` keeps the choice in a `lang`
 cookie as well as in storage. The server reads the cookie, hands it down as `initialLang`, and
-the first client render shows the same language — no flash of the default one.
+the first client render shows the same language — no flash of the default one. An application whose
+pages are prerendered reads no cookie : see [Prerendered pages](../../contexts/locale/README.md#prerendered-pages).
 
 **`splashScreen`** (optional) covers the first paint and fades once mounted. It lets clicks
 through on its way out : a veil must not swallow the click of someone already reading.

@@ -1,10 +1,11 @@
 'use client' ;
 
-import { useCallback , useEffect , useSyncExternalStore } from 'react' ;
+import { useCallback , useEffect , useLayoutEffect , useSyncExternalStore } from 'react' ;
 
 import dayjs from 'dayjs' ;
 
-import LangContext from './context' ;
+import LangContext  from './context' ;
+import LANG_PENDING from './langPending' ;
 
 import readStorage      from '../../helpers/storage/readStorage'
 import setCookie        from '../../helpers/storage/setCookie'
@@ -17,6 +18,9 @@ import writeStorage     from '../../helpers/storage/writeStorage'
  * Uses a cookie + `useSyncExternalStore` to avoid both hydration
  * mismatch and flash of default language: the server reads the
  * cookie via `initialLang` and renders the correct locale immediately.
+ *
+ * A page built once cannot : `getLangScript` hides it, and it is shown again here,
+ * once the language of the reader is in place.
  *
  * @param {Object} props
  * @param {React.ReactNode} props.children - Child components.
@@ -76,6 +80,16 @@ const LangProvider =
         }
     }
     , [ storageKey , serverLang , languages ] ) ;
+
+    // The first render is the one of the server : not yet.
+    useLayoutEffect( () =>
+    {
+        if ( lang === getSnapshot() )
+        {
+            document.documentElement.removeAttribute( LANG_PENDING ) ;
+        }
+    }
+    , [ getSnapshot , lang ] ) ;
 
     // Sync dayjs locale and the document's language : the server wrote `<html lang>`
     // once, a language chosen or restored on the client has to follow.

@@ -68,6 +68,7 @@ export const runHook = ( hook , contexts = new Map() ) =>
         useContext : read ,
         useEffect : ( run , deps ) => { effects.push( { deps , run , slot : cell( () => ( {} ) ) } ) ; } ,
         useId     : () => cell( () => `id-${ rank }` ) ,
+        useLayoutEffect : ( run , deps ) => { effects.push( { deps , run , slot : cell( () => ( {} ) ) } ) ; } ,
         useMemo   : ( make , deps ) =>
         {
             const slot = cell( () => ( {} ) ) ;

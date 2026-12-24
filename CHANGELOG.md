@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `getLangScript`, no more instant of the wrong language on a prerendered page (2026-12-24)
+
+- A page built once (`initServerI18n( { static : true } )`) is served in the default language : a reader of another one saw it for an
+  instant. This startup script, in `<head>` as `getThemeScript`, hides the page until `LangProvider` has put the language, 3 seconds at most.
+- It is off until you add it, and an application that reads the cookie on the server does not need it. It needs `themes/base.css`.
+
 ### Added - the viewer says how many pages a PDF has (2026-12-24)
 
 - With `info`, « PDF · 4 pages · 1.1 MB » in the band, and a row « Pages » in the panel. Nothing when the count is not known, or is 0.
@@ -20,6 +26,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - It gives `{ pages , poster : undefined }`, where it rejected and `readMediaInfo` gave nothing at all.
 - It still rejects for a file that cannot be read or asks for a password, for a first page that is broken, and once stopped by `signal`.
+
+### Fixed - `LocaleProvider` gave the texts of a new language one render late (2026-12-24)
+
+- The language and its texts now change in the same render. A component drawn again with `key={ lang }` started with the words of the
+  language before, and kept them if it had put them in its state. The dates no longer change one frame ahead of the words.
+- With `defaultLang` and the language of the reader different, the first render has the texts of the reader.
 
 ### Fixed - `uploadFile` sent a file of its `fields` as the text « [object Blob] » (2026-12-24)
 
