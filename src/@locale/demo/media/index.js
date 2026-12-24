@@ -7,6 +7,7 @@ import imageCropper from './imageCropper' ;
 import mediaGallery from './mediaGallery' ;
 import mediaViewer from './mediaViewer' ;
 import photo    from './photo' ;
+import videoFramePicker from './videoFramePicker' ;
 
 const media =
 {
@@ -19,6 +20,7 @@ const media =
     mediaGallery ,
     mediaViewer ,
     photo ,
+    videoFramePicker ,
 } ;
 
 export default media ;

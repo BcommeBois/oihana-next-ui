@@ -51,6 +51,7 @@ import sortable   from './sortable'
 import splashScreen from './splashScreen'
 import splitPanel from './splitPanel'
 import tree       from './tree'
+import videoFramePicker from './videoFramePicker'
 import yesNo      from './yesNo'
 
 const components =
@@ -108,6 +109,7 @@ const components =
     splashScreen ,
     splitPanel ,
     tree ,
+    videoFramePicker ,
     yesNo ,
 };
 

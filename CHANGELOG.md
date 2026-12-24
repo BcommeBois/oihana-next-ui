@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - the image that stands for a video (2026-12-24)
+
+- `VideoFramePicker` chooses an image of a video : a few proposed ones, spread over it, and a slider for any other instant. `onChange` gives
+  `{ file , time , width , height }`, a JPEG of 1280 px at most, once the image is chosen and not on the way. Nothing is chosen at first ;
+  `defaultValue={ { time } }` opens again at an instant.
+- `onStatus` gives one of `VIDEO_FRAME_STATUS` : `loading`, `ready`, `capturing`, `unreadable`. **A « Save » button waits for `ready`** : during `capturing`, the
+  image given before is not the one on the screen any more.
+- `helpers/media/readVideoFrames` : several images of a video, opened once, given as they come (`onFrame`), with a `signal`.
+- `helpers/images/isDarkDrawing` : whether a canvas, an image or a video shows almost nothing.
+- `spokenMediaTime` takes a number of decimals for the seconds.
+- The locale gains `components.videoFramePicker`. An application that keeps its own copy adds it ; in English otherwise.
+
 ### Changed - a lighter package (2026-12-24)
 
 - `CHANGELOG.md` keeps the versions from 0.50.0 on. The older ones move, word for word, to the `changelog/` folder, one file for ten minor versions,

@@ -1,10 +1,10 @@
 'use client' ;
 
 /**
- * The lab's page of the video player, in one demo.
+ * The lab's page of the videos : the player, and the choice of an image.
  *
- * Its copy lives in `@locale/app/lab/players` and the demo's in
- * `@locale/demo/players/videoPlayer`, so the page follows the language switch
+ * Its copy lives in `@locale/app/lab/players` and the demos' in
+ * `@locale/demo/players/videoPlayer` and `@locale/demo/media/videoFramePicker`, so the page follows the language switch
  * like every other one.
  *
  * @module app/(showcase)/components/@tabs/players/page
@@ -16,7 +16,8 @@ import Page      from '@/display/Page' ;
 import I18nMetas from '@/components/i18n/I18nMetas' ;
 import useI18n   from '@/contexts/locale/useI18n' ;
 
-import VideoPlayerDemo from '@/demo/players/VideoPlayerDemo' ;
+import VideoFramePickerDemo from '@/demo/media/VideoFramePickerDemo' ;
+import VideoPlayerDemo      from '@/demo/players/VideoPlayerDemo' ;
 
 /**
  * Players showcase page.
@@ -44,6 +45,7 @@ const PlayersShowcase = ( { path = 'app.lab.players' } = {} ) =>
             </Container>
 
             <VideoPlayerDemo />
+            <VideoFramePickerDemo />
 
         </Page>
     ) ;

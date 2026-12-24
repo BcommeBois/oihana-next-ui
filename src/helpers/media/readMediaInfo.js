@@ -59,6 +59,7 @@ import { MEDIA_ERRORS }            from '../players/mediaErrors' ;
 
 import mediaDuration from './info/mediaDuration' ;
 import posterTimes   from './info/posterTimes' ;
+import sourceName    from './info/sourceName' ;
 import videoPoster   from './info/videoPoster' ;
 
 /**
@@ -86,14 +87,6 @@ const OPEN_CONTAINER = /^video\/(webm|ogg)|\.(webm|ogv|ogg)$/i ;
 const PRECISION = 1000 ;
 
 const round = value => Math.round( value * PRECISION ) / PRECISION ;
-
-/**
- * The file name of an address.
- *
- * @param {Blob|string} source
- * @returns {string}
- */
-const nameOf = source => ( typeof source === 'string' ? source.split( /[?#]/ )[ 0 ].split( '/' ).pop() : source.name ) || 'media' ;
 
 /**
  * The facts of an image.
@@ -166,7 +159,7 @@ const readMediaInfo = async ( source ,
             return {} ;
         }
 
-        const { pages , poster } = await attempt( () => pdf( source , { name : nameOf( source ) , poster : wants( POSTER ) , posterSize , signal } ) ) ?? {} ;
+        const { pages , poster } = await attempt( () => pdf( source , { name : sourceName( source ) , poster : wants( POSTER ) , posterSize , signal } ) ) ?? {} ;
 
         return { ...wants( PAGES ) && pages && { pages } , ...poster && { poster } } ;
     }
@@ -209,7 +202,7 @@ const readMediaInfo = async ( source ,
         }
 
         const shown = video && element.videoWidth > 0 ;
-        const heard = !video || ( !shown && ( OPEN_CONTAINER.test( type ?? source.type ?? '' ) || OPEN_CONTAINER.test( nameOf( source ) ) ) ) ;
+        const heard = !video || ( !shown && ( OPEN_CONTAINER.test( type ?? source.type ?? '' ) || OPEN_CONTAINER.test( sourceName( source ) ) ) ) ;
 
         // The sound of a video can be known where its images are not.
         info.playable = shown || heard ;
@@ -237,7 +230,7 @@ const readMediaInfo = async ( source ,
             if ( wants( POSTER ) )
             {
                 const times  = posterTime === undefined ? posterTimes( duration ) : [ posterTime ] ;
-                const poster = await attempt( () => videoPoster( element , { name : nameOf( source ) , signal , size : posterSize , times , until } ) ) ;
+                const poster = await attempt( () => videoPoster( element , { name : sourceName( source ) , signal , size : posterSize , times , until } ) ) ;
 
                 if ( poster )
                 {

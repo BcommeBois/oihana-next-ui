@@ -22,6 +22,7 @@ keeping them while the network is away, and their upload progress are the applic
 | Files dragged from the desktop, checked before they are taken | `FileDropzone` |
 | Several files to send, each with its progress | `UploadQueue`, with `useUploadQueue` |
 | The length, an image, the waveform of a file you hold | [`readMediaInfo`](#before-a-file-is-sent) |
+| The image that stands for a video, chosen by the reader | [`VideoFramePicker`](#choosing-an-image-of-a-video) |
 | A photo taken now, on a phone or with a webcam | `PhotoCapture` |
 | A voice note | [`AudioRecorder`](#recording-a-voice) |
 | An extract of a sound, its start and its end cut | [`AudioTrimmer`, `AudioTrimmerModal`](#cutting-a-sound) |
@@ -474,6 +475,50 @@ With a Content Security Policy, a file of the device needs `blob:` in `img-src` 
 A browser only reads WebVTT. `helpers/players/toVttFile` turns an `.srt` into a `.vtt` file ready to
 be sent, and gives `null` when it holds no caption ; `srtToVtt` does it from a text. Bold, italic and
 underline stay, colours and places do not.
+
+## Choosing an image of a video
+
+`VideoFramePicker` proposes a few images spread over the video, and a slider for any other instant.
+What is seen is what is given : a JPEG `File`, 1280 px at most (`size`), whole, named after the video.
+
+```jsx
+import VideoFramePicker , { VIDEO_FRAME_STATUS } from 'oihana-next-ui/components/media/VideoFramePicker'
+
+const [ cover  , setCover  ] = useState( null ) ;
+const [ status , setStatus ] = useState( VIDEO_FRAME_STATUS.LOADING ) ;
+
+<VideoFramePicker
+    file     = { video }        // or src
+    onChange = { setCover }     // { file , time , width , height }
+    onStatus = { setStatus }
+/>
+
+<Button disabled={ !cover || status !== VIDEO_FRAME_STATUS.READY } onClick={ save }>Save</Button>
+```
+
+- **Nothing is chosen at first**, and `onChange` only speaks for a choice of the reader. `defaultValue={ { time } }`
+  opens again at an instant, shown as chosen, without a call.
+- 🚨 **Wait for `ready` before keeping the choice.** Between the slider let go and the file, there is a moment :
+  `capturing` lasts from the first move until `onChange` has given the new image. A « Save » button that does
+  not wait keeps the image of before.
+- `unreadable` : a format this browser does not know, an address that fails, or 15 seconds without an answer
+  (`timeout`). The component says it in a sentence ; offer another way beside it.
+- An image that is almost black is not proposed, unless they all are. The slider still goes there.
+- The video is opened twice, for the slider not to wait for the images : from an address, a part of it is
+  fetched twice. `count={ 0 }` leaves the slider alone, and one opening.
+- An address has to be served in pieces (`Range`) ; the one of another site has to allow this page (CORS). The
+  cookies of the same site are sent.
+
+Without a screen, `readVideoFrames` opens the video once and gives the images as they come :
+
+```js
+import readVideoFrames from 'oihana-next-ui/helpers/media/readVideoFrames'
+
+await readVideoFrames( video , { count : 6 , onFrame : ( { dark , file , time } ) => add( file , time ) , signal } ) ;
+```
+
+`times` gives the instants in place of `count`, and `size` their largest side, 320 px by default. It rejects for a
+video that cannot be read, where `readMediaInfo` leaves out what it cannot say.
 
 ## Cropping an image
 
