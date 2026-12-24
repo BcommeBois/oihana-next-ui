@@ -37,6 +37,12 @@ export const START = 'start' ;
 export const END   = 'end' ;
 
 /**
+ * No transition on the sidebar nor on what it holds, while the breakpoint flips.
+ * Important, to hold back a transition written in a `style` too, without erasing it.
+ */
+const FREEZE_CLASSES = [ 'transition-none!' , '**:transition-none!' ] ;
+
+/**
  * Resets the content's scroll on a route change, and renders nothing.
  *
  * A component of its own because `useResetScroll` reads the search parameters :
@@ -115,22 +121,11 @@ const Drawer =
             const el = sideRef.current ;
             if ( !el ) return ;
 
-            el.style.transition = 'none' ;
-            el.querySelectorAll( '*' ).forEach( child =>
-            {
-                child.style.transition = 'none' ;
-            } ) ;
+            el.classList.add( ...FREEZE_CLASSES ) ;
 
             requestAnimationFrame( () =>
             {
-                requestAnimationFrame( () =>
-                {
-                    el.style.transition = '' ;
-                    el.querySelectorAll( '*' ).forEach( child =>
-                    {
-                        child.style.transition = '' ;
-                    } ) ;
-                } ) ;
+                requestAnimationFrame( () => el.classList.remove( ...FREEZE_CLASSES ) ) ;
             } ) ;
         } ;
 

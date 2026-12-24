@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - Every chart takes `emptyProps`, as `ChartFrame` did alone : an icon, a description or a button next to the message of an empty chart.
 
+### Fixed - the transitions of the sidebar (2026-12-24)
+
+- `Drawer` : when the window crosses the breakpoint, a transition written in the `style` of what the sidebar holds is no longer erased.
+
 ## [0.64.1] — 2026-12-24
 
 **Repairs for the phone.** The image of a video can be chosen in a heavy one, a video in full screen hides the page behind it, and the
