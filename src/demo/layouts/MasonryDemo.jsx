@@ -45,7 +45,8 @@ const MasonryDemo = ( { path = 'demo.layouts.masonry' } ) =>
             <ExampleCard title={ t.photos.title }>
                 <Masonry columns={ { xs : 2 , md : 3 , lg : 4 } } gap={ 4 }>
                     { PHOTOS.map( ( { height , id } ) => (
-                        <figure className="overflow-hidden rounded-box bg-base-300 shadow-md" key={ id }>
+                        // `block` : daisyUI lays out in a row every figure inside a card, and the example is one.
+                        <figure className="block overflow-hidden rounded-box bg-base-300 shadow-md" key={ id }>
                             <img alt="" className="h-auto w-full object-cover" src={ `https://picsum.photos/seed/${ id }/400/${ height }` } />
                             <figcaption className="p-3 text-sm font-semibold">{ format( t.photos.photo , id ) }</figcaption>
                         </figure>
