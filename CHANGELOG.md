@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - the codes of a photo (2026-12-24)
+
+- `components/barcodes/engine/detectInImage` reads the codes of an image, a photo of a label or a screenshot, with the engines and the fields of the
+  scanner : an empty list when there is none, a `CodeReadingError` when the reading could not be done (`noEngine`, `unreadable`).
+  A tilted label is straightened, to read all its codes ; a linear code is not read past 10 degrees or so otherwise.
+- `helpers/barcodes/labelTilt` : how far a label is from lying straight, from the codes found on it. `helpers/images/turnWithin` : the canvas that
+  holds a turned image, and the way back to its pixels.
+
 ### Added - the sort of a table, kept in the address (2026-12-24)
 
 - `helpers/sort` : `parseSort` reads `name` or `-total`, and falls back on your default for a column the table does not have ; `formatSort` writes it ;

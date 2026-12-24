@@ -19,7 +19,7 @@ reader, and a page that only scans never loads an encoder.
 |---|---|
 | `QRCode`, `matrixToSvg`, `matrixToPng` | nothing — [`qr`](https://github.com/paulmillr/qr) is a regular dependency of the library |
 | `Barcode`, every linear encoder, `barcodeToSvg`, `barcodeToPng` | nothing — the encoders are written in the library |
-| `BarcodeScanner`, `InputScan`'s camera | `zxing-wasm` (an **optional peer**), for the browsers without a native detector |
+| `BarcodeScanner`, `detectInImage`, `InputScan`'s camera | `zxing-wasm` (an **optional peer**), for the browsers without a native detector |
 | `normalizeScan`, `readTypedCode`, `parseGS1Date`, the GS1 helpers | nothing |
 
 **Why the linear codes are home-made and the QR code is not.** Code 128, EAN and ITF are tables
@@ -146,6 +146,31 @@ stays. To have it there before the network goes, call `preloadScanner()` while o
 nothing on a device whose native detector reads every format, unless forced. Native detection
 runs on the device too ; whether an Android phone needs its Google services for it is something
 to check in flight mode, on the real device.
+
+## Reading a photo
+
+The photo of a label, a screenshot : `detectInImage` gives the codes it finds, with the same engines
+and the same fields as the camera.
+
+```js
+import detectInImage from 'oihana-next-ui/components/barcodes/engine/detectInImage'
+
+const codes = await detectInImage( file ) ; // [ { value , format , gs1 , elements , cornerPoints … } , … ]
+```
+
+- **No code : an empty list.** An error is thrown only when the reading could not be done : its `reason` is
+  `noEngine` or `unreadable` (`CodeReadingError`, in `helpers/barcodes`).
+- 🔑 **A tilted label is read.** The engine finds a QR code at any angle, but not a linear code past 10 degrees or so. An
+  image where nothing is found is read again, turned three times ; once a code is found, a tilted label is straightened
+  and read once more, for its other codes.
+- The photo is read at its own size, up to 4096 pixels a side : shrunk, its small codes would be lost. A blurred photo is
+  not read.
+- ⚠️ **Give the original, not a thumbnail** : the thinnest bars need two or three pixels. A small image is not enlarged,
+  the engine then reads codes that are not there.
+- A label of a carrier often holds a Data Matrix, a PDF417 or an Aztec code, which the default formats leave out : name them in
+  `formats`.
+- `cornerPoints` and `boundingBox` are in the pixels of the image, upright.
+- No HTTPS needed with ZXing, and nothing leaves the device.
 
 ## One reading, whatever read it
 

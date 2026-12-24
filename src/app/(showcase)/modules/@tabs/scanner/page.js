@@ -7,6 +7,7 @@ import Container from '@/display/Container' ;
 import Page      from '@/display/Page' ;
 
 import BarcodeScannerDemo from '@/demo/barcodes/BarcodeScannerDemo' ;
+import DetectInImageDemo  from '@/demo/barcodes/DetectInImageDemo' ;
 import FieldDemo          from '@/demo/field/FieldDemo' ;
 import ScanListDemo       from '@/demo/barcodes/ScanListDemo' ;
 
@@ -37,6 +38,8 @@ const ScannerShowcase = ( { path = 'app.lab.scanner' } = {} ) =>
             <FieldDemo />
 
             <BarcodeScannerDemo />
+
+            <DetectInImageDemo />
 
             <ScanListDemo />
 
