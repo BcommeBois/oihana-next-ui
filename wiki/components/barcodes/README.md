@@ -167,10 +167,28 @@ const codes = await detectInImage( file ) ; // [ { value , format , gs1 , elemen
   not read.
 - ⚠️ **Give the original, not a thumbnail** : the thinnest bars need two or three pixels. A small image is not enlarged,
   the engine then reads codes that are not there.
-- A label of a carrier often holds a Data Matrix, a PDF417 or an Aztec code, which the default formats leave out : name them in
-  `formats`.
+- By default it looks for `PHOTO_FORMATS` : the formats of the camera, and the Data Matrix that the label of a carrier often holds.
+  A PDF417 or an Aztec code is left out : name it in `formats`.
 - `cornerPoints` and `boundingBox` are in the pixels of the image, upright.
 - No HTTPS needed with ZXing, and nothing leaves the device.
+
+### A photo in the scanner
+
+`photo` puts a « Read a photo » button in the scanner, off by default. It is on the video, and on the screens that say why
+there is none : camera refused, no camera, no HTTPS.
+
+```jsx
+<BarcodeScanner onDetect={ ( { source , value } ) => … } photo />
+
+<InputScan onScan={ onScan } scannerProps={ { photo : true } } />
+```
+
+- One code goes to `onDetect`, with `source` at `'photo'`. A code of the camera has no `source` ; in `InputScan` it is `'camera'`.
+- **Several codes are listed, and the user chooses.**
+- **A linear code read from a small image is shown first**, to be checked : it may be misread. A QR code corrects its own
+  errors, it is given at once.
+- Without `formats`, the photo is read with `PHOTO_FORMATS`, the camera with `SCANNER_FORMATS`. A `formats` of yours holds for both.
+- `usePhotoReading` ( `components/barcodes/hooks` ) is the same thing without the drawing.
 
 ## One reading, whatever read it
 

@@ -24,6 +24,18 @@ const barcode =
             retry      : 'Réessayer' ,
             torchOn    : 'Allumer la torche' ,
             torchOff   : 'Éteindre la torche' ,
+            photo :
+            {
+                read       : 'Lire une photo' ,
+                reading    : 'Lecture de la photo…' ,
+                several    : 'Plusieurs codes dans cette photo : lequel ?' ,
+                check      : 'Est-ce le bon code ?' ,
+                none       : 'Aucun code lu dans cette photo. Reprenez-la de plus près, bien nette.' ,
+                small      : 'Cette image est petite : un code peut manquer, ou être mal lu. Essayez l’original.' ,
+                unreadable : 'Cette image ne peut pas être ouverte.' ,
+                another    : 'Une autre photo' ,
+                back       : 'Retour' ,
+            } ,
         } ,
     } ,
 
@@ -45,6 +57,18 @@ const barcode =
             retry      : 'Try again' ,
             torchOn    : 'Turn the torch on' ,
             torchOff   : 'Turn the torch off' ,
+            photo :
+            {
+                read       : 'Read a photo' ,
+                reading    : 'Reading the photo…' ,
+                several    : 'Several codes in this photo : which one ?' ,
+                check      : 'Is this the right code ?' ,
+                none       : 'No code read in this photo. Take it closer, and sharp.' ,
+                small      : 'This image is small : a code may be missing, or misread. Try the original.' ,
+                unreadable : 'This image cannot be opened.' ,
+                another    : 'Another photo' ,
+                back       : 'Back' ,
+            } ,
         } ,
     } ,
 } ;

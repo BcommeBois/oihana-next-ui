@@ -12,9 +12,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `components/barcodes/engine/detectInImage` reads the codes of an image, a photo of a label or a screenshot, with the engines and the fields of the
   scanner : an empty list when there is none, a `CodeReadingError` when the reading could not be done (`noEngine`, `unreadable`).
+  It looks for `PHOTO_FORMATS` by default : the formats of the camera, and the Data Matrix of the labels of carriers.
   A tilted label is straightened, to read all its codes ; a linear code is not read past 10 degrees or so otherwise.
 - `helpers/barcodes/labelTilt` : how far a label is from lying straight, from the codes found on it. `helpers/images/turnWithin` : the canvas that
   holds a turned image, and the way back to its pixels.
+- `BarcodeScanner` : `photo` adds a « Read a photo » button, on the video and on the screens that say why there is none (camera refused, no camera,
+  no HTTPS). One code goes to `onDetect`, with `source` at `'photo'` ; several are listed, and the user chooses ; a linear code read from a small
+  image is shown first, to be checked. Off by default. `InputScan` passes it on with `scannerProps={ { photo : true } }`.
+- `usePhotoReading` : the same thing without the drawing. `helpers/barcodes/readingText` writes a reading as on its label, `isMatrixCode` tells the
+  formats that correct their own errors.
+- The locale gains `components.barcode.scanner.photo`. An application that keeps its own copy adds it ; in English otherwise.
 
 ### Added - the sort of a table, kept in the address (2026-12-24)
 

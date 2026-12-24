@@ -2,6 +2,8 @@ import { afterEach , beforeEach , describe , expect , test } from 'bun:test' ;
 
 import detectInImage from '../../../src/components/barcodes/engine/detectInImage' ;
 
+import { PHOTO_FORMATS , SCANNER_FORMATS } from '../../../src/components/barcodes/engine' ;
+
 import { NO_ENGINE , UNREADABLE } from '../../../src/helpers/barcodes/CodeReadingError' ;
 
 const FILE    = new Blob( [ 'image' ] ) ;
@@ -130,6 +132,24 @@ describe( 'detectInImage' , () =>
         read = () => [ code( 'A' ) , code( 'A' , { x : 300 } ) , code( 'B' ) ] ;
 
         expect( ( await detectInImage( FILE , OPTIONS ) ).map( ( { value } ) => value ) ).toEqual( [ 'A' , 'B' ] ) ;
+    } ) ;
+
+    test( 'a Data Matrix is looked for by default, the camera leaves it out' , async () =>
+    {
+        const asked = [] ;
+
+        globalThis.BarcodeDetector = class
+        {
+            static getSupportedFormats = async () => PHOTO_FORMATS ;
+            constructor( { formats } ) { asked.push( formats ) ; }
+            async detect() { return [ code( 'A' ) ] ; }
+        } ;
+
+        await detectInImage( FILE , { engine : 'native' } ) ;
+
+        expect( asked ).toEqual( [ PHOTO_FORMATS ] ) ;
+        expect( PHOTO_FORMATS ).toContain( 'data_matrix' ) ;
+        expect( SCANNER_FORMATS ).not.toContain( 'data_matrix' ) ;
     } ) ;
 
     test( 'a small image is not enlarged' , async () =>

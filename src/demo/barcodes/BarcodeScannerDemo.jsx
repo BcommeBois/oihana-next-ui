@@ -51,6 +51,7 @@ const BarcodeScannerDemo = ( { path = 'demo.barcodes.scanner' } = {} ) =>
 
     const [ active  , setActive  ] = useState( true ) ;
     const [ beep    , setBeep    ] = useState( false ) ;
+    const [ photo   , setPhoto   ] = useState( true ) ;
     const [ engine  , setEngine  ] = useState( 'auto' ) ;
     const [ set     , setSet     ] = useState( 'all' ) ;
     const [ running , setRunning ] = useState( null ) ;
@@ -110,10 +111,11 @@ const BarcodeScannerDemo = ( { path = 'demo.barcodes.scanner' } = {} ) =>
                     <BarcodeScanner
                         active   = { active }
                         engine   = { engine }
-                        formats  = { SETS[ set ] }
+                        formats  = { set === 'all' ? undefined : SETS[ set ] }
                         onDetect = { onDetect }
                         onError  = { onError }
                         onReady  = { onReady }
+                        photo    = { photo }
                     />
                     <div className="flex flex-wrap items-center gap-2">
                         <Badge color={ running ? 'success' : 'neutral' } style="soft">
@@ -138,6 +140,7 @@ const BarcodeScannerDemo = ( { path = 'demo.barcodes.scanner' } = {} ) =>
 
                     <Toggle checked={ active } color="primary" label={ t.active } onChange={ event => setActive( event.target.checked ) } />
                     <Toggle checked={ beep } color="primary" label={ t.sound } onChange={ event => setBeep( event.target.checked ) } />
+                    <Toggle checked={ photo } color="primary" label={ t.photo } onChange={ event => setPhoto( event.target.checked ) } />
 
                     <div className="flex flex-col gap-1">
                         <span className="label text-sm">{ t.engine }</span>
@@ -189,7 +192,13 @@ const BarcodeScannerDemo = ( { path = 'demo.barcodes.scanner' } = {} ) =>
                     <ul className="flex flex-col gap-2">
                         { codes.map( ( { at , id , ...reading } ) => (
                             <CodeReading
-                                after   = { <span className="ml-auto text-xs text-base-content/50">{ at.toLocaleTimeString() }</span> }
+                                after   =
+                                { (
+                                    <span className="ml-auto flex items-center gap-2 text-xs text-base-content/50">
+                                        { reading.source && <Badge size="sm" style="outline">{ reading.source }</Badge> }
+                                        { at.toLocaleTimeString() }
+                                    </span>
+                                ) }
                                 key     = { id }
                                 reading = { reading }
                             />

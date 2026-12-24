@@ -22,19 +22,13 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import useValue  from '../../hooks/useValue' ;
 
 import BarcodeContentError from '../../helpers/barcodes/BarcodeContentError' ;
+import readingText         from '../../helpers/barcodes/readingText' ;
 import readTypedCode       from '../../helpers/barcodes/readTypedCode' ;
 
 export const CAMERA   = 'camera' ;
 export const KEYBOARD = 'keyboard' ;
 
-/**
- * What a reading shows in the field : a GS1 code as on its label, anything else as read.
- *
- * @param {Object} reading
- * @returns {string}
- */
-const display = ( { elements , value } ) =>
-    elements ? elements.map( ( { ai , data } ) => `(${ ai })${ data }` ).join( '' ) : value ;
+export { PHOTO } from '../barcodes/hooks/usePhotoReading' ;
 
 /**
  * InputScan — a field that takes a code from the camera or from the keyboard.
@@ -48,7 +42,8 @@ const display = ( { elements , value } ) =>
  * `onScan( reading )` receives the same reading from both sources — the one
  * {@link module:helpers/barcodes/normalizeScan} gives — plus where it came
  * from : `{ value , rawValue , format , symbology , gs1 , elements , source }`,
- * `source` being `'camera'` or `'keyboard'` (and, later, `'wedge'`). A GS1
+ * `source` being `'camera'` or `'keyboard'` (and, later, `'wedge'`).
+ * With `scannerProps={ { photo : true } }` a photo is a third way in, and `source` is `'photo'`. A GS1
  * element string typed as on a label — `(01)09501101530003(10)LOT-42` — is
  * checked and split like a scanned one, and gives the same `value`.
  *
@@ -88,7 +83,7 @@ const display = ( { elements , value } ) =>
  * @param {Function} [props.onReject] - `( reading , message ) => void`, for a code refused.
  * @param {Function} [props.onScan] - `( reading ) => void`, for a code accepted.
  * @param {string} [props.path='components.input.scan'] - i18n path of the labels.
- * @param {Object} [props.scannerProps] - Passed to `BarcodeScanner` (`engine`, `dedupeDelay`, `showTorch`…).
+ * @param {Object} [props.scannerProps] - Passed to `BarcodeScanner` (`engine`, `dedupeDelay`, `photo`, `showTorch`…).
  * @param {boolean} [props.showCamera=true] - Offer the camera.
  * @param {string} [props.title] - The title of the camera window. Defaults to the i18n `title` key.
  * @param {Function} [props.validate] - `( reading ) => true | string`.
@@ -146,7 +141,7 @@ const InputScan =
         }
 
         setRefusal( null ) ;
-        setText( clearOnScan ? '' : display( reading ) ) ;
+        setText( clearOnScan ? '' : readingText( reading ) ) ;
         onScan?.( scan ) ;
     } ;
 
@@ -190,7 +185,7 @@ const InputScan =
         {
             close() ;
         }
-        submit( reading , CAMERA ) ;
+        submit( reading , reading.source ?? CAMERA ) ;
     } ;
 
     const cameraName = cameraLabel ?? labels.camera ?? 'Scan with the camera' ;

@@ -3,7 +3,7 @@ const scan =
     fr :
     {
         sound    : 'Bip et vibration' ,
-        intro    : 'Un code arrive par la caméra (le bouton collé au champ) ou au clavier (tapez, puis Entrée). Les deux sources rendent la même lecture. La caméra demande HTTPS : sur téléphone, passez par le lab déployé.' ,
+        intro    : 'Un code arrive par la caméra (le bouton collé au champ) ou au clavier (tapez, puis Entrée). Dans la fenêtre de la caméra du premier champ, une photo fait aussi l’affaire (photo). Toutes les sources rendent la même lecture. La caméra demande HTTPS : sur téléphone, passez par le lab déployé.' ,
         simple   :
         {
             title       : 'Un champ de scan' ,
@@ -28,7 +28,7 @@ const scan =
     en :
     {
         sound    : 'Beep and vibration' ,
-        intro    : 'A code comes from the camera (the button stuck to the field) or from the keyboard (type, then Enter). Both sources give the same reading. The camera needs HTTPS : on a phone, go through the deployed lab.' ,
+        intro    : 'A code comes from the camera (the button stuck to the field) or from the keyboard (type, then Enter). In the camera window of the first field, a photo does too (photo). Every source gives the same reading. The camera needs HTTPS : on a phone, go through the deployed lab.' ,
         simple   :
         {
             title       : 'A scan field' ,

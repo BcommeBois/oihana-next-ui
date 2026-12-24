@@ -37,6 +37,14 @@ export const ZXING_PATH = '/zxing' ;
  */
 export const SCANNER_FORMATS = [ 'qr_code' , 'code_128' , 'ean_13' , 'ean_8' , 'upc_a' , 'itf' ] ;
 
+/**
+ * The formats looked for in a photo by default : those of the camera, and the
+ * Data Matrix that the label of a carrier often holds.
+ *
+ * @type {string[]}
+ */
+export const PHOTO_FORMATS = [ ...SCANNER_FORMATS , 'data_matrix' ] ;
+
 export const NATIVE = 'native' ;
 export const ZXING  = 'zxing' ;
 

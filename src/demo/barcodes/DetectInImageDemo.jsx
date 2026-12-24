@@ -11,9 +11,9 @@ import FileDropzone     from '@/components/media/FileDropzone' ;
 import Loading          from '@/components/Loading' ;
 import SegmentedControl from '@/components/SegmentedControl' ;
 
-import { SCANNER_FORMATS , ZXING_FORMATS } from '@/components/barcodes/engine' ;
+import { PHOTO_FORMATS , ZXING_FORMATS } from '@/components/barcodes/engine' ;
 
-import detectInImage from '@/components/barcodes/engine/detectInImage' ;
+import detectInImage , { SMALL_IMAGE } from '@/components/barcodes/engine/detectInImage' ;
 
 import useI18n         from '@/contexts/locale/useI18n' ;
 import useNumberFormat from '@/hooks/useNumberFormat' ;
@@ -29,10 +29,7 @@ const SAMPLES = { straight : 0 , tilted : 15 } ;
 
 const NO_FILES = [] ;
 
-const FORMATS = { usual : SCANNER_FORMATS , all : Object.keys( ZXING_FORMATS ) } ;
-
-/** On its longest side, in pixels : below it, the bars of a code may be too thin. */
-const SMALL_IMAGE = 1200 ;
+const FORMATS = { usual : PHOTO_FORMATS , all : Object.keys( ZXING_FORMATS ) } ;
 
 const percent = ( value , total ) => `${ value / total * 100 }%` ;
 

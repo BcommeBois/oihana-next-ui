@@ -8,7 +8,10 @@ import turnWithin  from '../../../helpers/images/turnWithin' ;
 
 import delay from '../../../helpers/promises/delay' ;
 
-import { createDetector , SCANNER_FORMATS } from './index' ;
+import { createDetector , PHOTO_FORMATS } from './index' ;
+
+/** An image smaller than this, on its longest side, may have bars too thin to be read, or read right. */
+export const SMALL_IMAGE = 1200 ;
 
 /** Safari on a phone refuses a canvas of more than 4096 × 4096 pixels. */
 const MAX_SIZE = 4096 ;
@@ -73,7 +76,7 @@ const boxOf = points =>
  * @param {Blob} file
  * @param {Object} [options]
  * @param {'auto'|'native'|'zxing'} [options.engine='auto']
- * @param {string[]} [options.formats] - Defaults to `SCANNER_FORMATS`.
+ * @param {string[]} [options.formats] - Defaults to `PHOTO_FORMATS`.
  * @returns {Promise<Array<{ boundingBox : Object , cornerPoints : Array , elements : ?Array , format : string , gs1 : boolean , rawValue : string , symbology : ?string , value : string }>>} Empty when there is no code to read.
  * @throws {CodeReadingError} When the engine is missing (`reason` is `noEngine`), or the browser cannot open the image (`unreadable`).
  *
@@ -84,7 +87,7 @@ const boxOf = points =>
  * code?.value ; // '4006381333931'
  * ```
  */
-const detectInImage = async ( file , { engine = 'auto' , formats = SCANNER_FORMATS } = {} ) =>
+const detectInImage = async ( file , { engine = 'auto' , formats = PHOTO_FORMATS } = {} ) =>
 {
     const { detector } = await createDetector( formats , { engine } ).catch( error =>
     {

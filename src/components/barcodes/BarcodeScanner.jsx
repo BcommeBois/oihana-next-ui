@@ -1,22 +1,23 @@
 'use client' ;
 
-import { useRef } from 'react' ;
+import { useEffect , useRef } from 'react' ;
 
-import { MdErrorOutline , MdFlashOff , MdFlashOn , MdLockOutline , MdNoPhotography , MdVideocamOff } from 'react-icons/md' ;
+import { MdErrorOutline , MdFlashOff , MdFlashOn , MdLockOutline , MdNoPhotography , MdPhotoLibrary , MdVideocamOff } from 'react-icons/md' ;
 
 import cn from '../../themes/helpers/cn' ;
 
-import Button  from '../Button' ;
-import Loading from '../Loading' ;
+import Button            from '../Button' ;
+import Loading           from '../Loading' ;
+import PhotoReadingPanel from './PhotoReadingPanel' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import useBarcodeScanner from './hooks/useBarcodeScanner' ;
+import usePhotoReading   from './hooks/usePhotoReading' ;
 
-import { SCANNER_FORMATS } from './engine' ;
 
-import { DENIED , ERROR , INSECURE , NO_CAMERA , NO_ENGINE , SCANNING , STARTING } from './scannerStatus' ;
+import { DENIED , ERROR , IDLE , INSECURE , NO_CAMERA , NO_ENGINE , PHOTO_READING , SCANNING , STARTING } from './scannerStatus' ;
 
 export { DENIED , ERROR , IDLE , INSECURE , NO_CAMERA , NO_ENGINE , SCANNING , STARTING } from './scannerStatus' ;
 
@@ -68,6 +69,11 @@ const ICONS =
  * `dedupeDelay` milliseconds. The same code read by both engines is the same
  * `value`, so it counts once.
  *
+ * 🔑 **`photo` offers a photo instead of the camera** : a label received by mail, a computer
+ * without a camera, a camera refused. Its button is on the video, and on the screens that say
+ * why there is none. One code goes to `onDetect`, with `source` at `'photo'` ; several are listed, and the
+ * user chooses. The photo stays on the device.
+ *
  * It draws its own states — opening, refused, no camera, no engine, no HTTPS — with a
  * retry where one can help. It makes no sound : pair it with
  * `useFeedbackSignal` if the screen wants one.
@@ -93,12 +99,13 @@ const ICONS =
  * @param {number} [props.dedupeDelay=1500] - How long a code must stay out of view before it is reported again, in milliseconds.
  * @param {'auto'|'native'|'zxing'} [props.engine='auto'] - The engine. `zxing` forces the WebAssembly one, the path of every iPhone.
  * @param {'environment'|'user'} [props.facingMode='environment'] - The back or the front camera.
- * @param {string[]} [props.formats] - The formats to read. Defaults to `SCANNER_FORMATS`.
+ * @param {string[]} [props.formats] - The formats to read, by the camera and in a photo. Defaults to `SCANNER_FORMATS`, and to `PHOTO_FORMATS` for a photo.
  * @param {number} [props.interval=100] - The pause between two readings, in milliseconds : ten a second is plenty, and spares the battery.
  * @param {Function} [props.onDetect] - `( { value , rawValue , format , symbology , gs1 , elements , cornerPoints , boundingBox } ) => void`.
  * @param {Function} [props.onError] - `( error , status ) => void`, when the camera or the engine fails.
  * @param {Function} [props.onReady] - `( { engine , formats } ) => void`, once the camera films and the engine reads.
  * @param {string} [props.path='components.barcode.scanner'] - i18n path of the labels.
+ * @param {boolean} [props.photo=false] - Offer to read a photo, by {@link module:components/barcodes/engine/detectInImage}.
  * @param {boolean} [props.showTorch=true] - Offer the torch where the camera has one (Chrome on Android).
  * @param {boolean} [props.showViewfinder=true] - Draw the frame to aim with.
  */
@@ -111,12 +118,13 @@ const BarcodeScanner =
     dedupeDelay    = 1500 ,
     engine         = 'auto' ,
     facingMode     = 'environment' ,
-    formats        = SCANNER_FORMATS ,
+    formats ,
     interval       = 100 ,
     onDetect ,
     onError ,
     onReady ,
     path           = 'components.barcode.scanner' ,
+    photo          = false ,
     showTorch      = true ,
     showViewfinder = true ,
 
@@ -127,24 +135,69 @@ const BarcodeScanner =
 
     const videoRef = useRef( null ) ;
 
+    const buttonRef = useRef( null ) ;
+    const fileRef   = useRef( null ) ;
+
+    const chosen = usePhotoReading( { active : active && photo , engine , formats , onDetect } ) ;
+
+    const showsPhoto = chosen.status !== IDLE ;
+
     const { retry , status , toggleTorch , torch } = useBarcodeScanner
     ({
-        active ,
+        // The camera waits while the codes of a photo are chosen from, not for the time of a reading.
+        active : active && ( !showsPhoto || chosen.status === PHOTO_READING ) ,
         dedupeDelay ,
         engine ,
         facingMode ,
         formats ,
         interval ,
-        onDetect ,
+        onDetect : showsPhoto ? undefined : onDetect ,
         onError ,
         onReady ,
         videoRef ,
     }) ;
 
+    // Back from a photo, the focus returns to the button it left.
+    useEffect( () =>
+    {
+        if ( showsPhoto )
+        {
+            return () => buttonRef.current?.focus() ;
+        }
+    }
+    , [ showsPhoto ] ) ;
+
+    const pickPhoto = () => fileRef.current?.click() ;
+
+    const onPick = event =>
+    {
+        const [ file ] = event.target.files ;
+
+        chosen.read( file ) ;
+
+        // The same photo can be chosen again.
+        event.target.value = '' ;
+    } ;
+
+    const photoLabels = labels.photo ?? {} ;
+
     const Icon     = ICONS[ status ] ;
     const failed   = Boolean( Icon ) ;
     const message  = status === DENIED ? `${ labels.denied ?? '' } ${ labels.deniedHelp ?? '' }` : labels[ status ] ?? labels.error ;
     const scanning = status === SCANNING ;
+
+    const photoButton = photo && active && !showsPhoto && status !== NO_ENGINE && (
+        <Button
+            className = { cn( 'text-neutral-content' , !failed && 'absolute bottom-3 left-3 bg-neutral/60' ) }
+            icon      = { MdPhotoLibrary }
+            onClick   = { pickPhoto }
+            ref       = { buttonRef }
+            size      = "sm"
+            style     = "outline"
+        >
+            { photoLabels.read ?? 'Read a photo' }
+        </Button>
+    ) ;
 
     return (
         <section
@@ -185,10 +238,11 @@ const BarcodeScanner =
                             { labels.retry }
                         </Button>
                     ) }
+                    { photoButton }
                 </div>
             ) }
 
-            { scanning && showTorch && torch.available && (
+            { scanning && !showsPhoto && showTorch && torch.available && (
                 <Button
                     className = "absolute right-3 bottom-3"
                     color     = { torch.on ? 'warning' : undefined }
@@ -200,8 +254,25 @@ const BarcodeScanner =
                 />
             ) }
 
+            { !failed && photoButton }
+
+            { photo && <input accept="image/*" className="hidden" onChange={ onPick } ref={ fileRef } tabIndex={ -1 } type="file" /> }
+
+            { showsPhoto && (
+                <PhotoReadingPanel
+                    codes     = { chosen.codes }
+                    labels    = { photoLabels }
+                    noEngine  = { labels.noEngine }
+                    onAnother = { pickPhoto }
+                    onBack    = { chosen.reset }
+                    onChoose  = { chosen.choose }
+                    small     = { chosen.small }
+                    status    = { chosen.status }
+                />
+            ) }
+
             <span aria-live="polite" className="sr-only">
-                { scanning ? labels.scanning : failed ? message : status === STARTING ? labels.starting : '' }
+                { showsPhoto ? '' : scanning ? labels.scanning : failed ? message : status === STARTING ? labels.starting : '' }
             </span>
         </section>
     ) ;

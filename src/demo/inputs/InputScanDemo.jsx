@@ -14,6 +14,9 @@ import useFeedbackSignal from '@/hooks/useFeedbackSignal' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
+/** The window offers a photo too, instead of the camera. */
+const WITH_PHOTO = { photo : true } ;
+
 /**
  * Prints a reading as JSON, the GS1 separator made visible.
  *
@@ -73,11 +76,12 @@ const InputScanDemo = ( { path = 'demo.inputs.scan' } = {} ) =>
                 <div className="flex flex-col gap-3">
                     <h4 className="font-semibold">{ t.simple?.title }</h4>
                     <InputScan
-                        helper      = { t.simple?.helper }
-                        label       = { t.simple?.label }
-                        onReject    = { onReject }
-                        onScan      = { onScan }
-                        placeholder = { t.simple?.placeholder }
+                        helper       = { t.simple?.helper }
+                        label        = { t.simple?.label }
+                        onReject     = { onReject }
+                        onScan       = { onScan }
+                        placeholder  = { t.simple?.placeholder }
+                        scannerProps = { WITH_PHOTO }
                     />
                 </div>
 
