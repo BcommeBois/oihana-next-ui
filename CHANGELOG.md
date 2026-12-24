@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - the copy button of a code block could not be seen on a touch screen, nor from the keyboard (2026-12-24)
+
+- `CodeBlock` and `MockupCodeBlock` : always shown on a touch screen, where nothing hovers, and shown once it has the focus. Nothing changes
+  under the mouse.
+- `CodeBlock` : the button has its own background. Its words had the colour of the page, dark on the dark code until the button was hovered.
+
 ### Fixed - texts that stayed in English in the code blocks, the two editors with a preview and the range with two handles (2026-12-24)
 
 - The copy button of `CodeBlock`, its name for a screen reader, that of `MockupCodeBlock`, and the messages of `CodeBlockWithToast` are read

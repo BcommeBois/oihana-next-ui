@@ -1,6 +1,9 @@
 /**
  * Code block with copy button and optional toast notifications.
  *
+ * The button is shown under the mouse, once it has the focus of the keyboard, and
+ * always on a touch screen, above the code.
+ *
  * @module components/typography/CodeBlock
  */
 
@@ -90,7 +93,7 @@ const CodeBlock =
                 showCopyButton && (
                     <button
                         onClick    = { handleCopy }
-                        className  = "absolute top-2 right-2 btn btn-xs btn-ghost opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                        className  = "absolute top-2 right-2 btn btn-xs opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity z-10"
                         aria-label = { labels.copyCode ?? 'Copy code' }
                         type       = "button"
                     >
@@ -103,7 +106,7 @@ const CodeBlock =
                 language        = { language }
                 style           = { style }
                 showLineNumbers = { showLineNumbers }
-                className       = { cn( 'p-4! rounded-xl', className ) }
+                className       = { cn( 'p-4! rounded-xl', showCopyButton && 'pointer-coarse:pt-12!', className ) }
                 customStyle     = {{
                     margin       : '1rem 0',
                     borderRadius : '0.75rem',

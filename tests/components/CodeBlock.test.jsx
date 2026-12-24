@@ -31,6 +31,15 @@ describe( 'The copy button of a code block' , () =>
         expect( button( code ) ).toContain( '📋 Copy<' ) ;
     } ) ;
 
+    test( 'can be seen without a mouse' , () =>
+    {
+        for ( const block of [ <CodeBlock key="code" language="js" style={ {} }>x</CodeBlock> , <MockupCodeBlock key="mockup">x</MockupCodeBlock> ] )
+        {
+            expect( button( block ) ).toContain( 'focus-visible:opacity-100' ) ;
+            expect( button( block ) ).toContain( 'pointer-coarse:opacity-100' ) ;
+        }
+    } ) ;
+
     test( 'the text of the host wins' , () =>
     {
         expect( button( <CodeBlock copyButtonText="Take" language="js" style={ {} }>x</CodeBlock> , codeBlock.fr ) ).toContain( '>Take<' ) ;
