@@ -503,6 +503,9 @@ const [ status , setStatus ] = useState( VIDEO_FRAME_STATUS.LOADING ) ;
   not wait keeps the image of before.
 - `unreadable` : a format this browser does not know, an address that fails, or 15 seconds without an answer
   (`timeout`). The component says it in a sentence ; offer another way beside it.
+- **On a phone**, a video of its own camera is slow to move. It then waits for the finger to rest, and the nearest
+  of the proposed images stands in its place meanwhile. A video whose decoder stops is opened again at the same
+  instant, once. Several of these components in a page at once are several videos open : show one at a time.
 - An image that is almost black is not proposed, unless they all are. The slider still goes there.
 - The video is opened twice, for the slider not to wait for the images : from an address, a part of it is
   fetched twice. `count={ 0 }` leaves the slider alone, and one opening.

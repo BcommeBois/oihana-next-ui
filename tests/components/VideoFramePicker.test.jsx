@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server' ;
 
 import FrameSlider       from '../../src/components/media/framePicker/FrameSlider' ;
 import ProposedFrames    from '../../src/components/media/framePicker/ProposedFrames' ;
+import standIn           from '../../src/components/media/framePicker/standIn' ;
 import useFrameChoice    from '../../src/components/media/framePicker/useFrameChoice' ;
 import useProposedFrames from '../../src/components/media/framePicker/useProposedFrames' ;
 import videoFramePicker  from '../../src/@locale/components/videoFramePicker' ;
@@ -122,6 +123,67 @@ describe( 'the choice of an image' , () =>
         expect( ( await choice( {} , { fixed : true } ) ).said ).toEqual( [ LOADING , UNREADABLE ] ) ;
     } ) ;
 
+    test( 'a slow video waits for the finger to rest, and goes to the last instant only' , async () =>
+    {
+        const { hook , said , videos } = await choice( { time : 5 } , { wait : 110 } ) ;
+
+        await pause( 120 ) ;
+        videos[ 0 ].moves.length = 0 ;
+        said.length = 0 ;
+
+        for ( const time of [ 20 , 21 , 22 ] )
+        {
+            hook.current.move( time ) ;
+            await pause( 10 ) ;
+        }
+
+        expect( videos[ 0 ].moves ).toEqual( [] ) ;
+        expect( hook.current ).toMatchObject( { position : 22 , shown : 5 , status : CAPTURING } ) ;
+
+        await pause( 300 ) ;
+        expect( videos[ 0 ].moves ).toEqual( [ 22 ] ) ;
+        expect( hook.current.shown ).toBe( 22 ) ;
+
+        // Let go : no wait.
+        hook.current.move( 30 ) ;
+        hook.current.commit() ;
+        expect( videos[ 0 ].moves ).toEqual( [ 22 , 30 ] ) ;
+
+        await pause( 300 ) ;
+        expect( videos[ 0 ].moves ).toEqual( [ 22 , 30 ] ) ;
+        expect( said.at( -2 ) ).toMatchObject( { time : 30 } ) ;
+        expect( said.at( -1 ) ).toBe( READY ) ;
+    } ) ;
+
+    test( 'its decoder stops : opened again at the same instant, and the image is given' , async () =>
+    {
+        const { hook , said , videos } = await choice( {} , { breaks : ( video , all ) => video === all[ 0 ] && video.moves.length > 1 } ) ;
+
+        said.length = 0 ;
+        hook.current.choose( 37.5 ) ;
+        await pause() ;
+
+        expect( videos ).toHaveLength( 2 ) ;
+        expect( videos[ 0 ] ).toMatchObject( { removed : 1 , src : undefined } ) ;
+        expect( said ).toHaveLength( 3 ) ;
+        expect( await said[ 1 ].file.text() ).toBe( 'image at 37.5' ) ;
+        expect( said[ 2 ] ).toBe( READY ) ;
+
+        hook.unmount() ;
+        expect( videos[ 1 ] ).toMatchObject( { removed : 1 , src : undefined } ) ;
+    } ) ;
+
+    test( 'its decoder stops again at once : unreadable, without going round' , async () =>
+    {
+        const { hook , said , videos } = await choice( {} , { breaks : ( video , all ) => all.length > 1 || video.moves.length > 1 } ) ;
+
+        hook.current.choose( 37.5 ) ;
+        await pause() ;
+
+        expect( said.at( -1 ) ).toBe( UNREADABLE ) ;
+        expect( videos ).toHaveLength( 2 ) ;
+    } ) ;
+
     test( 'taken out of the page in the middle : nothing is said any more, the video is let go' , async () =>
     {
         const { hook , said , videos } = await choice( {} , { wait : 5 } ) ;
@@ -135,6 +197,20 @@ describe( 'the choice of an image' , () =>
 
         expect( said.filter( value => value !== CAPTURING ) ).toEqual( [] ) ;
         expect( videos[ 0 ] ).toMatchObject( { removed : 1 , src : undefined } ) ;
+    } ) ;
+} ) ;
+
+describe( 'the image in place of a video that moves' , () =>
+{
+    const frames = [ { time : 10 , url : 'a' } , { time : 30 , url : 'b' } ] ;
+
+    test( 'the nearest one, unless the video is nearer' , () =>
+    {
+        expect( standIn( frames , 28 , 5 )?.url ).toBe( 'b' ) ;
+        expect( standIn( frames , 28 , 27 ) ).toBeNull() ;
+        expect( standIn( frames , 10 , 10 ) ).toBeNull() ;
+        expect( standIn( frames , 12 , null )?.url ).toBe( 'a' ) ;
+        expect( standIn( [] , 12 , null ) ).toBeNull() ;
     } ) ;
 } ) ;
 

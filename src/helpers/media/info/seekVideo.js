@@ -35,10 +35,15 @@ const nextFrame = video => new Promise( resolve =>
  * @param {Object} [options]
  * @param {AbortSignal} [options.signal]
  * @param {number} [options.timeout] - In milliseconds.
- * @returns {Promise<void>}
+ * @returns {Promise<void>} Rejected at once for a video whose decoder has stopped : it would never answer.
  */
 const seekVideo = async ( video , time , { signal , timeout } = {} ) =>
 {
+    if ( video.error )
+    {
+        throw video.error ;
+    }
+
     const seeked = waitForEvent( video , 'seeked' , { signal , timeout } ) ;
     const frame  = nextFrame( video ) ;
 

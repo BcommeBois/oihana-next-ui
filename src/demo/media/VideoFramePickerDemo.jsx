@@ -47,6 +47,28 @@ const Picture = ( { alt , className , image } ) =>
 } ;
 
 /**
+ * Its content only while it is near the screen : a phone opens few videos at once.
+ */
+const Nearby = ( { children } ) =>
+{
+    const [ near , setNear ] = useState( false ) ;
+
+    const place = useRef( null ) ;
+
+    useEffect( () =>
+    {
+        const observer = new IntersectionObserver( entries => setNear( entries.at( -1 ).isIntersecting ) ) ;
+
+        observer.observe( place.current ) ;
+
+        return () => observer.disconnect() ;
+    }
+    , [] ) ;
+
+    return <div className="min-h-80" ref={ place }>{ near && children }</div> ;
+} ;
+
+/**
  * A section of the demo : its title, a sentence, and what it shows.
  */
 const Section = ( { children , description , title } ) => (
@@ -191,14 +213,14 @@ const VideoFramePickerDemo = ( { path = 'demo.media.videoFramePicker' } = {} ) =
 
             <Section description={ narrow?.description } title={ narrow?.title }>
                 <div className="w-85 max-w-full rounded-box border border-base-300 bg-base-100 p-3">
-                    <VideoFramePicker defaultValue={ KEPT } src={ EXAMPLE } />
+                    <Nearby><VideoFramePicker defaultValue={ KEPT } src={ EXAMPLE } /></Nearby>
                 </div>
             </Section>
 
             <Section description={ states?.description } title={ states?.title }>
                 <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
-                    <VideoFramePicker count={ 4 } disabled src={ EXAMPLE } />
-                    <VideoFramePicker src={ MISSING } />
+                    <Nearby><VideoFramePicker count={ 4 } disabled src={ EXAMPLE } /></Nearby>
+                    <Nearby><VideoFramePicker src={ MISSING } /></Nearby>
                 </div>
             </Section>
 

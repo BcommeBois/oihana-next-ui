@@ -19,13 +19,26 @@ const VIDEO_CLASS = 'pointer-events-none absolute inset-0 size-full object-conta
 
 const NO_TIMES = Object.freeze( [] ) ;
 
+/**
+ * A move longer than this is a slow one, in milliseconds : a phone with a video of its own camera.
+ * The video then waits for the finger to rest, rather than run after it.
+ * @type {number}
+ */
+const SLOW = 100 ;
+
+/**
+ * How long the finger rests before a slow video moves, in milliseconds.
+ * @type {number}
+ */
+const REST = 150 ;
+
 const round = seconds => Math.round( seconds * 1000 ) / 1000 ;
 
 /**
  * Shows where the choice starts : the instant given, else the first of the images proposed
  * that is not black. The one shown can then be chosen by a press on it.
  */
-const showFirst = async ( goTo , { duration , times : proposed , video } , given ) =>
+const showFirst = async ( { duration , goTo , times : proposed , video } , given ) =>
 {
     if ( Number.isFinite( given ) )
     {
@@ -42,7 +55,7 @@ const showFirst = async ( goTo , { duration , times : proposed , video } , given
     {
         await goTo( time ) ;
 
-        if ( !isDarkDrawing( video ) )
+        if ( !isDarkDrawing( video() ) )
         {
             return time ;
         }
@@ -58,6 +71,8 @@ const showFirst = async ( goTo , { duration , times : proposed , video } , given
  *
  * The image comes from the video on the screen : what is seen is what is given.
  *
+ * A video whose decoder stops on the way is opened again at the same instant.
+ *
  * @module components/media/framePicker/useFrameChoice
  *
  * @param {Object} options
@@ -70,8 +85,8 @@ const showFirst = async ( goTo , { duration , times : proposed , video } , given
  * @param {Blob|string} options.source - The same all along.
  * @param {number} [options.time] - The instant to open at, already chosen.
  * @param {number} options.timeout
- * @returns {{ choose : Function , chosen : ?number , commit : Function , duration : ?number , move : Function , position : number , ratio : ?number , status : string , times : number[] }}
- * `times` are the instants of the images to propose. `move( time )` shows an instant ; `commit()` chooses the one shown, when it has moved ; `choose( time )` does both.
+ * @returns {{ choose : Function , chosen : ?number , commit : Function , duration : ?number , move : Function , position : number , ratio : ?number , shown : ?number , status : string , times : number[] }}
+ * `times` are the instants of the images to propose. `shown` is the instant of the image on the screen, late on `position` while the video moves, `null` without one. `move( time )` shows an instant ; `commit()` chooses the one shown, when it has moved ; `choose( time )` does both.
  */
 const useFrameChoice = ( { count , host , name , onChange , onStatus , size , source , time : given , timeout } ) =>
 {
@@ -80,12 +95,17 @@ const useFrameChoice = ( { count , host , name , onChange , onStatus , size , so
     const [ failed    , setFailed    ] = useState( false ) ;
     const [ opened    , setOpened    ] = useState( null ) ;
     const [ position  , setPosition  ] = useState( 0 ) ;
+    const [ shown     , setShown     ] = useState( null ) ;
 
     const player = useRef( null ) ;
 
     // The instant shown and not chosen yet, and the number of the last move : an image of before it is late.
     const moved = useRef( null ) ;
     const last  = useRef( 0 ) ;
+
+    // How long the last move took, and the wait of a slow video.
+    const pace = useRef( 0 ) ;
+    const rest = useRef( null ) ;
 
     const status = failed ? UNREADABLE : !opened ? LOADING : capturing ? CAPTURING : READY ;
 
@@ -113,42 +133,68 @@ const useFrameChoice = ( { count , host , name , onChange , onStatus , size , so
 
         const open = async () =>
         {
-            const { duration , video , ...rest } = await openVideo( source , { signal , timeout } ) ;
+            // One at a time : the decoder of the one before is let go first.
+            close?.() ;
+            close = null ;
+            setShown( null ) ;
+
+            const { close : release , ...opening } = await openVideo( source , { signal , timeout } ) ;
 
             close = () =>
             {
-                player.current = null ;
-                video.remove() ;
-                rest.close() ;
+                opening.video.remove() ;
+                release() ;
             } ;
 
             if ( signal.aborted )
             {
                 close() ;
-                return ;
+                throw signal.reason ;
             }
 
-            video.className = VIDEO_CLASS ;
-            host.current?.append( video ) ;
+            opening.video.className = VIDEO_CLASS ;
+            host.current?.append( opening.video ) ;
 
-            const goTo  = createSeeker( video , { signal , timeout } ) ;
+            return opening ;
+        } ;
+
+        const start = async () =>
+        {
+            let { duration , video } = await open() ;
+
+            const renew = async () =>
+            {
+                ( { video } = await open() ) ;
+
+                return video ;
+            } ;
+
+            const onMoved = ( { time , took } ) =>
+            {
+                pace.current = took ;
+                setShown( round( time ) ) ;
+            } ;
+
+            const goTo  = createSeeker( video , { onMoved , renew , signal , timeout } ) ;
             const times = frameTimes( duration , count ) ;
-            const start = await showFirst( goTo , { duration , times , video } , given ) ;
+            const first = await showFirst( { duration , goTo , times , video : () => video } , given ) ;
 
             if ( !signal.aborted )
             {
-                player.current = { goTo , signal , video } ;
+                player.current = { goTo , signal , video : () => video } ;
 
-                setPosition( round( start ) ) ;
+                setPosition( round( first ) ) ;
                 setOpened( { duration , ratio : video.videoWidth / video.videoHeight , times } ) ;
             }
         } ;
 
-        open().catch( () => !signal.aborted && setFailed( true ) ) ;
+        start().catch( () => !signal.aborted && setFailed( true ) ) ;
 
         return () =>
         {
+            clearTimeout( rest.current ) ;
             controller.abort() ;
+            player.current = null ;
             close?.() ;
         } ;
     }
@@ -156,8 +202,9 @@ const useFrameChoice = ( { count , host , name , onChange , onStatus , size , so
 
     /**
      * Shows an instant. Resolved with the video once it is there, with `null` when something else came meanwhile.
+     * On the way, a slow video waits for the finger to rest.
      */
-    const show = useCallback( async time =>
+    const show = useCallback( async ( time , { waits = false } = {} ) =>
     {
         const current = player.current ;
 
@@ -174,6 +221,14 @@ const useFrameChoice = ( { count , host , name , onChange , onStatus , size , so
 
         const late = () => current.signal.aborted || rank !== last.current ;
 
+        clearTimeout( rest.current ) ;
+
+        // Another move clears the wait : this one then goes no farther.
+        if ( waits && pace.current > SLOW )
+        {
+            await new Promise( resolve => { rest.current = setTimeout( resolve , REST ) ; } ) ;
+        }
+
         try
         {
             await current.goTo( time ) ;
@@ -188,22 +243,22 @@ const useFrameChoice = ( { count , host , name , onChange , onStatus , size , so
             return null ;
         }
 
-        return late() ? null : { late , video : current.video } ;
+        return late() ? null : { late , video : current.video() } ;
     }
     , [] ) ;
 
-    const move = useCallback( time => { show( round( time ) ) ; } , [ show ] ) ;
+    const move = useCallback( time => { show( round( time ) , { waits : true } ) ; } , [ show ] ) ;
 
     const choose = useCallback( async asked =>
     {
         const time = round( asked ) ;
 
-        const shown = show( time ) ;
+        const showing = show( time ) ;
 
         moved.current = null ;
         setChosen( time ) ;
 
-        const there = await shown ;
+        const there = await showing ;
 
         if ( !there )
         {
@@ -251,6 +306,7 @@ const useFrameChoice = ( { count , host , name , onChange , onStatus , size , so
         move ,
         position ,
         ratio : opened?.ratio ?? null ,
+        shown ,
         status ,
         times : opened?.times ?? NO_TIMES ,
     } ;

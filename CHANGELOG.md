@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - the image of a video, on a phone (2026-12-24)
+
+- `VideoFramePicker` : with a video that is slow to move, the slider no longer runs after each instant. The nearest proposed image shows at once, and the
+  video moves when the finger rests.
+- A video whose decoder stops on the way is opened again at the same instant, in place of giving `unreadable` at once.
+
 ## [0.64.0] — 2026-12-24
 
 **Choose the image that stands for a video.** `VideoFramePicker` proposes a few images of a video and reaches any other instant with a

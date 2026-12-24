@@ -10,11 +10,12 @@ const LIGHT = 200 ;
  *
  * @param {Object} [options]
  * @param {Function} [options.dark] - `( time ) => boolean`.
+ * @param {Function} [options.breaks] - `( video , videos ) => boolean`, whether its decoder stops at this move.
  * @param {boolean} [options.fails] - The video cannot be opened.
  * @param {boolean} [options.fixed] - The video never moves : a server that does not send pieces.
  * @param {number} [options.wait=0] - How long a move takes, in milliseconds.
  */
-export const framePage = ( { dark = () => false , duration = 60 , fails = false , fixed = false , videoHeight = 1080 , videoWidth = 1920 , wait = 0 } = {} ) =>
+export const framePage = ( { breaks = () => false , dark = () => false , duration = 60 , fails = false , fixed = false , videoHeight = 1080 , videoWidth = 1920 , wait = 0 } = {} ) =>
 {
     const videos = [] ;
 
@@ -39,6 +40,12 @@ export const framePage = ( { dark = () => false , duration = 60 , fails = false 
                     }
 
                     this.moves.push( value ) ;
+
+                    if ( breaks( this , videos ) )
+                    {
+                        queueMicrotask( () => this.emit( 'error' , { error : new Error( 'decoder' ) } ) ) ;
+                        return ;
+                    }
 
                     setTimeout( () =>
                     {
