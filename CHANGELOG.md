@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.64.1] — 2026-12-24
+
+**Repairs for the phone.** The image of a video can be chosen in a heavy one, a video in full screen hides the page behind it, and the
+controls of the navbar leave the title alone.
+
+**To check when upgrading :**
+
+- Nothing to install, no locale key to add, no prop to change. From 0.63.0, read the notes of 0.64.0 too.
+- An element of your own put in full screen keeps its background now ; before, it was always transparent.
+- An application that copied `:fullscreen` from `themes/base.css`, in place of importing the file, puts its copy in `@layer base`.
+
 ### Fixed - a video in full screen (2026-12-24)
 
 - A video of a dialog drawn through a `Portal` can be put in full screen : the preview of `FileDropzone` and `UploadQueue`, or a `Modal` with `portal`. The page
