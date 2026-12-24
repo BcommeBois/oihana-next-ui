@@ -40,6 +40,11 @@
  * seconds has to have one (WCAG 2.2.2). `controls={ false }` takes it away, and
  * the host then gives its own.
  *
+ * ### Before anything is loaded
+ *
+ * Give `duration` when you know it : with `preload="none"`, it is shown and the
+ * time bar works before the first play, while nothing is asked of the server.
+ *
  * ### Where it was left
  *
  * With `resumeKey`, the video starts again where it was left on this device :
@@ -94,12 +99,13 @@ import useDebouncedValue from '../../hooks/useDebouncedValue' ;
 import useMediaElement   from '../../hooks/useMediaElement' ;
 import useNumberFormat   from '../../hooks/useNumberFormat' ;
 
-import captionLine     from '../../helpers/players/captionLine' ;
-import captionTracks   from '../../helpers/players/captionTracks' ;
-import countTap        from '../../helpers/players/countTap' ;
-import handlePlayerKey from '../../helpers/players/handlePlayerKey' ;
-import placeCaptions   from '../../helpers/players/placeCaptions' ;
-import readSources     from '../../helpers/players/readSources' ;
+import captionLine       from '../../helpers/players/captionLine' ;
+import captionTracks     from '../../helpers/players/captionTracks' ;
+import countTap          from '../../helpers/players/countTap' ;
+import handlePlayerKey   from '../../helpers/players/handlePlayerKey' ;
+import placeCaptions     from '../../helpers/players/placeCaptions' ;
+import readSources       from '../../helpers/players/readSources' ;
+import withKnownDuration from '../../helpers/players/withKnownDuration' ;
 
 import { PLAYER_ACTIONS } from '../../helpers/players/playerKeyAction' ;
 
@@ -189,6 +195,7 @@ const MOUSE = 'mouse' ;
  * @param {boolean} [props.background=false] - Behind a page : silent, in a loop, filling its parent, with a button to pause and nothing else.
  * @param {string} [props.className] - Classes on the player.
  * @param {boolean|Object<string, boolean>} [props.controls=true] - `false` for none ; or those to take away : `captions`, `fullscreen`, `pictureInPicture`, `rate`, `time`, `volume`.
+ * @param {number} [props.duration] - In seconds, when it is known : used until the file gives its own.
  * @param {boolean} [props.exclusive=true] - One player at a time : starting it pauses the one that plays, video or sound. A `background` is out of it.
  * @param {'contain'|'cover'} [props.fit='contain'] - `cover` fills the frame and crops the image ; the default of a `background`.
  * @param {boolean} [props.loop] - Starts again at the end.
@@ -219,6 +226,7 @@ const VideoPlayer =
     aspectRatio = background ? AUTO : '16/9' ,
     className ,
     controls = true ,
+    duration ,
     exclusive = !background ,
     fit = background ? 'cover' : 'contain' ,
     loop = background ,
@@ -247,7 +255,9 @@ const VideoPlayer =
     const video = useRef( null ) ;
     const bar   = useRef( null ) ;
 
-    const media = useMediaElement( video , { container : root , exclusive } ) ;
+    const state = useMediaElement( video , { container : root , exclusive } ) ;
+
+    const media = withKnownDuration( state , duration ) ;
 
     const { caption , error , pause , paused , play } = media ;
 
@@ -277,13 +287,13 @@ const VideoPlayer =
 
     const { address , sources } = readSources( src ) ;
 
-    const keepVolume = useKeptVolume( media , { muted , onVolumeChange , volumeKey } ) ;
+    const keepVolume = useKeptVolume( state , { muted , onVolumeChange , volumeKey } ) ;
 
-    usePlayerHandle( ref , media , video ) ;
+    usePlayerHandle( ref , state , video ) ;
 
-    useStartTime( media.seek , address , startTime ) ;
+    useStartTime( state.seek , address , startTime ) ;
 
-    useKeptPosition( media , { address , resumeKey : background ? null : resumeKey , startTime } ) ;
+    useKeptPosition( state , { address , resumeKey : background ? null : resumeKey , startTime } ) ;
 
     // --------- Behind a page, it starts by itself unless the reader asked for less motion
 

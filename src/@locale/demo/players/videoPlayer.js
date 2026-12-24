@@ -16,6 +16,7 @@ const videoPlayer =
         {
             full          : 'Avec une affiche et des sous-titres' ,
             bare          : 'Sans affiche' ,
+            known         : 'Une durée déjà connue' ,
             resume        : 'Reprendre là où on s’était arrêté' ,
             narrow        : 'Dans une colonne étroite' ,
             error         : 'Un fichier qui ne se lit pas' ,
@@ -45,6 +46,11 @@ const videoPlayer =
         bare :
         {
             description : 'Le lecteur montre l’image où la vidéo commence : ici, à neuf secondes. Il est aussi sans le choix de la vitesse ni l’image dans l’image.' ,
+        } ,
+
+        known :
+        {
+            description : 'Avec duration et preload="none", la durée s’affiche et la barre de temps fonctionne avant la lecture, sans rien demander au serveur. Déplacez la barre, puis lancez la vidéo : elle part de là.' ,
         } ,
 
         resume :
@@ -92,6 +98,7 @@ const videoPlayer =
         {
             full          : 'With a poster and captions' ,
             bare          : 'Without a poster' ,
+            known         : 'A length already known' ,
             resume        : 'Starting again where it was left' ,
             narrow        : 'In a narrow column' ,
             error         : 'A file that cannot be played' ,
@@ -121,6 +128,11 @@ const videoPlayer =
         bare :
         {
             description : 'The player shows the image where the video starts : here, at nine seconds. It is also without the choice of the speed nor the picture in picture.' ,
+        } ,
+
+        known :
+        {
+            description : 'With duration and preload="none", the length shows and the time bar works before the video plays, and nothing is asked of the server. Move the bar, then play : it starts from there.' ,
         } ,
 
         resume :

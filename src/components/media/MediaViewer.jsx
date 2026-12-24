@@ -156,7 +156,7 @@ const PANEL_KEYS = Object.freeze( { '?' : PANELS.SHORTCUTS , i : PANELS.INFO } )
  * @property {React.ReactNode} [caption] - Shown under the file with `caption`.
  * @property {Array<{ height : number , src : string , width : number }>} [copies] - The same image, or poster, in several sizes : `MediaGallery` picks among them.
  * @property {string} [description] - Under the title of a sound, and in the panel of `info`.
- * @property {number} [duration] - Of a sound, in seconds, when it is known.
+ * @property {number} [duration] - Of a video or a sound, in seconds, when it is known.
  * @property {string} [fileName] - The name a PDF is saved under.
  * @property {string} [kind] - One of `MEDIA_KINDS`, when the type does not say enough.
  * @property {number} [pages] - How many pages a PDF has, `info` says it. `numberOfPages` in schema.org.

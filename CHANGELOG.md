@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - a recorder that says where it stands, a video whose length is known (2026-12-24)
+
+- `AudioRecorder` : `onStatus( status )` is called each time the recording changes, with the values of `RECORDER_STATUS`, and never at mount. A window can stay
+  open while one speaks. At the end of a note, `onChange` comes first, then `idle`.
+- `VideoPlayer` : `duration`, in seconds, as on `AudioPlayer`. With `preload="none"`, the length shows and the time bar works before the first play ; the length of
+  the file replaces it. `VideoPlayerModal` passes it on, and `MediaViewer` gives the `duration` of an item to its video.
+- `helpers/players/withKnownDuration` : the same for a player of your own.
+
+### Changed - a sound whose length is known (2026-12-24)
+
+- `AudioPlayer` : before the file is loaded, the keys no longer skip past the `duration` given, and a `duration` that is not a number above zero is left aside.
+
 ### Added - the codes of a photo (2026-12-24)
 
 - `components/barcodes/engine/detectInImage` reads the codes of an image, a photo of a label or a screenshot, with the engines and the fields of the

@@ -214,6 +214,9 @@ listened to, done again or removed.
   0 to 1, and the file is not read again.
 - **Nothing leaves by itself.** With `name`, the file goes with the form. Doing it again keeps the former
   note until the new one is finished.
+- **`onStatus( status )` says where it stands**, each time it changes : `idle`, `starting`, `recording`, `paused`, or why the
+  microphone did not open (`RECORDER_STATUS`, in `hooks/useAudioRecorder`). Keep the window open while it is `starting`,
+  `recording` or `paused`. At the end of a note, `onChange` comes first, then `idle`.
 - `maxDuration` is 300 seconds by default : the note ends there, and is kept. `null` for no end.
 - 64 kbit/s, half a megabyte for each minute (`bitrate`).
 

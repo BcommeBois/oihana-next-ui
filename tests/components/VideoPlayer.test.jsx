@@ -20,6 +20,8 @@ import MediaTime             from '../../src/components/players/controls/MediaTi
 import MediaTimeSlider       from '../../src/components/players/controls/MediaTimeSlider' ;
 import MediaVolume           from '../../src/components/players/controls/MediaVolume' ;
 
+import { findElement , runHook } from '../support/hook' ;
+
 import { IDLE_MEDIA_STATE } from '../../src/helpers/players/readMediaState' ;
 
 import { withLocale } from '../support/locale' ;
@@ -92,6 +94,24 @@ describe( 'VideoPlayer' , () =>
         expect( none ).toContain( '<video' ) ;
     } ) ;
 
+    test( 'a duration given : shown, the time bar works, and the browser is asked for nothing' , () =>
+    {
+        const draw = duration => renderToStaticMarkup( <VideoPlayer duration={ duration } preload="none" src="/a.mp4" /> ) ;
+
+        const html = draw( 33 ) ;
+
+        expect( html.replace( /<[^>]+>/g , '' ) ).toContain( '0:00 / 0:33' ) ;
+        expect( html ).toMatch( /<input[^>]*max="33"/ ) ;
+        expect( html ).not.toMatch( /<input[^>]*aria-label="Position"[^>]*disabled/ ) ;
+        expect( html ).toContain( 'preload="none"' ) ;
+        expect( html ).not.toMatch( /<video[^>]* duration=/ ) ;
+
+        for ( const wrong of [ undefined , null , 0 , -1 , Number.NaN , 'x' ] )
+        {
+            expect( draw( wrong ) ).toBe( renderToStaticMarkup( <VideoPlayer preload="none" src="/a.mp4" /> ) ) ;
+        }
+    } ) ;
+
     test( 'the buttons of the host are among the others' , () =>
     {
         const html = renderToStaticMarkup( <VideoPlayer actions={ <MediaButton as="a" download href="/a.mp4" label="Download" /> } src="/a.mp4" /> ) ;
@@ -145,6 +165,13 @@ describe( 'VideoPlayerModal' , () =>
         expect( html ).not.toContain( '<video' ) ;
         expect( html ).not.toContain( '/a.mp4' ) ;
         expect( html ).not.toContain( '/a.jpg' ) ;
+    } ) ;
+
+    test( 'the duration reaches the player' , () =>
+    {
+        const { current } = runHook( () => VideoPlayerModal( { duration : 33 , src : '/a.mp4' } ) ) ;
+
+        expect( findElement( current , ( { props } ) => props.duration === 33 && props.src === '/a.mp4' ) ).not.toBeNull() ;
     } ) ;
 
     test( 'the frame has the shape of the video in the middle of the screen only' , () =>

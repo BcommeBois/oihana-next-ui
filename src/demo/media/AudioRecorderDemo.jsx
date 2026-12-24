@@ -2,9 +2,12 @@
 
 import { useState } from 'react' ;
 
+import Badge         from '@/components/Badge' ;
 import AudioRecorder from '@/components/media/AudioRecorder' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
+
+import { RECORDER_STATUS } from '@/hooks/useAudioRecorder' ;
 
 import Container from '@/display/Container' ;
 
@@ -35,7 +38,8 @@ const AudioRecorderDemo = ( { path = 'demo.media.audioRecorder' } = {} ) =>
 {
     const t = useI18n( path ) ?? {} ;
 
-    const [ note , setNote ] = useState( null ) ;
+    const [ note   , setNote   ] = useState( null ) ;
+    const [ status , setStatus ] = useState( RECORDER_STATUS.IDLE ) ;
 
     return (
         <Container className="flex flex-col gap-6 bg-base-200/60 p-4 sm:p-8 rounded-box" maxWidth="max-w-7xl">
@@ -44,7 +48,12 @@ const AudioRecorderDemo = ( { path = 'demo.media.audioRecorder' } = {} ) =>
 
             <p className="text-base-content/70">{ t.description }</p>
 
-            <AudioRecorder className="max-w-2xl" helper={ t.helper } label={ t.label } name="note" onChange={ setNote } value={ note } />
+            <AudioRecorder className="max-w-2xl" helper={ t.helper } label={ t.label } name="note" onChange={ setNote } onStatus={ setStatus } value={ note } />
+
+            <p className="flex items-center gap-2 text-sm">
+                { t.status }
+                <Badge color={ status === RECORDER_STATUS.RECORDING ? 'error' : 'neutral' } size="sm">{ status }</Badge>
+            </p>
 
             <div className="flex max-w-2xl flex-col gap-2">
                 <p className="text-sm font-medium">{ t.received }</p>

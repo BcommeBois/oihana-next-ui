@@ -63,8 +63,9 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import useDebouncedValue from '../../hooks/useDebouncedValue' ;
 import useMediaElement   from '../../hooks/useMediaElement' ;
 
-import handlePlayerKey from '../../helpers/players/handlePlayerKey' ;
-import readSources     from '../../helpers/players/readSources' ;
+import handlePlayerKey   from '../../helpers/players/handlePlayerKey' ;
+import readSources       from '../../helpers/players/readSources' ;
+import withKnownDuration from '../../helpers/players/withKnownDuration' ;
 
 import { PLAYER_ACTIONS } from '../../helpers/players/playerKeyAction' ;
 
@@ -164,7 +165,7 @@ const AudioPlayer =
 
     const state = useMediaElement( audio , { exclusive } ) ;
 
-    const media = { ...state , duration : state.duration ?? duration ?? null } ;
+    const media = withKnownDuration( state , duration ) ;
 
     const { error } = media ;
 

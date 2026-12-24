@@ -37,8 +37,11 @@ export const findElement = ( tree , match ) =>
 
 const changed = ( before , after ) => !before || !after || after.some( ( value , rank ) => !Object.is( value , before[ rank ] ) ) ;
 
-/** `contexts` gives the value of a context, as a provider would. */
-export const runHook = ( hook , contexts = new Map() ) =>
+/**
+ * `contexts` gives the value of a context, as a provider would. `batched` draws once for the states set
+ * together, a moment later : the order in which a page hears of them is then the one of React.
+ */
+export const runHook = ( hook , contexts = new Map() , { batched = false } = {} ) =>
 {
     const cells = [] ;
 
@@ -135,6 +138,22 @@ export const runHook = ( hook , contexts = new Map() ) =>
 
     const update = () =>
     {
+        if ( batched && !busy )
+        {
+            if ( !dirty )
+            {
+                queueMicrotask( draw ) ;
+            }
+
+            dirty = true ;
+            return ;
+        }
+
+        draw() ;
+    } ;
+
+    const draw = () =>
+    {
         dirty = true ;
 
         if ( busy )
@@ -187,7 +206,7 @@ export const runHook = ( hook , contexts = new Map() ) =>
         }
     } ;
 
-    update() ;
+    draw() ;
 
     return {
         get current() { return current ; } ,

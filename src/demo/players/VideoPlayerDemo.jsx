@@ -27,6 +27,9 @@ import Container from '@/display/Container' ;
  */
 const FILM = '/videos/bunny.mp4' ;
 
+/** In seconds. */
+const FILM_LENGTH = 33 ;
+
 const POSTER = '/videos/bunny.jpg' ;
 
 const TRACKS =
@@ -191,6 +194,17 @@ const VideoPlayerDemo = ( { path = 'demo.players.videoPlayer' } = {} ) =>
                     controls  = { { pictureInPicture : false , rate : false } }
                     src       = { FILM }
                     startTime = { 9 }
+                    title     = { t.film }
+                />
+            </Section>
+
+            <Section description={ t.known?.description } title={ t.sections?.known }>
+                <VideoPlayer
+                    className = "max-w-2xl rounded-box"
+                    duration  = { FILM_LENGTH }
+                    poster    = { POSTER }
+                    preload   = "none"
+                    src       = { FILM }
                     title     = { t.film }
                 />
             </Section>

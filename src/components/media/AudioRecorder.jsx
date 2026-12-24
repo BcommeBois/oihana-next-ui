@@ -14,6 +14,9 @@
  * - The microphone is open while it records, and closed after. It goes on in another tab.
  *   Cut by the system, what was said is kept.
  *
+ * - **`onStatus` says where it stands**, for the page to keep its window open while one speaks. `onChange` comes
+ *   first, then `idle` : the page never sees an instant with no recording and no note.
+ *
  * To draw it all yourself : {@link module:hooks/useAudioRecorder}.
  *
  * 🚨 HTTPS only, `localhost` aside, and never on a site that sends `Permissions-Policy: microphone=()`.
@@ -23,6 +26,10 @@
  * @example
  * ```jsx
  * <AudioRecorder label="Voice note" name="note" onChange={ setNote } />
+ *
+ * // The window stays open while one speaks
+ * <AudioRecorder onChange={ setNote } onStatus={ setStatus } />
+ * <Modal disableEscapeKeyDown={ status !== RECORDER_STATUS.IDLE }>…</Modal>
  *
  * // One minute at most
  * <AudioRecorder label="Message" maxDuration={ 60 } onChange={ setNote } />
@@ -75,6 +82,41 @@ const NOTICES =
 const FRAME = 'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-box border border-base-300 bg-base-100 p-3' ;
 
 /**
+ * Tells the page each status once, whatever it renders in between.
+ */
+const useStatusListener = ( status , onStatus ) =>
+{
+    const latest = useRef( onStatus ) ;
+    const told   = useRef( IDLE ) ;
+
+    useEffect( () =>
+    {
+        latest.current = onStatus ;
+    } ) ;
+
+    useEffect( () =>
+    {
+        if ( told.current !== status )
+        {
+            told.current = status ;
+            latest.current?.( status ) ;
+        }
+    }
+    , [ status ] ) ;
+
+    // Gone in the middle : nothing is recorded any more, and the page would wait for ever.
+    useEffect( () => () =>
+    {
+        if ( told.current !== IDLE )
+        {
+            told.current = IDLE ;
+            latest.current?.( IDLE ) ;
+        }
+    }
+    , [] ) ;
+} ;
+
+/**
  * An address for a file, released when another comes.
  */
 const useFileUrl = ( file ) =>
@@ -112,6 +154,7 @@ const useFileUrl = ( file ) =>
  * @param {?number} [props.maxDuration=300] - In seconds : it stops there, and the note is kept. `null` for no end.
  * @param {string} [props.name] - The name of the file in the form.
  * @param {Function} [props.onChange] - `( note ) => void`, with `{ duration , file , peaks }`, or `null` once removed.
+ * @param {Function} [props.onStatus] - `( status ) => void`, each time the status changes, never at mount : one of `RECORDER_STATUS`, from {@link module:hooks/useAudioRecorder}. At the end of a note, after `onChange`. Taken out of the page in the middle, it gives `idle`.
  * @param {string} [props.path='components.audioRecorder'] - i18n path of the labels.
  * @param {string} [props.size='md'] - The size of the button.
  * @param {?{ duration : number , file : File , peaks? : number[] }} [props.value] - The note (controlled).
@@ -129,6 +172,7 @@ const AudioRecorder =
     maxDuration  = 300 ,
     name ,
     onChange ,
+    onStatus ,
     path         = 'components.audioRecorder' ,
     size         = 'md' ,
     value : valueFromProps ,
@@ -164,6 +208,8 @@ const AudioRecorder =
     const idle   = status === IDLE ;
     const active = status === RECORDING || status === PAUSED ;
     const failed = SENTENCES[ status ] !== undefined ;
+
+    useStatusListener( status , onStatus ) ;
 
     const url = useFileUrl( note?.file ) ;
 

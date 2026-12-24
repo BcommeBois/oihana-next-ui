@@ -45,6 +45,7 @@ import VideoPlayer from 'oihana-next-ui/components/players/VideoPlayer'
 | `actions` | | your own buttons ; `controls/MediaButton` has the look of the others |
 | `aspectRatio` | `"16/9"` | the room kept before anything is loaded |
 | `fit` | `"contain"` | `"cover"` fills the frame and crops |
+| `duration` | | in seconds, when you know it : used until the file gives its own |
 | `startTime` | | in seconds |
 | `resumeKey` | | see [where it was left](#where-it-was-left) |
 | `exclusive` | `true` | see [one at a time](#one-at-a-time) |
@@ -55,6 +56,8 @@ Everything else goes to the `<video>` : `loop`, `crossOrigin`, `onEnded`…
 
 - **A control that is of no use is not drawn** : no volume slider on an iPhone, no captions button for a
   video that has none.
+- **`duration` with `preload="none"`** : the length shows and the time bar works before the first play, and nothing is asked of
+  the server. A position chosen then is where it starts. A wrong length is replaced by the one of the file.
 - **The time bar jumps when it is let go**, not while it is dragged : each jump asks the server for
   another piece of the file.
 - **Captions are drawn by the browser**, so they are in Apple's full screen too. They are lifted while the

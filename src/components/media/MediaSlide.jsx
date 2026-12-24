@@ -55,6 +55,7 @@ const MediaSlide = ( { actions , audioProps , embedProps , item , kind , labels 
         {
             return (
                 <VideoPlayer
+                    duration  = { duration }
                     poster    = { poster }
                     resumeKey = { resumeKey }
                     src       = { src }
