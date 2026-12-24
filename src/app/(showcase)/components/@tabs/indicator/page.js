@@ -1,33 +1,25 @@
 'use client' ;
 
-import IndicatorDemo from '@/demo/IndicatorDemo' ;
-
 import Container from '@/display/Container' ;
-import Page      from '@/display/Page' ;
+
+import IndicatorDemo from '@/demo/IndicatorDemo' ;
+import ShowcasePage  from '@/demo/ShowcasePage' ;
 
 /**
  * Indicator showcase page.
  *
- * Placements, the cart-counter case with its empty state, several items on one
- * container, and the `max-content` width trap.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.indicator'] - Dot notation path to the page locale.
  */
-const IndicatorShowcase = () =>
-{
-    return (
-        <Page className='gap-8'>
+const IndicatorPage = ( { path = 'app.lab.indicator' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Indicator Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <IndicatorDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default IndicatorShowcase ;
+export default IndicatorPage ;

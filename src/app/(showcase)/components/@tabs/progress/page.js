@@ -1,31 +1,25 @@
 'use client' ;
 
-import ProgressDemo from '@/demo/progress/ProgressDemo';
-import Container from '@/display/Container';
-import Page         from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import ProgressDemo from '@/demo/progress/ProgressDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Progress showcase page.
  *
- * Displays all progress components with variations.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.progress'] - Dot notation path to the page locale.
  */
-const RadiosShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const ProgressPage = ( { path = 'app.lab.progress' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Progress Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <ProgressDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default RadiosShowcase ;
+export default ProgressPage ;

@@ -1,37 +1,25 @@
 'use client' ;
 
-import Container    from '@/display/Container' ;
-import Page         from '@/display/Page' ;
-import SkeletonDemo from '@/demo/SkeletonDemo';
+import Container from '@/display/Container' ;
+
+import ShowcasePage from '@/demo/ShowcasePage' ;
+import SkeletonDemo from '@/demo/SkeletonDemo' ;
 
 /**
- * Skeleton lab page.
- *
- * Displays the skeleton component with variations.
+ * Skeleton showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.skeleton'] - Dot notation path to the page locale.
  */
-const SkeletonShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const SkeletonPage = ( { path = 'app.lab.skeleton' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-
-            <Container className="flex flex-col gap-4 text-center" maxWidth="max-w-4xl">
-                <div className="flex items-center justify-center gap-3">
-                    <h1 className="text-4xl md:text-5xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                        Skeleton Components
-                    </h1>
-                </div>
-                <p className="text-base-content/70 text-lg max-w-2xl mx-auto">
-                    Skeleton is a placeholder used to show the loading state of a component, its shape and size coming from utility classes.
-                </p>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <SkeletonDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default SkeletonShowcase ;
+export default SkeletonPage ;

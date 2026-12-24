@@ -1,29 +1,25 @@
 'use client' ;
 
-import TooltipDemo from '@/demo/tooltips/TooltipDemo' ;
-import Container   from '@/display/Container' ;
-import Page        from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import ShowcasePage from '@/demo/ShowcasePage' ;
+import TooltipDemo  from '@/demo/tooltips/TooltipDemo' ;
 
 /**
- * Tooltip showcase page.
+ * Tooltips showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.tooltips'] - Dot notation path to the page locale.
  */
-const TooltipsShowcase = () =>
-{
-    return (
-        <Page full className='gap-8'>
+const TooltipsPage = ( { path = 'app.lab.tooltips' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Tooltip Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <TooltipDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default TooltipsShowcase ;
+export default TooltipsPage ;

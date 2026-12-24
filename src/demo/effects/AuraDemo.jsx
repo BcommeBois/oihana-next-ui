@@ -1,126 +1,92 @@
 'use client' ;
 
-import Container from '@/display/Container' ;
-import Divider   from '@/components/Divider' ;
-import Aura      from '@/components/Aura' ;
-import Button    from '@/components/Button' ;
+/**
+ * AuraDemo — `Aura`, a light that turns around an element.
+ *
+ * @module demo/effects/AuraDemo
+ */
+
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import Aura   from '@/components/Aura' ;
+import Button from '@/components/Button' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+
+import { HOVER , RAINBOW , sizes , variants } from '@/themes/effects/aura' ;
+
+const DURATIONS = [ 2000 , 10000 ] ;
+
+const ROW = 'flex flex-wrap items-center gap-8 p-2' ;
+
+/** A plain card to put a light around. */
+const Block = ( { children } ) =>
+(
+    <div className="card bg-base-100 text-base-content">
+        <div className="card-body"><p>{ children }</p></div>
+    </div>
+) ;
+
+Block.displayName = 'Block' ;
 
 /**
- * Aura showcase — variants, sizes, custom colours, hover trigger and duration.
+ * @param {Object} props
+ * @param {string} [props.path='demo.display.aura'] - Dot notation path to the demo locale.
  */
-const AuraDemo = () =>
+const AuraDemo = ( { path = 'demo.display.aura' } ) =>
 {
-    const variants = [ 'dual' , 'rainbow' , 'holo' , 'gold' , 'silver' , 'glow' ] ;
-    const auraSizes = [ 'xs' , 'sm' , 'md' , 'lg' , 'xl' ] ;
+    const { color , duration , hover , sizes : scale , usual , variants : effects } = useI18n( path ) ;
 
     return (
-        <Container className="flex flex-col gap-8 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            <h2 className="text-3xl font-bold">Aura Examples</h2>
-
-            {/* Default */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Default</h3>
-                <div className="flex flex-wrap items-center gap-8">
-                    <Aura>
-                        <div className="card bg-base-100">
-                            <div className="card-body"><p>This card has aura</p></div>
-                        </div>
-                    </Aura>
-                    <Aura>
-                        <Button>button with aura</Button>
-                    </Aura>
+            <ExampleCard title={ usual.title }>
+                <div className={ ROW }>
+                    <Aura><Block>{ usual.card }</Block></Aura>
+                    <Aura><Button>{ usual.button }</Button></Aura>
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard title={ color.title }>
+                <div className={ ROW }>
+                    <Aura color="warning"><Block>{ color.color }</Block></Aura>
+                    <Aura background="primary" color="primary"><Block>{ color.both }</Block></Aura>
+                </div>
+            </ExampleCard>
 
-            {/* Variants */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Variants</h3>
-                <div className="flex flex-wrap items-center gap-8">
-                    { variants.map( ( variant ) => (
-                        <Aura key={ variant } variant={ variant }>
-                            <div className="card bg-base-100">
-                                <div className="card-body"><p>{ variant }</p></div>
-                            </div>
-                        </Aura>
+            <ExampleCard className="lg:col-span-2" title={ effects }>
+                <div className={ ROW }>
+                    { variants.map( variant => <Aura key={ variant } variant={ variant }><Block>{ variant }</Block></Aura> ) }
+                </div>
+            </ExampleCard>
+
+            <ExampleCard text={ hover.text } title={ hover.title }>
+                <div className={ ROW }>
+                    <Aura trigger={ HOVER } variant={ RAINBOW }><Block>{ hover.over }</Block></Aura>
+                    <Aura color="primary" trigger={ HOVER }><Button>{ hover.over }</Button></Aura>
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title={ scale }>
+                <div className={ ROW }>
+                    { sizes.map( size => <Aura key={ size } size={ size }><Button>{ size }</Button></Aura> ) }
+                </div>
+            </ExampleCard>
+
+            <ExampleCard className="lg:col-span-2" title={ duration.title }>
+                <div className={ ROW }>
+                    { DURATIONS.map( value => (
+                        <Aura duration={ value } key={ value } variant={ RAINBOW }><Block>{ format( duration.text , value ) }</Block></Aura>
                     ) ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
-
-            {/* Custom colour */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Custom colour & background</h3>
-                <div className="flex flex-wrap items-center gap-8">
-                    <Aura color="warning">
-                        <div className="card bg-base-100 text-base-content">
-                            <div className="card-body"><p>Custom colour</p></div>
-                        </div>
-                    </Aura>
-                    <Aura color="primary" background="primary">
-                        <div className="card bg-base-100 text-base-content">
-                            <div className="card-body"><p>Colour + background</p></div>
-                        </div>
-                    </Aura>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Hover trigger */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Trigger: hover</h3>
-                <p className="text-sm text-base-content/70">The aura only lights up while hovering.</p>
-                <div className="flex flex-wrap items-center gap-8">
-                    <Aura trigger="hover" variant="rainbow">
-                        <div className="card bg-base-100 text-base-content">
-                            <div className="card-body"><p>Hover me (rainbow)</p></div>
-                        </div>
-                    </Aura>
-                    <Aura trigger="hover" color="primary">
-                        <Button>Hover me</Button>
-                    </Aura>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Sizes */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Sizes</h3>
-                <div className="flex flex-wrap items-center gap-6">
-                    { auraSizes.map( ( size ) => (
-                        <Aura key={ size } size={ size }>
-                            <Button>{ size.toUpperCase() }</Button>
-                        </Aura>
-                    ) ) }
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Custom duration */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Custom duration</h3>
-                <div className="flex flex-wrap items-center gap-8">
-                    <Aura variant="rainbow" duration={ 2000 }>
-                        <div className="card bg-base-100">
-                            <div className="card-body"><p>2000ms duration</p></div>
-                        </div>
-                    </Aura>
-                    <Aura variant="rainbow" duration={ 10000 }>
-                        <div className="card bg-base-100">
-                            <div className="card-body"><p>10000ms duration</p></div>
-                        </div>
-                    </Aura>
-                </div>
-            </div>
-
-        </Container>
+        </div>
     ) ;
 } ;
+
+AuraDemo.displayName = 'AuraDemo' ;
 
 export default AuraDemo ;

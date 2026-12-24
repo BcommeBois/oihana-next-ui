@@ -1,325 +1,221 @@
 'use client' ;
 
-import Container from '@/display/Container' ;
+/**
+ * BadgeDemo — `Badge` : its colours, sizes, styles and a few uses.
+ *
+ * @module demo/BadgeDemo
+ */
 
-import Badge from '@/components/Badge' ;
+import { useState } from 'react' ;
+
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import Badge  from '@/components/Badge' ;
 import Button from '@/components/Button' ;
+import Card   from '@/components/Card' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import Code        from '@/demo/Code' ;
+import ExampleCard from '@/demo/ExampleCard' ;
+import RichText    from '@/demo/RichText' ;
+import Sample      from '@/demo/Sample' ;
+
+import { ACCENT , ERROR , INFO , NEUTRAL , PRIMARY , SECONDARY , SUCCESS , WARNING } from '@/themes/colors' ;
+
+import { DASH , GHOST , OUTLINE , SOFT , sizes } from '@/themes/components/badge' ;
+
+const COLORS = [ NEUTRAL , PRIMARY , SECONDARY , ACCENT , INFO , SUCCESS , WARNING , ERROR ] ;
+
+const STYLES = [ OUTLINE , DASH , SOFT , GHOST ] ;
 
 /**
- * Four colours no palette holds — what a badge looks like when its colour is a
- * value rather than a choice.
- * @type {Array<{ color : string , name : string }>}
+ * Colours out of the palette, by the key of their name.
+ * @type {Object<string, string>}
  */
-const FREE_COLOURS =
-[
-    { color : '#7C3AED' , name : 'Violet' } ,
-    { color : '#F59E0B' , name : 'Amber' } ,
-    { color : '#0EA5E9' , name : 'Sky' } ,
-    { color : 'rebeccapurple' , name : 'Named, not hex' } ,
-] ;
+const FREE_COLORS = { violet : '#7C3AED' , amber : '#F59E0B' , sky : '#0EA5E9' , named : 'rebeccapurple' } ;
 
-const BadgeDemo = () =>
+const TINTS = [ 0.08 , undefined , 0.3 , 0.6 , false ] ;
+
+const DOTS = { online : SUCCESS , away : WARNING , offline : ERROR , inactive : NEUTRAL } ;
+
+const STATES = { published : SUCCESS , draft : WARNING , rejected : ERROR , review : INFO , archived : NEUTRAL } ;
+
+const TAGS = { 'React' : PRIMARY , 'Next.js' : SECONDARY , 'JavaScript' : ACCENT , 'Tailwind CSS' : INFO , 'daisyUI' : SUCCESS } ;
+
+const PRIORITIES = { high : ERROR , medium : WARNING , low : INFO , none : NEUTRAL } ;
+
+const SIGNS =
 {
+    done     : { color : SUCCESS   , sign : '✓' } ,
+    failed   : { color : ERROR     , sign : '✗' } ,
+    warning  : { color : WARNING   , sign : '⚠' } ,
+    info     : { color : INFO      , sign : 'ℹ' } ,
+    featured : { color : PRIMARY   , sign : '⭐' } ,
+    hot      : { color : ACCENT    , sign : '🔥' } ,
+    new      : { color : SECONDARY , sign : '🎉' } ,
+} ;
+
+const SNIPPET = `
+<Badge color={ term.color }>{ term.label }</Badge>
+<Badge color={ term.color } tint={ false }>{ term.label }</Badge>
+` ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.display.badge'] - Dot notation path to the demo locale.
+ */
+const BadgeDemo = ( { path = 'demo.display.badge' } ) =>
+{
+    const t = useI18n( path ) ;
+
+    const [ clicks , setClicks ] = useState( 0 ) ;
+
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            <h2 className="text-3xl font-bold">Badge Examples</h2>
-
-            {/* All Colors */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Colors</h3>
-
+            <ExampleCard title={ t.colors }>
                 <div className="flex flex-wrap gap-2">
-                    <Badge>Default</Badge>
-                    <Badge color="neutral">Neutral</Badge>
-                    <Badge color="primary">Primary</Badge>
-                    <Badge color="secondary">Secondary</Badge>
-                    <Badge color="accent">Accent</Badge>
-                    <Badge color="info">Info</Badge>
-                    <Badge color="success">Success</Badge>
-                    <Badge color="warning">Warning</Badge>
-                    <Badge color="error">Error</Badge>
+                    <Badge>{ t.usual }</Badge>
+                    { COLORS.map( color => <Badge key={ color } color={ color }>{ color }</Badge> ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* All Sizes */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Sizes</h3>
-
+            <ExampleCard title={ t.sizes }>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Badge color="primary" size="xs">XS</Badge>
-                    <Badge color="primary" size="sm">SM</Badge>
-                    <Badge color="primary" size="md">MD (default)</Badge>
-                    <Badge color="primary" size="lg">LG</Badge>
-                    <Badge color="primary" size="xl">XL</Badge>
+                    { sizes.map( size => <Badge key={ size } color={ PRIMARY } size={ size }>{ size }</Badge> ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">A Colour Of Its Own</h3>
-
-                <p className="text-sm opacity-70">
-                    Any CSS colour becomes a wash behind the label and a stronger line around it — never
-                    a fill, which would need its ink recomputed for contrast, once per theme, for a
-                    colour nobody vouches for.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-2">
-                    { FREE_COLOURS.map( ( { color , name } ) => (
-                        <Badge key={ name } color={ color } size="sm">{ name }</Badge>
+            <ExampleCard className="lg:col-span-2" title={ t.styles }>
+                <div className="grid gap-6 md:grid-cols-2">
+                    { STYLES.map( style => (
+                        <Sample key={ style } title={ `\`style="${ style }"\`` }>
+                            <div className="flex flex-wrap gap-2">
+                                { COLORS.map( color => <Badge key={ color } color={ color } style={ style }>{ color }</Badge> ) }
+                            </div>
+                        </Sample>
                     ) ) }
                 </div>
+            </ExampleCard>
 
-                <p className="text-sm opacity-70">
-                    <code className="badge badge-sm">tint</code> says how much of it washes the plate :
-                    a number from 0 to 1, or <code className="badge badge-sm">false</code> for an
-                    ordinary plate — the form a dense list wants, where a mark beside the label already
-                    carries the colour.
-                </p>
-
+            <ExampleCard className="lg:col-span-2" text={ t.free.text } title={ t.free.title }>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Badge color="#0EA5E9" size="sm" tint={ 0.08 }>tint 0.08</Badge>
-                    <Badge color="#0EA5E9" size="sm">default (0.15)</Badge>
-                    <Badge color="#0EA5E9" size="sm" tint={ 0.3 }>tint 0.3</Badge>
-                    <Badge color="#0EA5E9" size="sm" tint={ 0.6 }>tint 0.6</Badge>
-                    <Badge color="#0EA5E9" size="sm" tint={ false }>tint false</Badge>
+                    { Object.entries( FREE_COLORS ).map( ( [ name , color ] ) => (
+                        <Badge key={ name } color={ color } size="sm">{ t.free[ name ] }</Badge>
+                    ) ) }
                 </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;Badge color={'{ term.color }'}&gt;{'{ term.label }'}&lt;/Badge&gt;</code></pre>
-                    <pre data-prefix="2"><code>&lt;Badge color={'{ term.color }'} tint={'{ false }'}&gt;{'{ term.label }'}&lt;/Badge&gt;</code></pre>
+                <p className="text-xs text-base-content/70"><RichText>{ t.free.tint }</RichText></p>
+                <div className="flex flex-wrap items-center gap-2">
+                    { TINTS.map( tint => (
+                        <Badge key={ String( tint ) } color={ FREE_COLORS.sky } size="sm" tint={ tint }>
+                            { tint === undefined ? t.usual : `tint={ ${ tint } }` }
+                        </Badge>
+                    ) ) }
                 </div>
-            </div>
+                <Code>{ SNIPPET }</Code>
+            </ExampleCard>
 
-            {/* Outline Style */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Outline Style</h3>
+            <ExampleCard title={ t.mixed.title }>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Badge color={ ERROR }   size="sm" style={ SOFT }>{ t.mixed.errors }</Badge>
+                    <Badge color={ WARNING } size="md" style={ OUTLINE }>{ t.mixed.warnings }</Badge>
+                    <Badge color={ SUCCESS } size="lg" style={ DASH }>✓ { t.mixed.active }</Badge>
+                    <Badge color={ INFO }    size="xl" style={ GHOST }>ℹ { t.mixed.info }</Badge>
+                </div>
+            </ExampleCard>
 
+            <ExampleCard title={ t.icons.title }>
                 <div className="flex flex-wrap gap-2">
-                    <Badge color="neutral" style="outline">Neutral</Badge>
-                    <Badge color="primary" style="outline">Primary</Badge>
-                    <Badge color="secondary" style="outline">Secondary</Badge>
-                    <Badge color="accent" style="outline">Accent</Badge>
-                    <Badge color="info" style="outline">Info</Badge>
-                    <Badge color="success" style="outline">Success</Badge>
-                    <Badge color="warning" style="outline">Warning</Badge>
-                    <Badge color="error" style="outline">Error</Badge>
+                    { Object.entries( SIGNS ).map( ( [ name , { color , sign } ] ) => (
+                        <Badge key={ name } color={ color }>{ sign } { t.icons[ name ] }</Badge>
+                    ) ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Dash Style */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Dash Style</h3>
-
-                <div className="flex flex-wrap gap-2">
-                    <Badge color="neutral" style="dash">Neutral</Badge>
-                    <Badge color="primary" style="dash">Primary</Badge>
-                    <Badge color="secondary" style="dash">Secondary</Badge>
-                    <Badge color="accent" style="dash">Accent</Badge>
-                    <Badge color="info" style="dash">Info</Badge>
-                    <Badge color="success" style="dash">Success</Badge>
-                    <Badge color="warning" style="dash">Warning</Badge>
-                    <Badge color="error" style="dash">Error</Badge>
-                </div>
-            </div>
-
-            {/* Soft Style */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Soft Style</h3>
-
-                <div className="flex flex-wrap gap-2">
-                    <Badge color="neutral" style="soft">Neutral</Badge>
-                    <Badge color="primary" style="soft">Primary</Badge>
-                    <Badge color="secondary" style="soft">Secondary</Badge>
-                    <Badge color="accent" style="soft">Accent</Badge>
-                    <Badge color="info" style="soft">Info</Badge>
-                    <Badge color="success" style="soft">Success</Badge>
-                    <Badge color="warning" style="soft">Warning</Badge>
-                    <Badge color="error" style="soft">Error</Badge>
-                </div>
-            </div>
-
-            {/* Ghost Style */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Ghost Style</h3>
-
-                <div className="flex flex-wrap gap-2">
-                    <Badge style="ghost">Default</Badge>
-                    <Badge color="neutral" style="ghost">Neutral</Badge>
-                    <Badge color="primary" style="ghost">Primary</Badge>
-                    <Badge color="secondary" style="ghost">Secondary</Badge>
-                    <Badge color="accent" style="ghost">Accent</Badge>
-                    <Badge color="info" style="ghost">Info</Badge>
-                    <Badge color="success" style="ghost">Success</Badge>
-                    <Badge color="warning" style="ghost">Warning</Badge>
-                    <Badge color="error" style="ghost">Error</Badge>
-                </div>
-            </div>
-
-            {/* Combined Styles */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Combined Styles</h3>
-
-                <div className="flex flex-wrap gap-2">
-                    <Badge color="error" style="soft" size="sm">3 errors</Badge>
-                    <Badge color="warning" style="outline" size="md">2 warnings</Badge>
-                    <Badge color="success" style="dash" size="lg">✓ Active</Badge>
-                    <Badge color="info" style="ghost" size="xl">ℹ Info</Badge>
-                </div>
-            </div>
-
-            {/* Dot Indicators (Empty Badges) */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Dot Indicators (Empty)</h3>
-
+            <ExampleCard title={ t.dots.title }>
                 <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex items-center gap-2">
-                        <Badge color="success" size="xs" />
-                        <span>Online</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Badge color="warning" size="xs" />
-                        <span>Away</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Badge color="error" size="xs" />
-                        <span>Offline</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Badge color="neutral" size="xs" />
-                        <span>Inactive</span>
-                    </div>
+                    { Object.entries( DOTS ).map( ( [ name , color ] ) => (
+                        <div className="flex items-center gap-2" key={ name }>
+                            <Badge color={ color } size="xs" />
+                            <span>{ t.dots[ name ] }</span>
+                        </div>
+                    ) ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Custom Element (as link) */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Custom Element (Link)</h3>
-
+            <ExampleCard title={ t.as.title }>
                 <div className="flex flex-wrap gap-2">
-                    <Badge as="a" href="#new" color="info" style="outline">What's new</Badge>
-                    <Badge as="a" href="#docs" color="primary" style="soft">Documentation</Badge>
-                    <Badge as="button" onClick={() => alert('Clicked!')} color="accent">
-                        Click me
+                    <Badge as="a" color={ INFO }    href="#news" style={ OUTLINE }>{ t.as.news }</Badge>
+                    <Badge as="a" color={ PRIMARY } href="#docs" style={ SOFT }>{ t.as.docs }</Badge>
+                    <Badge as="button" className="cursor-pointer" color={ ACCENT } onClick={ () => setClicks( count => count + 1 ) } type="button">
+                        { format( t.as.clicks , clicks ) }
                     </Badge>
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Practical Use Cases */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Practical Use Cases</h3>
+            <ExampleCard className="lg:col-span-2" title={ t.uses.title }>
+                <div className="grid gap-6 md:grid-cols-2">
 
-                {/* Status badges */}
-                <div className="flex flex-col gap-2">
-                    <h4 className="text-lg font-medium">Status Indicators</h4>
-                    <div className="flex flex-wrap gap-2">
-                        <Badge color="success">Published</Badge>
-                        <Badge color="warning">Draft</Badge>
-                        <Badge color="error">Rejected</Badge>
-                        <Badge color="info">Under Review</Badge>
-                        <Badge color="neutral">Archived</Badge>
-                    </div>
-                </div>
+                    <Sample title={ t.uses.status }>
+                        <div className="flex flex-wrap gap-2">
+                            { Object.entries( STATES ).map( ( [ name , color ] ) => <Badge key={ name } color={ color }>{ t.uses[ name ] }</Badge> ) }
+                        </div>
+                    </Sample>
 
-                {/* Notification badges */}
-                <div className="flex flex-col gap-2">
-                    <h4 className="text-lg font-medium">Notifications</h4>
-                    <div className="flex flex-wrap gap-2">
-                        <div className="relative inline-block">
-                            <Button>
-                                Messages
-                                <Badge color="error" size="sm" className="absolute -top-2 -right-2">
-                                    5
-                                </Badge>
+                    <Sample title={ t.uses.counts }>
+                        <div className="flex flex-wrap gap-4">
+                            <Button className="relative">
+                                { t.uses.messages }
+                                <Badge className="absolute -top-2 -right-2" color={ ERROR } size="sm">5</Badge>
+                            </Button>
+                            <Button className="relative">
+                                { t.uses.inbox }
+                                <Badge className="absolute -top-2 -right-2" color={ PRIMARY } size="sm">12</Badge>
                             </Button>
                         </div>
-                        <div className="relative inline-block">
-                            <Button>
-                                Inbox
-                                <Badge color="primary" size="sm" className="absolute -top-2 -right-2">
-                                    12
-                                </Badge>
-                            </Button>
+                    </Sample>
+
+                    <Sample title={ t.uses.tags }>
+                        <div className="flex flex-wrap gap-2">
+                            { Object.entries( TAGS ).map( ( [ name , color ] ) => <Badge key={ name } color={ color } style={ SOFT }>{ name }</Badge> ) }
                         </div>
-                    </div>
-                </div>
+                    </Sample>
 
-                {/* Tags */}
-                <div className="flex flex-col gap-2">
-                    <h4 className="text-lg font-medium">Tags</h4>
-                    <div className="flex flex-wrap gap-2">
-                        <Badge color="primary" style="soft">React</Badge>
-                        <Badge color="secondary" style="soft">Next.js</Badge>
-                        <Badge color="accent" style="soft">TypeScript</Badge>
-                        <Badge color="info" style="soft">TailwindCSS</Badge>
-                        <Badge color="success" style="soft">DaisyUI</Badge>
-                    </div>
-                </div>
-
-                {/* Version badges */}
-                <div className="flex flex-col gap-2">
-                    <h4 className="text-lg font-medium">Versions</h4>
-                    <div className="flex flex-wrap gap-2">
-                        <Badge color="success" style="outline">v2.0.0</Badge>
-                        <Badge color="warning" style="outline">beta</Badge>
-                        <Badge color="info" style="outline">alpha</Badge>
-                        <Badge color="error" style="outline">deprecated</Badge>
-                    </div>
-                </div>
-
-                {/* Priority badges */}
-                <div className="flex flex-col gap-2">
-                    <h4 className="text-lg font-medium">Priority Levels</h4>
-                    <div className="flex flex-wrap gap-2">
-                        <Badge color="error" size="sm">High</Badge>
-                        <Badge color="warning" size="sm">Medium</Badge>
-                        <Badge color="info" size="sm">Low</Badge>
-                        <Badge color="neutral" size="sm">None</Badge>
-                    </div>
-                </div>
-            </div>
-
-            {/* In Context */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">In Context</h3>
-
-                <div className="card bg-base-100 shadow-xl">
-                    <div className="card-body">
-                        <div className="flex items-center justify-between">
-                            <h2 className="card-title">
-                                Project Alpha
-                                <Badge color="success" size="sm">Active</Badge>
-                            </h2>
-                            <Badge color="primary" style="soft">Premium</Badge>
+                    <Sample title={ t.uses.versions }>
+                        <div className="flex flex-wrap gap-2">
+                            <Badge color={ SUCCESS } style={ OUTLINE }>v2.0.0</Badge>
+                            <Badge color={ WARNING } style={ OUTLINE }>beta</Badge>
+                            <Badge color={ INFO }    style={ OUTLINE }>alpha</Badge>
+                            <Badge color={ ERROR }   style={ OUTLINE }>{ t.uses.obsolete }</Badge>
                         </div>
-                        <p>
-                            This is an example of badges used within a card component.
-                        </p>
-                        <div className="card-actions justify-end">
-                            <Badge color="accent" style="outline" size="sm">React</Badge>
-                            <Badge color="secondary" style="outline" size="sm">TypeScript</Badge>
+                    </Sample>
+
+                    <Sample title={ t.uses.priorities }>
+                        <div className="flex flex-wrap gap-2">
+                            { Object.entries( PRIORITIES ).map( ( [ name , color ] ) => <Badge key={ name } color={ color } size="sm">{ t.uses[ name ] }</Badge> ) }
                         </div>
-                    </div>
+                    </Sample>
+
+                    <Sample title={ t.card.title }>
+                        <Card
+                            actions   = { <><Badge color={ ACCENT } size="sm" style={ OUTLINE }>React</Badge><Badge color={ SECONDARY } size="sm" style={ OUTLINE }>Next.js</Badge></> }
+                            className = "bg-base-100 shadow-sm"
+                            title     = { <>{ t.card.name } <Badge color={ SUCCESS } size="sm">{ t.mixed.active }</Badge></> }
+                            titleAs   = "h4"
+                            titleEnd  = { <Badge color={ PRIMARY } style={ SOFT }>{ t.card.premium }</Badge> }
+                        >
+                            <p>{ t.card.text }</p>
+                        </Card>
+                    </Sample>
+
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* With Icons */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Icons/Emojis</h3>
-
-                <div className="flex flex-wrap gap-2">
-                    <Badge color="success">✓ Completed</Badge>
-                    <Badge color="error">✗ Failed</Badge>
-                    <Badge color="warning">⚠ Warning</Badge>
-                    <Badge color="info">ℹ Info</Badge>
-                    <Badge color="primary">⭐ Featured</Badge>
-                    <Badge color="accent">🔥 Hot</Badge>
-                    <Badge color="secondary">🎉 New</Badge>
-                </div>
-            </div>
-
-        </Container>
+        </div>
     ) ;
 } ;
+
+BadgeDemo.displayName = 'BadgeDemo' ;
 
 export default BadgeDemo ;

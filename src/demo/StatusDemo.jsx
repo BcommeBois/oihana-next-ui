@@ -1,215 +1,166 @@
 'use client' ;
 
-import Container from '@/display/Container' ;
+/**
+ * StatusDemo — `Status`, a small coloured dot with or without a text.
+ *
+ * @module demo/StatusDemo
+ */
 
 import Status from '@/components/Status' ;
-import Divider from '@/components/Divider' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import Code        from '@/demo/Code' ;
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+import { ACCENT , ERROR , INFO , NEUTRAL , PRIMARY , SECONDARY , SUCCESS , WARNING } from '@/themes/colors' ;
+
+import { sizes } from '@/themes/components/status' ;
+
+const COLORS = [ PRIMARY , SECONDARY , ACCENT , NEUTRAL , INFO , SUCCESS , WARNING , ERROR ] ;
 
 /**
- * Four colours no palette holds — what a mark looks like when its colour is a
- * value rather than a choice.
- * @type {Array<{ color : string , name : string }>}
+ * Colours out of the palette, by the key of their name.
+ * @type {Object<string, string>}
  */
-const FREE_COLOURS =
+const FREE_COLORS = { violet : '#7C3AED' , amber : '#F59E0B' , sky : '#0EA5E9' , named : 'rebeccapurple' } ;
+
+const SIZES = sizes.toReversed() ;
+
+const PEOPLE = { online : SUCCESS , away : WARNING , busy : ERROR , offline : NEUTRAL } ;
+
+/**
+ * The lines of a list : the key of the name, that of the state, and its colour.
+ * @type {Array<string[]>}
+ */
+const JOBS =
 [
-    { color : '#7C3AED' , name : 'Violet' } ,
-    { color : '#F59E0B' , name : 'Amber' } ,
-    { color : '#0EA5E9' , name : 'Sky' } ,
-    { color : 'rebeccapurple' , name : 'Named, not hex' } ,
+    [ 'build'   , 'passed'   , SUCCESS ] ,
+    [ 'tests'   , 'passed'   , SUCCESS ] ,
+    [ 'lint'    , 'warnings' , WARNING ] ,
+    [ 'deploy'  , 'failed'   , ERROR   ] ,
+    [ 'release' , 'pending'  , NEUTRAL ] ,
 ] ;
 
-const StatusDemo = () =>
+const ROW = 'flex flex-wrap items-center gap-x-6 gap-y-3' ;
+
+const SNIPPET = `
+<Status
+    color={ term.color }
+    label={ term.label }
+    labelSize="sm"
+/>
+` ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.display.status'] - Dot notation path to the demo locale.
+ */
+const StatusDemo = ( { path = 'demo.display.status' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const { free , labelSize , position , uses } = t ;
+
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            <h2 className="text-3xl font-bold">Status Examples</h2>
-
-            {/* All Colors */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">All Colors</h3>
-
-                <div className="flex flex-wrap gap-4">
-                    <Status color="primary"   label="Primary"   />
-                    <Status color="secondary" label="Secondary" />
-                    <Status color="accent"    label="Accent"    />
-                    <Status color="neutral"   label="Neutral"   />
-                    <Status color="info"      label="Info"      />
-                    <Status color="success"   label="Success"   />
-                    <Status color="warning"   label="Warning"   />
-                    <Status color="error"     label="Error"     />
+            <ExampleCard title={ t.colors }>
+                <div className={ ROW }>
+                    { COLORS.map( color => <Status color={ color } key={ color } label={ color } /> ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
-
-            {/* All Sizes */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2">All Sizes</h3>
-
-                <div className="flex flex-wrap items-center gap-6">
-                    <Status color="primary" size="xs" label="XS" />
-                    <Status color="primary" size="sm" label="SM" />
-                    <Status color="primary" size="md" label="MD (default)" />
-                    <Status color="primary" size="lg" label="LG" />
-                    <Status color="primary" size="xl" label="XL" />
+            <ExampleCard title={ t.sizes }>
+                <div className={ ROW }>
+                    { SIZES.map( size => <Status color={ PRIMARY } key={ size } label={ size } size={ size } /> ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
-
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-info pb-2">A Colour Of Its Own</h3>
-
-                <p className="text-sm opacity-70">
-                    Any CSS colour, for a mark whose colour is data rather than a choice — a label an
-                    administrator picked, a palette served by an API. The eight daisyUI names keep
-                    going through daisyUI ; everything else is painted inline.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-6">
-                    { FREE_COLOURS.map( ( { color , name } ) => (
-                        <Status key={ name } color={ color } label={ name } size="md" labelSize="sm" />
+            <ExampleCard text={ free.text } title={ free.title }>
+                <div className={ ROW }>
+                    { Object.entries( FREE_COLORS ).map( ( [ name , color ] ) => (
+                        <Status color={ color } key={ name } label={ free[ name ] } labelSize="sm" size="md" />
                     ) ) }
                 </div>
+                <Code>{ SNIPPET }</Code>
+            </ExampleCard>
 
-                <p className="text-sm opacity-70">
-                    <code className="badge badge-sm">labelSize</code> makes the text follow the mark.
-                    Left out, a label reads at <code className="badge badge-sm">text-sm</code> whatever
-                    the size — the two scales are not the same scale, a mark can shrink below what a
-                    sentence can.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-6">
-                    <Status color="#7C3AED" label="xs" size="xs" labelSize="xs" />
-                    <Status color="#7C3AED" label="sm" size="sm" labelSize="sm" />
-                    <Status color="#7C3AED" label="md" size="md" labelSize="md" />
-                    <Status color="#7C3AED" label="lg" size="lg" labelSize="lg" />
-                    <Status color="#7C3AED" label="xl" size="xl" labelSize="xl" />
+            <ExampleCard text={ labelSize.text } title={ labelSize.title }>
+                <div className={ ROW }>
+                    { SIZES.map( size => <Status color={ FREE_COLORS.violet } key={ size } label={ size } labelSize={ size } size={ size } /> ) }
                 </div>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;Status</code></pre>
-                    <pre data-prefix="2"><code>    color={'{ term.color }'} <span className="text-success">// any CSS colour</span></code></pre>
-                    <pre data-prefix="3"><code>    label={'{ term.label }'}</code></pre>
-                    <pre data-prefix="4"><code>    labelSize="sm" <span className="text-info">// the text follows the mark</span></code></pre>
-                    <pre data-prefix="5"><code>/&gt;</code></pre>
+            <ExampleCard title={ t.plain }>
+                <div className={ ROW }>
+                    { COLORS.map( color => <Status color={ color } key={ color } /> ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
-
-            {/* No Label */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-accent pb-2">Without Label</h3>
-
-                <div className="flex flex-wrap items-center gap-4">
-                    <Status color="primary"   />
-                    <Status color="secondary" />
-                    <Status color="accent"    />
-                    <Status color="neutral"   />
-                    <Status color="info"      />
-                    <Status color="success"   />
-                    <Status color="warning"   />
-                    <Status color="error"     />
+            <ExampleCard title={ position.title }>
+                <div className={ ROW }>
+                    <Status color={ SUCCESS } label={ position.right } labelPosition="right" />
+                    <Status color={ SUCCESS } label={ position.left }  labelPosition="left" />
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
-
-            {/* Label Position */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-info pb-2">Label Position</h3>
-
-                <div className="flex flex-wrap gap-6">
-                    <Status color="success" label="Label right (default)" labelPosition="right" />
-                    <Status color="success" label="Label left"            labelPosition="left"  />
+            <ExampleCard title={ t.motion }>
+                <div className={ ROW }>
+                    <Status color={ SUCCESS } label="ping"   ping />
+                    <Status bounce color={ WARNING } label="bounce" />
+                    <Status animate="pulse" color={ INFO }  label="pulse" />
+                    <Status animate="spin"  color={ ERROR } label="spin" />
                 </div>
-            </div>
+            </ExampleCard>
 
-            <Divider />
-
-            {/* Animations */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-warning pb-2">Animations</h3>
-
-                <div className="flex flex-wrap gap-6">
-                    <Status color="success" ping   label="Ping"   />
-                    <Status color="warning" bounce label="Bounce" />
-                    <Status color="info"    animate="pulse" label="Pulse" />
-                    <Status color="error"   animate="spin"  label="Spin"  />
+            <ExampleCard title={ t.as }>
+                <div className={ ROW }>
+                    <Status as="span" color={ PRIMARY } label={ `as="span"` } />
+                    <Status as="button" className="cursor-pointer" color={ ACCENT } label={ `as="button"` } type="button" />
                 </div>
-            </div>
+                <ul>
+                    <Status as="li" color={ SUCCESS } label={ `as="li"` } />
+                </ul>
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard className="lg:col-span-2" title={ uses.title }>
+                <div className="grid gap-6 md:grid-cols-3">
 
-            {/* Practical Use Cases */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-success pb-2">Practical Use Cases</h3>
+                    <Sample title={ uses.servers }>
+                        <div className="flex flex-col gap-2">
+                            <Status color={ SUCCESS } label={ uses.api } ping />
+                            <Status bounce color={ WARNING } label={ uses.database } />
+                            <Status color={ ERROR }   label={ uses.cache } ping />
+                            <Status color={ NEUTRAL } label={ uses.backup } />
+                        </div>
+                    </Sample>
 
-                {/* Server status */}
-                <div className="flex flex-col gap-2">
-                    <h4 className="text-lg font-medium">Server Status</h4>
-                    <div className="flex flex-col gap-2">
-                        <Status color="success" ping   label="API Server — Online"    />
-                        <Status color="warning" bounce label="Database — Degraded"    />
-                        <Status color="error"   ping   label="Cache — Offline"        />
-                        <Status color="neutral"        label="Backup — Maintenance"   />
-                    </div>
-                </div>
+                    <Sample title={ uses.people }>
+                        <div className={ ROW }>
+                            { Object.entries( PEOPLE ).map( ( [ name , color ] ) => <Status color={ color } key={ name } label={ uses[ name ] } size="sm" /> ) }
+                        </div>
+                    </Sample>
 
-                {/* User presence */}
-                <div className="flex flex-col gap-2 mt-2">
-                    <h4 className="text-lg font-medium">User Presence</h4>
-                    <div className="flex flex-wrap gap-4">
-                        <Status color="success" size="sm" label="Online"  />
-                        <Status color="warning" size="sm" label="Away"    />
-                        <Status color="error"   size="sm" label="Busy"    />
-                        <Status color="neutral" size="sm" label="Offline" />
-                    </div>
-                </div>
-
-                {/* In a list */}
-                <div className="flex flex-col gap-2 mt-2">
-                    <h4 className="text-lg font-medium">In a List</h4>
-                    <div className="flex flex-col gap-2 w-full max-w-sm">
-                        {
-                            [
-                                { name : 'Build'   , color : 'success' , label : 'Passed'   } ,
-                                { name : 'Tests'   , color : 'success' , label : 'Passed'   } ,
-                                { name : 'Lint'    , color : 'warning' , label : 'Warnings' } ,
-                                { name : 'Deploy'  , color : 'error'   , label : 'Failed'   } ,
-                                { name : 'Release' , color : 'neutral' , label : 'Pending'  } ,
-                            ].map( ( { name , color , label } ) => (
-                                <div
-                                    key       = { name }
-                                    className = "flex items-center justify-between px-3 py-2 bg-base-100 rounded-box"
-                                >
-                                    <span className="text-sm font-medium">{ name }</span>
-                                    <Status color={ color } size="sm" label={ label } />
+                    <Sample title={ uses.list }>
+                        <div className="flex flex-col gap-2">
+                            { JOBS.map( ( [ name , state , color ] ) => (
+                                <div className="flex items-center justify-between rounded-box bg-base-100 px-3 py-2" key={ name }>
+                                    <span className="text-sm font-medium">{ uses[ name ] }</span>
+                                    <Status color={ color } label={ uses[ state ] } size="sm" />
                                 </div>
-                            ))
-                        }
-                    </div>
+                            ) ) }
+                        </div>
+                    </Sample>
+
                 </div>
+            </ExampleCard>
 
-            </div>
-
-            <Divider />
-
-            {/* Custom Element */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-error pb-2">Custom Element</h3>
-
-                <div className="flex flex-wrap gap-4">
-                    <Status as="span"   color="primary" label="As span"   />
-                    <Status as="li"     color="success" label="As li"     />
-                    <Status as="button" color="accent"  label="As button" className="cursor-pointer" />
-                </div>
-            </div>
-
-        </Container>
+        </div>
     ) ;
 } ;
+
+StatusDemo.displayName = 'StatusDemo' ;
 
 export default StatusDemo ;

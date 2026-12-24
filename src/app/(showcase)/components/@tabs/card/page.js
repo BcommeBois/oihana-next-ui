@@ -1,33 +1,25 @@
 'use client' ;
 
-import CardDemo from '@/demo/CardDemo' ;
-
 import Container from '@/display/Container' ;
-import Page      from '@/display/Page' ;
+
+import CardDemo     from '@/demo/CardDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Card showcase page.
  *
- * Slots and empty states, sizes and styles, the figure in its four positions,
- * heading level, and the selectable form.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.card'] - Dot notation path to the page locale.
  */
-const CardShowcase = () =>
-{
-    return (
-        <Page className='gap-8'>
+const CardPage = ( { path = 'app.lab.card' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Card Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <CardDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default CardShowcase ;
+export default CardPage ;

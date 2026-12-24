@@ -1,36 +1,30 @@
 'use client' ;
 
+import Container from '@/display/Container' ;
+
 import EmptyStateDemo from '@/demo/EmptyStateDemo' ;
 import RetryStateDemo from '@/demo/RetryStateDemo' ;
-
-import Container from '@/display/Container' ;
-import Page      from '@/display/Page' ;
+import ShowcasePage   from '@/demo/ShowcasePage' ;
 
 /**
- * EmptyState showcase page.
- *
- * Anatomy and its optional slots, the size scale, and the announced form for an
- * empty state that results from a user action.
+ * Empty state showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.emptyState'] - Dot notation path to the page locale.
  */
-const EmptyStateShowcase = () =>
-{
-    return (
-        <Page className='gap-8'>
+const EmptyStatePage = ( { path = 'app.lab.emptyState' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    EmptyState Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <EmptyStateDemo />
+        </Container>
 
+        <Container maxWidth="max-w-7xl">
             <RetryStateDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default EmptyStateShowcase ;
+export default EmptyStatePage ;

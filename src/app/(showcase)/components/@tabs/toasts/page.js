@@ -1,34 +1,25 @@
 'use client' ;
 
-import ToastDemo from '@/demo/ToastDemo';
 import Container from '@/display/Container' ;
-import Page      from '@/display/Page' ;
+
+import ShowcasePage from '@/demo/ShowcasePage' ;
+import ToastDemo    from '@/demo/ToastDemo' ;
 
 /**
- * Toast showcase page.
- *
- * Displays all toasts components with variations.
+ * Toasts showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.toasts'] - Dot notation path to the page locale.
  */
-const ToastsShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const ToastsPage = ( { path = 'app.lab.toasts' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Toasts
-                </h1>
-            </Container>
+        <Container maxWidth="max-w-7xl">
+            <ToastDemo />
+        </Container>
 
-            <Container className="flex flex-col gap-4">
-                <h2 className="text-2xl font-bold">Toast Notifications</h2>
-                <ToastDemo />
-            </Container>
+    </ShowcasePage>
+) ;
 
-        </Page>
-    ) ;
-} ;
-
-export default ToastsShowcase ;
+export default ToastsPage ;

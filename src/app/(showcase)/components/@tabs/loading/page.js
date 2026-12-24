@@ -1,31 +1,25 @@
 'use client' ;
 
-import LoadingDemo from '@/demo/LoadingDemo';
-import Container from '@/display/Container';
-import Page      from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import LoadingDemo  from '@/demo/LoadingDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Loading showcase page.
  *
- * Displays all loading components with variations.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.loading'] - Dot notation path to the page locale.
  */
-const LoadingShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const LoadingPage = ( { path = 'app.lab.loading' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Loading Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <LoadingDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default LoadingShowcase ;
+export default LoadingPage ;

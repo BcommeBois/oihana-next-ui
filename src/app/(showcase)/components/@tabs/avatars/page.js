@@ -1,31 +1,25 @@
 'use client' ;
 
-import AvatarDemo from '@/demo/avatars/AvatarDemo';
-import Container from '@/display/Container';
-import Page      from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import AvatarDemo   from '@/demo/avatars/AvatarDemo' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Avatars showcase page.
  *
- * Displays all avatars components with variations.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.avatars'] - Dot notation path to the page locale.
  */
-const AvatarsShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const AvatarsPage = ( { path = 'app.lab.avatars' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Avatar Components
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <AvatarDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default AvatarsShowcase ;
+export default AvatarsPage ;

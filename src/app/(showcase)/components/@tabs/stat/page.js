@@ -1,36 +1,28 @@
 'use client' ;
 
-import StatDemo     from '@/demo/StatDemo' ;
-import StatBandDemo from '@/demo/stats/StatBandDemo' ;
-
 import Container from '@/display/Container' ;
-import Page      from '@/display/Page' ;
+
+import ShowcasePage from '@/demo/ShowcasePage' ;
+import StatBandDemo from '@/demo/stats/StatBandDemo' ;
+import StatDemo     from '@/demo/StatDemo' ;
 
 /**
- * Stat showcase page.
- *
- * The band and its slots, per-part colours, direction including the responsive form
- * and the horizontal overflow, then centring and actions.
+ * Stats showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.stat'] - Dot notation path to the page locale.
  */
-const StatShowcase = () =>
-{
-    return (
-        <Page className='gap-8'>
+const StatPage = ( { path = 'app.lab.stat' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Stat Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <StatDemo />
+        </Container>
 
-            <StatBandDemo />
+        <StatBandDemo />
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default StatShowcase ;
+export default StatPage ;

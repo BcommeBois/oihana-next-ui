@@ -1,396 +1,234 @@
 'use client' ;
 
-import { useState, useEffect } from 'react' ;
+/**
+ * RadialProgressDemo — `RadialProgress`, a circle that shows how far an action
+ * has come.
+ *
+ * @module demo/progress/RadialProgressDemo
+ */
+
+import { useEffect , useState } from 'react' ;
+
+import format from 'vegas-js-core/src/strings/fastformat' ;
 
 import Badge          from '@/components/Badge' ;
 import Button         from '@/components/Button' ;
-import Container      from '@/display/Container' ;
-import Divider        from '@/components/Divider' ;
 import RadialProgress from '@/components/progress/RadialProgress' ;
 
-const RadialProgressDemo = () =>
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+import useNumberFormat from '@/hooks/useNumberFormat' ;
+
+const COLORS = [ 'primary' , 'secondary' , 'accent' , 'neutral' , 'info' , 'success' , 'warning' , 'error' ] ;
+
+const COMPLETE = 100 ;
+
+/** What the moving value adds at each tick, and the time between two ticks. */
+const STEP  = 5 ;
+const DELAY = 200 ;
+
+const VALUES = [ 0 , 20 , 60 , 80 , COMPLETE ] ;
+
+const SURFACES = [ [ 'primary' , 70 ] , [ 'success' , 85 ] , [ 'warning' , 45 ] ] ;
+
+const SIZES = [ [ '3rem' , 'primary' ] , [ '5rem' , 'secondary' ] , [ '8rem' , 'accent' ] , [ '12rem' , 'info' ] ] ;
+
+const THICKNESSES = [ [ '2px' , 'primary' ] , [ '0.5rem' , 'secondary' ] , [ '1rem' , 'accent' ] , [ '2rem' , 'success' ] ] ;
+
+const FIGURES =
+[
+    { color : 'primary' , id : 'tasks'   , value : 85 } ,
+    { color : 'success' , id : 'storage' , value : 62 } ,
+    { color : 'warning' , id : 'battery' , value : 45 } ,
+    { color : 'info'    , id : 'cpu'     , value : 92 } ,
+] ;
+
+const SKILLS = [ [ 'React' , 90 , 'primary' ] , [ 'JS' , 85 , 'secondary' ] , [ 'Node' , 75 , 'accent' ] , [ 'Python' , 60 , 'info' ] ] ;
+
+const GOALS =
+[
+    { color : 'success' , id : 'sport'   , value : COMPLETE } ,
+    { color : 'primary' , id : 'books'   , value : 80 } ,
+    { color : 'warning' , id : 'savings' , value : 45 } ,
+] ;
+
+const ROW = 'flex flex-wrap items-center gap-4' ;
+
+const FRAME = 'rounded-box bg-base-100 p-6 shadow-sm' ;
+
+/**
+ * Two lines in the middle of a circle.
+ *
+ * @param {Object} props
+ * @param {string} props.main
+ * @param {string} props.text
+ */
+const Center = ( { main , text } ) =>
+(
+    <div className="text-center">
+        <div className="text-xl font-bold">{ main }</div>
+        <div className="text-xs">{ text }</div>
+    </div>
+) ;
+
+Center.displayName = 'Center' ;
+
+/**
+ * A value that moves on by itself.
+ *
+ * @param {Object} props
+ * @param {Object} props.t - The texts of the example.
+ */
+const AnimatedExample = ( { t } ) =>
 {
-    const [ progress, setProgress ] = useState( 0 ) ;
+    const [ progress , setProgress ] = useState( 0 ) ;
 
-    // Animate progress
-    useEffect(() =>
+    useEffect( () =>
     {
-        const interval = setInterval(() =>
-        {
-            setProgress(( prev ) => ( prev >= 100 ? 0 : prev + 5 )) ;
-        }, 200 ) ;
+        const timer = setInterval( () => setProgress( value => ( value >= COMPLETE ? 0 : value + STEP ) ) , DELAY ) ;
 
-        return () => clearInterval( interval ) ;
-    }, []) ;
+        return () => clearInterval( timer ) ;
+    }
+    , [] ) ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
-
-            {/* Simple Radial Progress */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Simple Radial Progress</h3>
-
-                <div className="flex gap-4 flex-wrap">
-                    <RadialProgress value={ 0 } />
-                    <RadialProgress value={ 20 } />
-                    <RadialProgress value={ 60 } />
-                    <RadialProgress value={ 80 } />
-                    <RadialProgress value={ 100 } />
+        <ExampleCard title={ t.title }>
+            <div className={ ROW }>
+                <RadialProgress color="primary" size="8rem" value={ progress } />
+                <div className="flex flex-col gap-2">
+                    <Badge color="primary">{ format( t.current , progress ) }</Badge>
+                    <Button color="primary" onClick={ () => setProgress( 0 ) } size="sm">{ t.reset }</Button>
                 </div>
             </div>
-
-            <Divider />
-
-            {/* All Colors */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">All Colors</h3>
-
-                <div className="flex gap-4 flex-wrap">
-                    <RadialProgress value={ 70 } color="primary" />
-                    <RadialProgress value={ 70 } color="secondary" />
-                    <RadialProgress value={ 70 } color="accent" />
-                    <RadialProgress value={ 70 } color="neutral" />
-                    <RadialProgress value={ 70 } color="info" />
-                    <RadialProgress value={ 70 } color="success" />
-                    <RadialProgress value={ 70 } color="warning" />
-                    <RadialProgress value={ 70 } color="error" />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* With Background and Border */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">With Background and Border</h3>
-
-                <div className="flex gap-4 flex-wrap">
-                    <RadialProgress
-                        value={ 70 }
-                        color="primary-content"
-                        bgColor="primary"
-                        borderColor="primary"
-                        borderWidth={ 4 }
-                    />
-
-                    <RadialProgress
-                        value={ 85 }
-                        color="success-content"
-                        bgColor="success"
-                        borderColor="success"
-                        borderWidth={ 4 }
-                    />
-
-                    <RadialProgress
-                        value={ 45 }
-                        color="warning-content"
-                        bgColor="warning"
-                        borderColor="warning"
-                        borderWidth={ 4 }
-                    />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Different Sizes */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Different Sizes</h3>
-
-                <div className="flex gap-4 items-center flex-wrap">
-                    <RadialProgress value={ 70 } size="3rem" color="primary" />
-                    <RadialProgress value={ 70 } size="5rem" color="secondary" />
-                    <RadialProgress value={ 70 } size="8rem" color="accent" />
-                    <RadialProgress value={ 70 } size="12rem" color="info" />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Different Thickness */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Different Thickness</h3>
-
-                <div className="flex gap-4 items-center flex-wrap">
-                    <RadialProgress value={ 70 } size="8rem" thickness="2px" color="primary" />
-                    <RadialProgress value={ 70 } size="8rem" thickness="0.5rem" color="secondary" />
-                    <RadialProgress value={ 70 } size="8rem" thickness="1rem" color="accent" />
-                    <RadialProgress value={ 70 } size="8rem" thickness="2rem" color="success" />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Custom Format */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Custom Format</h3>
-
-                <div className="flex gap-4 flex-wrap">
-                    <RadialProgress
-                        value={ 45 }
-                        max={ 100 }
-                        formatValue={ (v) => `${v}GB` }
-                        color="info"
-                    />
-
-                    <RadialProgress
-                        value={ 7 }
-                        max={ 10 }
-                        formatValue={ (v, max) => `${v}/${max}` }
-                        color="success"
-                    />
-
-                    <RadialProgress
-                        value={ 850 }
-                        max={ 1000 }
-                        formatValue={ (v) => `${v} XP` }
-                        color="warning"
-                    />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Custom Content */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Custom Content</h3>
-
-                <div className="flex gap-4 flex-wrap">
-                    <RadialProgress value={ 75 } color="primary">
-                        <div className="text-center">
-                            <div className="text-2xl font-bold">75%</div>
-                            <div className="text-xs">Complete</div>
-                        </div>
-                    </RadialProgress>
-
-                    <RadialProgress value={ 60 } color="success">
-                        <div className="text-center">
-                            <div className="text-3xl">✓</div>
-                            <div className="text-sm">Done</div>
-                        </div>
-                    </RadialProgress>
-
-                    <RadialProgress value={ 90 } color="warning">
-                        <div className="text-center">
-                            <div className="text-xl font-bold">A+</div>
-                            <div className="text-xs">Grade</div>
-                        </div>
-                    </RadialProgress>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Animated */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Animated Progress</h3>
-
-                <div className="flex gap-4 items-center flex-wrap">
-                    <RadialProgress value={ progress } color="primary" size="8rem" />
-
-                    <div className="flex flex-col gap-2">
-                        <Badge color="primary">Current: { progress }%</Badge>
-                        <Button
-                            color="primary"
-                            size="sm"
-                            onClick={() => setProgress( 0 )}
-                        >
-                            Reset
-                        </Button>
-                    </div>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Practical Use Cases */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Practical Use Cases</h3>
-
-                {/* Stats dashboard */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="card bg-base-100 shadow-xl">
-                        <div className="card-body items-center">
-                            <RadialProgress
-                                value={ 85 }
-                                color="primary"
-                                size="8rem"
-                            />
-                            <h3 className="card-title text-sm mt-2">Tasks Complete</h3>
-                            <p className="text-xs text-base-content/70">17 of 20 done</p>
-                        </div>
-                    </div>
-
-                    <div className="card bg-base-100 shadow-xl">
-                        <div className="card-body items-center">
-                            <RadialProgress
-                                value={ 62 }
-                                color="success"
-                                size="8rem"
-                            />
-                            <h3 className="card-title text-sm mt-2">Storage Used</h3>
-                            <p className="text-xs text-base-content/70">62GB of 100GB</p>
-                        </div>
-                    </div>
-
-                    <div className="card bg-base-100 shadow-xl">
-                        <div className="card-body items-center">
-                            <RadialProgress
-                                value={ 45 }
-                                color="warning"
-                                size="8rem"
-                            />
-                            <h3 className="card-title text-sm mt-2">Battery</h3>
-                            <p className="text-xs text-base-content/70">2h 15m remaining</p>
-                        </div>
-                    </div>
-
-                    <div className="card bg-base-100 shadow-xl">
-                        <div className="card-body items-center">
-                            <RadialProgress
-                                value={ 92 }
-                                color="info"
-                                size="8rem"
-                            />
-                            <h3 className="card-title text-sm mt-2">CPU Usage</h3>
-                            <p className="text-xs text-base-content/70">High load</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Skills / Level */}
-                <div className="card bg-base-100 shadow-xl max-w-2xl">
-                    <div className="card-body">
-                        <h2 className="card-title">Skill Levels</h2>
-
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                            <div className="flex flex-col items-center gap-2">
-                                <RadialProgress
-                                    value={ 90 }
-                                    color="primary"
-                                    size="6rem"
-                                >
-                                    <div className="text-center">
-                                        <div className="text-xl font-bold">90</div>
-                                        <div className="text-xs">React</div>
-                                    </div>
-                                </RadialProgress>
-                            </div>
-
-                            <div className="flex flex-col items-center gap-2">
-                                <RadialProgress
-                                    value={ 85 }
-                                    color="secondary"
-                                    size="6rem"
-                                >
-                                    <div className="text-center">
-                                        <div className="text-xl font-bold">85</div>
-                                        <div className="text-xs">TS</div>
-                                    </div>
-                                </RadialProgress>
-                            </div>
-
-                            <div className="flex flex-col items-center gap-2">
-                                <RadialProgress
-                                    value={ 75 }
-                                    color="accent"
-                                    size="6rem"
-                                >
-                                    <div className="text-center">
-                                        <div className="text-xl font-bold">75</div>
-                                        <div className="text-xs">Node</div>
-                                    </div>
-                                </RadialProgress>
-                            </div>
-
-                            <div className="flex flex-col items-center gap-2">
-                                <RadialProgress
-                                    value={ 60 }
-                                    color="info"
-                                    size="6rem"
-                                >
-                                    <div className="text-center">
-                                        <div className="text-xl font-bold">60</div>
-                                        <div className="text-xs">Python</div>
-                                    </div>
-                                </RadialProgress>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Goals / Achievements */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">Monthly Goals</h2>
-
-                        <div className="flex flex-col gap-4">
-                            <div className="flex items-center gap-4">
-                                <RadialProgress
-                                    value={ 100 }
-                                    color="success"
-                                    size="4rem"
-                                >
-                                    ✓
-                                </RadialProgress>
-                                <div className="flex-1">
-                                    <p className="font-semibold">Exercise 20 days</p>
-                                    <p className="text-xs text-base-content/70">Completed!</p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                <RadialProgress
-                                    value={ 80 }
-                                    color="primary"
-                                    size="4rem"
-                                />
-                                <div className="flex-1">
-                                    <p className="font-semibold">Read 4 books</p>
-                                    <p className="text-xs text-base-content/70">3.2 of 4 books</p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                <RadialProgress
-                                    value={ 45 }
-                                    color="warning"
-                                    size="4rem"
-                                />
-                                <div className="flex-1">
-                                    <p className="font-semibold">Save $500</p>
-                                    <p className="text-xs text-base-content/70">$225 saved</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Score / Rating */}
-                <div className="card bg-base-100 shadow-xl max-w-sm">
-                    <div className="card-body items-center">
-                        <RadialProgress
-                            value={ 88 }
-                            color="success"
-                            size="12rem"
-                            bgColor="success"
-                            borderColor="success"
-                            borderWidth={ 8 }
-                        >
-                            <div className="text-center">
-                                <div className="text-4xl font-bold text-success-content">88</div>
-                                <div className="text-sm text-success-content">Excellent</div>
-                            </div>
-                        </RadialProgress>
-                        <h3 className="card-title mt-4">Credit Score</h3>
-                        <p className="text-sm text-center text-base-content/70">
-                            Your credit score is excellent. Keep up the good work!
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-        </Container>
+        </ExampleCard>
     ) ;
 } ;
+
+AnimatedExample.displayName = 'AnimatedExample' ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.display.radialProgress'] - Dot notation path to the demo locale.
+ */
+const RadialProgressDemo = ( { path = 'demo.display.radialProgress' } ) =>
+{
+    const t = useI18n( path ) ;
+
+    const { content , units , uses } = t ;
+
+    const { formatPercent } = useNumberFormat() ;
+
+    return (
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+
+            <ExampleCard title={ t.simple }>
+                <div className={ ROW }>
+                    { VALUES.map( value => <RadialProgress key={ value } value={ value } /> ) }
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title={ t.colors }>
+                <div className={ ROW }>
+                    { COLORS.map( color => <RadialProgress color={ color } key={ color } value={ 70 } /> ) }
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title={ t.sizes }>
+                <div className={ ROW }>
+                    { SIZES.map( ( [ size , color ] ) => <RadialProgress color={ color } key={ size } size={ size } value={ 70 } /> ) }
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title={ t.thickness }>
+                <div className={ ROW }>
+                    { THICKNESSES.map( ( [ thickness , color ] ) => <RadialProgress color={ color } key={ thickness } size="8rem" thickness={ thickness } value={ 70 } /> ) }
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title={ t.surface }>
+                <div className={ ROW }>
+                    { SURFACES.map( ( [ color , value ] ) => (
+                        <RadialProgress bgColor={ color } borderColor={ color } borderWidth={ 4 } color={ `${ color }-content` } key={ color } value={ value } />
+                    ) ) }
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title={ t.format }>
+                <div className={ ROW }>
+                    <RadialProgress color="info"    formatValue={ value => format( units.gb , value ) } value={ 45 } />
+                    <RadialProgress color="success" formatValue={ ( value , max ) => `${ value }/${ max }` } max={ 10 } value={ 7 } />
+                    <RadialProgress color="warning" formatValue={ value => format( units.points , value ) } max={ 1000 } value={ 850 } />
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title={ content.title }>
+                <div className={ ROW }>
+                    <RadialProgress color="primary" value={ 75 }><Center main={ formatPercent( 0.75 ) } text={ content.done } /></RadialProgress>
+                    <RadialProgress color="success" value={ 60 }><Center main="✓"  text={ content.finished } /></RadialProgress>
+                    <RadialProgress color="warning" value={ 90 }><Center main="A+" text={ content.grade } /></RadialProgress>
+                </div>
+            </ExampleCard>
+
+            <AnimatedExample t={ t.animated } />
+
+            <ExampleCard className="lg:col-span-2" title={ uses.title }>
+
+                <Sample title={ uses.figures }>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        { FIGURES.map( ( { color , id , value } ) => (
+                            <div className={ `flex flex-col items-center gap-2 ${ FRAME }` } key={ id }>
+                                <RadialProgress color={ color } size="8rem" value={ value } />
+                                <p className="mt-2 text-sm font-semibold">{ uses[ id ] }</p>
+                                <p className="text-xs text-base-content/70">{ uses[ `${ id }Text` ] }</p>
+                            </div>
+                        ) ) }
+                    </div>
+                </Sample>
+
+                <div className="grid items-start gap-8 md:grid-cols-2">
+
+                    <Sample title={ uses.skills }>
+                        <div className={ `flex flex-wrap justify-center gap-6 ${ FRAME }` }>
+                            { SKILLS.map( ( [ name , value , color ] ) => (
+                                <RadialProgress color={ color } key={ name } size="6rem" value={ value }><Center main={ value } text={ name } /></RadialProgress>
+                            ) ) }
+                        </div>
+                    </Sample>
+
+                    <Sample title={ uses.goals }>
+                        <div className={ `flex flex-col gap-4 ${ FRAME }` }>
+                            { GOALS.map( ( { color , id , value } ) => (
+                                <div className="flex items-center gap-4" key={ id }>
+                                    <RadialProgress color={ color } size="4rem" value={ value }>{ value === COMPLETE ? '✓' : undefined }</RadialProgress>
+                                    <div className="flex-1">
+                                        <p className="font-semibold">{ uses[ id ] }</p>
+                                        <p className="text-xs text-base-content/70">{ uses[ `${ id }Text` ] }</p>
+                                    </div>
+                                </div>
+                            ) ) }
+                        </div>
+                    </Sample>
+
+                    <Sample title={ uses.score }>
+                        <div className={ `flex flex-col items-center gap-4 ${ FRAME }` }>
+                            <RadialProgress bgColor="success" borderColor="success" borderWidth={ 8 } color="success-content" size="12rem" value={ 88 }>
+                                <Center main="88" text={ uses.excellent } />
+                            </RadialProgress>
+                            <p className="text-center text-sm text-base-content/70">{ uses.scoreText }</p>
+                        </div>
+                    </Sample>
+
+                </div>
+
+            </ExampleCard>
+
+        </div>
+    ) ;
+} ;
+
+RadialProgressDemo.displayName = 'RadialProgressDemo' ;
 
 export default RadialProgressDemo ;

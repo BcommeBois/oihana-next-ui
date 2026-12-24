@@ -1,169 +1,108 @@
+'use client' ;
+
 /**
- * Toast notification demo component.
+ * ToastDemo — `useToast` : the levels, the options, several messages at once.
  *
  * @module demo/ToastDemo
  */
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import Button from '@/components/Button' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
 
 import useToast , { ERROR , INFO , SUCCESS , WARNING } from '@/contexts/toasts/useToast' ;
 
-export default function ToastDemo()
+import ExampleCard from '@/demo/ExampleCard' ;
+import RichText    from '@/demo/RichText' ;
+
+const LEVELS = [ ERROR , INFO , SUCCESS , WARNING ] ;
+
+/**
+ * Time between two messages that come one after the other, in milliseconds.
+ * @type {number}
+ */
+const DELAY = 500 ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.display.toast'] - Dot notation path to the demo locale.
+ */
+const ToastDemo = ( { path = 'demo.display.toast' } ) =>
 {
-    const { toast , alert } = useToast() ;
+    const { levels , long , names , options , several } = useI18n( path ) ;
+
+    const { alert , toast } = useToast() ;
+
+    /** The six options, each with what its button says and does. */
+    const choices =
+    [
+        [ 'plain'      , () => toast( options.plainText      , INFO    , { showIcon : false } ) ] ,
+        [ 'persistent' , () => toast( options.persistentText , SUCCESS , { showCloseButton : false } ) ] ,
+        [ 'html'       , () => toast( options.htmlText       , WARNING , { html : true } ) ] ,
+        [ 'alert'      , () => alert( options.alertText      , SUCCESS ) ] ,
+        [ 'frame'      , () => toast( options.frameText      , INFO    , { className : 'shadow-2xl' } ) ] ,
+        [ 'content'    , () => toast( options.contentText    , ERROR   , { contentClassName : 'text-lg font-bold' } ) ] ,
+    ] ;
+
+    const showRow = () => [ INFO , SUCCESS , WARNING ].forEach( ( level , index ) =>
+    {
+        setTimeout( () => toast( format( several.message , index + 1 ) , level ) , index * DELAY ) ;
+    } ) ;
+
+    const showOnce = () => [ 1 , 2 , 3 ].forEach( number =>
+    {
+        toast( format( several.message , number ) , INFO ) ;
+    } ) ;
+
+    const showMixed = () => LEVELS.forEach( level =>
+    {
+        toast( names[ level ] , level ) ;
+    } ) ;
 
     return (
-        <>
+        <div className="flex flex-col gap-6">
 
-            {/* Basic Toasts */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title">Toast basiques</h2>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                        <Button
-                            color="error"
-                            onClick={ () => toast( 'Une erreur est survenue !' , ERROR ) }
-                        >
-                            Error
+            <ExampleCard title={ levels.title }>
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+                    { LEVELS.map( level => (
+                        <Button color={ level } key={ level } onClick={ () => toast( levels[ level ] , level ) }>
+                            { names[ level ] }
                         </Button>
-                        <Button
-                            color="info"
-                            onClick={ () => toast( 'Information importante' , INFO ) }
-                        >
-                            Info
-                        </Button>
-                        <Button
-                            color="success"
-                            onClick={ () => toast( 'Opération réussie !' , SUCCESS ) }
-                        >
-                            Success
-                        </Button>
-                        <Button
-                            color="warning"
-                            onClick={ () => toast( 'Attention, vérifiez vos données' , WARNING ) }
-                        >
-                            Warning
-                        </Button>
-                    </div>
+                    ) ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Custom Options */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title">Options personnalisées</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        <Button
-                            style="outline"
-                            onClick={ () => toast( 'Toast sans icône' , INFO , { showIcon: false } ) }
-                        >
-                            Sans icône
+            <ExampleCard title={ options.title }>
+                <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                    { choices.map( ( [ name , onClick ] ) => (
+                        <Button className="h-auto min-h-10 py-2" key={ name } onClick={ onClick } style="outline">
+                            <span><RichText>{ options[ name ] }</RichText></span>
                         </Button>
-                        <Button
-                            style="outline"
-                            onClick={ () => toast( 'Toast sans bouton fermer' , SUCCESS , { showCloseButton: false } ) }
-                        >
-                            Sans bouton fermer
-                        </Button>
-                        <Button
-                            style="outline"
-                            onClick={ () => toast( '<strong>HTML:</strong> Message <em>enrichi</em>' , WARNING , { html: true } ) }
-                        >
-                            Avec HTML
-                        </Button>
-                        <Button
-                            style="outline"
-                            onClick={ () => alert( 'message avec auto-capitalize' , SUCCESS ) }
-                        >
-                            Alert (ucFirst)
-                        </Button>
-                        <Button
-                            style="outline"
-                            onClick={ () => toast( 'Toast avec classes custom' , INFO , { className: 'shadow-2xl' } ) }
-                        >
-                            Classes custom
-                        </Button>
-                        <Button
-                            style="outline"
-                            onClick={ () => toast( 'Contenu avec style' , ERROR , { contentClassName: 'text-lg font-bold' } ) }
-                        >
-                            Contenu stylisé
-                        </Button>
-                    </div>
+                    ) ) }
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Multiple Toasts */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title">Toasts multiples</h2>
-                    <div className="flex flex-wrap gap-4">
-                        <Button
-                            color="primary"
-                            onClick={ () =>
-                            {
-                                toast( 'Premier toast' , INFO ) ;
-                                setTimeout( () => toast( 'Deuxième toast' , SUCCESS ) , 500 ) ;
-                                setTimeout( () => toast( 'Troisième toast' , WARNING ) , 1000 ) ;
-                            } }
-                        >
-                            3 Toasts successifs
-                        </Button>
-                        <Button
-                            color="primary"
-                            onClick={ () =>
-                            {
-                                toast( 'Info 1' , INFO ) ;
-                                toast( 'Info 2' , INFO ) ;
-                                toast( 'Info 3' , INFO ) ;
-                            } }
-                        >
-                            3 Toasts simultanés
-                        </Button>
-                        <Button
-                            color="primary"
-                            onClick={ () =>
-                            {
-                                toast( 'Erreur' , ERROR ) ;
-                                toast( 'Avertissement' , WARNING ) ;
-                                toast( 'Info' , INFO ) ;
-                                toast( 'Succès' , SUCCESS ) ;
-                            } }
-                        >
-                            Mix de toasts
-                        </Button>
-                    </div>
+            <ExampleCard title={ several.title }>
+                <div className="flex flex-wrap gap-4">
+                    <Button color="primary" onClick={ showRow }>{ several.row }</Button>
+                    <Button color="primary" onClick={ showOnce }>{ several.once }</Button>
+                    <Button color="primary" onClick={ showMixed }>{ several.mixed }</Button>
                 </div>
-            </div>
+            </ExampleCard>
 
-            {/* Long Messages */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title">Messages longs</h2>
-                    <div className="flex flex-wrap gap-2">
-                        <Button
-                            style="outline"
-                            onClick={ () => toast(
-                                'Ceci est un message très long qui devrait être affiché correctement dans le toast. Le composant Alert gère automatiquement les longues lignes de texte.' ,
-                                INFO
-                            ) }
-                        >
-                            Message long
-                        </Button>
-                        <Button
-                            style="outline"
-                            onClick={ () => toast(
-                                '<p>Message HTML avec <strong>mise en forme</strong>.</p><p>Plusieurs paragraphes sont possibles.</p><ul><li>Point 1</li><li>Point 2</li></ul>' ,
-                                SUCCESS ,
-                                { html: true }
-                            ) }
-                        >
-                            HTML complexe
-                        </Button>
-                    </div>
+            <ExampleCard title={ long.title }>
+                <div className="flex flex-wrap gap-2">
+                    <Button onClick={ () => toast( long.message , INFO ) } style="outline">{ long.text }</Button>
+                    <Button onClick={ () => toast( long.htmlMessage , SUCCESS , { html : true } ) } style="outline">{ long.html }</Button>
                 </div>
-            </div>
+            </ExampleCard>
 
-        </>
+        </div>
     ) ;
-}
+} ;
+
+ToastDemo.displayName = 'ToastDemo' ;
+
+export default ToastDemo ;

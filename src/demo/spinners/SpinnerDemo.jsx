@@ -1,5 +1,12 @@
 'use client' ;
 
+/**
+ * SpinnerDemo — the animated drawings of `components/spinners`, in the colour
+ * of your choice.
+ *
+ * @module demo/spinners/SpinnerDemo
+ */
+
 import { useState } from 'react' ;
 
 import Button from '@/components/Button' ;
@@ -26,21 +33,31 @@ import Image           from '@/components/spinners/Image' ;
 import Kit             from '@/components/spinners/Kit' ;
 import MagnifyingGlass from '@/components/spinners/MagnifyingGlass' ;
 import MatrixRain      from '@/components/spinners/MatrixRain' ;
-import MouseWheel      from '@/components/spinners/MouseWheel';
-import Notes           from '@/components/spinners/Notes';
-import Pacman          from '@/components/spinners/Pacman';
-import Padlock         from '@/components/spinners/Padlock';
-import Plane           from '@/components/spinners/Plane';
-import Pulse           from '@/components/spinners/Pulse';
-import Quote           from '@/components/spinners/Quote';
-import Speak           from '@/components/spinners/Speak';
-import Spin            from '@/components/spinners/Spin';
-import Spot            from '@/components/spinners/Spot';
-import Swing           from '@/components/spinners/Swing';
+import MouseWheel      from '@/components/spinners/MouseWheel' ;
+import Notes           from '@/components/spinners/Notes' ;
+import Pacman          from '@/components/spinners/Pacman' ;
+import Padlock         from '@/components/spinners/Padlock' ;
+import Plane           from '@/components/spinners/Plane' ;
+import Pulse           from '@/components/spinners/Pulse' ;
+import Quote           from '@/components/spinners/Quote' ;
+import Speak           from '@/components/spinners/Speak' ;
+import Spin            from '@/components/spinners/Spin' ;
+import Spot            from '@/components/spinners/Spot' ;
+import Swing           from '@/components/spinners/Swing' ;
 import Up              from '@/components/spinners/Up' ;
-import Wave            from '@/components/spinners/Wave';
-import Wifi            from '@/components/spinners/Wifi';
+import Wave            from '@/components/spinners/Wave' ;
+import Wifi            from '@/components/spinners/Wifi' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+/**
+ * The drawings, by key. `invertColors` marks those that take the colour as a
+ * background.
+ * @type {Object<string, { name : string , Component : React.ElementType , invertColors? : boolean }>}
+ */
 const SPINNERS =
 {
     battery        : { name : 'Battery'         , Component : Battery         } ,
@@ -81,108 +98,67 @@ const SPINNERS =
     wifi           : { name : 'Wifi'            , Component : Wifi            } ,
 } ;
 
-const COLORS =
-[
-    { key: 'base-100'  , label: 'Base'      } ,
-    { key: 'primary'   , label: 'Primary'   } ,
-    { key: 'secondary' , label: 'Secondary' } ,
-    { key: 'accent'    , label: 'Accent'    } ,
-    { key: 'info'      , label: 'Info'      } ,
-    { key: 'success'   , label: 'Success'   } ,
-    { key: 'warning'   , label: 'Warning'   } ,
-    { key: 'error'     , label: 'Error'     } ,
-] ;
+const COLORS = [ 'base-100' , 'primary' , 'secondary' , 'accent' , 'info' , 'success' , 'warning' , 'error' ] ;
 
-const SpinnersDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.display.spinners'] - Dot notation path to the demo locale.
+ */
+const SpinnerDemo = ( { path = 'demo.display.spinners' } ) =>
 {
-    const [ selectedSpinner , setSelectedSpinner ] = useState( 'battery' ) ;
-    const [ selectedColor , setSelectedColor ] = useState( 'base-100' ) ;
+    const t = useI18n( path ) ;
 
-    const currentSpinner   = SPINNERS[ selectedSpinner ] ;
-    const SpinnerComponent = currentSpinner?.Component ;
+    const [ color    , setColor    ] = useState( COLORS[ 0 ] ) ;
+    const [ selected , setSelected ] = useState( 'battery' ) ;
+
+    const { Component , invertColors , name : selectedName } = SPINNERS[ selected ] ;
 
     return (
-        <div className="flex flex-col gap-8">
-            {/* Spinner Selector */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-2xl mb-4">Spinner Gallery</h2>
+        <ExampleCard title={ t.title }>
 
-                    {/* Spinner Type Buttons */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">
-                            Select Spinner Type
-                        </h3>
-                        <div className="flex flex-wrap gap-2">
-                            { Object.entries( SPINNERS ).map( ([ key , { name } ]) => (
-                                <Button
-                                    active      = { selectedSpinner === key }
-                                    activeColor = "primary"
-                                    key         = { key }
-                                    onClick     = { () => setSelectedSpinner( key ) }
-                                    size        = "sm"
-                                >
-                                    { name }
-                                </Button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Color Selector */}
-                    <div className="flex flex-col gap-3 mt-4">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">
-                            Select Color
-                        </h3>
-                        <div className="flex flex-wrap gap-2">
-                            { COLORS.map( ({ key , label }) => (
-                                <Button
-                                    active      = { selectedColor === key }
-                                    activeColor = "secondary"
-                                    key         = { key }
-                                    onClick     = { () => setSelectedColor( key ) }
-                                    size        = "sm"
-                                    style       = { selectedColor === key ? undefined : 'ghost' }
-                                >
-                                    { label }
-                                </Button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Live Preview */}
-                    <div className="flex flex-col gap-3 mt-6">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">
-                            Live Preview
-                        </h3>
-                        <div className="flex items-center justify-center p-8 rounded-xl bg-base-300 min-h-64">
-                            { SpinnerComponent && (
-                                currentSpinner.invertColors ? (
-                                    <SpinnerComponent
-                                        backgroundColor = { selectedColor }
-                                        color           = "base-content"
-                                    />
-                                ) : (
-                                    <SpinnerComponent color={ selectedColor } />
-                                )
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Current Selection Info */}
-                    <div className="alert alert-info mt-4">
-                        <div className="flex flex-col gap-1">
-                            <div className="font-semibold">
-                                Current: { currentSpinner?.name || 'Unknown' }
-                            </div>
-                            <div className="text-sm opacity-70">
-                                Color: { selectedColor }
-                            </div>
-                        </div>
-                    </div>
+            <Sample title={ t.type }>
+                <div className="flex flex-wrap gap-2">
+                    { Object.entries( SPINNERS ).map( ( [ key , { name } ] ) => (
+                        <Button active={ selected === key } activeColor="primary" key={ key } onClick={ () => setSelected( key ) } size="sm">
+                            { name }
+                        </Button>
+                    ) ) }
                 </div>
-            </div>
-        </div>
+            </Sample>
+
+            <Sample title={ t.color }>
+                <div className="flex flex-wrap gap-2">
+                    { COLORS.map( name => (
+                        <Button
+                            active      = { color === name }
+                            activeColor = "secondary"
+                            key         = { name }
+                            onClick     = { () => setColor( name ) }
+                            size        = "sm"
+                            style       = { color === name ? undefined : 'ghost' }
+                        >
+                            { name }
+                        </Button>
+                    ) ) }
+                </div>
+            </Sample>
+
+            <Sample title={ t.preview }>
+                <div className="flex min-h-64 items-center justify-center rounded-box bg-base-300 p-8">
+                    { invertColors
+                        ? <Component backgroundColor={ color } color="base-content" />
+                        : <Component color={ color } />
+                    }
+                </div>
+                <p className="font-mono text-sm">
+                    { invertColors ? `<${ selectedName } backgroundColor="${ color }" color="base-content" />` : `<${ selectedName } color="${ color }" />` }
+                </p>
+            </Sample>
+
+        </ExampleCard>
     ) ;
 } ;
 
-export default SpinnersDemo ;
+SpinnerDemo.displayName = 'SpinnerDemo' ;
+
+export default SpinnerDemo ;

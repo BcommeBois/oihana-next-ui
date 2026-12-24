@@ -1,31 +1,25 @@
 'use client' ;
 
-import RadialProgressDemo from '@/demo/progress/RadialProgressDemo';
-import Container from '@/display/Container';
-import Page               from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import RadialProgressDemo from '@/demo/progress/RadialProgressDemo' ;
+import ShowcasePage       from '@/demo/ShowcasePage' ;
 
 /**
- * Radial Progress showcase page.
- *
- * Displays all radial progress components with variations.
+ * Radial progress showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.radialProgress'] - Dot notation path to the page locale.
  */
-const RadialProgressShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className='gap-8'>
+const RadialProgressPage = ( { path = 'app.lab.radialProgress' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    RadialProgress Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <RadialProgressDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default RadialProgressShowcase ;
+export default RadialProgressPage ;

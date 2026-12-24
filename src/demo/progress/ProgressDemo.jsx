@@ -1,383 +1,213 @@
 'use client' ;
 
-import { useState, useEffect } from 'react' ;
+/**
+ * ProgressDemo — `Progress`, a bar that shows how far an action has come.
+ *
+ * @module demo/progress/ProgressDemo
+ */
 
-import Button    from '@/components/Button' ;
-import Container from '@/display/Container' ;
-import Divider   from '@/components/Divider' ;
-import Progress  from '@/components/progress/Progress' ;
+import { useEffect , useState } from 'react' ;
 
-const ProgressDemo = () =>
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import Button   from '@/components/Button' ;
+import Progress from '@/components/progress/Progress' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+import useNumberFormat from '@/hooks/useNumberFormat' ;
+
+const COLORS = [ 'primary' , 'secondary' , 'accent' , 'neutral' , 'info' , 'success' , 'warning' , 'error' ] ;
+
+const COMPLETE = 100 ;
+
+/** What the sending adds at each tick, and the time between two ticks. */
+const STEP  = 10 ;
+const DELAY = 1000 ;
+
+const VALUES = [ 0 , 10 , 40 , 70 , COMPLETE ] ;
+
+/**
+ * The parts of a profile, by the key of their name.
+ * @type {Object<string, boolean>}
+ */
+const PROFILE = { infos : true , photo : true , bio : false , links : false } ;
+
+const INSTALL =
+[
+    { color : 'success' , id : 'download'  , value : COMPLETE } ,
+    { color : 'success' , id : 'extract'   , value : COMPLETE } ,
+    { color : 'primary' , id : 'install'   , value : 75 } ,
+    { color : 'neutral' , id : 'configure' , value : 0 } ,
+] ;
+
+const STORAGE =
+[
+    { color : 'info'    , id : 'documents' , value : 25 } ,
+    { color : 'success' , id : 'photos'    , value : 45 } ,
+    { color : 'warning' , id : 'videos'    , value : 85 } ,
+    { color : 'neutral' , id : 'other'     , value : 15 } ,
+] ;
+
+const SPACE = 200 ;
+
+const USED = STORAGE.reduce( ( total , { value } ) => total + value , 0 ) ;
+
+const SKILLS =
+[
+    { color : 'primary'   , name : 'React'      , value : 90 } ,
+    { color : 'secondary' , name : 'JavaScript' , value : 85 } ,
+    { color : 'accent'    , name : 'Node.js'    , value : 75 } ,
+    { color : 'info'      , name : 'Python'     , value : 60 } ,
+] ;
+
+const FRAME = 'flex flex-col gap-4 rounded-box bg-base-100 p-6 shadow-sm' ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.display.progress'] - Dot notation path to the demo locale.
+ */
+const ProgressDemo = ( { path = 'demo.display.progress' } ) =>
 {
-    const [ upload   , setUpload   ] = useState( 0  ) ;
-    const [ download , setDownload ] = useState( 45 ) ;
+    const t = useI18n( path ) ;
 
-    // Simulate upload progress
-    useEffect(() =>
+    const { units , uses , waiting , words } = t ;
+
+    const { formatNumber , formatPercent } = useNumberFormat() ;
+
+    const [ upload , setUpload ] = useState( 0 ) ;
+
+    // The sending of a file, again and again.
+    useEffect( () =>
     {
-        const interval = setInterval(() =>
-        {
-            setUpload(( prev ) =>
-            {
-                if ( prev >= 100 ) return 0 ;
-                return prev + 10 ;
-            }) ;
-        }, 1000 ) ;
+        const timer = setInterval( () => setUpload( value => ( value >= COMPLETE ? 0 : value + STEP ) ) , DELAY ) ;
 
-        return () => clearInterval( interval ) ;
+        return () => clearInterval( timer ) ;
     }
-    , []) ;
+    , [] ) ;
+
+    const sending = upload < COMPLETE ;
+
+    const showPercent = ( value , max = COMPLETE ) => formatPercent( value / max , { maximumFractionDigits : 0 } ) ;
+
+    const showSize = value => format( units.gb , value ) ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            {/* Simple Progress */}
-            <div className="flex flex-col gap-4 max-w-2xl">
-                <h3 className="text-xl font-semibold">Simple Progress</h3>
+            <ExampleCard title={ t.simple }>
+                { VALUES.map( value => <Progress key={ value } value={ value } /> ) }
+            </ExampleCard>
 
-                <div className="flex flex-col gap-2">
-                    <Progress value={ 0 } />
-                    <Progress value={ 10 } />
-                    <Progress value={ 40 } />
-                    <Progress value={ 70 } />
-                    <Progress value={ 100 } />
-                </div>
-            </div>
+            <ExampleCard title={ t.colors }>
+                { COLORS.map( color => <Progress color={ color } formatValue={ showPercent } key={ color } label={ color } showValue value={ 40 } /> ) }
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard title={ t.label }>
+                <Progress label={ words.loading } value={ 50 } />
+                <Progress color="primary" label={ words.working } value={ 75 } />
+            </ExampleCard>
 
-            {/* With Label */}
-            <div className="flex flex-col gap-4 max-w-2xl">
-                <h3 className="text-xl font-semibold">With Label</h3>
+            <ExampleCard title={ t.value }>
+                <Progress color="info"    formatValue={ showPercent } label={ words.download } showValue value={ 45 } />
+                <Progress color="success" formatValue={ showPercent } label={ words.upload }   showValue value={ upload } />
+            </ExampleCard>
 
-                <Progress label="Loading" value={ 50 } />
-                <Progress label="Processing" value={ 75 } color="primary" />
-            </div>
+            <ExampleCard title={ t.format }>
+                <Progress color="warning" formatValue={ ( value , max ) => format( units.gbOf , value , max ) } label={ words.storage } showValue value={ 45 } />
+                <Progress color="success" formatValue={ ( value , max ) => format( units.of , value , max ) } label={ words.tasks } max={ 10 } showValue value={ 7 } />
+                <Progress color="accent"  formatValue={ ( value , max ) => format( units.points , formatNumber( value ) , formatNumber( max ) ) } label={ words.level } max={ 1000 } showValue value={ 850 } />
+            </ExampleCard>
 
-            <Divider />
+            <ExampleCard title={ t.helper }>
+                <Progress color="primary" formatValue={ showPercent } helper={ words.installing } label={ words.install } showValue value={ 65 } />
+                <Progress color="info"    formatValue={ showPercent } helper={ words.time }       label={ words.backup }  showValue value={ 30 } />
+            </ExampleCard>
 
-            {/* Show Value */}
-            <div className="flex flex-col gap-4 max-w-2xl">
-                <h3 className="text-xl font-semibold">Show Percentage</h3>
+            <ExampleCard title={ t.error }>
+                <Progress error={ words.lost } formatValue={ showPercent } label={ words.upload } showValue value={ 45 } />
+            </ExampleCard>
 
-                <Progress
-                    label="Download"
-                    value={ download }
-                    showValue
-                    color="info"
-                />
+            <ExampleCard text={ waiting.text } title={ waiting.title }>
+                <Progress color="primary" label={ words.working } />
+                <Progress color="success" label={ words.upload } />
+                <Progress color="info"    label={ words.analysis } />
+            </ExampleCard>
 
-                <Progress
-                    label="Upload"
-                    value={ upload }
-                    showValue
-                    color="success"
-                />
-            </div>
+            <ExampleCard className="lg:col-span-2" title={ uses.title }>
+                <div className="grid items-start gap-8 md:grid-cols-2">
 
-            <Divider />
-
-            {/* All Colors */}
-            <div className="flex flex-col gap-4 max-w-2xl">
-                <h3 className="text-xl font-semibold">All Colors</h3>
-
-                <div className="flex flex-col gap-3">
-                    <Progress label="Primary" value={ 40 } color="primary" showValue />
-                    <Progress label="Secondary" value={ 40 } color="secondary" showValue />
-                    <Progress label="Accent" value={ 40 } color="accent" showValue />
-                    <Progress label="Neutral" value={ 40 } color="neutral" showValue />
-                    <Progress label="Info" value={ 40 } color="info" showValue />
-                    <Progress label="Success" value={ 40 } color="success" showValue />
-                    <Progress label="Warning" value={ 40 } color="warning" showValue />
-                    <Progress label="Error" value={ 40 } color="error" showValue />
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Custom Format */}
-            <div className="flex flex-col gap-4 max-w-2xl">
-                <h3 className="text-xl font-semibold">Custom Format</h3>
-
-                <Progress
-                    label="Storage Used"
-                    value={ 45 }
-                    max={ 100 }
-                    showValue
-                    formatValue={ (v, max) => `${v}GB / ${max}GB` }
-                    color="warning"
-                />
-
-                <Progress
-                    label="Tasks Completed"
-                    value={ 7 }
-                    max={ 10 }
-                    showValue
-                    formatValue={ (v, max) => `${v} of ${max}` }
-                    color="success"
-                />
-
-                <Progress
-                    label="Level Progress"
-                    value={ 850 }
-                    max={ 1000 }
-                    showValue
-                    formatValue={ (v, max) => `${v} XP / ${max} XP` }
-                    color="accent"
-                />
-            </div>
-
-            <Divider />
-
-            {/* With Helper Text */}
-            <div className="flex flex-col gap-4 max-w-2xl">
-                <h3 className="text-xl font-semibold">With Helper Text</h3>
-
-                <Progress
-                    label="Installation"
-                    value={ 65 }
-                    showValue
-                    helper="Installing dependencies..."
-                    color="primary"
-                />
-
-                <Progress
-                    label="Backup"
-                    value={ 30 }
-                    showValue
-                    helper="Estimated time: 5 minutes"
-                    color="info"
-                />
-            </div>
-
-            <Divider />
-
-            {/* With Error */}
-            <div className="flex flex-col gap-4 max-w-2xl">
-                <h3 className="text-xl font-semibold">With Error</h3>
-
-                <Progress
-                    label="Upload Failed"
-                    value={ 45 }
-                    showValue
-                    error="Connection lost. Please try again."
-                />
-            </div>
-
-            <Divider />
-
-            {/* Indeterminate (Loading) */}
-            <div className="flex flex-col gap-4 max-w-2xl">
-                <h3 className="text-xl font-semibold">Indeterminate (Loading)</h3>
-
-                <Progress label="Processing..." color="primary" />
-                <Progress label="Uploading..." color="success" />
-                <Progress label="Analyzing..." color="info" />
-            </div>
-
-            <Divider />
-
-            {/* Practical Use Cases */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Practical Use Cases</h3>
-
-                {/* Upload card */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">File Upload</h2>
-
-                        <div className="flex flex-col gap-4">
+                    <Sample title={ uses.file.title }>
+                        <div className={ FRAME }>
                             <Progress
-                                label="document.pdf"
-                                value={ upload }
+                                color       = { sending ? 'primary' : 'success' }
+                                formatValue = { showPercent }
+                                helper      = { sending ? uses.file.sending : uses.file.sent }
+                                label       = "document.pdf"
                                 showValue
-                                formatValue={ (v) => `${v}%` }
-                                helper={ upload < 100 ? "Uploading..." : "Upload complete!" }
-                                color={ upload < 100 ? "primary" : "success" }
+                                value       = { upload }
                             />
-
                             <div className="flex justify-between text-sm">
-                                <span>2.4 MB / 5.8 MB</span>
-                                <span>{ upload < 100 ? '30s remaining' : 'Done' }</span>
+                                <span>{ uses.file.size }</span>
+                                <span>{ sending ? uses.file.left : uses.file.done }</span>
                             </div>
-
-                            <Button color={ upload < 100 ? 'error' : 'success' }>
-                                { upload < 100 ? 'Cancel' : 'Open File' }
-                            </Button>
+                            <Button color={ sending ? 'error' : 'success' }>{ sending ? uses.file.cancel : uses.file.open }</Button>
                         </div>
-                    </div>
-                </div>
+                    </Sample>
 
-                {/* Profile completion */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">Profile Completion</h2>
-
-                        <Progress
-                            label="Your profile is 60% complete"
-                            value={ 60 }
-                            showValue
-                            color="warning"
-                            helper="Complete your profile to unlock all features"
-                        />
-
-                        <div className="flex flex-col gap-2 mt-4">
-                            <div className="flex items-center gap-2">
-                                <span className="text-2xl">✅</span>
-                                <span className="text-sm">Basic information</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-2xl">✅</span>
-                                <span className="text-sm">Profile picture</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-2xl">⬜</span>
-                                <span className="text-sm">Bio description</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-2xl">⬜</span>
-                                <span className="text-sm">Social links</span>
-                            </div>
+                    <Sample title={ uses.profile.title }>
+                        <div className={ FRAME }>
+                            <Progress color="warning" formatValue={ showPercent } helper={ uses.profile.helper } label={ uses.profile.label } showValue value={ 50 } />
+                            <ul className="flex flex-col gap-2">
+                                { Object.entries( PROFILE ).map( ( [ name , done ] ) => (
+                                    <li className="flex items-center gap-2 text-sm" key={ name }>
+                                        <span>{ done ? '✅' : '⬜' }</span>
+                                        { uses.profile[ name ] }
+                                    </li>
+                                ) ) }
+                            </ul>
                         </div>
-                    </div>
-                </div>
+                    </Sample>
 
-                {/* Multi-step process */}
-                <div className="card bg-base-100 shadow-xl max-w-lg">
-                    <div className="card-body">
-                        <h2 className="card-title">Installation Progress</h2>
-
-                        <div className="flex flex-col gap-4">
-                            <Progress
-                                label="Step 1: Download"
-                                value={ 100 }
-                                showValue
-                                color="success"
-                            />
-
-                            <Progress
-                                label="Step 2: Extract"
-                                value={ 100 }
-                                showValue
-                                color="success"
-                            />
-
-                            <Progress
-                                label="Step 3: Install"
-                                value={ 75 }
-                                showValue
-                                color="primary"
-                                helper="Installing dependencies..."
-                            />
-
-                            <Progress
-                                label="Step 4: Configure"
-                                value={ 0 }
-                                showValue
-                                color="neutral"
-                            />
+                    <Sample title={ uses.install.title }>
+                        <div className={ FRAME }>
+                            { INSTALL.map( ( { color , id , value } ) => (
+                                <Progress color={ color } formatValue={ showPercent } key={ id } label={ uses.install[ id ] } showValue value={ value } />
+                            ) ) }
                         </div>
-                    </div>
-                </div>
+                    </Sample>
 
-                {/* Storage usage */}
-                <div className="card bg-base-100 shadow-xl max-w-sm">
-                    <div className="card-body">
-                        <h2 className="card-title">Storage</h2>
-
-                        <div className="flex flex-col gap-4">
-                            <Progress
-                                label="Documents"
-                                value={ 25 }
-                                max={ 100 }
-                                showValue
-                                formatValue={ (v) => `${v}GB` }
-                                color="info"
-                            />
-
-                            <Progress
-                                label="Photos"
-                                value={ 45 }
-                                max={ 100 }
-                                showValue
-                                formatValue={ (v) => `${v}GB` }
-                                color="success"
-                            />
-
-                            <Progress
-                                label="Videos"
-                                value={ 85 }
-                                max={ 100 }
-                                showValue
-                                formatValue={ (v) => `${v}GB` }
-                                color="warning"
-                            />
-
-                            <Progress
-                                label="Other"
-                                value={ 15 }
-                                max={ 100 }
-                                showValue
-                                formatValue={ (v) => `${v}GB` }
-                                color="neutral"
-                            />
-
-                            <div className="divider"></div>
-
-                            <div className="flex justify-between">
-                                <span className="font-semibold">Total Used:</span>
-                                <span className="font-bold">170GB / 200GB</span>
+                    <Sample title={ uses.storage.title }>
+                        <div className={ FRAME }>
+                            { STORAGE.map( ( { color , id , value } ) => (
+                                <Progress color={ color } formatValue={ showSize } key={ id } label={ uses.storage[ id ] } showValue value={ value } />
+                            ) ) }
+                            <div className="flex justify-between border-t border-base-300 pt-4 font-semibold">
+                                <span>{ uses.storage.total }</span>
+                                <span>{ format( units.gbOf , USED , SPACE ) }</span>
                             </div>
-
-                            <Button color="primary" size="sm">Upgrade Storage</Button>
+                            <Button color="primary" size="sm">{ uses.storage.more }</Button>
                         </div>
-                    </div>
-                </div>
+                    </Sample>
 
-                {/* Skills/Stats */}
-                <div className="card bg-base-100 shadow-xl max-w-md">
-                    <div className="card-body">
-                        <h2 className="card-title">Skills</h2>
-
-                        <div className="flex flex-col gap-3">
-                            <div>
-                                <div className="flex justify-between mb-1">
-                                    <span className="text-sm font-medium">React</span>
-                                    <span className="text-sm font-semibold">90%</span>
-                                </div>
-                                <Progress value={ 90 } color="primary" />
-                            </div>
-
-                            <div>
-                                <div className="flex justify-between mb-1">
-                                    <span className="text-sm font-medium">TypeScript</span>
-                                    <span className="text-sm font-semibold">85%</span>
-                                </div>
-                                <Progress value={ 85 } color="secondary" />
-                            </div>
-
-                            <div>
-                                <div className="flex justify-between mb-1">
-                                    <span className="text-sm font-medium">Node.js</span>
-                                    <span className="text-sm font-semibold">75%</span>
-                                </div>
-                                <Progress value={ 75 } color="accent" />
-                            </div>
-
-                            <div>
-                                <div className="flex justify-between mb-1">
-                                    <span className="text-sm font-medium">Python</span>
-                                    <span className="text-sm font-semibold">60%</span>
-                                </div>
-                                <Progress value={ 60 } color="info" />
-                            </div>
+                    <Sample title={ uses.skills }>
+                        <div className={ FRAME }>
+                            { SKILLS.map( ( { color , name , value } ) => (
+                                <Progress color={ color } formatValue={ showPercent } key={ name } label={ name } showValue value={ value } />
+                            ) ) }
                         </div>
-                    </div>
-                </div>
-            </div>
+                    </Sample>
 
-        </Container>
+                </div>
+            </ExampleCard>
+
+        </div>
     ) ;
 } ;
+
+ProgressDemo.displayName = 'ProgressDemo' ;
 
 export default ProgressDemo ;

@@ -1,111 +1,109 @@
 'use client' ;
 
 /**
- * The two badges that act on their value : one copies it, the other reaches
- * whoever is behind it.
+ * CopyBadgeDemo — the two badges that act on their value : `CopyBadge` copies
+ * it, `ContactBadge` calls or writes.
  *
- * The feedback is wired here, in the demo, because that is exactly where it
- * belongs in a real screen — the badges call back, they do not toast.
+ * The badges call back, they show no message of their own : the toasts are
+ * wired here, as a screen would do.
  *
  * @module demo/CopyBadgeDemo
  */
 
 import { MdSms } from 'react-icons/md' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import ContactBadge from '@/components/ContactBadge' ;
 import CopyBadge    from '@/components/CopyBadge' ;
-import Divider      from '@/components/Divider' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
 
 import useToast , { ERROR , SUCCESS } from '@/contexts/toasts/useToast' ;
 
-import Container from '@/display/Container' ;
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
 
-const CopyBadgeDemo = () =>
+import { sizes } from '@/themes/components/badge' ;
+
+const CODE   = 'AB-1042' ;
+const EMAIL  = 'hello@example.org' ;
+const FAX    = '01 23 45 67 90' ;
+const MOBILE = '+33 6 12 34 56 78' ;
+const PHONE  = '01 23 45 67 89' ;
+
+const COLORS = [ 'primary' , 'accent' , 'neutral' ] ;
+const STYLES = [ 'soft' , 'outline' , 'dash' ] ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.display.copyBadge'] - Dot notation path to the demo locale.
+ */
+const CopyBadgeDemo = ( { path = 'demo.display.copyBadge' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const { toast } = useToast() ;
 
-    const onCopy      = value => toast( `« ${ value } » copied to the clipboard.` , SUCCESS ) ;
-    const onCopyError = ()    => toast( 'Unable to copy.' , ERROR ) ;
-
-    const feedback = { onCopy , onCopyError } ;
+    const feedback =
+    {
+        onCopy      : value => toast( format( t.copied , value ) , SUCCESS ) ,
+        onCopyError : ()    => toast( t.failed , ERROR ) ,
+    } ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-            <h2 className="text-3xl font-bold">Copy badge</h2>
+            <ExampleCard text={ t.copy.text } title={ t.copy.title }>
 
-            <p className="text-sm text-base-content/70 max-w-2xl">
-                Click a badge to copy its value. The glyph turns into a check and the badge borrows the
-                success colour for a moment, then goes back. A failed write turns it red instead.
-            </p>
+                <Sample title={ t.copy.sizes }>
+                    <div className="flex flex-wrap items-center gap-3">
+                        { sizes.map( size => <CopyBadge key={ size } size={ size } value={ CODE } { ...feedback } /> ) }
+                    </div>
+                </Sample>
 
-            <Divider>Sizes</Divider>
+                <Sample title={ t.copy.styles }>
+                    <div className="flex flex-wrap items-center gap-3">
+                        { COLORS.map( color => <CopyBadge key={ color } color={ color } value={ CODE } { ...feedback } /> ) }
+                        { STYLES.map( style => <CopyBadge key={ style } color="info" style={ style } value={ CODE } { ...feedback } /> ) }
+                    </div>
+                </Sample>
 
-            <div className="flex flex-wrap items-center gap-3">
-                <CopyBadge size="xs" value="AB-1042" { ...feedback } />
-                <CopyBadge size="sm" value="AB-1042" { ...feedback } />
-                <CopyBadge size="md" value="AB-1042" { ...feedback } />
-                <CopyBadge size="lg" value="AB-1042" { ...feedback } />
-                <CopyBadge size="xl" value="AB-1042" { ...feedback } />
-            </div>
+                <Sample title={ t.copy.empty }>
+                    <p className="text-xs text-base-content/70">{ t.copy.emptyText }</p>
+                    <CopyBadge value="" />
+                    <CopyBadge value={ null } />
+                </Sample>
 
-            <Divider>Colours and variants</Divider>
+            </ExampleCard>
 
-            <div className="flex flex-wrap items-center gap-3">
-                <CopyBadge color="primary" value="AB-1042" { ...feedback } />
-                <CopyBadge color="accent"  value="AB-1042" { ...feedback } />
-                <CopyBadge color="neutral" value="AB-1042" { ...feedback } />
-                <CopyBadge color="info" style="soft"    value="AB-1042" { ...feedback } />
-                <CopyBadge color="info" style="outline" value="AB-1042" { ...feedback } />
-                <CopyBadge color="info" style="dash"    value="AB-1042" { ...feedback } />
-            </div>
+            <ExampleCard text={ t.contact.text } title={ t.contact.title }>
 
-            <Divider>Nothing to copy</Divider>
+                <Sample title={ t.contact.types }>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <ContactBadge type="phone"  value={ PHONE }  { ...feedback } />
+                        <ContactBadge type="mobile" value={ MOBILE } { ...feedback } />
+                        <ContactBadge type="fax"    value={ FAX }    { ...feedback } />
+                        <ContactBadge type="email"  value={ EMAIL }  { ...feedback } />
+                    </div>
+                </Sample>
 
-            <p className="text-sm text-base-content/70">
-                An empty value renders nothing at all — there is no badge below this line.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-                <CopyBadge value="" />
-                <CopyBadge value={ null } />
-            </div>
+                <Sample title={ t.contact.off }>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <ContactBadge disabled type="phone" value={ PHONE } { ...feedback } />
+                        <ContactBadge copyable={ false } type="email" value={ EMAIL } />
+                    </div>
+                </Sample>
 
-            <h2 className="text-3xl font-bold mt-4">Contact badge</h2>
+                <Sample title={ t.contact.other }>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <ContactBadge icon={ MdSms } scheme="sms:" type="mobile" value={ MOBILE } { ...feedback } />
+                    </div>
+                </Sample>
 
-            <p className="text-sm text-base-content/70 max-w-2xl">
-                The pill acts — it dials, faxes or opens a message — and the button beside it copies.
-                What is shown keeps its separators ; the link keeps only the digits.
-            </p>
+            </ExampleCard>
 
-            <Divider>Channels</Divider>
-
-            <div className="flex flex-wrap items-center gap-3">
-                <ContactBadge type="phone"  value="01 23 45 67 89"     { ...feedback } />
-                <ContactBadge type="mobile" value="+33 6 12 34 56 78"  { ...feedback } />
-                <ContactBadge type="fax"    value="01 23 45 67 90"     { ...feedback } />
-                <ContactBadge type="email"  value="hello@example.org"  { ...feedback } />
-            </div>
-
-            <Divider>Shown, but not actionable</Divider>
-
-            <div className="flex flex-wrap items-center gap-3">
-                <ContactBadge disabled type="phone" value="01 23 45 67 89" { ...feedback } />
-                <ContactBadge copyable={ false } type="email" value="hello@example.org" />
-            </div>
-
-            <Divider>Another channel</Divider>
-
-            <div className="flex flex-wrap items-center gap-3">
-                <ContactBadge
-                    icon   = { MdSms }
-                    scheme = "sms:"
-                    type   = "mobile"
-                    value  = "+33 6 12 34 56 78"
-                    { ...feedback }
-                />
-            </div>
-
-        </Container>
+        </div>
     ) ;
 } ;
 

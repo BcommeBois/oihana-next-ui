@@ -1,33 +1,25 @@
 'use client' ;
 
-import StepDemo from '@/demo/StepDemo' ;
-
 import Container from '@/display/Container' ;
-import Page      from '@/display/Page' ;
+
+import ShowcasePage from '@/demo/ShowcasePage' ;
+import StepDemo     from '@/demo/StepDemo' ;
 
 /**
  * Steps showcase page.
  *
- * A live funnel driven by `current` with its three colours, the three ways of filling
- * the bubble, direction including the responsive form, and free per-step colours.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.steps'] - Dot notation path to the page locale.
  */
-const StepsShowcase = () =>
-{
-    return (
-        <Page className='gap-8'>
+const StepsPage = ( { path = 'app.lab.steps' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Steps Component
-                </h1>
-            </Container>
-
+        <Container maxWidth="max-w-7xl">
             <StepDemo />
+        </Container>
 
-        </Page>
-    ) ;
-} ;
+    </ShowcasePage>
+) ;
 
-export default StepsShowcase ;
+export default StepsPage ;

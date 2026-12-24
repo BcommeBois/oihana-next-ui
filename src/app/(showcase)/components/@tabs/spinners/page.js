@@ -1,35 +1,25 @@
 'use client' ;
 
-import SpinnersDemo from '@/demo/spinners/SpinnerDemo';
-import Container from '@/display/Container';
-import Page         from '@/display/Page' ;
+import Container from '@/display/Container' ;
+
+import ShowcasePage from '@/demo/ShowcasePage' ;
+import SpinnerDemo  from '@/demo/spinners/SpinnerDemo' ;
 
 /**
  * Spinners showcase page.
  *
- * Displays all modals components with variations.
- *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.spinners'] - Dot notation path to the page locale.
  */
-const SpinnerShowcase = ({ path = 'app.test' }) =>
-{
-    return (
-        <Page full className="gap-8" >
+const SpinnersPage = ( { path = 'app.lab.spinners' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            {/* Header */}
-            <Container className="text-center" maxWidth="max-w-8xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Spinners Components
-                </h1>
-                <p className="text-base-content/60 mt-2 italic">
-                    Flexible and grid layouts with comprehensive utilities.
-                </p>
-            </Container>
+        <Container maxWidth="max-w-7xl">
+            <SpinnerDemo />
+        </Container>
 
-            <SpinnersDemo />
+    </ShowcasePage>
+) ;
 
-        </Page>
-    ) ;
-} ;
-
-export default SpinnerShowcase ;
+export default SpinnersPage ;

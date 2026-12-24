@@ -2,6 +2,7 @@ import assignments from './assignments' ;
 import backgrounds from './backgrounds' ;
 import barcodes  from './barcodes' ;
 import dates     from './dates' ;
+import display   from './display' ;
 import documents from './documents' ;
 import field     from './field' ;
 import grids     from './grids' ;
@@ -51,6 +52,7 @@ const demo =
     charts  ,
     colors  ,
     dates ,
+    display ,
     documents ,
     field ,
     grids ,
