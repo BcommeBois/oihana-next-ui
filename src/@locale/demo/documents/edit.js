@@ -19,7 +19,7 @@ const edit =
         merge :
         {
             title  : 'Fusionner' ,
-            text   : 'Les deux exemples du lab bout à bout : 2 + 40 pages, les propriétés du premier, ou un titre donné.' ,
+            text   : 'Les deux exemples de la vitrine bout à bout : 2 + 40 pages, les propriétés du premier, ou un titre donné.' ,
             action : 'Fusionner les deux exemples' ,
             name   : 'Dossier' ,
         } ,
@@ -105,7 +105,7 @@ const edit =
         merge :
         {
             title  : 'Merge' ,
-            text   : 'The lab’s two samples end to end: 2 + 40 pages, the first one’s properties, or a given title.' ,
+            text   : 'The showcase’s two samples end to end: 2 + 40 pages, the first one’s properties, or a given title.' ,
             action : 'Merge the two samples' ,
             name   : 'Dossier' ,
         } ,

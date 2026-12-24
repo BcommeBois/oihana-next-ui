@@ -176,7 +176,7 @@ const offline =
         fr :
         {
             title : 'Le banc d’essai de la file' ,
-            intro : 'La file du lab, montée sur toutes ses pages : une file d’intentions gardée dans IndexedDB (la base « lab »), envoyée dans l’ordre vers une route d’essai qui retient les clés d’idempotence. Remplissez-la, coupez le réseau, changez de page — la bannière vous suit —, changez de compte : rien ne se perd (outils de développement → Application → IndexedDB → lab).' ,
+            intro : 'La file de la vitrine, montée sur toutes ses pages : une file d’intentions gardée dans IndexedDB (la base « lab »), envoyée dans l’ordre vers une route d’essai qui retient les clés d’idempotence. Remplissez-la, coupez le réseau, changez de page — la bannière vous suit —, changez de compte : rien ne se perd (outils de développement → Application → IndexedDB → lab).' ,
 
             queue :
             {
@@ -272,7 +272,7 @@ const offline =
         en :
         {
             title : 'The outbox test bench' ,
-            intro : 'The lab’s queue, mounted over all its pages : a queue of intentions kept in IndexedDB (the « lab » database), sent in order to a test route that remembers the idempotency keys. Fill it, cut the network, change page — the banner follows —, switch accounts : nothing is lost (developer tools → Application → IndexedDB → lab).' ,
+            intro : 'The showcase’s queue, mounted over all its pages : a queue of intentions kept in IndexedDB (the « lab » database), sent in order to a test route that remembers the idempotency keys. Fill it, cut the network, change page — the banner follows —, switch accounts : nothing is lost (developer tools → Application → IndexedDB → lab).' ,
 
             queue :
             {

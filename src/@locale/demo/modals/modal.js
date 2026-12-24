@@ -16,7 +16,7 @@ const modal =
         i18n :
         {
             title       : 'Libellés localisés' ,
-            note        : 'Aucune des trois modales ci-dessous ne reçoit de prop agree, disagree ni closeTitle. Chaque libellé — les deux boutons et le nom accessible de la croix de fermeture — est lu dans le bundle components.modal. Basculez la langue du labo et rouvrez-les : les libellés suivent.' ,
+            note        : 'Aucune des trois modales ci-dessous ne reçoit de prop agree, disagree ni closeTitle. Chaque libellé — les deux boutons et le nom accessible de la croix de fermeture — est lu dans le bundle components.modal. Basculez la langue de la vitrine et rouvrez-les : les libellés suivent.' ,
             modalBody   : 'Libellés de base : components.modal.agree et components.modal.disagree.' ,
             confirmBody : 'Le bouton de validation lit components.modal.confirm.agree, celui de refus retombe sur components.modal.disagree.' ,
             alertBody   : 'Un seul bouton, qui lit components.modal.alert.agree.' ,
@@ -267,7 +267,7 @@ const modal =
         i18n :
         {
             title       : 'Localized labels' ,
-            note        : 'None of the three modals below is given an agree, a disagree or a closeTitle prop. Every label — the two buttons and the accessible name of the header close button — is read from the components.modal bundle. Switch the language of the lab and reopen them : the labels follow.' ,
+            note        : 'None of the three modals below is given an agree, a disagree or a closeTitle prop. Every label — the two buttons and the accessible name of the header close button — is read from the components.modal bundle. Switch the language of the showcase and reopen them : the labels follow.' ,
             modalBody   : 'Base labels : components.modal.agree and components.modal.disagree.' ,
             confirmBody : 'The agree button reads components.modal.confirm.agree, the disagree button falls back to the base components.modal.disagree.' ,
             alertBody   : 'Single button, reading components.modal.alert.agree.' ,

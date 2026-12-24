@@ -46,7 +46,7 @@ const field =
             coarse    : 'Au doigt' ,
             installed : 'App installée' ,
             tab       : 'Onglet du navigateur' ,
-            hint      : 'Installez le lab (icône d’installation de la barre d’adresse) et rouvrez cette page dans sa fenêtre.' ,
+            hint      : 'Installez la vitrine (icône d’installation de la barre d’adresse) et rouvrez cette page dans sa fenêtre.' ,
         } ,
     } ,
     en :
@@ -92,7 +92,7 @@ const field =
             coarse    : 'By finger' ,
             installed : 'Installed app' ,
             tab       : 'Browser tab' ,
-            hint      : 'Install the lab (the install icon of the address bar) and open this page again in its window.' ,
+            hint      : 'Install the showcase (the install icon of the address bar) and open this page again in its window.' ,
         } ,
     } ,
 } ;
