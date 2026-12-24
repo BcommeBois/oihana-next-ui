@@ -596,7 +596,7 @@ const Modal = ( props ) =>
     // types at the same position : React unmounts the node and mounts a new one.
     // The ref detaches and re-attaches with it, and a `showModal()` played on the
     // first node dies with it. One element type, one mount, one ref.
-    return portal ? <Portal>{ node }</Portal> : node ;
+    return portal ? <Portal contentRef={ dialogRef }>{ node }</Portal> : node ;
 } ;
 
 Modal.displayName = 'Modal' ;

@@ -2,6 +2,8 @@
 
 import { createPortal } from 'react-dom' ;
 
+import getPortalContainer from '../helpers/fullscreen/getPortalContainer' ;
+
 import useFullscreenElement from '../hooks/useFullscreenElement' ;
 import useIsHydrated        from '../hooks/useIsHydrated' ;
 
@@ -11,6 +13,7 @@ import useIsHydrated        from '../hooks/useIsHydrated' ;
  * @param {Object} props
  * @param {React.ReactNode} props.children - Content to portal
  * @param {React.RefObject<HTMLElement>} [props.containerRef] - Ref to container element
+ * @param {React.RefObject<HTMLElement>} [props.contentRef] - Ref to what is portalled, for a content that can put a part of itself in full screen : a video in a dialog. It then stays where it is.
  * @param {boolean} [props.disabled=false] - Disable portal (render normally)
  * @param {string} [props.portalKey] - Key for the portal
  *
@@ -53,6 +56,7 @@ const Portal =
 ({
      children ,
      containerRef,
+     contentRef,
      disabled = false,
      portalKey
 }) =>
@@ -83,7 +87,7 @@ const Portal =
         return null ;
     }
 
-    const container = containerRef?.current ?? fullscreen ?? document.body ;
+    const container = containerRef?.current ?? getPortalContainer( fullscreen , contentRef?.current , document.body ) ;
 
     if ( !container )
     {

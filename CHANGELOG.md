@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - a video in full screen (2026-12-24)
 
+- A video of a dialog drawn through a `Portal` can be put in full screen : the preview of `FileDropzone` and `UploadQueue`, or a `Modal` with `portal`. The page
+  failed before, with « The element is not in a Document ». A `Portal` of your own takes `contentRef` for that.
 - `VideoPlayer` : in full screen, the page no longer shows around a video that has not the shape of the screen, and the corners are square.
 - `themes/base.css` : the transparent background of `:fullscreen` is in the `base` layer. An element with a background of its own keeps it in full screen ;
   one without stays transparent, and a plain `<video>` is on black.

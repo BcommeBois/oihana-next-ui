@@ -1,5 +1,7 @@
 'use client' ;
 
+import { useRef } from 'react' ;
+
 import Portal from '../../Portal' ;
 
 /**
@@ -17,13 +19,18 @@ const stop = event => event.stopPropagation() ;
  * @param {React.ReactNode} props.children - The dialog.
  * @returns {React.JSX.Element}
  */
-const Detached = ( { children } ) => (
-    <Portal>
-        <div className="contents" onSubmit={ stop }>
-            { children }
-        </div>
-    </Portal>
-) ;
+const Detached = ( { children } ) =>
+{
+    const content = useRef( null ) ;
+
+    return (
+        <Portal contentRef={ content }>
+            <div className="contents" onSubmit={ stop } ref={ content }>
+                { children }
+            </div>
+        </Portal>
+    ) ;
+} ;
 
 Detached.displayName = 'Detached' ;
 

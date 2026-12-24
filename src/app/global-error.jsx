@@ -6,7 +6,7 @@ import courierPrime from '@/themes/fonts/courrierPrime';
 import nunito from '@/themes/fonts/nunito';
 import redHatMono from '@/themes/fonts/redHatMono';
 
-import Image from 'next/image' ;
+import { MdErrorOutline } from 'react-icons/md' ;
 
 /**
  * Next.js global error boundary for root layout errors.
@@ -47,14 +47,7 @@ const GlobalError = ( { error , reset } ) =>
 
                 <div className="flex flex-col items-center space-y-4 bg-base-100 text-base-content">
 
-                    <Image
-                        className = "size-64"
-                        src       = "/assets/errors/Error.svg"
-                        alt       = "Error"
-                        width     = { 256 }
-                        height    = { 256 }
-                        priority
-                    />
+                    <MdErrorOutline aria-hidden="true" className="size-48 text-warning" />
 
                     <h2 className="text-2xl font-bold">
                         A critical error has occurred.
@@ -69,7 +62,7 @@ const GlobalError = ( { error , reset } ) =>
                         onClick   = { reset }
                         type      = "button"
                     >
-                        Réessayer
+                        Try again
                     </button>
 
                 </div>

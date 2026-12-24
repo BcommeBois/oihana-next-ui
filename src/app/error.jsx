@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react' ;
 
-import Image from 'next/image' ;
+import { MdErrorOutline } from 'react-icons/md' ;
 
 import SlideUp from '../motions/SlideUp' ;
 
@@ -38,14 +38,7 @@ const Error = ( { error , reset } ) =>
         <div className="flex flex-col w-full min-h-screen justify-center items-center space-y-4">
 
             <SlideUp delay={ 0.5 } start={ -200 }>
-                <Image
-                    className = "size-96"
-                    src       = '/assets/errors/Error.svg' // in public/assets/errors
-                    alt       = { labels.title }
-                    width     = { 384 }
-                    height    = { 384 }
-                    priority
-                />
+                <MdErrorOutline aria-hidden="true" className="size-48 text-warning" />
             </SlideUp>
 
             <div className="flex flex-col w-full items-center">
