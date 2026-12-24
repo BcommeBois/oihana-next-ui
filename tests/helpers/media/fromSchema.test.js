@@ -48,6 +48,11 @@ describe( 'fromSchema' , () =>
         expect( fromSchema( { duration } ).duration ).toBe( expected ) ;
     } ) ;
 
+    test.each( [ [ 4 , 4 ] , [ '4' , 4 ] , [ 'many' , undefined ] , [ null , undefined ] , [ undefined , undefined ] ] )( 'numberOfPages %p gives %p pages' , ( numberOfPages , expected ) =>
+    {
+        expect( fromSchema( { encodingFormat : 'application/pdf' , numberOfPages } ).pages ).toBe( expected ) ;
+    } ) ;
+
     test( 'it reads properties, never the type of the object' , () =>
     {
         expect( fromSchema( { '@type' : 'VideoObject' , contentUrl : '/3' , encodingFormat : 'application/pdf' } ).kind ).toBe( 'pdf' ) ;

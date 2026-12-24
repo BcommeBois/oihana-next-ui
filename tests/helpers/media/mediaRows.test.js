@@ -54,6 +54,19 @@ describe( 'mediaRows' , () =>
         expect( readRow( rows , 'created' ) ).toBe( 'LLL 2026-12-23T08:42:00Z' ) ;
     } ) ;
 
+    test( 'the pages of a PDF, and none for a count that is not known' , () =>
+    {
+        const pdf = { pages : 1200 , size : 1024 , type : 'application/pdf' } ;
+
+        expect( keysOf( mediaRows( pdf ) ) ).toEqual( [ 'type' , 'pages' , 'size' ] ) ;
+        expect( readRow( mediaRows( pdf , { locale : 'en-US' } ) , 'pages' ) ).toBe( '1,200' ) ;
+
+        for ( const pages of [ undefined , null , 0 , NaN ] )
+        {
+            expect( keysOf( mediaRows( { ...pdf , pages } ) ) ).toEqual( [ 'type' , 'size' ] ) ;
+        }
+    } ) ;
+
     test( 'nothing known, no row' , () =>
     {
         expect( mediaRows( null ) ).toEqual( [] ) ;

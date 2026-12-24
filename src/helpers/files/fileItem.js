@@ -26,6 +26,7 @@ const fileItem = ( file , { id , info , poster , src } ) => (
     id ,
     // A file this browser cannot play has its card, not a player that fails.
     kind     : info?.playable === false ? MEDIA_KINDS.FILE : info?.kind ,
+    pages    : info?.pages ,
     peaks    : info?.peaks ,
     poster ,
     size     : file.size ,

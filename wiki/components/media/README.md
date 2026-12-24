@@ -119,11 +119,12 @@ A video or a sound of another site has a `url` in place of `src` — `{ poster ,
 - `nature : 'embedded'` : the player of the service found in `embedUrl`, with `thumbnail` as its image. For a site that is not
   known, the card and a link to its page.
 - The captions of a video are read in `subtitles`, else among the `caption`.
+- The pages of a PDF are read in `numberOfPages`.
 - `actions( item )` and `onIndexChange( index , item )` have the media, untouched, in `item.record`.
 
 ### What is known of the file
 
-`info` (off) adds a band under the file — its name, its caption, « JPEG · 4000 × 3000 · 471 kB » — and a button, or the I key,
+`info` (off) adds a band under the file — its name, its caption, « JPEG · 4000 × 3000 · 471 kB » or « PDF · 4 pages · 1.1 MB » — and a button, or the I key,
 for a panel with the rest : beside the file, below it where there is no room. It stays open from one file to the next.
 
 ```jsx
@@ -139,7 +140,7 @@ for a panel with the rest : beside the file, below it where there is no room. It
 - `render : item => …` draws the whole panel ; `strip : false`, `panel : false` take one of the two away. In a dialog the name is
   in the title, not in the band.
 - 🔑 **Where a photo was taken is never shown unless asked for**, with `contentLocation` in `fields`.
-- Without `schema`, the items carry the same facts : `size`, `width`, `height`, `keywords`, `author`, `created`…
+- Without `schema`, the items carry the same facts : `size`, `width`, `height`, `pages`, `keywords`, `author`, `created`…
 
 ### The keys
 
@@ -366,7 +367,8 @@ const { duration , height , peaks , playable , poster , width } = await readMedi
 🚨 **A server decides nothing with these facts.** They come from the reader's device, as anything a
 form sends.
 
-`helpers/pdf/readPdfInfo` needs `react-pdf`, which is why it is given and not imported.
+`helpers/pdf/readPdfInfo` needs `react-pdf`, which is why it is given and not imported. When the first page
+cannot be drawn, `pages` is still there, without `poster`.
 
 ### In the queue
 

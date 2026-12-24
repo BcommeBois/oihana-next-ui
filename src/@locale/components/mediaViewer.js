@@ -4,8 +4,9 @@
  * The keys of `imageViewer`, which draws the frame, said of a file rather than of
  * an image. `noPreview` is said under the name of a file nothing here can show,
  * and `file` stands for the name it does not have. `fields` names what `info`
- * can say of a file, `shortcutNames` what the keys do, and `keyNames` the keys, by
- * their name in `KeyboardEvent.key`.
+ * can say of a file, and `pages` counts those of a PDF in the band, by plural form.
+ * `shortcutNames` says what the keys do, and `keyNames` names the keys, by their
+ * name in `KeyboardEvent.key`.
  */
 const mediaViewer =
 {
@@ -29,6 +30,7 @@ const mediaViewer =
             duration        : 'Durée' ,
             keywords        : 'Mots-clés' ,
             modified        : 'Modifié le' ,
+            pages           : 'Pages' ,
             size            : 'Poids' ,
             title           : 'Nom' ,
             type            : 'Format' ,
@@ -57,6 +59,7 @@ const mediaViewer =
         noInfo         : 'Rien de plus n’est connu de ce fichier.' ,
         noPreview      : 'Ce type de fichier ne peut pas être affiché ici.' ,
         openPage       : 'Ouvrir sa page dans un nouvel onglet' ,
+        pages          : { one : '{0} page' , other : '{0} pages' } ,
         previous       : 'Fichier précédent' ,
         region         : 'Visionneuse' ,
         shortcutNames  :
@@ -111,6 +114,7 @@ const mediaViewer =
             duration        : 'Duration' ,
             keywords        : 'Keywords' ,
             modified        : 'Changed on' ,
+            pages           : 'Pages' ,
             size            : 'Size' ,
             title           : 'Name' ,
             type            : 'Type' ,
@@ -139,6 +143,7 @@ const mediaViewer =
         noInfo         : 'Nothing more is known of this file.' ,
         noPreview      : 'This type of file cannot be shown here.' ,
         openPage       : 'Open its page in a new tab' ,
+        pages          : { one : '{0} page' , other : '{0} pages' } ,
         previous       : 'Previous file' ,
         region         : 'Viewer' ,
         shortcutNames  :

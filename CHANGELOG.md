@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - the viewer says how many pages a PDF has (2026-12-24)
+
+- With `info`, « PDF · 4 pages · 1.1 MB » in the band, and a row « Pages » in the panel. Nothing when the count is not known, or is 0.
+- `MediaViewerItem` has `pages`, the name `readMediaInfo` gives it. `helpers/media/fromSchema` reads it in `numberOfPages`, and `fileItem`
+  passes on the one of a file not sent yet.
+- `MEDIA_FIELDS.PAGES`, among the default fields of a PDF. A list of your own in `info.fields.pdf` does not change : add `'pages'` to it.
+- New texts : `components.mediaViewer.fields.pages`, and `components.mediaViewer.pages`, by plural form.
+
+### Fixed - `readPdfInfo` lost the page count when the first page could not be drawn (2026-12-24)
+
+- It gives `{ pages , poster : undefined }`, where it rejected and `readMediaInfo` gave nothing at all.
+- It still rejects for a file that cannot be read or asks for a password, for a first page that is broken, and once stopped by `signal`.
+
 ### Fixed - `uploadFile` sent a file of its `fields` as the text « [object Blob] » (2026-12-24)
 
 - A `Blob` or a `File` in `fields`, alone or in a list, is now sent as a file of the form : a video can leave with its thumbnail.

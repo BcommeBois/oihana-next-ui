@@ -101,6 +101,7 @@ const MEDIAS =
         contentUrl      : '/documents/sample.pdf' ,
         created         : '2026-10-13T07:45:00Z' ,
         encodingFormat  : 'application/pdf' ,
+        numberOfPages   : 2 ,
     } ,
     {
         '@type'         : 'MediaObject' ,

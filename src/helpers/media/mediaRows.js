@@ -1,6 +1,7 @@
 import formatFileSize  from '../files/formatFileSize' ;
 import formatDate      from '../date/formatDate' ;
 import formatMediaTime from '../players/formatMediaTime' ;
+import formatNumber    from '../numbers/formatNumber' ;
 
 import mediaKind , { MEDIA_KINDS } from '../files/mediaKind' ;
 
@@ -24,13 +25,14 @@ export const MEDIA_FIELDS = Object.freeze(
     KEYWORDS    : 'keywords' ,
     LOCATION    : 'contentLocation' ,
     MODIFIED    : 'modified' ,
+    PAGES       : 'pages' ,
     SIZE        : 'size' ,
     TAKEN       : 'dateCreated' ,
     TITLE       : 'title' ,
     TYPE        : 'type' ,
 } ) ;
 
-const { AUTHOR , CAMERA , CAPTION , COPYRIGHT , CREATED , DESCRIPTION , DIMENSIONS , DURATION , KEYWORDS , LOCATION , MODIFIED , SIZE , TAKEN , TITLE , TYPE } = MEDIA_FIELDS ;
+const { AUTHOR , CAMERA , CAPTION , COPYRIGHT , CREATED , DESCRIPTION , DIMENSIONS , DURATION , KEYWORDS , LOCATION , MODIFIED , PAGES , SIZE , TAKEN , TITLE , TYPE } = MEDIA_FIELDS ;
 
 /**
  * What is said of each kind of file, in this order, when the host does not
@@ -44,7 +46,7 @@ export const DEFAULT_MEDIA_FIELDS = Object.freeze(
     [ MEDIA_KINDS.EMBED ] : [ DESCRIPTION , KEYWORDS , DURATION , AUTHOR , CREATED , MODIFIED ] ,
     [ MEDIA_KINDS.FILE  ] : [ DESCRIPTION , KEYWORDS , TYPE , SIZE , AUTHOR , CREATED , MODIFIED ] ,
     [ MEDIA_KINDS.IMAGE ] : [ DESCRIPTION , KEYWORDS , TYPE , DIMENSIONS , SIZE , TAKEN , CAMERA , AUTHOR , COPYRIGHT , CREATED , MODIFIED ] ,
-    [ MEDIA_KINDS.PDF   ] : [ DESCRIPTION , KEYWORDS , TYPE , SIZE , AUTHOR , CREATED , MODIFIED ] ,
+    [ MEDIA_KINDS.PDF   ] : [ DESCRIPTION , KEYWORDS , TYPE , PAGES , SIZE , AUTHOR , CREATED , MODIFIED ] ,
     [ MEDIA_KINDS.TEXT  ] : [ DESCRIPTION , KEYWORDS , TYPE , SIZE , AUTHOR , CREATED , MODIFIED ] ,
     [ MEDIA_KINDS.VIDEO ] : [ DESCRIPTION , KEYWORDS , TYPE , DURATION , DIMENSIONS , SIZE , AUTHOR , CREATED , MODIFIED ] ,
 } ) ;
@@ -62,6 +64,7 @@ const LABELS = Object.freeze(
     [ KEYWORDS    ] : 'Keywords' ,
     [ LOCATION    ] : 'Position' ,
     [ MODIFIED    ] : 'Changed on' ,
+    [ PAGES       ] : 'Pages' ,
     [ SIZE        ] : 'Size' ,
     [ TAKEN       ] : 'Taken on' ,
     [ TITLE       ] : 'Name' ,
@@ -95,6 +98,7 @@ const WRITERS =
     [ KEYWORDS   ] : value => ( Array.isArray( value ) ? value.join( ', ' ) : value ) ,
     [ LOCATION   ] : value => ( Number.isFinite( value?.latitude ) && Number.isFinite( value?.longitude ) ? `${ value.latitude.toFixed( POSITION_DIGITS ) }, ${ value.longitude.toFixed( POSITION_DIGITS ) }` : null ) ,
     [ MODIFIED   ] : ( value , _ , { dateOf } ) => dateOf( value ) ,
+    [ PAGES      ] : ( value , _ , { locale } ) => ( value > 0 ? formatNumber( value , locale ) : null ) ,
     [ SIZE       ] : ( value , _ , { locale } ) => ( Number.isFinite( value ) ? formatFileSize( value , locale ) : null ) ,
     [ TAKEN      ] : ( value , _ , { dateOf } ) => dateOf( value ) ,
     [ TYPE       ] : ( value , { fileName , title } ) => fileFormat( value , fileName ?? title ) ,

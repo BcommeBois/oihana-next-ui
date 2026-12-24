@@ -256,6 +256,7 @@ const fromSchema = ( media , { addressOf : relay , prefer = IMAGE_FILES.COPY , s
         keywords        : keywordsOf( media.keywords ) ,
         kind            : played ? MEDIA_KINDS.EMBED : shown ? kind : MEDIA_KINDS.FILE ,
         modified        : media.modified ?? media.dateModified ?? undefined ,
+        pages           : numberOf( media.numberOfPages ) ,
         peaks           : Array.isArray( media.peaks ) ? media.peaks : undefined ,
         poster          : image ? undefined : addressOf( copy ) ,
         record          : media ,

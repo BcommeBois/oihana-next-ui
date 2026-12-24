@@ -22,4 +22,12 @@ describe( 'fileItem' , () =>
         expect( mediaKind( fileItem( new File( [] , 'voice.webm' , { type : 'video/webm' } ) , { info : { kind : 'audio' , playable : true } , src : 'blob:1' } ) ) ).toBe( MEDIA_KINDS.AUDIO ) ;
         expect( mediaKind( fileItem( new File( [] , 'notes.md' ) , { src : 'blob:1' } ) ) ).toBe( MEDIA_KINDS.TEXT ) ;
     } ) ;
+
+    test( 'the pages of a PDF, when they are known' , () =>
+    {
+        const file = new File( [ 'x' ] , 'plan.pdf' , { type : 'application/pdf' } ) ;
+
+        expect( fileItem( file , { info : { pages : 4 } , src : 'blob:1' } ).pages ).toBe( 4 ) ;
+        expect( fileItem( file , { src : 'blob:1' } ).pages ).toBeUndefined() ;
+    } ) ;
 } ) ;
