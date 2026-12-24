@@ -5,6 +5,8 @@ import { useCallback } from 'react' ;
 import clamp from 'vegas-js-core/src/maths/clamp' ;
 import round from 'vegas-js-core/src/maths/round' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import Interactive from './Interactive' ;
 import Pointer     from './Pointer' ;
 
@@ -16,9 +18,18 @@ import Pointer     from './Pointer' ;
  * @param {Object} props
  * @param {{ h: number, s: number, v: number, a: number }} props.hsva - Current color.
  * @param {(partial: { s: number, v: number }) => void} props.onChange - Emits saturation/value on move.
+ * @param {string} [props.label='Saturation and brightness'] - Accessible name.
+ * @param {string} [props.valueLabel='Saturation {0}%, brightness {1}%'] - The value read aloud.
  * @param {() => void} [props.onCommit] - Called when the drag ends.
  */
-const Saturation = ({ hsva , onChange , onCommit }) =>
+const Saturation =
+({
+    hsva ,
+    label = 'Saturation and brightness' ,
+    onChange ,
+    onCommit ,
+    valueLabel = 'Saturation {0}%, brightness {1}%' ,
+}) =>
 {
     const handleMove = useCallback( ( interaction ) =>
     {
@@ -44,8 +55,8 @@ const Saturation = ({ hsva , onChange , onCommit }) =>
                 onMove         = { handleMove }
                 onMoveEnd      = { onCommit }
                 onKey          = { handleKey }
-                aria-label     = "Saturation and brightness"
-                aria-valuetext = { `Saturation ${ round( hsva.s ) }%, brightness ${ round( hsva.v ) }%` }
+                aria-label     = { label }
+                aria-valuetext = { format( valueLabel , round( hsva.s ) , round( hsva.v ) ) }
                 className      = "rounded-box"
             >
                 <div

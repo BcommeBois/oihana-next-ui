@@ -55,7 +55,7 @@ import ChartTooltip from './ChartTooltip' ;
  * @param {number} [props.dayBorderWidth=2] - Width of the gap between days.
  * @param {string} [props.direction='horizontal'] - `'horizontal'` or `'vertical'`.
  * @param {string} [props.emptyColor] - Color of days with no data ; defaults to a DaisyUI theme color.
- * @param {string} [props.emptyLabel='No data'] - Text shown when there is nothing to plot.
+ * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {string|number|Date} props.from - First day shown.
  * @param {number|string} [props.height=260] - Frame height.

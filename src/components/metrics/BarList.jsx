@@ -2,6 +2,9 @@
 
 import { useEffect , useState } from 'react' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
 import { BAR_LIST_BAR_DURATION , getBarListClasses } from '../../themes/components/barList' ;
@@ -103,12 +106,13 @@ const DONE = 'done' ;
  * @param {string} [props.className] - Additional classes on the list.
  * @param {string} [props.color='primary'] - Default bar colour. Overridden per item by `item.color`.
  * @param {Array<{ color : string , external : boolean , href : string , icon : React.ReactNode , key : string , name : string , value : number }>} [props.data] - The rows.
- * @param {string} [props.emptyLabel='No data'] - Title of the default empty state.
+ * @param {string} [props.emptyLabel] - Title of the default empty state. Defaults to the i18n `empty` key read at `path`, then `'No data'`.
  * @param {Object} [props.emptyProps] - Spread onto the default `EmptyState`. Ignored when `emptyState` replaces it.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {boolean} [props.loading=false] - Show skeleton rows instead of the data.
  * @param {number} [props.max] - Value the bars are scaled against. Defaults to the largest value.
  * @param {Function} [props.onSelect] - Row click handler : `( item ) => void`.
+ * @param {string} [props.path='components.chart'] - i18n path the title of the empty state is read from.
  * @param {React.Ref} [props.ref] - Forwarded to the list.
  * @param {boolean} [props.reveal=false] - Grow the bars in, one row after the other. See above.
  * @param {boolean} [props.revealFade=false] - Fade each row in as its bar grows, rather than growing the bar alone.
@@ -166,12 +170,13 @@ const BarList =
     className ,
     color = 'primary' ,
     data = [] ,
-    emptyLabel = 'No data' ,
+    emptyLabel ,
     emptyProps ,
     emptyState ,
     loading = false ,
     max ,
     onSelect ,
+    path = 'components.chart' ,
     ref ,
     reveal = false ,
     revealFade = false ,
@@ -188,6 +193,8 @@ const BarList =
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     // The prop asks, the system decides : `prefers-reduced-motion` wins here as it does in
     // every chart of the library.
     const reduceMotion = usePrefersReducedMotion() ;
@@ -272,7 +279,7 @@ const BarList =
 
     if ( data.length === 0 )
     {
-        return emptyState ?? <EmptyState size="sm" title={ emptyLabel } { ...emptyProps } /> ;
+        return emptyState ?? <EmptyState size="sm" title={ emptyLabel ?? labels.empty ?? 'No data' } { ...emptyProps } /> ;
     }
 
     // Signed, a bar carries the size of the move, up or down : the sort and the

@@ -5,6 +5,9 @@ import { useEffect, useRef } from 'react'
 import cn from '../../themes/helpers/cn'
 import getButtonClassNames , { SQUARE } from '../../themes/components/button' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import Input   from './Input'
 import Loading from '../Loading' ;
 
@@ -31,6 +34,10 @@ import { MdClose as CloseIcon, MdSearch as SearchIcon } from 'react-icons/md';
  * @param {string} [props.autoComplete='off'] - The field's `autocomplete` attribute. Off by default ; `'on'` (or a token) gives the browser's suggestions back.
  * @param {number} [props.debounceDelay=0] - Milliseconds of quiet before `onSearch` fires on its own. The debounced search fires for every NEW value — a return to the default value included, so a field emptied from the keyboard resets the list — and never twice for the same value : Enter or the search button already searched it. Nothing fires on mount.
  * @param {Function} [props.onClear] - Called by the clear button. When given, it is trusted to reset the search itself, so the debounced search does not fire `onSearch('')` again ; without it, the debounced search does.
+ * @param {string} [props.clearLabel] - Accessible name of the clear button. Defaults to the i18n `clear` key read at `path`.
+ * @param {string} [props.searchLabel] - Accessible name of the search button. Defaults to the i18n `label` key read at `path`.
+ * @param {string} [props.placeholder] - Defaults to the i18n `placeholder` key read at `path`.
+ * @param {string} [props.path='components.input.search'] - i18n path these three are read from ; in English otherwise.
  * @param {boolean} [props.busy=false] - A search is in flight : the clear button trades its icon for a spinner and ignores clicks, `aria-busy`, but stays in the tab order — ONE sign of waiting per field, so the search button, when shown, keeps its icon and only ignores clicks. The field itself keeps taking keystrokes, so a reader can change their mind mid-wait. A native `disabled` would drop the focus of whoever pressed the button.
  * @param {import('../../themes/sizing/sizes').Size} [props.size] - Field + action button size : the clear and search buttons follow the field, as in the date and time pickers.
  */
@@ -48,8 +55,9 @@ const InputSearch =
     iconClassName ,
     searchIcon ,
 
-    clearLabel = 'Clear search',
-    searchLabel= 'Search',
+    clearLabel ,
+    searchLabel ,
+    path = 'components.input.search' ,
 
     showClearButton = false,
     busy = false ,
@@ -64,7 +72,7 @@ const InputSearch =
     legend,
     useFieldset = false,
 
-    placeholder = 'Search...' ,
+    placeholder ,
 
     // Out of `rest` : the spread below would override it, and Enter would stop
     // triggering `onSearch`.
@@ -76,6 +84,11 @@ const InputSearch =
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
+    const clearText  = clearLabel  ?? labels.clear ?? 'Clear search' ;
+    const searchText = searchLabel ?? labels.label ?? 'Search' ;
+
     const [ value , setValue ] = useValue( defaultValue, valueFromProps, onChangeFromProps ) ;
 
     const internalRef = useRef( null ) ;
@@ -170,8 +183,8 @@ const InputSearch =
                 className     = { btnClassNames }
                 aria-busy     = { busy || undefined }
                 aria-disabled = { busy || undefined }
-                aria-label    = { clearLabel }
-                title         = { clearLabel }
+                aria-label    = { clearText }
+                title         = { clearText }
             >
                 { busy ? <Loading animation="spinner" size="xs" /> : <CloseIcon /> }
             </button>
@@ -190,8 +203,8 @@ const InputSearch =
                 className     = { btnClassNames }
                 aria-busy     = { busy || undefined }
                 aria-disabled = { busy || undefined }
-                aria-label    = { searchLabel }
-                title         = { searchLabel }
+                aria-label    = { searchText }
+                title         = { searchText }
             >
                 { searchIcon || <SearchIcon /> }
             </button>
@@ -210,7 +223,7 @@ const InputSearch =
             legend        = { legend }
             onChange      = { handleChange }
             onKeyDown     = { handleKeyDown }
-            placeholder   = { placeholder }
+            placeholder   = { placeholder ?? labels.placeholder ?? 'Search...' }
             readOnly      = { readOnly }
             ref           = { mergedRef }
             type          = "text"

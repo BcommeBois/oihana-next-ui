@@ -2,6 +2,8 @@
 
 import { useCallback , useEffect , useRef , useState } from 'react' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
@@ -61,7 +63,7 @@ const HEX_RE = /^#?([0-9a-f]{6}|[0-9a-f]{8})$/i ;
  * @param {import('../../themes/enums/orientations').Orientation} [props.orientation='vertical'] - Panel layout.
  * @param {string[]} [props.presets] - Preset swatches (defaults to a built-in palette).
  * @param {string} [props.presetsLabel] - Heading above the preset palette. Defaults to the i18n `presets` key read at `path`, then `'Presets'`.
- * @param {string} [props.path='components.picker.color'] - i18n path the `eyeDropper` / `presets` labels are read from.
+ * @param {string} [props.path='components.picker.color'] - i18n path the labels are read from.
  * @param {boolean} [props.showEyeDropper=true] - Show the screen eyedropper (when supported).
  * @param {boolean} [props.showInput=true] - Show the editable hex field.
  * @param {boolean} [props.showPresets=true] - Show the preset palette.
@@ -103,8 +105,13 @@ const ColorPicker =
     // `InputColor` exposes neither of these as a prop (only through `pickerProps`),
     // so reading them here is what makes them localizable from a host at all.
     const {
+        alpha      : alphaLabel ,
         eyeDropper : eyeDropperFromI18n = 'Pick a color from the screen' ,
+        hue        : hueLabel ,
+        preset     : presetLabel        = 'Use {0}' ,
         presets    : presetsFromI18n    = 'Presets' ,
+        saturation : saturationLabel ,
+        saturationValue ,
     }
     = useI18n( path , NO_LOCALE , false ) ;
 
@@ -207,11 +214,11 @@ const ColorPicker =
 
                 <div className="flex flex-1 flex-col gap-3">
                     <div className="relative h-3 w-full">
-                        <Hue hue={ hsva.h } onChange={ update } />
+                        <Hue hue={ hsva.h } label={ hueLabel } onChange={ update } />
                     </div>
                     { alpha && (
                         <div className="relative h-3 w-full">
-                            <Alpha hsva={ hsva } onChange={ update } />
+                            <Alpha hsva={ hsva } label={ alphaLabel } onChange={ update } />
                         </div>
                     )}
                 </div>
@@ -237,7 +244,7 @@ const ColorPicker =
                                 key        = { color }
                                 type       = "button"
                                 onClick    = { () => setHex( color ) }
-                                aria-label = { `Use ${ color }` }
+                                aria-label = { format( presetLabel , color ) }
                                 className  = "rounded outline-offset-2 transition-transform hover:scale-110 focus-visible:outline"
                             >
                                 <ColorIndicator color={ color } size="md" />
@@ -254,7 +261,7 @@ const ColorPicker =
 
             {/* Saturation / brightness square */}
             <div className={ square }>
-                <Saturation hsva={ hsva } onChange={ update } />
+                <Saturation hsva={ hsva } label={ saturationLabel } onChange={ update } valueLabel={ saturationValue } />
             </div>
 
             { isHorizontal

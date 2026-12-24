@@ -16,9 +16,10 @@ import Pointer     from './Pointer' ;
  * @param {Object} props
  * @param {number} props.hue - Current hue, 0–360.
  * @param {(partial: { h: number }) => void} props.onChange - Emits the hue on move.
+ * @param {string} [props.label='Hue'] - Accessible name.
  * @param {() => void} [props.onCommit] - Called when the drag ends.
  */
-const Hue = ({ hue , onChange , onCommit }) =>
+const Hue = ({ hue , label = 'Hue' , onChange , onCommit }) =>
 {
     const handleMove = useCallback( ( interaction ) =>
     {
@@ -38,7 +39,7 @@ const Hue = ({ hue , onChange , onCommit }) =>
                 onMove        = { handleMove }
                 onMoveEnd     = { onCommit }
                 onKey         = { handleKey }
-                aria-label    = "Hue"
+                aria-label    = { label }
                 aria-valuenow = { round( hue ) }
                 aria-valuemin = { 0 }
                 aria-valuemax = { 360 }

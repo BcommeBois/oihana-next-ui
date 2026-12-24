@@ -11,6 +11,7 @@
  * `search.placeholder` is the generic placeholder of `UrlSearch`, read only
  * when the calling screen's own bundle offers none — a list says what it
  * searches (« Search an article… »), and falls back here when it does not.
+ * It is the one of `InputSearch` too, with the names of its two buttons.
  *
  * `password.rules` and `password.strength` are visible copy too : the
  * checklist and the meter a reader is shown under a new-password field. Their
@@ -24,6 +25,9 @@
  *
  * `card` words what the card fields say when their `validate` is on : a number
  * that fails its checks, an expiry past or incomplete, a security code too short.
+ *
+ * `email` words what `InputEmail` says with `multiple` (`{0}`, the refused address) ;
+ * `pin` names the boxes of `InputPin` (`{0}`, the rank of the box).
  *
  * `preview` is that of `TextAreaCode` and `TextAreaMarkdown` : its `title`, `write` for
  * the tab of the editor, and what it shows when there is nothing, `code` or `markdown`.
@@ -58,12 +62,27 @@ const input =
             number : 'Ce numéro de carte n’est pas valide.' ,
             expiry : 'Cette date est passée ou incomplète.' ,
             cvv    : 'Le cryptogramme est incomplet.' ,
+
+            expiryPlaceholder : 'MM/AA' ,
+        } ,
+
+        clear :
+        {
+            label       : 'Effacer la saisie' ,
+            placeholder : 'Rechercher…' ,
         } ,
 
         counter :
         {
             decrease : 'Diminuer' ,
             increase : 'Augmenter' ,
+        } ,
+
+        email :
+        {
+            empty    : 'Une des adresses est vide' ,
+            invalid  : 'Adresse e-mail non valide : {0}' ,
+            required : 'L’adresse e-mail est obligatoire' ,
         } ,
 
         geoPoint :
@@ -84,8 +103,9 @@ const input =
 
         password :
         {
-            hide : 'Masquer le mot de passe' ,
-            show : 'Afficher le mot de passe' ,
+            hide        : 'Masquer le mot de passe' ,
+            placeholder : 'Mot de passe' ,
+            show        : 'Afficher le mot de passe' ,
 
             rules :
             {
@@ -103,6 +123,11 @@ const input =
                 strong : 'Fort' ,
                 weak   : 'Faible' ,
             } ,
+        } ,
+
+        pin :
+        {
+            digit : 'Chiffre {0}' ,
         } ,
 
         preview :
@@ -123,6 +148,8 @@ const input =
 
         search :
         {
+            clear       : 'Effacer la recherche' ,
+            label       : 'Rechercher' ,
             placeholder : 'Rechercher…' ,
         } ,
 
@@ -132,6 +159,11 @@ const input =
             duplicate : 'Déjà présent dans la liste.' ,
             invalid   : 'Cette entrée ne peut pas être ajoutée.' ,
             remove    : 'Retirer' ,
+        } ,
+
+        url :
+        {
+            open : 'Ouvrir l’adresse' ,
         } ,
     } ,
 
@@ -149,12 +181,27 @@ const input =
             number : 'This card number is not valid.' ,
             expiry : 'This date is past or incomplete.' ,
             cvv    : 'The security code is incomplete.' ,
+
+            expiryPlaceholder : 'MM/YY' ,
+        } ,
+
+        clear :
+        {
+            label       : 'Clear input' ,
+            placeholder : 'Search…' ,
         } ,
 
         counter :
         {
             decrease : 'Decrease' ,
             increase : 'Increase' ,
+        } ,
+
+        email :
+        {
+            empty    : 'Empty email found' ,
+            invalid  : 'Invalid email: {0}' ,
+            required : 'Email is required' ,
         } ,
 
         geoPoint :
@@ -175,8 +222,9 @@ const input =
 
         password :
         {
-            hide : 'Hide password' ,
-            show : 'Show password' ,
+            hide        : 'Hide password' ,
+            placeholder : 'Password' ,
+            show        : 'Show password' ,
 
             rules :
             {
@@ -194,6 +242,11 @@ const input =
                 strong : 'Strong' ,
                 weak   : 'Weak' ,
             } ,
+        } ,
+
+        pin :
+        {
+            digit : 'Digit {0}' ,
         } ,
 
         preview :
@@ -214,6 +267,8 @@ const input =
 
         search :
         {
+            clear       : 'Clear search' ,
+            label       : 'Search' ,
             placeholder : 'Search…' ,
         } ,
 
@@ -223,6 +278,11 @@ const input =
             duplicate : 'Already in the list.' ,
             invalid   : 'This entry cannot be added.' ,
             remove    : 'Remove' ,
+        } ,
+
+        url :
+        {
+            open : 'Open URL' ,
         } ,
     } ,
 } ;

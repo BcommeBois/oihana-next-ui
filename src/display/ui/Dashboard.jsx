@@ -39,6 +39,8 @@ import NavigationPalette from './NavigationPalette' ;
 
 import useApplication from '../../contexts/application/useApplication' ;
 import useConfig      from '../../contexts/config/useConfig' ;
+import useI18n        from '../../contexts/locale/useI18n' ;
+import NO_LOCALE      from '../../contexts/locale/noLocale' ;
 
 /**
  * @typedef {'aside' | 'top'} DashboardLayout
@@ -60,6 +62,7 @@ export const TOP   = 'top' ;
  * @param {string}          [props.configPath='ui.dashboard']  - Config context path.
  * @param {DashboardLayout} [props.layout='aside']             - Navbar layout mode.
  * @param {Object}          [props.navbarProps]                - Handed to the `Navbar` as-is — `right` for the application's own controls, `controls` for the visibility of the built-in three, `center`, and anything else it takes. Applied after `left` and `titleClassName`, so it can override them.
+ * @param {string}          [props.path='components.dashboard'] - i18n path the names of the buttons that open and close the side menu are read from.
  * @param {{ max ?: number , owner ?: string , storageKey ?: string }} [props.recentPages] - Keeps the last pages opened by `owner` on the device, offered by the palette before a search. Without it nothing is kept.
  * @param {Object|boolean} [props.scrollReset]                - Forwarded to the `Drawer` — `{ behavior , disabled , ignore }`, or `false`. `ignore` names the query parameters that do not move the page, which is a fact about the application rather than about any one page : it is usually read from `ui.dashboard` in the config rather than passed here.
  * @param {boolean|DashboardSearch} [props.search=false]       - Finding a page of the menu : `{ menu : true }` puts a field above it, `{ palette : true }` opens a dialog with `⌘K`, `true` turns both on.
@@ -72,6 +75,7 @@ const Dashboard =
     configPath  = 'ui.dashboard' ,
     layout : layoutProp ,
     navbarProps ,
+    path = 'components.dashboard' ,
     recentPages ,
     scrollReset : scrollResetProp ,
     search : searchProp = false ,
@@ -85,6 +89,8 @@ const Dashboard =
         search      = searchProp ,
     }
     = useConfig( configPath ) ?? {} ;
+
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
     const { showNavbar , showSidebar } = useApplication() ;
 
@@ -106,7 +112,7 @@ const Dashboard =
     (
         <button
             className  = { `btn btn-square btn-ghost ${ bp }:hidden` }
-            aria-label = "open sidebar"
+            aria-label = { labels.open ?? 'Open sidebar' }
             onClick    = { openDrawer }
             type       = "button"
         >
@@ -131,6 +137,7 @@ const Dashboard =
                     sideBarClassName = "!h-full"
                     open             = { drawerOpen }
                     onClose          = { closeDrawer }
+                    path             = { path }
                     scrollReset      = { scrollReset }
                     sideBar          = { sidebar }
                 >
@@ -149,6 +156,7 @@ const Dashboard =
                 open        = { drawerOpen }
                 onClose     = { closeDrawer }
                 navBar      = { navbar }
+                path        = { path }
                 scrollReset = { scrollReset }
                 sideBar     = { sidebar }
             >

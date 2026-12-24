@@ -34,6 +34,9 @@
 
 import { useLayoutEffect , useRef } from 'react' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import cn                    from '../../themes/helpers/cn' ;
 import getBreadcrumbsClasses from '../../themes/components/breadcrumbs' ;
 
@@ -43,6 +46,7 @@ import BreadcrumbItem from './BreadcrumbItem' ;
  * @param {Object} props
  * @param {import('react').ReactNode} [props.children] - Composable BreadcrumbItem children (ignored when `items` is set).
  * @param {string} [props.className] - Additional classes for the wrapper.
+ * @param {string} [props.path='components.breadcrumbs'] - i18n path the accessible name is read from ; in English otherwise.
  * @param {import('../../themes/components/breadcrumbs').BreadcrumbsSize} [props.size] - Text size ('xs' | 'sm' | 'md' | 'lg').
  * @param {Array<{ id?: string, label: import('react').ReactNode, href?: import('next/link').LinkProps['href'], icon?: import('react').ReactNode }>} [props.items] - Data-driven breadcrumb entries.
  * @param {string} [props.itemClassName] - Additional classes applied to each item `<li>`.
@@ -58,9 +62,12 @@ const Breadcrumbs =
     itemClassName ,
     linkClassName ,
     maxWidth ,
+    path = 'components.breadcrumbs' ,
     size ,
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const classes = getBreadcrumbsClasses({ className , maxWidth , size }) ;
 
     const root  = useRef( null ) ;
@@ -88,7 +95,7 @@ const Breadcrumbs =
     } ) ;
 
     return (
-        <nav ref={ root } className={ classes } aria-label="breadcrumb">
+        <nav ref={ root } className={ classes } aria-label={ labels.label ?? 'Breadcrumb' }>
             <ul>
             {
                 Array.isArray( items ) && items.length > 0

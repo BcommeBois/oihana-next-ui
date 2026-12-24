@@ -2,6 +2,9 @@
 
 import { useRef } from 'react'
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import Input from './Input'
 
 import cn           from '../../themes/helpers/cn' ;
@@ -25,7 +28,8 @@ import { MdLink as LinkIcon, MdOpenInNew as OpenIcon } from 'react-icons/md' ;
  * @param {boolean} [props.autoProtocol=true] - Auto-add https:// if missing on blur
  * @param {'both'|'https'|'http'} [props.allowedProtocols='both'] - Allowed protocols
  * @param {boolean} [props.showOpenButton=true] - Show "Open URL" button
- * @param {string} [props.openLabel='Open URL'] - A11y label for the open button
+ * @param {string} [props.openLabel] - A11y label for the open button. Defaults to the i18n `open` key read at `path`.
+ * @param {string} [props.path='components.input.url'] - i18n path the name of the button is read from ; in English otherwise.
  * @param {React.ReactNode} [props.icon] - Icon component (default: LinkIcon)
  * @param {string} [props.iconClassName] - Icon container classes
  * @param {React.ReactNode} [props.openIcon] - Custom open icon (default: OpenIcon)
@@ -109,7 +113,8 @@ const InputURL =
     autoProtocol = true ,
     allowedProtocols = 'both' ,
     showOpenButton = true ,
-    openLabel = 'Open URL' ,
+    openLabel ,
+    path = 'components.input.url' ,
 
     icon,
     iconClassName,
@@ -142,6 +147,10 @@ const InputURL =
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
+    const openText = openLabel ?? labels.open ?? 'Open URL' ;
+
     const [ value, setValue ] = useValue( defaultValue, valueFromProps, onChangeFromProps ) ;
 
     const internalRef = useRef( null ) ;
@@ -201,8 +210,8 @@ const InputURL =
             onClick    = { handleOpen }
             disabled   = { !value || disabled }
             className  = { cn( getButtonClassNames({ shape : SQUARE , size }) , 'join-item font-semibold' , styles.btnInput , error && styles.btnInputError ) }
-            aria-label = { openLabel }
-            title      = { openLabel }
+            aria-label = { openText }
+            title      = { openText }
         >
             { openIcon || <OpenIcon /> }
         </button>

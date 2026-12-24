@@ -33,7 +33,7 @@ from 'react-icons/md' ;
  * @param {boolean} [props.showToggle=true] - Show visibility toggle button
  * @param {string} [props.showPasswordLabel] - Toggle a11y label while the password is hidden. Defaults to the i18n `show` key read at `path`, then `'Show password'`.
  * @param {string} [props.hidePasswordLabel] - Toggle a11y label while the password is visible. Defaults to the i18n `hide` key read at `path`, then `'Hide password'`.
- * @param {string} [props.path='components.input.password'] - i18n path the toggle labels are read from.
+ * @param {string} [props.path='components.input.password'] - i18n path the toggle labels and the placeholder are read from.
  * @param {boolean} [props.showIcon=true] - Show left icon
  * @param {boolean} [props.disabled=false] - Disable input
  * @param {boolean} [props.readOnly=false] - Make input read-only
@@ -44,7 +44,7 @@ from 'react-icons/md' ;
  * @param {string} [props.legend] - Legend text (for fieldset)
  * @param {boolean} [props.useFieldset=false] - Use fieldset wrapper
  * @param {boolean} [props.useValidator=false] - Enable validator styling
- * @param {string} [props.placeholder='Password'] - Input placeholder
+ * @param {string} [props.placeholder] - Input placeholder. Defaults to the i18n `placeholder` key read at `path`, then `'Password'`.
  * @param {boolean} [props.required=false] - HTML5 required
  * @param {string} [props.pattern] - HTML5 pattern (regex)
  * @param {number} [props.minLength] - HTML5 minlength
@@ -101,7 +101,7 @@ const InputPassword =
     useFieldset = false,
     useValidator = false,
 
-    placeholder = 'Password',
+    placeholder ,
 
     required = false ,
     pattern,
@@ -115,11 +115,12 @@ const InputPassword =
     ...rest
 }) =>
 {
-    // aria-label / title only : no host ever forwarded these, so reading them
+    // No host ever forwarded these, so reading them
     // here is what makes them localizable at all.
     const {
-        hide : hideFromI18n = 'Hide password' ,
-        show : showFromI18n = 'Show password' ,
+        hide        : hideFromI18n        = 'Hide password' ,
+        placeholder : placeholderFromI18n = 'Password' ,
+        show        : showFromI18n        = 'Show password' ,
     }
     = useI18n( path , NO_LOCALE , false ) ;
 
@@ -182,7 +183,7 @@ const InputPassword =
             value         = { value }
             defaultValue  = { defaultValue }
             onChange      = { onChange }
-            placeholder   = { placeholder }
+            placeholder   = { placeholder ?? placeholderFromI18n }
             icon          = { iconElement }
             iconClassName = { iconClassName }
             actions       = { toggleButton }

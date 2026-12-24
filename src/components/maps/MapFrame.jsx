@@ -6,6 +6,9 @@
  * @module components/maps/MapFrame
  */
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import cn from '../../themes/helpers/cn' ;
 
 import { getMapClassNames } from '../../themes/components/map' ;
@@ -54,12 +57,13 @@ export const OSM_ATTRIBUTION = '© OpenStreetMap contributors' ;
  * @param {React.ReactNode} [props.attribution] - Source credit drawn by the frame. Omitted, the engine's own control is what credits the data.
  * @param {string} [props.className] - Additional classes.
  * @param {boolean} [props.empty] - Show the empty state instead of the map.
- * @param {string} [props.emptyLabel='No location'] - Title of the default empty state.
+ * @param {string} [props.emptyLabel] - Title of the default empty state. Defaults to the i18n `empty` key read at `path`, then `'No location'`.
  * @param {Object} [props.emptyProps] - Spread onto the default `EmptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=400] - Height in px, or any CSS length. Ignored when `aspect` is set.
  * @param {boolean} [props.loading=false] - Show a skeleton instead of the map.
  * @param {number|string} [props.maxHeight] - Ceiling on the frame's height.
+ * @param {string} [props.path='components.map'] - i18n path the title of the empty state is read from.
  *
  * @example
  * ```jsx
@@ -78,15 +82,18 @@ const MapFrame =
     attribution ,
     className ,
     empty = false ,
-    emptyLabel = 'No location' ,
+    emptyLabel ,
     emptyProps ,
     emptyState ,
     height = 400 ,
     loading = false ,
     maxHeight ,
+    path = 'components.map' ,
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const length = ( value ) => ( typeof value === 'number' ? `${ value }px` : value ) ;
 
     const style = aspect
@@ -102,7 +109,7 @@ const MapFrame =
     else if ( empty )
     {
         content = emptyState ?? (
-            <EmptyState className="size-full" size="sm" title={ emptyLabel } { ...emptyProps } />
+            <EmptyState className="size-full" size="sm" title={ emptyLabel ?? labels.empty ?? 'No location' } { ...emptyProps } />
         ) ;
     }
 

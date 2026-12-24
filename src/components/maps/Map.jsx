@@ -8,6 +8,9 @@
 
 import { useCallback , useState } from 'react' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import { withoutPointFields } from '../../helpers/geo/pointFields' ;
 
 import MapInstanceContext from './context' ;
@@ -151,8 +154,8 @@ const toCorners = ( bounds ) =>
  * @param {string} [props.className] - Additional classes on the frame.
  * @param {boolean|Object} [props.controls=true] - `true` for zoom and compass, `false` for none, or `{ fullscreen , geolocate , navigation , scale }`.
  * @param {boolean} [props.empty] - Force the empty state.
- * @param {string} [props.emptyLabel] - Title of the empty state.
- * @param {string} [props.failedLabel='Map unavailable on this device'] - Title of the empty state shown when the engine cannot start.
+ * @param {string} [props.emptyLabel] - Title of the empty state. Defaults to the i18n `empty` or `noStyle` key read at `path`.
+ * @param {string} [props.failedLabel] - Title of the empty state shown when the engine cannot start. Defaults to the i18n `failed` key read at `path`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the empty state entirely.
  * @param {number|string} [props.height=400] - Height in px or any CSS length.
  * @param {boolean} [props.interactive=true] - Allow pan, zoom and rotation.
@@ -162,6 +165,7 @@ const toCorners = ( bounds ) =>
  * @param {Object} [props.mapProps] - Spread last onto the engine's `Map`.
  * @param {Function} [props.onError] - Called with the engine's event for every error, the failure to start included (its `target` is then `null`).
  * @param {Function} [props.onLoad] - Called once the map has loaded, with the engine's event.
+ * @param {string} [props.path='components.map'] - i18n path these titles are read from ; in English otherwise.
  * @param {string|{ light : string , dark : string }} props.mapStyle - Style URL. Required — a map without one has nothing to draw.
  * @param {number|string} [props.maxHeight] - Ceiling on the frame's height.
  * @param {Object} [props.ref] - Ref on the map instance (`flyTo`, `fitBounds`, …), not on the frame.
@@ -197,7 +201,7 @@ const Map =
     emptyLabel ,
     emptyProps ,
     emptyState ,
-    failedLabel = DEFAULT_FAILED_LABEL ,
+    failedLabel ,
     height ,
     interactive = true ,
     latitude ,
@@ -208,12 +212,15 @@ const Map =
     maxHeight ,
     onError ,
     onLoad ,
+    path = 'components.map' ,
     ref ,
     workerUrl = MAPLIBRE_WORKER_URL ,
     zoom = DEFAULT_ZOOM ,
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const [ instance , setInstance ] = useState( null ) ;
     const [ failed   , setFailed   ] = useState( false ) ;
 
@@ -265,11 +272,11 @@ const Map =
     const missingStyle = !style ;
     const isEmpty      = failed || ( empty ?? ( missingStyle || ( !located && !corners ) ) ) ;
 
-    let frameLabel = emptyLabel ?? ( missingStyle ? 'No map style' : 'No location' ) ;
+    let frameLabel = emptyLabel ?? ( missingStyle ? labels.noStyle ?? 'No map style' : labels.empty ?? 'No location' ) ;
 
     if ( failed )
     {
-        frameLabel = failedLabel ;
+        frameLabel = failedLabel ?? labels.failed ?? DEFAULT_FAILED_LABEL ;
     }
 
     const initialViewState = corners

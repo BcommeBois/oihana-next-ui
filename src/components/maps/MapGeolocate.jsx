@@ -10,6 +10,9 @@ import { useCallback , useEffect , useRef , useState } from 'react' ;
 
 import { MdLocationDisabled , MdLocationSearching , MdMyLocation } from 'react-icons/md' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import useGeolocation from '../../hooks/useGeolocation' ;
 
 import cn from '../../themes/helpers/cn' ;
@@ -51,8 +54,9 @@ const DEFAULT_ZOOM = 15 ;
  * @param {Object} props
  * @param {string} [props.className] - Additional classes on the button.
  * @param {import('../../themes/components/map').MapMarkerColor} [props.color='info'] - Colour of the dot.
- * @param {string} [props.label='Ma position'] - Accessible name of the button.
+ * @param {string} [props.label] - Accessible name of the button. Defaults to the i18n `geolocate` key read at `path`, then `'My location'`.
  * @param {Function} [props.onLocate] - `( position ) => void`, on every fix.
+ * @param {string} [props.path='components.map'] - i18n path the name is read from.
  * @param {import('../../themes/components/map').MapControlPosition} [props.position='top-left'] - Which corner.
  * @param {boolean} [props.showAccuracyCircle=true] - Draw the margin around the dot.
  * @param {boolean} [props.showControl=true] - Draw the button. `false` leaves only what a fix draws.
@@ -70,8 +74,9 @@ const MapGeolocate =
 ({
     className ,
     color = 'info' ,
-    label = 'Ma position' ,
+    label ,
     onLocate ,
+    path = 'components.map' ,
     position = 'top-left' ,
     showAccuracyCircle = true ,
     showControl = true ,
@@ -80,6 +85,10 @@ const MapGeolocate =
 }) =>
 {
     const map = useMapInstance() ;
+
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
+    const name = label ?? labels.geolocate ?? 'My location' ;
 
     const { error , position : fix , request , stop , watching } = useGeolocation({ watch : track }) ;
 
@@ -141,7 +150,7 @@ const MapGeolocate =
                             onClick   = { toggle }
                             shape     = "square"
                             size      = "sm"
-                            title     = { label }
+                            title     = { name }
                         />
                     </MapControl>
                 )
@@ -157,7 +166,7 @@ const MapGeolocate =
                 )
             }
 
-            { fix && <MapMarker { ...fix } color={ color } size="sm" title={ label } /> }
+            { fix && <MapMarker { ...fix } color={ color } size="sm" title={ name } /> }
         </>
     ) ;
 } ;

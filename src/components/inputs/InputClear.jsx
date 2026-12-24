@@ -2,6 +2,9 @@
 
 import { useRef } from 'react' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import Input from './Input' ;
 
 import cn           from '../../themes/helpers/cn' ;
@@ -27,7 +30,7 @@ import { FaSearch as SearchIcon } from 'react-icons/fa' ;
  * @param {string} [props.iconClassName] - Icon container classes
  * @param {boolean} [props.showClearButton=true] - Show clear button when input has value
  * @param {boolean} [props.showIcon=true] - Show left icon
- * @param {string} [props.clearLabel='Clear input'] - A11y label for the clear button
+ * @param {string} [props.clearLabel] - A11y label for the clear button. Defaults to the i18n `label` key read at `path`.
  * @param {boolean} [props.disabled=false] - Disable input
  * @param {boolean} [props.readOnly=false] - Make input read-only
  * @param {string} [props.error] - Error message
@@ -36,7 +39,8 @@ import { FaSearch as SearchIcon } from 'react-icons/fa' ;
  * @param {string} [props.legend] - Legend text (for fieldset)
  * @param {boolean} [props.useFieldset=false] - Use fieldset wrapper
  * @param {string} [props.type='text'] - Input type
- * @param {string} [props.placeholder='Search...'] - Input placeholder
+ * @param {string} [props.path='components.input.clear'] - i18n path the name of the button and the placeholder are read from ; in English otherwise.
+ * @param {string} [props.placeholder] - Input placeholder. Defaults to the i18n `placeholder` key read at `path`.
  * @param {*} [props.ref] - Ref object to access the input element
  * @param {Object} props.rest - Other props passed to InputClear
  * @param {import('../../themes/sizing/sizes').Size} [props.size] - Field + action button size : the buttons follow the field, as in the date and time pickers.
@@ -60,7 +64,7 @@ const InputClear =
     icon,
     iconClassName,
 
-    clearLabel = 'Clear input',
+    clearLabel ,
     showClearButton = true,
     showIcon = true,
 
@@ -73,7 +77,8 @@ const InputClear =
     useFieldset = false,
 
     type = 'text',
-    placeholder = 'Search...',
+    path = 'components.input.clear' ,
+    placeholder ,
 
     ref ,
 
@@ -81,6 +86,10 @@ const InputClear =
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
+    const clearText = clearLabel ?? labels.label ?? 'Clear input' ;
+
     const [ value , setValue ] = useValue(defaultValue, valueFromProps, onChangeFromProps);
 
     const internalRef = useRef( null ) ;
@@ -119,8 +128,8 @@ const InputClear =
             type       = "button"
             onClick    = { handleClear }
             className  = { cn( getButtonClassNames({ shape : SQUARE , size , style : GHOST }) , 'join-item opacity-70 hover:opacity-100' , styles.btnInput , error && styles.btnInputError ) }
-            aria-label = { clearLabel }
-            title      = { clearLabel }
+            aria-label = { clearText }
+            title      = { clearText }
         >
             <CloseIcon className="h-4 w-4" />
         </button>
@@ -138,7 +147,7 @@ const InputClear =
             label         = { label }
             legend        = { legend }
             onChange      = { handleChange }
-            placeholder   = { placeholder }
+            placeholder   = { placeholder ?? labels.placeholder ?? 'Search...' }
             readOnly      = { readOnly }
             ref           = { mergedRef }
             type          = { type }

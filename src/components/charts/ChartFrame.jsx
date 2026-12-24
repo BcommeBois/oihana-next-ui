@@ -10,6 +10,9 @@ import { useRef } from 'react' ;
 
 import ChartPointerContext from '../../contexts/chartPointer/context' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import isChartDataEmpty from '../../helpers/charts/isChartDataEmpty' ;
 
 import cn from '../../themes/helpers/cn' ;
@@ -19,6 +22,9 @@ import MetricScale  from '../metrics/MetricScale' ;
 
 import EmptyState from '../EmptyState' ;
 import Skeleton   from '../Skeleton' ;
+
+/** Where the words of every chart are read. */
+const CHART_I18N_PATH = 'components.chart' ;
 
 /**
  * How the frame lays itself out around its legend.
@@ -128,7 +134,7 @@ const LEADING_POSITIONS = [ 'top' , 'left' ] ;
  * @param {string} [props.className] - Additional classes.
  * @param {*} [props.data] - The chart data ; emptiness is derived from it unless `empty` says otherwise.
  * @param {boolean} [props.empty] - Force the empty state, for data shapes this cannot inspect on its own.
- * @param {string} [props.emptyLabel='No data'] - Title of the default empty state.
+ * @param {string} [props.emptyLabel] - Title of the default empty state. Defaults to the i18n `empty` key read at `components.chart`, then `'No data'`.
  * @param {Object} [props.emptyProps] - Spread onto the default `EmptyState` — `icon`, `description`, `actions`, `announce`, `size`… Ignored when `emptyState` replaces it. **Only reachable on `ChartFrame` itself**: the fourteen chart wrappers forward `emptyLabel` and `emptyState` only, so from a chart a rich empty state goes through `emptyState={ <EmptyState … /> }`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=400] - Height in px, or any CSS length. Ignored when `aspect` is set.
@@ -161,7 +167,7 @@ const ChartFrame =
     className ,
     data ,
     empty ,
-    emptyLabel = 'No data' ,
+    emptyLabel ,
     emptyProps ,
     emptyState ,
     height = 400 ,
@@ -171,6 +177,8 @@ const ChartFrame =
     ...rest
 }) =>
 {
+    const labels = useI18n( CHART_I18N_PATH , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     if ( process.env.NODE_ENV === 'development' && !ariaLabel && !ariaLabelledBy )
     {
         console.warn(
@@ -220,7 +228,7 @@ const ChartFrame =
     else if ( isEmpty )
     {
         content = emptyState ?? (
-            <EmptyState className="size-full" size="sm" title={ emptyLabel } { ...emptyProps } />
+            <EmptyState className="size-full" size="sm" title={ emptyLabel ?? labels.empty ?? 'No data' } { ...emptyProps } />
         ) ;
     }
 

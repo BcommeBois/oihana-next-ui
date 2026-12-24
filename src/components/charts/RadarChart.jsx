@@ -70,7 +70,7 @@ const inferKeys = ( data , indexBy ) =>
  * @param {string} [props.curve='linearClosed'] - Interpolation between spokes.
  * @param {Object[]} props.data - One object per dimension.
  * @param {number} [props.dotSize=8] - Size of the dots on each spoke.
- * @param {string} [props.emptyLabel='No data'] - Text shown when there is nothing to plot.
+ * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {boolean} [props.enableDots=true] - Draw the dots.
  * @param {number} [props.fillOpacity=0.25] - Opacity of the filled polygons.

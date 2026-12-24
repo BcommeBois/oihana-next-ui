@@ -119,26 +119,27 @@ const ApplicationProviders = (
 
     return (
     <MotionConfig reducedMotion={ reducedMotion }>
-        { splashScreen && (
-            <AnimatePresence>
-                { !ready && (
-                    <motion.div
-                        key        = "splash"
-                        className  = "fixed inset-0 z-50 bg-base-100 pointer-events-none"
-                        initial    = { { opacity : 0 } }
-                        animate    = { { opacity : 1 } }
-                        exit       = { { opacity : 0 } }
-                        transition = { { duration : 0.4 , delay : 0.3 } }
-                    >
-                        <SplashScreen { ...splashScreen } />
-                    </motion.div>
-                ) }
-            </AnimatePresence>
-        ) }
-
         <ConfigProvider init={ config } >
             <LangProvider defaultLang={ defaultLang } initialLang={ initialLang } languages={ languages }>
                 <LocaleProvider i18n={ locale } defaultLang={ initialLang }>
+                    { /* Under the languages : a screen reader is told what it is. */ }
+                    { splashScreen && (
+                        <AnimatePresence>
+                            { !ready && (
+                                <motion.div
+                                    key        = "splash"
+                                    className  = "fixed inset-0 z-50 bg-base-100 pointer-events-none"
+                                    initial    = { { opacity : 0 } }
+                                    animate    = { { opacity : 1 } }
+                                    exit       = { { opacity : 0 } }
+                                    transition = { { duration : 0.4 , delay : 0.3 } }
+                                >
+                                    <SplashScreen { ...splashScreen } />
+                                </motion.div>
+                            ) }
+                        </AnimatePresence>
+                    ) }
+
                     <ThemeProvider>
                         <ApplicationProvider>
                             <FullScreenProvider lockEscape={ fullscreenLockEscape }>

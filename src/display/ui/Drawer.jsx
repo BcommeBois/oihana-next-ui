@@ -20,6 +20,9 @@
 
 import { Suspense , useId , useEffect , useRef } from 'react' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import cn from '../../themes/helpers/cn' ;
 
 import useResetScroll from '../../hooks/useResetScroll' ;
@@ -57,11 +60,12 @@ const DrawerScrollReset = ( { options , target } ) =>
  * @param {string} [props.breakpoint='lg'] - Responsive breakpoint for permanent sidebar.
  * @param {React.ReactNode} props.children - Page content.
  * @param {string} [props.className] - Additional class on root.
- * @param {string} [props.closeAriaLabel='close sidebar'] - Aria label for overlay.
+ * @param {string} [props.closeAriaLabel] - Aria label for overlay. Defaults to the i18n `close` key read at `path`, then `'Close sidebar'`.
  * @param {string} [props.contentClassName] - Additional class on drawer-content.
  * @param {React.ReactNode} [props.navBar] - Navbar element.
  * @param {Function} [props.onClose] - Called when overlay is clicked.
  * @param {boolean} [props.open=false] - Drawer open state (mobile only).
+ * @param {string} [props.path='components.dashboard'] - i18n path this label is read from.
  * @param {React.Ref} [props.ref] - Forwarded ref.
  * @param {Object|boolean} [props.scrollReset] - How the content scrolls back to the top on a route change — `{ behavior , disabled , ignore }`, or `false` to turn it off. `ignore` names the query parameters that do not move the page : a control swapping one card in place writes one, and sending the reader back to the top is the one thing nobody asked for. See `useResetScroll`.
  * @param {React.ReactNode} [props.sideBar] - Sidebar content.
@@ -73,17 +77,20 @@ const Drawer =
     breakpoint = 'lg' ,
     children ,
     className ,
-    closeAriaLabel = 'close sidebar' ,
+    closeAriaLabel ,
     contentClassName ,
     navBar ,
     onClose ,
     open = false ,
+    path = 'components.dashboard' ,
     ref ,
     scrollReset ,
     sideBar ,
     sideBarClassName ,
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const drawerId   = useId() ;
     const contentRef = useRef( null ) ;
     const sideRef    = useRef( null ) ;
@@ -187,7 +194,7 @@ const Drawer =
                 <label
                     htmlFor    = { drawerId }
                     className  = "drawer-overlay"
-                    aria-label = { closeAriaLabel }
+                    aria-label = { closeAriaLabel ?? labels.close ?? 'Close sidebar' }
                 />
                 { sideBar }
             </div>

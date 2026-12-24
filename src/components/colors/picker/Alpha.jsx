@@ -20,9 +20,10 @@ const CHECKERBOARD = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
  * @param {Object} props
  * @param {{ h: number, s: number, v: number, a: number }} props.hsva - Current color.
  * @param {(partial: { a: number }) => void} props.onChange - Emits the alpha on move.
+ * @param {string} [props.label='Alpha'] - Accessible name.
  * @param {() => void} [props.onCommit] - Called when the drag ends.
  */
-const Alpha = ({ hsva , onChange , onCommit }) =>
+const Alpha = ({ hsva , label = 'Alpha' , onChange , onCommit }) =>
 {
     const handleMove = useCallback( ( interaction ) =>
     {
@@ -44,7 +45,7 @@ const Alpha = ({ hsva , onChange , onCommit }) =>
                 onMove        = { handleMove }
                 onMoveEnd     = { onCommit }
                 onKey         = { handleKey }
-                aria-label    = "Alpha"
+                aria-label    = { label }
                 aria-valuenow = { round( hsva.a * 100 ) }
                 aria-valuemin = { 0 }
                 aria-valuemax = { 100 }

@@ -2,6 +2,11 @@
 
 import { useEffect , useRef } from 'react'
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import Input from './Input'
 
 import useMergeRefs from '../../hooks/useMergeRefs'
@@ -37,6 +42,7 @@ import { MdEmail as EmailIcon } from 'react-icons/md'
  * @param {string} [props.title] - HTML5 title (validation message)
  * @param {boolean} [props.multiple=false] - Allow multiple emails (comma-separated)
  * @param {boolean} [props.useNativeValidation=true] - Use HTML5 native email validation (no custom pattern)
+ * @param {string} [props.path='components.input.email'] - i18n path what `multiple` says of a refused list is read from ; in English otherwise.
  * @param {Object} props.rest - Other props passed to InputEmail
  *
  * @example
@@ -100,6 +106,7 @@ const InputEmail =
     useFieldset = false,
     useValidator = false,
 
+    path = 'components.input.email' ,
     placeholder = 'email@example.com',
     required = false,
     pattern,
@@ -111,6 +118,8 @@ const InputEmail =
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const [ value, setValue ] = useValue( defaultValue, valueFromProps, onChangeFromProps ) ;
 
     const internalRef = useRef( null ) ;
@@ -126,7 +135,7 @@ const InputEmail =
     {
         if ( !emailString || !emailString.trim() )
         {
-            return required ? 'Email is required' : '' ;
+            return required ? ( labels.required ?? 'Email is required' ) : '' ;
         }
 
         const emails = emailString.split( ',' ).map( e => e.trim() ) ;
@@ -135,12 +144,12 @@ const InputEmail =
         {
             if ( !email )
             {
-                return 'Empty email found' ;
+                return labels.empty ?? 'Empty email found' ;
             }
 
             if ( !emailRegex.test( email ) )
             {
-                return `Invalid email: ${email}` ;
+                return format( labels.invalid ?? 'Invalid email: {0}' , email ) ;
             }
         }
 
@@ -166,7 +175,7 @@ const InputEmail =
             inputElement.reportValidity() ;
         }
     }
-    , [ value, multiple, required ]) ;
+    , [ value, multiple, required, labels ]) ;
 
     // --------- Handlers
 

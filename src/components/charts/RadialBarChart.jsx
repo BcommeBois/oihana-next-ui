@@ -76,7 +76,7 @@ const readCategories = ( data ) =>
  * @param {boolean|Object} [props.circularAxis=true] - Outer circular axis ; an object is passed through to nivo.
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {number} [props.cornerRadius=2] - Rounding of the bar ends.
- * @param {string} [props.emptyLabel='No data'] - Text shown when there is nothing to plot.
+ * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=400] - Frame height.
  * @param {number} [props.innerRadius=0.3] - Size of the hole, `0` to `1`.

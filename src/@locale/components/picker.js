@@ -14,6 +14,9 @@
  * reads the `trigger`, `option` and `paged` sub-blocks, and `close` at the root
  * for its modals' footer.
  *
+ * In `color`, `hue`, `alpha` and `saturation` name the three controls of `ColorPicker`,
+ * `saturationValue` reads the last one aloud, and `preset` names a swatch (`{0}`, its colour).
+ *
  * `clear` and `open` at the root are last resorts for a variant that declares
  * neither ; prefer naming the target in the sub-block, an aria-label saying
  * « Effacer » alone tells a screen reader nothing.
@@ -30,10 +33,15 @@ const picker =
 
         color :
         {
-            clear      : 'Retirer la couleur' ,
-            eyeDropper : 'Choisir une couleur à l’écran' ,
-            presets    : 'Préréglages' ,
-            title      : 'Choisir une couleur' ,
+            alpha           : 'Opacité' ,
+            clear           : 'Retirer la couleur' ,
+            eyeDropper      : 'Choisir une couleur à l’écran' ,
+            hue             : 'Teinte' ,
+            preset          : 'Choisir {0}' ,
+            presets         : 'Préréglages' ,
+            saturation      : 'Saturation et luminosité' ,
+            saturationValue : 'Saturation {0} %, luminosité {1} %' ,
+            title           : 'Choisir une couleur' ,
         } ,
 
         date :
@@ -128,10 +136,15 @@ const picker =
 
         color :
         {
-            clear      : 'Clear color' ,
-            eyeDropper : 'Pick a color from the screen' ,
-            presets    : 'Presets' ,
-            title      : 'Pick a color' ,
+            alpha           : 'Alpha' ,
+            clear           : 'Clear color' ,
+            eyeDropper      : 'Pick a color from the screen' ,
+            hue             : 'Hue' ,
+            preset          : 'Use {0}' ,
+            presets         : 'Presets' ,
+            saturation      : 'Saturation and brightness' ,
+            saturationValue : 'Saturation {0}%, brightness {1}%' ,
+            title           : 'Pick a color' ,
         } ,
 
         date :

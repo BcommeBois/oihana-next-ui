@@ -1,5 +1,8 @@
 'use client';
 
+import useI18n   from '../contexts/locale/useI18n' ;
+import NO_LOCALE from '../contexts/locale/noLocale' ;
+
 import cn from '../themes/helpers/cn' ;
 
 import SplashFooter from './splashScreen/SplashFooter' ;
@@ -24,6 +27,7 @@ import SplashLogo   from './splashScreen/SplashLogo' ;
  * @param {string}  [props.loaderClassName]      - Additional class names for the loader (DaisyUI variants).
  * @param {*}       [props.logo]                 - Logo asset passed to SplashLogo.
  * @param {string}  [props.logoClassName]        - Additional class names for the logo.
+ * @param {string}  [props.path='components.splashScreen'] - i18n path the names read by a screen reader come from ; in English otherwise.
  * @param {boolean} [props.showFooter=true]      - Whether to render the footer.
  * @param {boolean} [props.showHeader=true]      - Whether to render the header.
  * @param {boolean} [props.showLoader=true]      - Whether to render the loader.
@@ -58,18 +62,21 @@ const SplashScreen =
      loaderClassName = '' ,
      logo ,
      logoClassName   = '' ,
+     path            = 'components.splashScreen' ,
      showFooter    = true ,
      showHeader    = true ,
      showLoader    = true ,
      showLogo      = true ,
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     return (
         <div
             className  = { cn( 'flex grow flex-col min-h-screen', className ) }
             role       = "status"
             aria-live  = "polite"
-            aria-label = "Application loading"
+            aria-label = { labels.label ?? 'Application loading' }
         >
 
             {
@@ -87,6 +94,7 @@ const SplashScreen =
                 {
                     showLogo && logo && (
                         <SplashLogo
+                            alt       = { labels.logo }
                             logo      = { logo }
                             className = { logoClassName }
                         />
@@ -95,7 +103,7 @@ const SplashScreen =
 
                 {
                     showLoader && (
-                        <SplashLoader className={ loaderClassName } />
+                        <SplashLoader className={ loaderClassName } label={ labels.loader } />
                     )
                 }
 

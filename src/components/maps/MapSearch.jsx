@@ -10,6 +10,9 @@ import { useCallback , useState } from 'react' ;
 
 import { MdSearch } from 'react-icons/md' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import fromSchema from '../../helpers/geo/fromSchema' ;
 
 import Button from '../Button' ;
@@ -46,8 +49,9 @@ const DEFAULT_ZOOM = 15 ;
  * @param {Object} props
  * @param {boolean} [props.fly=true] - Bring the map to the chosen place.
  * @param {Function} props.geocode - `( query , { signal } ) => Promise<Place[]>`.
- * @param {string} [props.label] - Accessible name of the button that opens the field.
+ * @param {string} [props.label] - Accessible name of the button that opens the field. Defaults to the i18n `search` key read at `path`, then `'Search'`.
  * @param {Function} [props.onSelect] - `( place , point ) => void`.
+ * @param {string} [props.path='components.map'] - i18n path the name is read from.
  * @param {import('../../themes/components/map').MapControlPosition} [props.position='top-left'] - Corner the control sits in.
  * @param {Object} [props.searchProps] - Spread onto the `InputAddressSearch`.
  * @param {string} [props.title] - Title of the dialog, in `modal` shape.
@@ -71,8 +75,9 @@ const MapSearch =
 ({
     fly = true ,
     geocode ,
-    label = 'Rechercher' ,
+    label ,
     onSelect ,
+    path = 'components.map' ,
     position = 'top-left' ,
     searchProps ,
     title ,
@@ -81,6 +86,10 @@ const MapSearch =
 }) =>
 {
     const map = useMapInstance() ;
+
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
+    const name = label ?? labels.search ?? 'Search' ;
 
     const { close , modalRef , open } = useModal() ;
 
@@ -123,11 +132,11 @@ const MapSearch =
                         onClick   = { open }
                         shape     = "square"
                         size      = "sm"
-                        title     = { label }
+                        title     = { name }
                     />
                 </MapControl>
 
-                <Modal maxWidth="max-w-xl" ref={ modalRef } showFooter={ false } title={ title ?? label }>
+                <Modal maxWidth="max-w-xl" ref={ modalRef } showFooter={ false } title={ title ?? name }>
                     <div className="py-4">{ field }</div>
                 </Modal>
             </>
@@ -146,7 +155,7 @@ const MapSearch =
                             onClick   = { () => setExpanded( true ) }
                             shape     = "square"
                             size      = "sm"
-                            title     = { label }
+                            title     = { name }
                         />
                     )
             }

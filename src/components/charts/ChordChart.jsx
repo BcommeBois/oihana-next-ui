@@ -69,7 +69,7 @@ const outgoingTotal = ( data , row ) => ( data?.[ row ] ?? [] ).reduce
  * @param {string|number} [props.aspect] - CSS aspect ratio ; takes precedence over `height`.
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {number[][]} props.data - Square matrix of flows, `keys.length` on each side.
- * @param {string} [props.emptyLabel='No data'] - Text shown when there is nothing to plot.
+ * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=460] - Frame height.
  * @param {number} [props.innerRadiusRatio=0.9] - Where the arcs start, as a share of the radius.

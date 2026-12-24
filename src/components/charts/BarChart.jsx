@@ -70,7 +70,7 @@ const inferKeys = ( data , indexBy ) =>
  * @param {number} [props.borderWidth=1] - Mark border width — what actually separates bars from the background.
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {Object[]} props.data - One object per index.
- * @param {string} [props.emptyLabel='No data'] - Text shown when there is nothing to plot.
+ * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=400] - Frame height.
  * @param {string} [props.indexBy='id'] - Field holding the index value.

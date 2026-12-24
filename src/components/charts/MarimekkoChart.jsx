@@ -55,7 +55,7 @@ import ChartTooltip from './ChartTooltip' ;
  * @param {number} [props.borderWidth=1] - Slice border width.
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {Object[]} props.data - The raw bars.
- * @param {string} [props.emptyLabel='No data'] - Text shown when there is nothing to plot.
+ * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=420] - Frame height.
  * @param {string|Function} props.id - Accessor naming each bar.

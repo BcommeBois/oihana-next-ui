@@ -2,6 +2,11 @@
 
 import { useRef, useState, useEffect } from 'react'
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import cn from '../../themes/helpers/cn'
 
 import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
@@ -27,6 +32,7 @@ import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/
  * @param {string} [props.error] - Error message
  * @param {string} [props.helper] - Helper text
  * @param {string} [props.pattern] - Regex pattern for validation (e.g., '[0-9]' for digits only)
+ * @param {string} [props.path='components.input.pin'] - i18n path the names of the boxes are read from ; in English otherwise.
  * @param {Object} props.rest - Other props
  *
  * @example
@@ -55,6 +61,7 @@ const InputPin =
     helper ,
     inputClassName ,
     label ,
+    path = 'components.input.pin' ,
     pattern = '[0-9A-Za-z]' ,
     legend ,
     useFieldset = false ,
@@ -62,6 +69,8 @@ const InputPin =
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const [ values, setValues ] = useState( () =>
     {
         const initial = controlledValue || defaultValue || '' ;
@@ -229,7 +238,7 @@ const InputPin =
                         // Spread first, like `TextAreaCode` : placed last it overrode the
                         // handlers below and the one-character `maxLength`.
                         { ...rest }
-                        aria-label     = { `Digit ${index + 1}` }
+                        aria-label     = { format( labels.digit ?? 'Digit {0}' , index + 1 ) }
                         autoComplete   = "one-time-code"
                         autoFocus      = { autoFocus && index === 0 }
                         className      = { classNames }

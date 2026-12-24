@@ -8,6 +8,25 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - the last words written in English, or in French, in the components (2026-12-24)
+
+- Read in your locale from now on, with a `path` prop to read them elsewhere. The props that already named them still win.
+
+| Where | Read in |
+|---|---|
+| `InputClear`, `InputSearch`, `InputPassword`, `InputPin`, `InputUrl`, `InputEmail` with `multiple`, the « MM/YY » of `InputCardExpiry` | `components.input` |
+| `ColorPicker` : the names of its tracks, of its square and of its swatches | `components.picker.color` |
+| `Map` and `MapFrame` without a map, `MapGeolocate`, `MapSearch`, the unnamed stops of `MapRoute` | `components.map` |
+| The charts and `BarList` without data | `components.chart` |
+| `Breadcrumbs` | `components.breadcrumbs` |
+| `Dashboard` and `Drawer` : opening and closing the side menu | `components.dashboard` |
+| `SplashScreen` | `components.splashScreen` |
+
+- An application that spreads `locale/components` has them already. Without them everything is in English, `MapGeolocate` and `MapSearch`
+  included : they said « Ma position » and « Rechercher » in every language.
+- The placeholders are visible : `InputPassword` without a `placeholder` now says « Mot de passe » on a French page.
+- `ApplicationProviders` draws the splash screen under the language providers, so that it can read its names.
+
 ### Fixed - the copy button of a code block could not be seen on a touch screen, nor from the keyboard (2026-12-24)
 
 - `CodeBlock` and `MockupCodeBlock` : always shown on a touch screen, where nothing hovers, and shown once it has the focus. Nothing changes

@@ -8,6 +8,11 @@
 
 import { useEffect , useMemo } from 'react' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import { fromRoute , toRouteLine } from '../../helpers/geo/fromRoute' ;
 
 import { colors as tokens } from '../../themes/components/map' ;
@@ -45,6 +50,7 @@ const PADDING = 48 ;
  * @param {Object} [props.geometry] - The real path, as GeoJSON. Without it the stops are joined by straight dashes.
  * @param {Function} [props.markerProps] - `( stop ) => Object`, props merged into each stop's marker.
  * @param {Function} [props.onSelect] - `( item , point , rank ) => void`, when a stop is clicked.
+ * @param {string} [props.path='components.map'] - i18n path the name of a stop without one is read from.
  * @param {Function} [props.place] - `( stop ) => source`, when the place is nested. Forwarded to `fromRoute`.
  * @param {Function} [props.position] - `( stop , index ) => number`, when the rank is nested. Forwarded to `fromRoute`.
  * @param {'geo'|'flat'} [props.prefer] - Forwarded to `fromSchema`.
@@ -66,6 +72,7 @@ const MapRoute =
     geometry ,
     markerProps ,
     onSelect ,
+    path = 'components.map' ,
     place ,
     position ,
     prefer ,
@@ -75,6 +82,8 @@ const MapRoute =
 }) =>
 {
     const map = useMapInstance() ;
+
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
     // A theme token styles the marker through its classes ; anything else — the
     // hex a `DeliveryRouteTerm` carries — has to be painted inline instead.
@@ -140,7 +149,7 @@ const MapRoute =
                         key        = { item?._key ?? item?.id ?? rank }
                         onClick    = { onSelect ? () => onSelect( item , point , rank ) : undefined }
                         showIcon   = { !showOrder }
-                        title      = { item?.name ?? `Stop ${ rank }` }
+                        title      = { item?.name ?? format( labels.stop ?? 'Stop {0}' , rank ) }
                         { ...markerProps?.( item , point , rank ) }
                     >
                         { showOrder ? <span className="text-xs font-semibold tabular-nums">{ rank }</span> : null }

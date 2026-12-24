@@ -43,7 +43,7 @@ import { MdCalendarMonth as CalendarIcon } from 'react-icons/md'
  * @param {string} [props.legend] - Legend text (for fieldset)
  * @param {boolean} [props.useFieldset=false] - Use fieldset wrapper
  * @param {boolean} [props.useValidator=false] - Enable validator
- * @param {string} [props.placeholder='MM/YY'] - Placeholder
+ * @param {string} [props.placeholder] - Placeholder. Defaults to the i18n `expiryPlaceholder` key read at `path`, then `'MM/YY'`.
  * @param {Object} props.rest - Other props
  *
  * @example
@@ -75,7 +75,7 @@ const InputCardExpiry =
     useFieldset = false,
     useValidator = false,
 
-    placeholder = 'MM/YY',
+    placeholder ,
 
     ref ,
 
@@ -113,7 +113,11 @@ const InputCardExpiry =
         </div>
     ) ;
 
-    const { expiry : invalidFromI18n = 'This date is past or incomplete.' } = useI18n( path , NO_LOCALE , false ) ;
+    const {
+        expiry            : invalidFromI18n     = 'This date is past or incomplete.' ,
+        expiryPlaceholder : placeholderFromI18n = 'MM/YY' ,
+    }
+    = useI18n( path , NO_LOCALE , false ) ;
 
     const text = String( value ?? '' ) ;
 
@@ -141,7 +145,7 @@ const InputCardExpiry =
             legend        = { legend }
             onBlur        = { check.onBlur }
             onChange      = { handleChange }
-            placeholder   = { placeholder }
+            placeholder   = { placeholder ?? placeholderFromI18n }
             readOnly      = { readOnly }
             ref           = { mergedRef }
             type          = "text"

@@ -51,7 +51,7 @@ import ChartTooltip from './ChartTooltip' ;
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {number} [props.columns=14] - Grid width, in cells.
  * @param {string} [props.emptyColor] - Color of the unfilled cells ; defaults to a DaisyUI theme color.
- * @param {string} [props.emptyLabel='No data'] - Text shown when there is nothing to plot.
+ * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {string} [props.fillDirection='bottom'] - Where filling starts — `'bottom'`, `'top'`, `'left'`, `'right'`.
  * @param {number|string} [props.height=400] - Frame height.

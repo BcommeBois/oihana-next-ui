@@ -104,7 +104,7 @@ const defaultRadialAxis = ( startAngle , endAngle ) =>
  * @param {string} [props.className] - Additional classes for the frame.
  * @param {number} [props.cornerRadius=2] - Rounding of the bar ends.
  * @param {Object[]} props.data - One object per index.
- * @param {string} [props.emptyLabel='No data'] - Text shown when there is nothing to plot.
+ * @param {string} [props.emptyLabel] - Text shown when there is nothing to plot. Defaults to the one of `ChartFrame`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number} [props.endAngle=360] - Where the circle ends, in degrees.
  * @param {number|string} [props.height=460] - Frame height.

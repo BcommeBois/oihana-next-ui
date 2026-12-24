@@ -2,12 +2,15 @@ import alert      from './alert'
 import assignment from './assignment'
 import badges     from './badges'
 import barcode    from './barcode'
+import breadcrumbs from './breadcrumbs'
 import buttons    from './buttons'
 import dates      from './dates'
 import calendar   from './calendar'
 import cellGrid   from './cellGrid'
+import chart      from './chart'
 import codeBlock  from './codeBlock'
 import connection from './connection'
+import dashboard  from './dashboard'
 import document   from './document'
 import pullToRefresh from './pullToRefresh'
 import outbox from './outbox'
@@ -44,6 +47,7 @@ import scheduler  from './scheduler'
 import searchPalette from './searchPalette'
 import selectionBar from './selectionBar'
 import sortable   from './sortable'
+import splashScreen from './splashScreen'
 import splitPanel from './splitPanel'
 import tree       from './tree'
 import yesNo      from './yesNo'
@@ -54,12 +58,15 @@ const components =
     assignment ,
     badges ,
     barcode ,
+    breadcrumbs ,
     buttons ,
     dates ,
     calendar ,
     cellGrid ,
+    chart ,
     codeBlock ,
     connection ,
+    dashboard ,
     document ,
     pullToRefresh ,
     outbox ,
@@ -96,6 +103,7 @@ const components =
     searchPalette ,
     selectionBar ,
     sortable ,
+    splashScreen ,
     splitPanel ,
     tree ,
     yesNo ,
