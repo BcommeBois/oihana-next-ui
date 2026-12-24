@@ -265,6 +265,6 @@ The part no screenshot shows, and the reason these are components rather than sn
   generators in [`src/themes/components`](../../../src/themes/components). **The JSDoc there
   is the API reference** : props, defaults and examples live in the files rather than in a
   table here, which would diverge within two commits.
-- [`CHANGELOG.md`](../../../CHANGELOG.md), whose `metrics` entries record why each decision
+- [The changelog, 0.10 to 0.19](../../../changelog/0.10-0.19.md), whose `metrics` entries record why each decision
   went the way it did.
 - [The wiki index](../../README.md).

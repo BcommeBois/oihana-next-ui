@@ -96,6 +96,7 @@ file can say : the shape of a group, and the recipes.
 ## See also
 
 - [`README.md`](../README.md) — install, requirements, Tailwind and DaisyUI setup, release.
-- [`CHANGELOG.md`](../CHANGELOG.md) — what changed, and why it went that way.
+- [`CHANGELOG.md`](../CHANGELOG.md) — what changed, and why it went that way. The older versions
+  are in [`changelog/`](../changelog), one file for ten minor versions.
 - `/components` and `/modules` in the demo app — every component, running ; `/scenarios` —
   screens of use that bring several together : a CRM, dashboards, a checkout, logistics.

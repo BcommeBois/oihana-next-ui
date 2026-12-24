@@ -265,6 +265,14 @@ This project follows [Semantic Versioning](https://semver.org/) — `MAJOR.MINOR
       - `npm publish --access public` publishes to npm,
       - `git push origin-ssh --follow-tags` pushes the commit and the tag to GitHub.
 
+### Older versions of the changelog
+
+`CHANGELOG.md` ships in the package, so it keeps two sets of ten minor versions : the current one and the one before. The others are in
+[`changelog/`](./changelog), one file for ten versions, left out of the package.
+
+When a version opens a new set — `0.70.0`, `0.80.0` — move the oldest one, `0.50.0` to `0.59.x` for `0.70.0`, to `changelog/0.50-0.59.md`,
+word for word, and add its link at the end of `CHANGELOG.md`.
+
 ### Publishing credentials
 
 `npm profile get` prints what the account requires. With **`two-factor auth: auth-and-writes`**, every

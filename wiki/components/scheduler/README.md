@@ -425,6 +425,6 @@ file is the reference** ; this is only the map.
   [`src/hooks`](../../../src/hooks). **The JSDoc there is the API reference** : props,
   defaults and examples live in the files rather than in a table here, which would diverge
   within two commits.
-- [`CHANGELOG.md`](../../../CHANGELOG.md), whose `scheduler` entries record why each decision
+- [The changelog, 0.10 to 0.19](../../../changelog/0.10-0.19.md), whose `scheduler` entries record why each decision
   went the way it did.
 - [The wiki index](../../README.md).
