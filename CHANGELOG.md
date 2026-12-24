@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.63.0] — 2026-12-24
+
+**Cut a sound, read a photo.** `AudioTrimmer` removes the start and the end of a sound without losing quality, and the recorder and the
+lists of files offer it with `trim`. The scanner reads the codes of a photo, tilted labels included. The recorder says where it stands,
+the video player takes a length known in advance, and the sort of a table can be kept in the address.
+
+**To check when upgrading :**
+
+- To cut sounds, install the optional `mediabunny` (`bun add mediabunny`). Nothing to do otherwise.
+- `trim`, `photo`, `hint` and `sheet` are off by default : no screen changes until you ask for them.
+- `AudioRecorder` with `onStatus` : keep the window open while it gives `starting`, `recording` or `paused`.
+- An application that keeps its own copy of the locale adds to `components` : `audioTrimmer`, `barcode.scanner.photo`, and the `trim` keys of
+  `audioRecorder`, `media.dropzone` and `media.uploadQueue`. In English otherwise.
+
 ### Added - cutting a sound (2026-12-24)
 
 - `AudioTrimmer` keeps an extract of a sound as a new file, and `AudioTrimmerModal` does it in a dialog. The whole waveform with two handles, the parts that
