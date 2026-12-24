@@ -6,12 +6,16 @@
 
 import { useState } from 'react' ;
 
+import useI18n   from '../../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../../contexts/locale/noLocale' ;
+
 import cn from '../../../themes/helpers/cn' ;
 
 /**
  * @param {Object} props
  * @param {string} props.children - Code content.
  * @param {string} [props.className] - Additional classes.
+ * @param {string} [props.path='components.codeBlock'] - i18n path the name of the copy button is read from.
  * @param {boolean} [props.showCopyButton=true] - Show copy button.
  * @param {boolean} [props.showLineNumbers=true] - Show line numbers.
  * @returns {React.JSX.Element}
@@ -20,10 +24,13 @@ const MockupCodeBlock =
 ({
     children ,
     className ,
+    path = 'components.codeBlock' ,
     showCopyButton = true ,
     showLineNumbers = true ,
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const [ copied , setCopied ] = useState( false ) ;
 
     const handleCopy = async () =>
@@ -43,7 +50,7 @@ const MockupCodeBlock =
                     <button
                         onClick    = { handleCopy }
                         className  = "absolute top-4 right-4 btn btn-xs btn-ghost btn-square opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                        aria-label = "Copy code"
+                        aria-label = { labels.copyCode ?? 'Copy code' }
                         type       = "button"
                     >
                         { copied ? '✓' : '📋' }

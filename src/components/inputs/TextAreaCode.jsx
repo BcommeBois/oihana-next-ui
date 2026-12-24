@@ -6,6 +6,9 @@ import TextArea from './TextArea'
 
 import CodeBlock from '../typography/CodeBlock'
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import cn from '../../themes/helpers/cn'
 
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
@@ -21,6 +24,7 @@ import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
  * @param {string} [props.previewPosition='right'] - 'right' or 'bottom'
  * @param {Object} [props.codeTheme=oneDark] - Syntax highlighting theme
  * @param {boolean} [props.showLineNumbers=true] - Show line numbers in preview
+ * @param {string} [props.path='components.input.preview'] - i18n path the texts of the preview are read from ; in English otherwise.
  * @param {Object} props.rest - Other props passed to TextArea
  */
 const TextAreaCode =
@@ -32,9 +36,12 @@ const TextAreaCode =
     previewPosition = 'right',
     codeTheme = oneDark,
     showLineNumbers = true,
+    path = 'components.input.preview',
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const [ value, setValue ] = useState( rest.defaultValue || '' ) ;
     const textareaRef = useRef( null ) ;
 
@@ -113,7 +120,7 @@ const TextAreaCode =
             <div>
                 { rest.label && (
                     <label className="label">
-                        <span>Preview</span>
+                        <span>{ labels.title ?? 'Preview' }</span>
                     </label>
                 )}
                 <CodeBlock
@@ -122,7 +129,7 @@ const TextAreaCode =
                     showLineNumbers = { showLineNumbers }
                     showCopyButton  = { false }
                 >
-                    { value || '// Empty' }
+                    { value || ( labels.code ?? '// Empty' ) }
                 </CodeBlock>
             </div>
         </div>

@@ -25,6 +25,9 @@
  * `card` words what the card fields say when their `validate` is on : a number
  * that fails its checks, an expiry past or incomplete, a security code too short.
  *
+ * `preview` is that of `TextAreaCode` and `TextAreaMarkdown` : its `title`, `write` for
+ * the tab of the editor, and what it shows when there is nothing, `code` or `markdown`.
+ *
  * `scan` names the camera button and window of `InputScan`, and words a refused
  * code : `invalid` when the host's `validate` says no without a reason of its
  * own, `gs1` (with `{0}`, the encoder's detail) for a GS1 string typed wrong.
@@ -100,6 +103,14 @@ const input =
                 strong : 'Fort' ,
                 weak   : 'Faible' ,
             } ,
+        } ,
+
+        preview :
+        {
+            code     : '// Vide' ,
+            markdown : '*Rien à afficher*' ,
+            title    : 'Aperçu' ,
+            write    : 'Écrire' ,
         } ,
 
         scan :
@@ -183,6 +194,14 @@ const input =
                 strong : 'Strong' ,
                 weak   : 'Weak' ,
             } ,
+        } ,
+
+        preview :
+        {
+            code     : '// Empty' ,
+            markdown : '*Nothing to preview*' ,
+            title    : 'Preview' ,
+            write    : 'Write' ,
         } ,
 
         scan :

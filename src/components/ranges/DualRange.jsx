@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from 'react' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import cn from '../../themes/helpers/cn' ;
 
 import getRangeClasses    from '../../themes/components/range' ;
@@ -49,8 +54,9 @@ const sortPair = ([ a, b ]) => a <= b ? [ a, b ] : [ b, a ] ;
  * @param {string} [props.rangeClassName] - Extra classes on the range inputs.
  * @param {string} [props.id] - Id applied to the start input.
  * @param {string} [props.name] - Base name ; inputs get `${name}-start` / `${name}-end`.
- * @param {string} [props.startAriaLabel] - Accessible name of the start handle (defaults to `${label} — start`).
- * @param {string} [props.endAriaLabel] - Accessible name of the end handle (defaults to `${label} — end`).
+ * @param {string} [props.startAriaLabel] - Accessible name of the start handle ; by default the label and « start », in the language of the page.
+ * @param {string} [props.endAriaLabel] - Accessible name of the end handle ; by default the label and « end », in the language of the page.
+ * @param {string} [props.path='components.range'] - i18n path the names of the handles are read from ; in English otherwise.
  *
  * @example
  * ```jsx
@@ -91,8 +97,11 @@ const DualRange =
     name,
     startAriaLabel,
     endAriaLabel,
+    path = 'components.range',
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const isControlled = controlledValue !== undefined ;
 
     // Internal state keeps an ordered [start, end] pair — the handles never cross.
@@ -152,8 +161,8 @@ const DualRange =
 
     // Distinct accessible names + formatted value text so a screen reader
     // announces « <label> — start : €250 » rather than two identical sliders.
-    const startName = startAriaLabel ?? ( label ? `${ label } — start` : 'Range start' ) ;
-    const endName   = endAriaLabel   ?? ( label ? `${ label } — end`   : 'Range end'   ) ;
+    const startName = startAriaLabel ?? ( label ? format( labels.start ?? '{0} — start' , label ) : ( labels.startAlone ?? 'Range start' ) ) ;
+    const endName   = endAriaLabel   ?? ( label ? format( labels.end   ?? '{0} — end'   , label ) : ( labels.endAlone   ?? 'Range end'   ) ) ;
 
     // Commit-on-release : fire once when the drag / key interaction ends.
     const handleEnd = () => onChangeEnd?.( [ lo, hi ] ) ;

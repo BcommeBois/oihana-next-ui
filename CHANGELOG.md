@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - texts that stayed in English in the code blocks, the two editors with a preview and the range with two handles (2026-12-24)
+
+- The copy button of `CodeBlock`, its name for a screen reader, that of `MockupCodeBlock`, and the messages of `CodeBlockWithToast` are read
+  in `components.codeBlock`. The props `copyButtonText`, `copiedButtonText`, `successMessage` and `errorMessage` still win.
+- The names of the two handles of `DualRange`, « Price — start » and « Price — end », are read in `components.range`. `startAriaLabel` and
+  `endAriaLabel` still win.
+- The preview of `TextAreaCode` and `TextAreaMarkdown`, its title, its tabs and what it shows when empty, is read in `components.input.preview`.
+- Without these texts in your locale, they stay in English. `path` reads them elsewhere.
+- `Range` with `range` passes every prop to `DualRange` : `startAriaLabel`, `endAriaLabel`, `minGap` and `onChangeEnd` were dropped.
+
 ### Added - `getLangScript`, no more instant of the wrong language on a prerendered page (2026-12-24)
 
 - A page built once (`initServerI18n( { static : true } )`) is served in the default language : a reader of another one saw it for an

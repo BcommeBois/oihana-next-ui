@@ -11,15 +11,13 @@ import CodeBlock from './CodeBlock' ;
  * @param {Object} props
  * @param {boolean} [props.showToast=false] - Show toast notifications on copy.
  * @param {number} [props.toastDelay=4000] - Toast notification duration.
- * @param {string} [props.successMessage='Code copied!'] - Success toast message.
- * @param {string} [props.errorMessage='Copy failed'] - Error toast message.
+ * @param {string} [props.successMessage] - Success toast message ; the one of `CodeBlock` by default.
+ * @param {string} [props.errorMessage] - Error toast message ; the one of `CodeBlock` by default.
  * @param {Object} [props.rest] - The default code block properties.
  * @returns {React.JSX.Element}
  */
 const CodeBlockWithToast =
 ({
-    successMessage = 'Code copied!',
-    errorMessage = 'Copy failed',
     showToast = true,
     toastDelay = 4000,
     ...rest
@@ -29,10 +27,8 @@ const CodeBlockWithToast =
     return (
         <CodeBlock
             { ...rest }
-            showToast        = { showToast }
-            toastDelay       = { toastDelay }
-            successMessage   = { successMessage }
-            errorMessage     = { errorMessage }
+            showToast  = { showToast }
+            toastDelay = { toastDelay }
         />
     ) ;
 } ;

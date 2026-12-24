@@ -8,6 +8,9 @@ import { useState } from 'react' ;
 
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import cn           from '../../themes/helpers/cn' ;
 import useClipboard from '../../hooks/useClipboard' ;
 import useToast , { ERROR, SUCCESS } from '../../contexts/toasts/useToast' ;
@@ -17,15 +20,16 @@ import useToast , { ERROR, SUCCESS } from '../../contexts/toasts/useToast' ;
  * @param {string} props.children - Code content.
  * @param {string} [props.className] - Additional classes.
  * @param {string} props.language - Programming language.
+ * @param {string} [props.path='components.codeBlock'] - i18n path the texts below are read from ; in English otherwise.
  * @param {boolean} [props.showCopyButton=true] - Show copy button.
  * @param {boolean} [props.showLineNumbers=false] - Show line numbers.
  * @param {Object} props.style - Syntax highlighting theme.
  * @param {boolean} [props.showToast=false] - Show toast notifications on copy.
  * @param {number} [props.toastDelay=4000] - Toast notification duration.
- * @param {string} [props.successMessage='Code copied!'] - Success toast message.
- * @param {string} [props.errorMessage='Copy failed'] - Error toast message.
- * @param {string} [props.copyButtonText='📋 Copy'] - Copy button text.
- * @param {string} [props.copiedButtonText='✓ Copied'] - Copied button text.
+ * @param {string} [props.successMessage] - Success toast message.
+ * @param {string} [props.errorMessage] - Error toast message.
+ * @param {string} [props.copyButtonText] - Copy button text.
+ * @param {string} [props.copiedButtonText] - Copied button text.
  * @returns {React.JSX.Element}
  */
 const CodeBlock =
@@ -33,17 +37,20 @@ const CodeBlock =
     children,
     className,
     language,
+    path = 'components.codeBlock',
     showCopyButton = true,
     showLineNumbers = false,
     style,
     showToast = false,
     toastDelay = 4000,
-    successMessage = 'Code copied!',
-    errorMessage = 'Copy failed',
-    copyButtonText = '📋 Copy',
-    copiedButtonText = '✓ Copied',
+    successMessage,
+    errorMessage,
+    copyButtonText,
+    copiedButtonText,
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
     const [ copied, setCopied ] = useState( false ) ;
     const { alert } = useToast( { delay: toastDelay, show: showToast } ) ;
     const [ , copyToClipboard ] = useClipboard() ;
@@ -61,11 +68,11 @@ const CodeBlock =
 
             if ( result === ERROR )
             {
-                alert( errorMessage, ERROR ) ;
+                alert( errorMessage ?? labels.failure ?? 'Copy failed', ERROR ) ;
             }
             else if ( result === SUCCESS )
             {
-                alert( successMessage, SUCCESS ) ;
+                alert( successMessage ?? labels.success ?? 'Code copied!', SUCCESS ) ;
             }
         }
         else
@@ -84,10 +91,10 @@ const CodeBlock =
                     <button
                         onClick    = { handleCopy }
                         className  = "absolute top-2 right-2 btn btn-xs btn-ghost opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                        aria-label = "Copy code"
+                        aria-label = { labels.copyCode ?? 'Copy code' }
                         type       = "button"
                     >
-                        { copied ? copiedButtonText : copyButtonText }
+                        { copied ? ( copiedButtonText ?? labels.copied ?? '✓ Copied' ) : ( copyButtonText ?? labels.copy ?? '📋 Copy' ) }
                     </button>
                 )
             }

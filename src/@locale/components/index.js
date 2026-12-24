@@ -6,6 +6,7 @@ import buttons    from './buttons'
 import dates      from './dates'
 import calendar   from './calendar'
 import cellGrid   from './cellGrid'
+import codeBlock  from './codeBlock'
 import connection from './connection'
 import document   from './document'
 import pullToRefresh from './pullToRefresh'
@@ -34,6 +35,7 @@ import picker     from './picker'
 import player     from './player'
 import pwa        from './pwa'
 import radio      from './radio'
+import range      from './range'
 import rating     from './rating'
 import recent     from './recent'
 import removeAction from './removeAction'
@@ -56,6 +58,7 @@ const components =
     dates ,
     calendar ,
     cellGrid ,
+    codeBlock ,
     connection ,
     document ,
     pullToRefresh ,
@@ -84,6 +87,7 @@ const components =
     player ,
     pwa ,
     radio ,
+    range ,
     rating ,
     recent ,
     removeAction ,

@@ -5,6 +5,9 @@ import TextArea from './TextArea' ;
 import Markdown from '../typography/Markdown' ;
 import Tabs     from '../tabs/Tabs' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
 import cn       from '../../themes/helpers/cn' ;
 import useValue from '../../hooks/useValue' ;
 
@@ -23,6 +26,7 @@ import useValue from '../../hooks/useValue' ;
  * @param {string} [props.defaultValue] - Default value (uncontrolled mode)
  * @param {string} [props.value] - Controlled value
  * @param {Function} [props.onChange] - Change handler (`(string) => void`)
+ * @param {string} [props.path='components.input.preview'] - i18n path the texts of the preview are read from ; in English otherwise.
  * @param {Object} props.rest - Other props passed to TextArea
  */
 const TextAreaMarkdown =
@@ -33,10 +37,16 @@ const TextAreaMarkdown =
     defaultValue ,
     value : valueFromProps ,
     onChange : onChangeFromProps ,
+    path = 'components.input.preview',
     ref,
     ...rest
 }) =>
 {
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
+    const nothing = labels.markdown ?? '*Nothing to preview*' ;
+    const title   = labels.title    ?? 'Preview' ;
+
     const [ value, setValue ] = useValue( defaultValue || '' , valueFromProps , onChangeFromProps ) ;
 
     const handleChange = newValue =>
@@ -58,7 +68,7 @@ const TextAreaMarkdown =
                 items            = {[
                     {
                         id      : 'write' ,
-                        label   : 'Write' ,
+                        label   : labels.write ?? 'Write' ,
                         content : (
                             <TextArea
                                 { ...rest }
@@ -70,11 +80,11 @@ const TextAreaMarkdown =
                     } ,
                     {
                         id      : 'preview' ,
-                        label   : 'Preview' ,
+                        label   : title ,
                         content : (
                             <div className="min-h-50">
                                 <Markdown { ...markdownProps }>
-                                    { value || '*Nothing to preview*' }
+                                    { value || nothing }
                                 </Markdown>
                             </div>
                         ) ,
@@ -107,12 +117,12 @@ const TextAreaMarkdown =
                 <div>
                     { rest.label && (
                         <span className="label">
-                            <span>Preview</span>
+                            <span>{ title }</span>
                         </span>
                     )}
                     <div className="border border-base-300 rounded-box p-4 min-h-50 overflow-auto">
                         <Markdown { ...markdownProps }>
-                            { value || '*Nothing to preview*' }
+                            { value || nothing }
                         </Markdown>
                     </div>
                 </div>
