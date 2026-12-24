@@ -121,6 +121,9 @@ import Delta     from 'oihana-next-ui/components/metrics/Delta'
 </Stats>
 ```
 
+With many short figures, `<Stats wrap>` sends the blocks that do not fit to the next line, in
+place of a scroll sideways.
+
 Two things carry the weight here. `Delta`'s **`inverted`** says that falling is the good
 news : it swaps the colours and *never* the arrow — the error rate shows a downward arrow,
 in green. And `from` / `to` work the change out rather than leaving the caller to divide,

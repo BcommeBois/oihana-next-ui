@@ -33,6 +33,7 @@ const stat =
             title      : 'Le sens (`direction`)' ,
             responsive : 'En colonne sur un petit écran, en ligne ensuite' ,
             overflow   : 'Trop étroit : les blocs défilent sur le côté' ,
+            wrap       : 'Trop étroit, avec `wrap` : les blocs passent à la ligne' ,
         } ,
 
         extras :
@@ -79,6 +80,7 @@ const stat =
             title      : 'The direction (`direction`)' ,
             responsive : 'In a column on a small screen, then in a row' ,
             overflow   : 'Too narrow: the blocks scroll sideways' ,
+            wrap       : 'Too narrow, with `wrap`: the blocks go to the next line' ,
         } ,
 
         extras :

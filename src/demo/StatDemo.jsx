@@ -148,6 +148,12 @@ const StatDemo = ( { path = 'demo.display.stat' } ) =>
                     </div>
                 </Sample>
 
+                <Sample title={ way.wrap }>
+                    <div className="max-w-md rounded-box border border-dashed border-base-300 p-2">
+                        <Stats className="bg-base-100 shadow" items={ items } wrap />
+                    </div>
+                </Sample>
+
             </ExampleCard>
 
             <ExampleCard title={ extras.title }>

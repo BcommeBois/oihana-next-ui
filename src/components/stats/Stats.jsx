@@ -30,8 +30,11 @@ import { getStatsClasses } from '../../themes/components/stat' ;
  * screen a vertical direction usually reads better than a horizontal scroll — which is
  * what `direction={{ xs: 'vertical', lg: 'horizontal' }}` is for.
  *
+ * With `wrap`, the blocks that do not fit go to the next line, and the band takes the whole
+ * width. It suits many short figures, where a column would be long.
+ *
  * Note also that DaisyUI sets `white-space: nowrap` on the title, value and description :
- * long labels do not wrap, they widen the block.
+ * long labels do not wrap, they widen the block. With `wrap`, they may.
  *
  * @module components/stats/Stats
  *
@@ -39,9 +42,10 @@ import { getStatsClasses } from '../../themes/components/stat' ;
  * @param {boolean} [props.centered=false] - Default alignment for every block ; an item's own `centered` wins.
  * @param {React.ReactNode} [props.children] - Raw `<Stat>` children. Used instead of `items` when provided.
  * @param {string} [props.className] - Additional class name on the container.
- * @param {import('../../themes/components/stat').StatsDirection | import('../../themes/components/stat').ResponsiveStatsDirection} [props.direction] - Layout direction, scalar or per breakpoint.
+ * @param {import('../../themes/components/stat').StatsDirection | import('../../themes/components/stat').ResponsiveStatsDirection} [props.direction] - Layout direction, scalar or per breakpoint. Left aside with `wrap`.
  * @param {StatItem[]} [props.items=[]] - The blocks. Ignored when `children` is provided.
  * @param {React.Ref} [props.ref] - Forwarded to the container.
+ * @param {boolean} [props.wrap=false] - The blocks go to the next line when they do not fit, in place of scrolling sideways.
  *
  * @see https://daisyui.com/components/stat
  *
@@ -72,12 +76,13 @@ const Stats =
     direction ,
     items = [] ,
     ref ,
+    wrap = false ,
     ...rest
 }) =>
 {
     return (
         <div
-            className = { getStatsClasses({ className , direction }) }
+            className = { getStatsClasses({ className , direction , wrap }) }
             ref       = { ref }
             { ...rest }
         >

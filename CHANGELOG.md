@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - figures that go to the next line (2026-12-24)
+
+- `Stats` : with `wrap`, the blocks that do not fit go to the next line, in place of scrolling sideways. Off by default.
+
 ## [0.64.1] — 2026-12-24
 
 **Repairs for the phone.** The image of a video can be chosen in a heavy one, a video in full screen hides the page behind it, and the
