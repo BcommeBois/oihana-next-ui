@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.64.0] — 2026-12-24
+
+**Choose the image that stands for a video.** `VideoFramePicker` proposes a few images of a video and reaches any other instant with a
+slider ; `readVideoFrames` does the reading without a screen.
+
+**To check when upgrading :**
+
+- Nothing changes on the screens you have : both are new, and there is no dependency to install.
+- With `VideoFramePicker`, keep the « Save » button off until `onStatus` gives `ready`.
+- By an address, the server of the video must answer partial requests (`Range`), and allow the origin of the page when it is another one.
+  The component shows that the video cannot be read otherwise, and gives `unreadable`.
+- An application that keeps its own copy of the locale adds `videoFramePicker` to `components`. In English otherwise.
+
 ### Added - the image that stands for a video (2026-12-24)
 
 - `VideoFramePicker` chooses an image of a video : a few proposed ones, spread over it, and a slider for any other instant. `onChange` gives
