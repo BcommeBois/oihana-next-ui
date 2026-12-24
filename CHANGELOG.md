@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.62.0] — 2026-12-24
+
+**A start, an end, and one language.** `InputDateTimeRange` holds a start and an end to the minute, `InputDateTimeRangePicker` adds
+its panel. The components no longer mix languages : the calendar, the fields, the maps and the charts read their words in your
+locale, and `getLangScript` keeps a prerendered page from showing the wrong one first. The viewer says how many pages a PDF has.
+
+**To check when upgrading :**
+
+- `min` and `max` of `InputDateTimePicker` hold the hour too : a field bounded by `min={ start }` turns off the hours before the start.
+  `onDateTime` gives `null` while the hour is half typed.
+- An application that keeps its own copy of the locale adds the new texts of `components` : `breadcrumbs`, `calendar`, `chart`,
+  `codeBlock`, `dashboard`, `range`, `splashScreen`, and the new keys of `barcode`, `input`, `map`, `mediaViewer` and `picker`. In English otherwise.
+- A list built on `getRangeShortcuts()` or `getSingleShortcuts()` passes the labels, to be in the language of the page.
+- A list of your own in `info.fields.pdf` adds `'pages'` to show the page count.
+
 ### Fixed - the last words written in English, or in French, in the components (2026-12-24)
 
 - Read in your locale from now on, with a `path` prop to read them elsewhere. The props that already named them still win.
@@ -23,8 +38,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 | `SplashScreen` | `components.splashScreen` |
 
 - An application that spreads `locale/components` has them already. Without them everything is in English, `MapGeolocate` and `MapSearch`
-  included : they said « Ma position » and « Rechercher » in every language.
-- The placeholders are visible : `InputPassword` without a `placeholder` now says « Mot de passe » on a French page.
+  included : their buttons were named in French in every language.
+- The placeholders are visible : `InputPassword` without a `placeholder` no longer says « Password » on a page in another
+  language.
 - `ApplicationProviders` draws the splash screen under the language providers, so that it can read its names.
 
 ### Fixed - the copy button of a code block could not be seen on a touch screen, nor from the keyboard (2026-12-24)
