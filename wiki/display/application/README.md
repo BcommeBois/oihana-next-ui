@@ -182,7 +182,9 @@ export default Layout ;
 - `layout` — `aside` (the default : the navbar inside the content, beside the sidebar) or `top`
   (the navbar across the whole width, above the drawer).
 - `navbarProps.controls` — the built-in buttons : `fullscreen`, `lang` and `theme` shown by
-  default, `sound` **opt-in**. `navbarProps.right` adds the application's own.
+  default, `sound` **opt-in**. `navbarProps.right` adds the application's own. A class in place of `true`
+  hides one at a width : `{ theme : 'hidden sm:inline-flex' }`, with a `sm:hidden` button in `right` that opens
+  a `BottomSheet`, keeps a phone's bar light.
 - `search` — finding a page of the menu, **opt-in** : `{ menu : true }` puts a field above it,
   `{ palette : true }` a dialog behind `⌘K` and a magnifying glass in the navbar. `recentPages`
   keeps the last pages opened : [finding a page](../../contexts/navigation/README.md#finding-a-page).

@@ -24,6 +24,8 @@ import ApplicationProviders from '../display/ApplicationProviders' ;
 
 import Dashboard from '../display/ui/Dashboard' ;
 
+import SettingsMenu from './SettingsMenu' ;
+
 import config       from '../@configs' ;
 import languages    from '../@configs/languages' ;
 import locale       from '../@locale' ;
@@ -40,12 +42,26 @@ const RECENT_PAGES = { owner : 'visitor' , storageKey : 'oihana-next-ui:lab:page
 
 const FEEDBACK_STORAGE_KEY = 'oihana-next-ui:lab:feedback' ;
 
+const FROM_SMALL = 'hidden sm:inline-flex' ;
+
 /**
  * The lab's navbar shows the sound switch, off by default elsewhere : the
  * signals, scanner and scan field pages all make sounds.
+ *
+ * On a phone, the bar keeps the search ; the other controls are in a sheet.
  * @type {Object}
  */
-const NAVBAR_PROPS = { controls : { sound : true } } ;
+const NAVBAR_PROPS =
+{
+    controls :
+    {
+        fullscreen : FROM_SMALL ,
+        lang       : FROM_SMALL ,
+        sound      : FROM_SMALL ,
+        theme      : FROM_SMALL ,
+    } ,
+    right : <SettingsMenu className="sm:hidden" /> ,
+} ;
 
 /**
  * The lab's sidebar shows the pending spinner on the link just clicked

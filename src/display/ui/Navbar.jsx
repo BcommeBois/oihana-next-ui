@@ -128,8 +128,11 @@ const Navbar =
                 instead of being cut. `truncate` sits on the ANCHOR, which the
                 flex container blockifies : on the inline span inside, the
                 ellipsis has no box to clip against and the text runs over the
-                controls. */}
-            <div className={ cn( NAVBAR_START , 'gap-2 mx-1 min-w-0' ) }>
+                controls.
+                daisyUI gives each side half of the bar, to keep the middle one
+                centred. Without a middle, the controls take what they need and
+                the title has the rest : on a phone, they do not fit in a half. */}
+            <div className={ cn( NAVBAR_START , 'gap-2 mx-1 min-w-0' , !center && 'w-auto flex-1' ) }>
                 { left }
                 <Link
                     className = "text-md font-heading min-w-0 truncate"
@@ -147,7 +150,7 @@ const Navbar =
                 </div>
             ) }
 
-            <div className={ cn(  NAVBAR_END , 'gap-1 mx-2' ) }>
+            <div className={ cn( NAVBAR_END , 'gap-1 mx-2' , !center && 'w-auto shrink-0' ) }>
 
                 { onSearch && renderControl( 'search' , <NavigationSearchButton onClick={ onSearch } tooltipAlign="end" tooltipPosition="bottom" /> ) }
 

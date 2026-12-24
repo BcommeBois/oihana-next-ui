@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - the controls of the navbar on a phone (2026-12-24)
+
+- `Navbar` : without a `center`, the controls take the width they need and the title is cut to the rest. With four or five of them, they covered the
+  title on a narrow screen.
+
 ### Fixed - the image of a video, on a phone (2026-12-24)
 
 - `VideoFramePicker` : with a video that is slow to move, the slider no longer runs after each instant. The nearest proposed image shows at once, and the
