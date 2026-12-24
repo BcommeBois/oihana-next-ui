@@ -182,6 +182,7 @@ says how the pieces fit :
 | **A page that does not exist offline** | the service worker's shell — `pwa.offlineShell` : kept at install, shown with the page asked for |
 | **Knowing the network is really there** | `useOnline`, `ConnectionStatus` : the server asked, not just the Wi-Fi |
 | **Scanning, reading a PDF** | `oihana-copy-zxing-wasm`, `oihana-copy-pdfjs-assets` : the engines served by your application, kept by the worker |
+| **Cutting a sound** | `preloadTrimmer` : its engine fetched while online, kept by the worker |
 | **A screen that stays on** | `useWakeLock`, `WakeLockToggle` |
 
 The core of the outbox and the reserve (`offline/*`) imports nothing but `idb` : no React, so it

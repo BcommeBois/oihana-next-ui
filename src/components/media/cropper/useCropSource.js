@@ -1,26 +1,9 @@
 import { useEffect , useState } from 'react' ;
 
+import fetchFile       from '../../../helpers/files/fetchFile' ;
 import { isCroppable } from '../../../helpers/images/cropImage' ;
 
 const NOTHING = Object.freeze( { file : null , reason : null , url : null } ) ;
-
-/**
- * An image of another address, as a file : its name is the last part of the address.
- */
-const fetchImage = async ( src , signal ) =>
-{
-    const response = await fetch( src , { signal } ) ;
-
-    if ( !response.ok )
-    {
-        throw new Error( `${ response.status }` ) ;
-    }
-
-    const blob = await response.blob() ;
-    const name = decodeURIComponent( new URL( src , location.href ).pathname.split( '/' ).at( -1 ) ) || 'image' ;
-
-    return new File( [ blob ] , name , { type : blob.type } ) ;
-} ;
 
 /**
  * The image to crop, as a file and as an address to show it. An address is fetched
@@ -62,7 +45,7 @@ const useCropSource = ( file , src ) =>
         }
         else if ( src )
         {
-            fetchImage( src , controller.signal ).then( given => !controller.signal.aborted && show( given ) , () =>
+            fetchFile( src , { name : 'image' , signal : controller.signal } ).then( given => !controller.signal.aborted && show( given ) , () =>
             {
                 if ( !controller.signal.aborted )
                 {

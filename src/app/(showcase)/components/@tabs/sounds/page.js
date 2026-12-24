@@ -1,10 +1,11 @@
 'use client' ;
 
 /**
- * The lab's page of the sounds : the player, and the recorder of a voice.
+ * The lab's page of the sounds : the player, the recorder of a voice, and the trimmer.
  *
  * Its copy lives in `@locale/app/lab/sounds` and the demos' in
- * `@locale/demo/players/audioPlayer` and `@locale/demo/media/audioRecorder`.
+ * `@locale/demo/players/audioPlayer`, `@locale/demo/media/audioRecorder` and
+ * `@locale/demo/media/audioTrimmer`.
  *
  * @module app/(showcase)/components/@tabs/sounds/page
  */
@@ -16,6 +17,7 @@ import I18nMetas from '@/components/i18n/I18nMetas' ;
 import useI18n   from '@/contexts/locale/useI18n' ;
 
 import AudioRecorderDemo from '@/demo/media/AudioRecorderDemo' ;
+import AudioTrimmerDemo  from '@/demo/media/AudioTrimmerDemo' ;
 import AudioPlayerDemo   from '@/demo/players/AudioPlayerDemo' ;
 
 /**
@@ -45,6 +47,7 @@ const SoundsShowcase = ( { path = 'app.lab.sounds' } = {} ) =>
 
             <AudioPlayerDemo />
             <AudioRecorderDemo />
+            <AudioTrimmerDemo />
 
         </Page>
     ) ;

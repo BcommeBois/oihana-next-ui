@@ -11,7 +11,7 @@ import PhotoCapture from 'oihana-next-ui/components/media/PhotoCapture'
 import resizeImage  from 'oihana-next-ui/helpers/images/resizeImage'
 ```
 
-Nothing to install : the browser does the decoding, the canvas the encoding. Sending the files,
+Nothing to install, except to [cut a sound](#cutting-a-sound) : the browser does the decoding, the canvas the encoding. Sending the files,
 keeping them while the network is away, and their upload progress are the application's.
 
 ## Which one to reach for
@@ -24,6 +24,7 @@ keeping them while the network is away, and their upload progress are the applic
 | The length, an image, the waveform of a file you hold | [`readMediaInfo`](#before-a-file-is-sent) |
 | A photo taken now, on a phone or with a webcam | `PhotoCapture` |
 | A voice note | [`AudioRecorder`](#recording-a-voice) |
+| An extract of a sound, its start and its end cut | [`AudioTrimmer`, `AudioTrimmerModal`](#cutting-a-sound) |
 | Shrinking an image you already hold | `resizeImage` |
 | Looking at a file, whatever it is, alone or in an album | `MediaViewer`, `MediaViewerModal` |
 | The photos and the videos of a product, in its page | [`MediaGallery`](#the-photos-of-a-product) |
@@ -231,6 +232,51 @@ records, and what was said is kept if it is cut. A page closed in the middle los
 
 For a drawing of your own, `hooks/useAudioRecorder` gives `start`, `pause`, `resume`, `stop`, `cancel`, the
 `status`, the `elapsed` seconds and the last `levels`.
+
+## Cutting a sound
+
+`AudioTrimmer` keeps an extract of a sound **as a new file : the original is not touched**.
+`AudioTrimmerModal` is the same in a dialog, with its buttons. It needs `mediabunny`, loaded when it cuts :
+
+```bash
+bun add mediabunny
+```
+
+```jsx
+import AudioTrimmerModal from 'oihana-next-ui/components/media/AudioTrimmerModal'
+
+const { modalRef , open } = useModal()
+
+<AudioTrimmerModal
+    file   = { note }
+    onTrim = { ( { duration , end , file , peaks , start } ) => save( file ) }
+    ref    = { modalRef }
+/>
+```
+
+`src` takes an address in place of `file` : the server of another site has to allow the page (CORS).
+
+- **Nothing is encoded again** : no quality is lost, and it takes an instant.
+- 🔑 **What is cut is gone** : it is not in the new file. The extract is never longer than asked, and a
+  little shorter, for a sound is cut between two of the pieces it is made of : a few hundredths of a second, a tenth
+  or two in a FLAC, nothing in a WAV.
+- **Without dragging** : « Start here » and « End here » put an edge where the listening is, the two fields take a
+  time (`1:03.2`), and the arrows move a handle by a tenth of a second, by a second with Shift.
+- When nothing was cut, `file` is the original.
+- MP4 (`.m4a`), Ogg, WebM, MP3, WAV, FLAC and AAC. A video is refused, and a sentence says so.
+- `minDuration` is the shortest extract, 1 second by default. Past 30 minutes, a plain bar takes the place of the
+  waveform. With `duration` and `peaks`, the ones `AudioRecorder` gave, the sound is not read again.
+- The title, the artist and the cover written in the file stay in the extract.
+
+**To cut again later**, keep the original with `start` and `end`, and give them back : `defaultValue={ { start , end } }`.
+Cut from the original each time, not from the extract.
+
+**Offline**, a sound is cut on the device, but `mediabunny` is fetched at the first cut. To have it there before the
+network goes, call `preloadTrimmer()` ( `helpers/audio/preloadTrimmer` ) while online : the offline service worker
+keeps it. A new version of the application fetches it again.
+
+`helpers/audio/trimSound( file , { start , end } )` does it without a screen, and gives `{ duration , file }`. It
+throws a `SoundTrimError`, whose `reason` is `engine` (`mediabunny` is missing), `format`, `decode` or `range`.
 
 ## Shrinking, and what goes with it
 
@@ -486,7 +532,7 @@ file is removed and on unmount. Keep the `file`, not the `url`.
 
 ## Seeing it run
 
-`/components/fileInput`, `/components/dropzone` and `/components/photo` in the demo app — the
+`/components/fileInput`, `/components/dropzone`, `/components/photo` and `/components/sounds` in the demo app — the
 photo page compares an original and its shrunk copy, EXIF present then gone, and the drop zone page
 reads its own examples before sending them. In the scenarios,
 the CRM's customer sheet takes documents, and the receiving and picking screens take photos.

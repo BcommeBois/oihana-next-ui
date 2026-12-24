@@ -94,6 +94,7 @@
     "@vis.gl/react-maplibre": "^8.1.2",
     "daisyui": "^5.0.0",
     "maplibre-gl": "^6.4.1",
+    "mediabunny": "^1.66.0",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -151,6 +152,9 @@
       "optional": true
     },
     "maplibre-gl": {
+      "optional": true
+    },
+    "mediabunny": {
       "optional": true
     },
     "react-pdf": {
@@ -227,6 +231,7 @@
     "daisyui": "^5.8.3",
     "fake-indexeddb": "^6.2.9",
     "maplibre-gl": "^6.23.0",
+    "mediabunny": "^1.66.8",
     "next": "^16.5.3",
     "raw-loader": "^4.0.2",
     "react": "^19.3.1",

@@ -22,6 +22,7 @@ import dropdowns  from './dropdowns'
 import embed      from './embed'
 import fab        from './fab'
 import audioRecorder from './audioRecorder'
+import audioTrimmer from './audioTrimmer'
 import cameraCapture from './cameraCapture'
 import imageCropper from './imageCropper'
 import imageViewer from './imageViewer'
@@ -78,6 +79,7 @@ const components =
     embed ,
     fab ,
     audioRecorder ,
+    audioTrimmer ,
     cameraCapture ,
     imageCropper ,
     imageViewer ,

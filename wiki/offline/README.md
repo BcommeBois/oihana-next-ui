@@ -16,6 +16,7 @@ with the application.
 | **A page never visited** | the service worker's shell, `pwa.offlineShell` | [When a navigation fails](#when-a-navigation-fails--the-shell) |
 | **Knowing the network is there** | `useOnline`, `ConnectionStatus` — the server asked, not the Wi-Fi | [`hooks/useOnline`](../../src/hooks/useOnline.js) |
 | **Scanning, reading a PDF** | the engines served by the application and kept by the worker | [barcodes](../components/barcodes/README.md), [documents](../components/documents/README.md) |
+| **Cutting a sound** | `preloadTrimmer` : its engine fetched while online, kept by the worker | [media](../components/media/README.md#cutting-a-sound) |
 | **A screen that stays on** | `useWakeLock`, `WakeLockToggle` | [`hooks/useWakeLock`](../../src/hooks/useWakeLock.js) |
 
 Small preferences — theme, language, sound — are **not** kept here : they live in a cookie and

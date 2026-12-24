@@ -14,10 +14,10 @@
         "chroma-js": "^3.3.0",
         "clsx": "^2.1.1",
         "dayjs": "^1.11.23",
-        "flag-icons": "^7.8.0",
-        "html-react-parser": "^6.1.12",
+        "flag-icons": "^7.9.0",
+        "html-react-parser": "^6.1.13",
         "idb": "^8.0.4",
-        "motion": "^15.0.2",
+        "motion": "^15.0.3",
         "perfect-freehand": "^1.2.3",
         "qr": "^0.7.2",
         "react-icons": "^5.7.0",
@@ -30,7 +30,7 @@
         "remark-breaks": "^4.0.0",
         "remark-gfm": "^4.0.1",
         "remark-parse": "^11.0.0",
-        "sanitize-html": "^2.18.2",
+        "sanitize-html": "^2.19.0",
         "tailwind-merge": "^3.7.3",
         "unified": "^11.0.5",
         "validator": "^13.15.35",
@@ -61,8 +61,9 @@
         "babel-plugin-react-compiler": "1.0.0",
         "daisyui": "^5.8.3",
         "fake-indexeddb": "^6.2.9",
-        "maplibre-gl": "^6.22.0",
-        "next": "^16.5.1",
+        "maplibre-gl": "^6.23.0",
+        "mediabunny": "^1.66.8",
+        "next": "^16.5.3",
         "raw-loader": "^4.0.2",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -73,9 +74,9 @@
         "tailwindcss": "^4.3.5",
         "tailwindcss-animated": "^2.1.0",
         "tailwindcss-opentype": "^1.2.0",
-        "terra-draw": "^1.38.0",
+        "terra-draw": "^1.41.0",
         "terra-draw-maplibre-gl-adapter": "^1.5.0",
-        "zxing-wasm": "^3.1.6",
+        "zxing-wasm": "^3.1.9",
       },
       "peerDependencies": {
         "@cantoo/pdf-lib": "^2.11.0",
@@ -95,6 +96,7 @@
         "@vis.gl/react-maplibre": "^8.1.2",
         "daisyui": "^5.0.0",
         "maplibre-gl": "^6.4.1",
+        "mediabunny": "^1.66.0",
         "next": "^16.0.0",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
@@ -122,6 +124,7 @@
         "@react-pdf/renderer",
         "@vis.gl/react-maplibre",
         "maplibre-gl",
+        "mediabunny",
         "react-pdf",
         "supercluster",
         "terra-draw",
@@ -496,6 +499,10 @@
     "@types/d3-time-format": ["@types/d3-time-format@3.0.4", "", {}, "sha512-or9DiDnYI1h38J9hxKEsw513+KVuFbEVhl7qdxcaudoiqWWepapUen+2vAriFGexr6W5+P4l9+HJrB39GG+oRg=="],
 
     "@types/debug": ["@types/debug@4.1.13", "", { "dependencies": { "@types/ms": "*" } }, "sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw=="],
+
+    "@types/dom-mediacapture-transform": ["@types/dom-mediacapture-transform@0.1.12", "", { "dependencies": { "@types/dom-webcodecs": "*" } }, "sha512-d7/QsLRwF864A5mgIM/YrfiglHoYn7zgCcAoJgW404r+2DwnNr7EBbLnCWpmOMgH8y0te73L1AV6H1bmauaWFw=="],
+
+    "@types/dom-webcodecs": ["@types/dom-webcodecs@0.1.13", "", {}, "sha512-O5hkiFIcjjszPIYyUSyvScyvrBoV3NOEEZx/pMlsu44TKzWNkLVBBxnxJz42in5n3QIolYOcBYFCPZZ0h8SkwQ=="],
 
     "@types/emscripten": ["@types/emscripten@1.41.6", "", {}, "sha512-uN+9i8bFT5CUcZfyIEYDrSueACEyKGbUs5kC/72DGlZZoinh84sJfVV0i8UOJD1asdzkvLPBRrKs41kZ8MdEXg=="],
 
@@ -930,6 +937,8 @@
     "mdn-data": ["mdn-data@2.0.14", "", {}, "sha512-dn6wd0uw5GsdswPFfsgMp5NSB0/aDe6fK94YJV/AJDYXL6HVLWBsxeq7js7Ad+mU2K9LAlwpk6kN2D5mwCPVow=="],
 
     "media-engine": ["media-engine@2.0.0", "", {}, "sha512-FqNmlXKYrp5d3g7xEOMJb+6gXZE0fTssdyIQqYR4LbkifbNbS0hDylhNDOh8r6tCgLboHd8+mwgH2njgSYDpnQ=="],
+
+    "mediabunny": ["mediabunny@1.66.8", "", { "dependencies": { "@types/dom-mediacapture-transform": "^0.1.11", "@types/dom-webcodecs": "0.1.13" } }, "sha512-/1FZuI/nWLOxvDSNTyTh5dYaVenQvAzfBm3c+jkVCiaPeuR1rSoEKS5plM8l8cJxp2TLD3BhNNtYVp4lHkh4Og=="],
 
     "merge-refs": ["merge-refs@2.0.0", "", { "peerDependencies": { "@types/react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-3+B21mYK2IqUWnd2EivABLT7ueDhb0b8/dGK8LoFQPrU61YITeCMn14F7y7qZafWNZhUEKb24cJdiT5Wxs3prg=="],
 

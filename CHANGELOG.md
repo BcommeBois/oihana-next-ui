@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - cutting a sound (2026-12-24)
+
+- `AudioTrimmer` keeps an extract of a sound as a new file, and `AudioTrimmerModal` does it in a dialog. The whole waveform with two handles, the parts that
+  go dimmed, the extract to listen to, « Start here » and « End here » where the listening is, and two fields. `onTrim` gets `{ file , start , end , duration , peaks }`.
+- `helpers/audio/trimSound` : the same without a screen, for MP4, Ogg, WebM, MP3, WAV, FLAC and AAC. Nothing is encoded again, and what is cut is not in the new file.
+- `helpers/audio/preloadTrimmer` fetches what cuts a sound ahead of need, for a device that goes offline.
+- **They need the new optional `mediabunny`** (`bun add mediabunny`), loaded when a sound is cut. Nothing to do for an application that cuts none.
+- `helpers/files/fetchFile` : what an address holds, as a file.
+- The locale gains `components.audioTrimmer`. An application that keeps its own copy adds it ; in English otherwise.
+
 ### Added - a recorder that says where it stands, a video whose length is known (2026-12-24)
 
 - `AudioRecorder` : `onStatus( status )` is called each time the recording changes, with the values of `RECORDER_STATUS`, and never at mount. A window can stay
