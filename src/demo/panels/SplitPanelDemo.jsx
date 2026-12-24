@@ -10,6 +10,10 @@ import Container from '@/display/Container' ;
 
 import useBreakpoint from '@/themes/hooks/useBreakpoint' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
 const INVOICES =
 [
     { id : 'F-2043' , client : 'Atelier Kervadec'   , amount : 1240.00 , date : '12/07/2026' , status : 'paid'    } ,
@@ -24,11 +28,11 @@ const INVOICES =
     { id : 'F-2034' , client : 'Garage Idiart'      , amount :  640.00 , date : '24/05/2026' , status : 'pending' } ,
 ] ;
 
-const STATUS =
+const STATUS_COLORS =
 {
-    paid    : { label : 'Payée'    , color : 'success' } ,
-    pending : { label : 'En cours' , color : 'warning' } ,
-    late    : { label : 'En retard', color : 'error'   } ,
+    paid    : 'success' ,
+    pending : 'warning' ,
+    late    : 'error' ,
 } ;
 
 const amount = value => `${ value.toFixed( 2 ) } €` ;
@@ -36,43 +40,41 @@ const amount = value => `${ value.toFixed( 2 ) } €` ;
 /**
  * The panel content : detail of the selected invoice, or an empty state.
  */
-const InvoiceDetail = ({ invoice }) =>
+const InvoiceDetail = ( { invoice , t } ) =>
 {
     if ( !invoice )
     {
         return (
             <div className="flex h-full items-center justify-center p-6 text-center text-sm text-base-content/60">
-                Sélectionne une facture dans la liste.
+                { t.choose }
             </div>
         ) ;
     }
-
-    const status = STATUS[ invoice.status ] ;
 
     return (
         <div className="flex flex-col gap-4 p-5">
 
             <div className="flex flex-col gap-1">
-                <span className="text-xs uppercase tracking-wide text-base-content/50">Facture</span>
+                <span className="text-xs uppercase tracking-wide text-base-content/50">{ t.invoice }</span>
                 <span className="text-2xl font-bold">{ invoice.id }</span>
             </div>
 
-            <Badge color={ status.color }>{ status.label }</Badge>
+            <Badge color={ STATUS_COLORS[ invoice.status ] }>{ t.status[ invoice.status ] }</Badge>
 
             <dl className="flex flex-col gap-3 text-sm">
 
                 <div className="flex flex-col">
-                    <dt className="text-base-content/50">Client</dt>
+                    <dt className="text-base-content/50">{ t.client }</dt>
                     <dd className="font-medium">{ invoice.client }</dd>
                 </div>
 
                 <div className="flex flex-col">
-                    <dt className="text-base-content/50">Émise le</dt>
+                    <dt className="text-base-content/50">{ t.date }</dt>
                     <dd className="font-medium">{ invoice.date }</dd>
                 </div>
 
                 <div className="flex flex-col">
-                    <dt className="text-base-content/50">Montant</dt>
+                    <dt className="text-base-content/50">{ t.amount }</dt>
                     <dd className="text-xl font-bold">{ amount( invoice.amount ) }</dd>
                 </div>
 
@@ -85,11 +87,13 @@ const InvoiceDetail = ({ invoice }) =>
 InvoiceDetail.displayName = 'InvoiceDetail' ;
 
 /**
- * The target use case : a list and its detail, side by side on a wide screen, the
+ * A list and its detail, side by side on a wide screen, the
  * detail folding into a dismissible overlay below the breakpoint.
  */
-const InvoiceSection = () =>
+const InvoiceSection = ( { path } ) =>
 {
+    const { invoices : t } = useI18n( path ) ;
+
     const [ align    , setAlign    ] = useState( 'end' ) ;
     const [ open     , setOpen     ] = useState( false ) ;
     const [ selected , setSelected ] = useState( null ) ;
@@ -111,19 +115,14 @@ const InvoiceSection = () =>
     return (
         <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
 
-            <h2 className="text-3xl font-bold">Liste + détail</h2>
+            <h2 className="text-3xl font-bold"><RichText>{ t.title }</RichText></h2>
 
-            <p className="text-sm text-base-content/70">
-                À partir de <code className="badge badge-sm">lg</code> le panneau est une colonne
-                permanente et la liste se rétrécit pour lui faire de la place : on lit les deux
-                en même temps. En dessous, il se replie en overlay qu'on ouvre à la demande.
-                Réduis la fenêtre pour voir la bascule.
-            </p>
+            <p className="text-sm text-base-content/70"><RichText>{ t.text }</RichText></p>
 
             <div className="flex flex-col gap-3 p-4 rounded-box bg-base-100">
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold w-24">Côté</span>
+                    <span className="text-sm font-semibold w-24">{ t.side }</span>
                     { [ 'start' , 'end' ].map( value =>
                     (
                         <Button
@@ -139,11 +138,10 @@ const InvoiceSection = () =>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold w-24">État</span>
+                    <span className="text-sm font-semibold w-24">{ t.state }</span>
                     <Badge color={ isPinned ? 'success' : 'warning' }>
-                        { isPinned ? 'colonne épinglée (≥ lg)' : 'overlay (< lg)' }
+                        { isPinned ? t.pinned : t.overlay }
                     </Badge>
-                    { !isPinned && <Badge color="accent">open = { String( open ) }</Badge> }
                 </div>
 
             </div>
@@ -154,7 +152,7 @@ const InvoiceSection = () =>
                 contentClassName = "overflow-y-auto"
                 onOpenChange     = { setOpen }
                 open             = { open }
-                panel            = { <InvoiceDetail invoice={ selected } /> }
+                panel            = { <InvoiceDetail invoice={ selected } t={ t } /> }
                 sideClassName    = "lg:h-[30rem]"
             >
                 <ul className="divide-y divide-base-300/60">
@@ -173,8 +171,8 @@ const InvoiceSection = () =>
 
                                 <span className="whitespace-nowrap font-semibold">{ amount( invoice.amount ) }</span>
 
-                                <Badge color={ STATUS[ invoice.status ].color } size="sm">
-                                    { STATUS[ invoice.status ].label }
+                                <Badge color={ STATUS_COLORS[ invoice.status ] } size="sm">
+                                    { t.status[ invoice.status ] }
                                 </Badge>
                             </button>
                         </li>
@@ -184,7 +182,7 @@ const InvoiceSection = () =>
 
             { !isPinned && (
                 <Button color="primary" onClick={ () => setOpen( true ) }>
-                    Ouvrir le détail
+                    { t.open }
                 </Button>
             ) }
 
@@ -198,8 +196,10 @@ InvoiceSection.displayName = 'InvoiceSection' ;
  * Same component at another breakpoint — checks that the responsive `drawer-open`
  * class map resolves for something other than the default.
  */
-const BreakpointSection = () =>
+const BreakpointSection = ( { path } ) =>
 {
+    const { breakpoint : t } = useI18n( path ) ;
+
     const [ open , setOpen ] = useState( false ) ;
 
     const isPinned = useBreakpoint( 'md' ) ;
@@ -207,13 +207,9 @@ const BreakpointSection = () =>
     return (
         <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
 
-            <h2 className="text-3xl font-bold">Autre breakpoint</h2>
+            <h2 className="text-3xl font-bold"><RichText>{ t.title }</RichText></h2>
 
-            <p className="text-sm text-base-content/70">
-                Le même composant avec <code className="badge badge-sm">breakpoint="md"</code> :
-                il s'épingle plus tôt, à partir de 768px. Les classes responsives sont écrites
-                en entier dans le composant pour rester visibles du scanner Tailwind.
-            </p>
+            <p className="text-sm text-base-content/70"><RichText>{ t.text }</RichText></p>
 
             <SplitPanel
                 breakpoint       = "md"
@@ -225,23 +221,19 @@ const BreakpointSection = () =>
                 width            = "w-[85%] sm:w-64"
                 panel            = {
                     <div className="p-5 text-sm">
-                        <p className="font-semibold">Panneau à 768px</p>
-                        <p className="mt-2 text-base-content/60">
-                            Épinglé dès <code className="badge badge-sm">md</code>.
-                        </p>
+                        <p className="font-semibold">{ t.panel }</p>
+                        <p className="mt-2 text-base-content/60"><RichText>{ t.panelText }</RichText></p>
                     </div>
                 }
             >
                 <div className="flex h-full flex-col gap-3 p-5">
                     <p className="text-sm">
-                        { isPinned
-                            ? 'Colonne épinglée : le contenu partage la largeur avec le panneau.'
-                            : 'Sous md : le panneau est un overlay.' }
+                        { isPinned ? t.pinned : t.overlay }
                     </p>
 
                     { !isPinned && (
                         <Button size="sm" color="primary" onClick={ () => setOpen( true ) }>
-                            Ouvrir
+                            { t.open }
                         </Button>
                     ) }
                 </div>
@@ -256,14 +248,15 @@ BreakpointSection.displayName = 'BreakpointSection' ;
 /**
  * Demo: `SplitPanel` — inline side region sharing the width with its content.
  *
- * @returns {React.JSX.Element}
+ * @param {Object} props
+ * @param {string} [props.path='demo.panels.split'] - Dot notation path to the demo locale.
  */
-const SplitPanelDemo = () =>
+const SplitPanelDemo = ( { path = 'demo.panels.split' } ) =>
 {
     return (
         <>
-            <InvoiceSection />
-            <BreakpointSection />
+            <InvoiceSection path={ path } />
+            <BreakpointSection path={ path } />
         </>
     ) ;
 } ;

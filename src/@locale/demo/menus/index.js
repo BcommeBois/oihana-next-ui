@@ -1,8 +1,28 @@
-import contextMenu from './contextMenu' ;
+import breadcrumbs         from './breadcrumbs' ;
+import collapsePersistence from './collapsePersistence' ;
+import contextMenu         from './contextMenu' ;
+import dock                from './dock' ;
+import dropdown            from './dropdown' ;
+import fab                 from './fab' ;
+import flagMenu            from './flagMenu' ;
+import megamenu            from './megamenu' ;
+import menuNavigation      from './menuNavigation' ;
+import menuTitle           from './menuTitle' ;
+import pagedMenu           from './pagedMenu' ;
 
 const menus =
 {
+    breadcrumbs ,
+    collapsePersistence ,
     contextMenu ,
+    dock ,
+    dropdown ,
+    fab ,
+    flagMenu ,
+    megamenu ,
+    menuNavigation ,
+    menuTitle ,
+    pagedMenu ,
 } ;
 
 export default menus ;

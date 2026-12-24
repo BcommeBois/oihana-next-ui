@@ -9,7 +9,13 @@ import {
     MdPoll ,
 } from 'react-icons/md' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import Container from '@/display/Container' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
 
 import Fab     from '@/components/menus/Fab' ;
 import Divider from '@/components/Divider' ;
@@ -27,19 +33,23 @@ const Frame = ( { children } ) => (
     </div>
 ) ;
 
-const FabDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.menus.fab'] - Dot notation path to the demo locale.
+ */
+const FabDemo = ( { path = 'demo.menus.fab' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const named = letter => format( t.action , letter ) ;
+
     return (
         <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
 
-            <h2 className="text-3xl font-bold">FAB / Speed Dial Examples</h2>
-            <p className="text-base-content/70">
-                Hover or focus the button in the bottom-right corner of each frame to open the speed dial.
-            </p>
+            <p className="text-base-content/70">{ t.intro }</p>
 
-            {/* Vertical */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">Vertical</h3>
+                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2"><RichText>{ t.vertical.title }</RichText></h3>
 
                 <Frame>
                     <Fab
@@ -58,20 +68,20 @@ const FabDemo = () =>
 
             <Divider />
 
-            {/* With SVG icons */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2">With icons</h3>
+                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2"><RichText>{ t.icons.title }</RichText></h3>
 
                 <Frame>
                     <Fab
                         icon     = { MdAdd }
+                        title    = { t.add }
                         color    = "secondary"
                         position = "absolute"
                         actions  =
                         {[
-                            { id : 'cam'     , icon : MdPhotoCamera  , title : 'Camera'  } ,
-                            { id : 'gallery' , icon : MdPhotoLibrary , title : 'Gallery' } ,
-                            { id : 'voice'   , icon : MdMic          , title : 'Voice'   } ,
+                            { id : 'cam'     , icon : MdPhotoCamera  , title : t.camera  } ,
+                            { id : 'gallery' , icon : MdPhotoLibrary , title : t.gallery } ,
+                            { id : 'voice'   , icon : MdMic          , title : t.voice   } ,
                         ]}
                     />
                 </Frame>
@@ -79,9 +89,8 @@ const FabDemo = () =>
 
             <Divider />
 
-            {/* With labels */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-accent pb-2">With labels</h3>
+                <h3 className="text-xl font-semibold border-b-2 border-accent pb-2"><RichText>{ t.labels.title }</RichText></h3>
 
                 <Frame>
                     <Fab
@@ -90,9 +99,9 @@ const FabDemo = () =>
                         position = "absolute"
                         actions  =
                         {[
-                            { id : 'a' , text : 'A' , label : 'Label A' } ,
-                            { id : 'b' , text : 'B' , label : 'Label B' } ,
-                            { id : 'c' , text : 'C' , label : 'Label C' } ,
+                            { id : 'a' , text : 'A' , label : named( 'A' ) } ,
+                            { id : 'b' , text : 'B' , label : named( 'B' ) } ,
+                            { id : 'c' , text : 'C' , label : named( 'C' ) } ,
                         ]}
                     />
                 </Frame>
@@ -100,9 +109,8 @@ const FabDemo = () =>
 
             <Divider />
 
-            {/* Rectangle buttons */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-info pb-2">Rectangle buttons</h3>
+                <h3 className="text-xl font-semibold border-b-2 border-info pb-2"><RichText>{ t.rectangle.title }</RichText></h3>
 
                 <Frame>
                     <Fab
@@ -111,9 +119,9 @@ const FabDemo = () =>
                         position = "absolute"
                         actions  =
                         {[
-                            { id : 'a' , text : 'Button A' , circle : false } ,
-                            { id : 'b' , text : 'Button B' , circle : false } ,
-                            { id : 'c' , text : 'Button C' , circle : false } ,
+                            { id : 'a' , text : named( 'A' ) , circle : false } ,
+                            { id : 'b' , text : named( 'B' ) , circle : false } ,
+                            { id : 'c' , text : named( 'C' ) , circle : false } ,
                         ]}
                     />
                 </Frame>
@@ -121,21 +129,20 @@ const FabDemo = () =>
 
             <Divider />
 
-            {/* With close button */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-warning pb-2">With close button</h3>
+                <h3 className="text-xl font-semibold border-b-2 border-warning pb-2"><RichText>{ t.closing.title }</RichText></h3>
 
                 <Frame>
                     <Fab
                         label       = "F"
                         color       = "info"
                         position    = "absolute"
-                        closeButton = {{ text : '✕' , color : 'error' , label : 'Close' }}
+                        closeButton = {{ text : '✕' , color : 'error' , label : t.close }}
                         actions     =
                         {[
-                            { id : 'a' , text : 'A' , label : 'Label A' } ,
-                            { id : 'b' , text : 'B' , label : 'Label B' } ,
-                            { id : 'c' , text : 'C' , label : 'Label C' } ,
+                            { id : 'a' , text : 'A' , label : named( 'A' ) } ,
+                            { id : 'b' , text : 'B' , label : named( 'B' ) } ,
+                            { id : 'c' , text : 'C' , label : named( 'C' ) } ,
                         ]}
                     />
                 </Frame>
@@ -143,21 +150,20 @@ const FabDemo = () =>
 
             <Divider />
 
-            {/* With main action */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-success pb-2">With main action</h3>
+                <h3 className="text-xl font-semibold border-b-2 border-success pb-2"><RichText>{ t.mainAction.title }</RichText></h3>
 
                 <Frame>
                     <Fab
                         label      = "F"
                         color      = "primary"
                         position   = "absolute"
-                        mainAction = {{ text : 'M' , color : 'secondary' , label : 'Main Action' }}
+                        mainAction = {{ text : 'M' , color : 'secondary' , label : t.main }}
                         actions    =
                         {[
-                            { id : 'a' , text : 'A' , label : 'Label A' } ,
-                            { id : 'b' , text : 'B' , label : 'Label B' } ,
-                            { id : 'c' , text : 'C' , label : 'Label C' } ,
+                            { id : 'a' , text : 'A' , label : named( 'A' ) } ,
+                            { id : 'b' , text : 'B' , label : named( 'B' ) } ,
+                            { id : 'c' , text : 'C' , label : named( 'C' ) } ,
                         ]}
                     />
                 </Frame>
@@ -165,9 +171,8 @@ const FabDemo = () =>
 
             <Divider />
 
-            {/* Single FAB */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">Single FAB</h3>
+                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2"><RichText>{ t.single.title }</RichText></h3>
 
                 <Frame>
                     <Fab label="F" color="primary" position="absolute" />
@@ -176,9 +181,8 @@ const FabDemo = () =>
 
             <Divider />
 
-            {/* Flower + main action */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2">Flower (quarter circle)</h3>
+                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2"><RichText>{ t.flower.title }</RichText></h3>
 
                 <Frame>
                     <Fab
@@ -200,22 +204,22 @@ const FabDemo = () =>
 
             <Divider />
 
-            {/* Flower with icons + tooltips */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-accent pb-2">Flower with icons & tooltips</h3>
+                <h3 className="text-xl font-semibold border-b-2 border-accent pb-2"><RichText>{ t.flowerIcons.title }</RichText></h3>
 
                 <Frame>
                     <Fab
                         icon       = { MdAdd }
+                        title      = { t.add }
                         flower
                         position   = "absolute"
-                        mainAction = {{ icon : MdEdit , color : 'primary' , title : 'Edit' }}
+                        mainAction = {{ icon : MdEdit , color : 'primary' , title : t.edit }}
                         actions    =
                         {[
-                            { id : 'cam'     , icon : MdPhotoCamera  , label : 'Camera'  , tooltipPosition : 'left' } ,
-                            { id : 'poll'    , icon : MdPoll         , label : 'Poll'    , tooltipPosition : 'left' } ,
-                            { id : 'gallery' , icon : MdPhotoLibrary , label : 'Gallery' } ,
-                            { id : 'voice'   , icon : MdMic          , label : 'Voice'   } ,
+                            { id : 'cam'     , icon : MdPhotoCamera  , label : t.camera  , tooltipPosition : 'left' } ,
+                            { id : 'poll'    , icon : MdPoll         , label : t.poll    , tooltipPosition : 'left' } ,
+                            { id : 'gallery' , icon : MdPhotoLibrary , label : t.gallery } ,
+                            { id : 'voice'   , icon : MdMic          , label : t.voice   } ,
                         ]}
                     />
                 </Frame>

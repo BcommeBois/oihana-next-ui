@@ -1,26 +1,23 @@
 'use client' ;
 
 /**
- * Demonstrates `BackLink smart` and the previous-path context that feeds it.
- *
- * Leave this page through one of the links below — the destinations carry a
- * query — then come back : the smart link's target is the page you left, query
- * included, while the plain one always points at the bare pathname.
- *
- * The second half shows the trail and `useOriginUrl` : this page is one record
- * of the Components section, and the origin link keeps pointing at the page
- * the reader came from outside it, however many sibling records were opened
- * since.
+ * `BackLink smart`, `useOriginUrl` and the trail of pages that feeds them.
  *
  * @module demo/links/SmartBackLinkDemo
  */
 
 import Link from 'next/link' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import BackLink          from '@/components/links/BackLink' ;
 import useOriginUrl      from '@/contexts/previousPath/useOriginUrl' ;
 import usePreviousPath   from '@/contexts/previousPath/usePreviousPath' ;
 import resolveSmartHref  from '@/helpers/routes/resolveSmartHref' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
 
 /**
  * The page a smart link is declared to go back to.
@@ -30,13 +27,13 @@ const HOME = '/components/headers' ;
 
 /**
  * Where to go, so there is something to come back from.
- * @type {Array<{ href : string , label : string }>}
+ * @type {Array<{ href : string , id : string }>}
  */
 const EXITS =
 [
-    { href : `${ HOME }?offset=40&sort=name` , label : 'Headers, page 3, sorted by name' } ,
-    { href : `${ HOME }?offset=0&sort=date`  , label : 'Headers, page 1, sorted by date' } ,
-    { href : '/components/tabs'                     , label : 'Tabs — another page entirely'    } ,
+    { href : `${ HOME }?offset=40&sort=name` , id : 'headersThree' } ,
+    { href : `${ HOME }?offset=0&sort=date`  , id : 'headersOne' } ,
+    { href : '/components/tabs' , id : 'tabs' } ,
 ] ;
 
 /**
@@ -48,26 +45,32 @@ const SECTION = '/components' ;
 
 /**
  * Pages outside the section — the origins to come from.
- * @type {Array<{ href : string , label : string }>}
+ * @type {Array<{ href : string , id : string }>}
  */
 const ORIGINS =
 [
-    { href : '/modules/kanban?view=compact'        , label : 'Modules › Kanban' } ,
-    { href : '/modules/charts'                     , label : 'Modules › Charts' } ,
+    { href : '/modules/kanban?view=compact' , id : 'kanban' } ,
+    { href : '/modules/charts' , id : 'charts' } ,
 ] ;
 
 /**
  * Sibling records of the same section — skipped by the origin.
- * @type {Array<{ href : string , label : string }>}
+ * @type {Array<{ href : string , id : string }>}
  */
 const SIBLINGS =
 [
-    { href : '/components/tabs'    , label : 'Components › Tabs' } ,
-    { href : '/components/headers' , label : 'Components › Headers' } ,
+    { href : '/components/tabs'    , id : 'tabs' } ,
+    { href : '/components/headers' , id : 'headers' } ,
 ] ;
 
-const SmartBackLinkDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.links.smartBack'] - Dot notation path to the demo locale.
+ */
+const SmartBackLinkDemo = ( { path = 'demo.links.smartBack' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const { previousUrl , trail } = usePreviousPath() ;
 
     const originUrl = useOriginUrl( SECTION ) ;
@@ -76,25 +79,21 @@ const SmartBackLinkDemo = () =>
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-6">
 
-                <h2 className="card-title text-2xl">Smart back link</h2>
+                <h2 className="card-title text-2xl"><RichText>{ t.title }</RichText></h2>
 
-                <p className="text-sm text-base-content/60">
-                    Sortez par l'un des liens, puis revenez ici : le lien « smart » vise la page quittée
-                    telle qu'elle était, sa requête comprise, alors que le lien simple vise toujours le
-                    chemin nu.
-                </p>
+                <p className="text-sm text-base-content/60"><RichText>{ t.text }</RichText></p>
 
                 <div className="flex flex-col gap-1">
-                    <p className="text-xs uppercase tracking-wide text-base-content/50">Page précédente</p>
-                    <code className="text-sm">{ previousUrl ?? 'aucune — entrée directe' }</code>
+                    <p className="text-xs uppercase tracking-wide text-base-content/50">{ t.previous }</p>
+                    <code className="text-sm">{ previousUrl ?? t.direct }</code>
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <p className="text-xs uppercase tracking-wide text-base-content/50">Sorties</p>
+                    <p className="text-xs uppercase tracking-wide text-base-content/50">{ t.exits }</p>
                     <div className="flex flex-wrap gap-3">
                         { EXITS.map( exit =>
                             <Link key={ exit.href } className="btn btn-sm btn-outline" href={ exit.href }>
-                                { exit.label }
+                                { t.pages[ exit.id ] }
                             </Link>
                         ) }
                     </div>
@@ -104,13 +103,13 @@ const SmartBackLinkDemo = () =>
 
                     <div className="flex flex-col gap-2">
                         <p className="text-xs font-mono text-base-content/50">{ `<BackLink smart href="${ HOME }" />` }</p>
-                        <BackLink smart href={ HOME } label="Retour" />
+                        <BackLink smart href={ HOME } label={ t.back } />
                         <code className="text-xs text-base-content/60">{ resolveSmartHref( previousUrl , HOME ) }</code>
                     </div>
 
                     <div className="flex flex-col gap-2">
                         <p className="text-xs font-mono text-base-content/50">{ `<BackLink href="${ HOME }" />` }</p>
-                        <BackLink href={ HOME } label="Retour" />
+                        <BackLink href={ HOME } label={ t.back } />
                         <code className="text-xs text-base-content/60">{ HOME }</code>
                     </div>
 
@@ -118,38 +117,31 @@ const SmartBackLinkDemo = () =>
 
                 <div className="divider my-0" />
 
-                <h3 className="text-lg font-semibold">Origin of a record</h3>
+                <h3 className="text-lg font-semibold"><RichText>{ t.origin.title }</RichText></h3>
 
-                <p className="text-sm text-base-content/60">
-                    Cette page est une fiche de la section « Components ». Entrez-y depuis une autre section, puis
-                    passez par un ou deux onglets voisins avant de revenir par le menu : le lien d'origine vise
-                    toujours la page d'où vous êtes entré dans la section, sa requête comprise. Chaque lien ajoute
-                    une étape à la trace ; seul le bouton Retour du navigateur la raccourcit. Arrivé par la liste
-                    elle-même, ou sans trace (onglet neuf, rechargement), le lien disparaît : un lien vers la liste
-                    suffit alors.
-                </p>
+                <p className="text-sm text-base-content/60"><RichText>{ t.origin.text }</RichText></p>
 
                 <div className="flex flex-col gap-2">
-                    <p className="text-xs uppercase tracking-wide text-base-content/50">Origines</p>
+                    <p className="text-xs uppercase tracking-wide text-base-content/50">{ t.origin.from }</p>
                     <div className="flex flex-wrap gap-3">
                         { ORIGINS.map( origin =>
                             <Link key={ origin.href } className="btn btn-sm btn-outline" href={ origin.href }>
-                                { origin.label }
+                                { t.pages[ origin.id ] }
                             </Link>
                         ) }
                     </div>
-                    <p className="text-xs uppercase tracking-wide text-base-content/50">Fiches voisines</p>
+                    <p className="text-xs uppercase tracking-wide text-base-content/50">{ t.origin.siblings }</p>
                     <div className="flex flex-wrap gap-3">
                         { SIBLINGS.map( sibling =>
                             <Link key={ sibling.href } className="btn btn-sm btn-outline" href={ sibling.href }>
-                                { sibling.label }
+                                { t.pages[ sibling.id ] }
                             </Link>
                         ) }
                     </div>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                    <p className="text-xs uppercase tracking-wide text-base-content/50">Trace ({ trail.length })</p>
+                    <p className="text-xs uppercase tracking-wide text-base-content/50">{ format( t.origin.trail , trail.length ) }</p>
                     <code className="text-sm break-words">{ trail.length > 0 ? trail.join( '  →  ' ) : '—' }</code>
                 </div>
 
@@ -157,8 +149,8 @@ const SmartBackLinkDemo = () =>
                     <p className="text-xs font-mono text-base-content/50">{ `useOriginUrl( '${ SECTION }' )` }</p>
                     <code className="text-xs text-base-content/60">{ originUrl ?? 'null' }</code>
                     { originUrl
-                        ? <BackLink href={ originUrl } label="Retour à la page d'origine" />
-                        : <p className="text-sm text-base-content/50">Aucune origine hors de la section.</p>
+                        ? <BackLink href={ originUrl } label={ t.origin.back } />
+                        : <p className="text-sm text-base-content/50">{ t.origin.none }</p>
                     }
                 </div>
 

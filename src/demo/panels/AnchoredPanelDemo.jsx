@@ -4,11 +4,11 @@
  * AnchoredPanelDemo — a filter bar of three criteria, each an `AnchoredPanel` :
  * a dropdown on `md`+, a sheet below.
  *
- *  - « Couleurs » — several choices, an « Effacer » / « Appliquer » footer ;
- *  - « Taille » — one choice, no footer on the dropdown (the click is the way
- *    out), a « Fermer » bar on the sheet (`sheetFooter`) ;
- *  - « Tri » — a long list scrolling inside the panel ;
- *  - « Plus » — a bare `Popover` with `autoPosition`, at the right edge : it
+ *  - the colours — several choices, a footer to clear or apply ;
+ *  - the size — one choice, no footer on the dropdown (the click is the way
+ *    out), a bar to close on the sheet (`sheetFooter`) ;
+ *  - the sort — a long list scrolling inside the panel ;
+ *  - the actions — a bare `Popover` with `autoPosition`, at the right edge : it
  *    aligns its end on the trigger.
  *
  * The bar is rendered twice : at the top of the card, where the panels open
@@ -25,11 +25,17 @@ import AnchoredPanel from '@/components/panels/AnchoredPanel' ;
 import Button        from '@/components/Button' ;
 import Popover       from '@/components/Popover' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
 /**
  * The fake colours.
  * @type {string[]}
  */
-const COLOURS = [ 'Rouge' , 'Orange' , 'Jaune' , 'Vert' , 'Bleu' , 'Indigo' , 'Violet' , 'Noir' , 'Blanc' ] ;
+const COLOURS = [ 'red' , 'orange' , 'yellow' , 'green' , 'blue' , 'indigo' , 'violet' , 'black' , 'white' ] ;
 
 /**
  * The fake sizes.
@@ -39,9 +45,9 @@ const SIZES = [ 'XS' , 'S' , 'M' , 'L' , 'XL' ] ;
 
 /**
  * The fake sort orders : enough of them to scroll.
- * @type {string[]}
+ * @type {number[]}
  */
-const SORTS = Array.from( { length : 24 } , ( _ , index ) => `Ordre n° ${ index + 1 }` ) ;
+const SORTS = Array.from( { length : 24 } , ( _ , index ) => index + 1 ) ;
 
 /**
  * One trigger of the bar.
@@ -68,8 +74,11 @@ const Trigger = ( { anchorRef , active , children , onClick } ) =>
 
 /**
  * One filter bar and its four panels, with its own state.
+ *
+ * @param {Object} props
+ * @param {Object} props.t - The texts.
  */
-const FilterBar = () =>
+const FilterBar = ( { t } ) =>
 {
     const coloursRef = useRef( null ) ;
     const sizeRef    = useRef( null ) ;
@@ -96,21 +105,21 @@ const FilterBar = () =>
             <div className="flex flex-wrap items-center gap-2">
 
                 <Trigger active={ colours.length > 0 } anchorRef={ coloursRef } onClick={ openColours }>
-                    Couleurs{ colours.length > 0 ? ` · ${ colours.length }` : '' }
+                    { t.colours.title }{ colours.length > 0 ? ` · ${ colours.length }` : '' }
                 </Trigger>
 
                 <Trigger active={ !!size } anchorRef={ sizeRef } onClick={ () => toggle( 'size' ) }>
-                    Taille{ size ? ` · ${ size }` : '' }
+                    { t.size }{ size ? ` · ${ size }` : '' }
                 </Trigger>
 
                 <Trigger active={ false } anchorRef={ sortRef } onClick={ () => toggle( 'sort' ) }>
-                    Tri · { sort }
+                    { t.sort } · { format( t.order , sort ) }
                 </Trigger>
 
                 <span className="flex-1" />
 
                 <Trigger active={ false } anchorRef={ moreRef } onClick={ () => toggle( 'more' ) }>
-                    Plus
+                    { t.more }
                 </Trigger>
 
             </div>
@@ -120,16 +129,16 @@ const FilterBar = () =>
                 isOpen      = { open === 'colours' }
                 onClose     = { close }
                 panelHeight = { 380 }
-                title       = "Couleurs"
+                title       = { t.colours.title }
                 footer      = { ( { size : buttonSize } ) => (
                     <>
-                        <Button className={ buttonSize } onClick={ () => setDraft( [] ) } style="ghost">Effacer</Button>
+                        <Button className={ buttonSize } onClick={ () => setDraft( [] ) } style="ghost">{ t.clear }</Button>
                         <Button
                             className = { buttonSize }
                             color     = "primary"
                             onClick   = { () => { setColours( draft ) ; close() ; } }
                         >
-                            Appliquer
+                            { t.apply }
                         </Button>
                     </>
                 ) }
@@ -143,7 +152,7 @@ const FilterBar = () =>
                                 type      = "checkbox"
                                 onChange  = { () => setDraft( list => ( list.includes( colour ) ? list.filter( item => item !== colour ) : [ ...list , colour ] ) ) }
                             />
-                            { colour }
+                            { t.colours[ colour ] }
                         </label>
                     ) ) }
                 </div>
@@ -156,10 +165,10 @@ const FilterBar = () =>
                 panelClassName = "w-48"
                 panelHeight    = { 240 }
                 panelWidth     = { 192 }
-                title          = "Taille"
+                title          = { t.size }
                 sheetFooter    = {
                     <div className="px-4 py-3">
-                        <Button className="btn-block" onClick={ close }>Fermer</Button>
+                        <Button className="btn-block" onClick={ close }>{ t.close }</Button>
                     </div>
                 }
             >
@@ -173,7 +182,7 @@ const FilterBar = () =>
                             size      = "sm"
                             style     = "ghost"
                         >
-                            { value ?? 'Toutes' }
+                            { value ?? t.allSizes }
                         </Button>
                     ) ) }
                 </div>
@@ -184,7 +193,7 @@ const FilterBar = () =>
                 isOpen      = { open === 'sort' }
                 onClose     = { close }
                 panelHeight = { 360 }
-                title       = "Tri"
+                title       = { t.sort }
             >
                 <div className="flex max-h-80 min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
                     { SORTS.map( value => (
@@ -196,7 +205,7 @@ const FilterBar = () =>
                             size      = "sm"
                             style     = "ghost"
                         >
-                            { value }
+                            { format( t.order , value ) }
                         </Button>
                     ) ) }
                 </div>
@@ -213,33 +222,43 @@ const FilterBar = () =>
                 panelWidth     = { 208 }
             >
                 <ul className="menu w-52 p-0">
-                    <li><button type="button" onClick={ close }>Exporter</button></li>
-                    <li><button type="button" onClick={ close }>Imprimer</button></li>
-                    <li><button type="button" onClick={ close }>Partager</button></li>
+                    <li><button type="button" onClick={ close }>{ t.export }</button></li>
+                    <li><button type="button" onClick={ close }>{ t.print }</button></li>
+                    <li><button type="button" onClick={ close }>{ t.share }</button></li>
                 </ul>
             </Popover>
         </>
     ) ;
 } ;
 
-const AnchoredPanelDemo = () =>
-(
-    <div className="card bg-base-200 shadow-xl">
-        <div className="card-body gap-4">
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.panels.anchored'] - Dot notation path to the demo locale.
+ */
+const AnchoredPanelDemo = ( { path = 'demo.panels.anchored' } ) =>
+{
+    const t = useI18n( path ) ;
 
-            <h2 className="card-title">AnchoredPanel</h2>
+    return (
+        <div className="card bg-base-200 shadow-xl">
+            <div className="card-body gap-4">
 
-            <FilterBar />
+                <h2 className="card-title"><RichText>{ t.title }</RichText></h2>
 
-            <p className="flex h-[70vh] items-center justify-center rounded-box border border-dashed border-base-300 p-6 text-center text-sm text-base-content/60">
-                Faire défiler jusqu’à ce que la barre du bas touche le bas de l’écran : ses panneaux s’ouvrent vers le haut.
-            </p>
+                <p className="text-sm text-base-content/70"><RichText>{ t.text }</RichText></p>
 
-            <FilterBar />
+                <FilterBar t={ t } />
 
+                <p className="flex h-[70vh] items-center justify-center rounded-box border border-dashed border-base-300 p-6 text-center text-sm text-base-content/60">
+                    { t.scroll }
+                </p>
+
+                <FilterBar t={ t } />
+
+            </div>
         </div>
-    </div>
-) ;
+    ) ;
+} ;
 
 AnchoredPanelDemo.displayName = 'AnchoredPanelDemo' ;
 

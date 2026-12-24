@@ -19,152 +19,134 @@ import {
     MdExpandMore  as ChevronIcon ,
 } from 'react-icons/md' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+
 import Button   from '@/components/Button' ;
 import Dropdown from '@/components/dropDowns/Dropdown' ;
 
-export default function DropdownDemo()
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.menus.dropdown'] - Dot notation path to the demo locale.
+ */
+const DropdownDemo = ( { path = 'demo.menus.dropdown' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const [ last , setLast ] = useState( '—' ) ;
 
     const [ controlledOpen , setControlledOpen ] = useState( false ) ;
 
     const actionItems =
     [
-        { id : 'file' , type : 'title' , label : 'Fichier' } ,
-        { id : 'open' , label : 'Ouvrir' , icon : <OpenIcon />  , onClick : () => setLast( 'Ouvrir' ) } ,
-        { id : 'edit' , label : 'Éditer' , icon : <EditIcon />  , onClick : () => setLast( 'Éditer' ) } ,
-        { id : 'copy' , label : 'Dupliquer' , icon : <CopyIcon /> , onClick : () => setLast( 'Dupliquer' ) } ,
+        { id : 'file' , type : 'title' , label : t.items.file } ,
+        { id : 'open' , label : t.items.open , icon : <OpenIcon />  , onClick : () => setLast( t.items.open ) } ,
+        { id : 'edit' , label : t.items.edit , icon : <EditIcon />  , onClick : () => setLast( t.items.edit ) } ,
+        { id : 'copy' , label : t.items.copy , icon : <CopyIcon /> , onClick : () => setLast( t.items.copy ) } ,
         { id : 'sep'  , type : 'divider' } ,
-        { id : 'del'  , label : 'Supprimer' , icon : <DeleteIcon /> , onClick : () => setLast( 'Supprimer' ) , disabled : true } ,
+        { id : 'del'  , label : t.items.delete , icon : <DeleteIcon /> , onClick : () => setLast( t.items.delete ) , disabled : true } ,
     ] ;
 
     const accountItems =
     [
-        { id : 'profile' , label : 'Profil' , icon : <ProfileIcon /> , href : '/profile' , active : true } ,
-        { id : 'settings' , label : 'Paramètres' , icon : <SettingsIcon /> , href : '/settings' } ,
+        { id : 'profile' , label : t.items.profile , icon : <ProfileIcon /> , href : '/profile' , active : true } ,
+        { id : 'settings' , label : t.items.settings , icon : <SettingsIcon /> , href : '/settings' } ,
         { id : 'sep' , type : 'divider' } ,
-        { id : 'logout' , label : 'Déconnexion' , icon : <LogoutIcon /> , onClick : () => setLast( 'Déconnexion' ) } ,
+        { id : 'logout' , label : t.items.logout , icon : <LogoutIcon /> , onClick : () => setLast( t.items.logout ) } ,
     ] ;
 
     // `native` : a full page load and no prefetch — the reload is what shows it
     // here, the lab going through its splash screen again.
     const nativeItems =
     [
-        { id : 'next'   , label : 'Lien next/link (navigation client)' , href : '/components/buttons' } ,
-        { id : 'native' , label : 'Lien native (rechargement complet)' , href : '/components/buttons' , native : true , icon : <LogoutIcon /> } ,
+        { id : 'next'   , label : t.native.client , href : '/components/buttons' } ,
+        { id : 'native' , label : t.native.reload , href : '/components/buttons' , native : true , icon : <LogoutIcon /> } ,
     ] ;
 
     return (
         <>
 
-            {/* Controlled : the open state lives outside */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-3">
-                    <h2 className="card-title text-sm">Dropdown — piloté (open + onOpenChange)</h2>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button
-                            onClick = { () => setControlledOpen( value => !value ) }
-                            size    = "sm"
-                            style   = "outline"
-                        >
-                            { controlledOpen ? 'Fermer de l’extérieur' : 'Ouvrir de l’extérieur' }
-                        </Button>
-                        <Dropdown
-                            items        = { actionItems }
-                            label        = "Menu piloté"
-                            onOpenChange = { setControlledOpen }
-                            open         = { controlledOpen }
-                            placement    = "start"
-                        />
-                    </div>
-                    <p className="text-xs opacity-70">État tenu par la page : <span className="font-mono">{ String( controlledOpen ) }</span></p>
-                </div>
-            </div>
-
-            {/* Free content that closes the menu */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-3">
-                    <h2 className="card-title text-sm">Dropdown — contenu libre ( children( {'{ close }'} ) )</h2>
-                    <Dropdown label="Contenu libre" placement="start">
-                        { ( { close } ) => (
-                            <>
-                                <li className="menu-title">Contenu libre</li>
-                                <li>
-                                    <button
-                                        onClick = { () => { setLast( 'Contenu libre' ) ; close() ; } }
-                                        type    = "button"
-                                    >
-                                        Agir puis refermer
-                                    </button>
-                                </li>
-                            </>
-                        ) }
-                    </Dropdown>
-                    <p className="text-xs opacity-70">Dernière action : <span className="font-mono">{ last }</span></p>
-                </div>
-            </div>
-
-            {/* native : a real <a> */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-3">
-                    <h2 className="card-title text-sm">Dropdown — entrée native (&lt;a&gt;, sans préchargement)</h2>
-                    <Dropdown label="Liens" items={ nativeItems } placement="start" />
-                    <p className="text-xs opacity-70">
-                        La seconde entrée recharge toute la page : c&apos;est ce qu&apos;il faut à une route qui agit,
-                        comme une déconnexion, qu&apos;un préchargement déclencherait toute seule.
-                    </p>
-                </div>
-            </div>
-
-            {/* Basic actions (title + divider + disabled) */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-3">
-                    <h2 className="card-title text-sm">Dropdown — actions</h2>
+            <ExampleCard title={ t.controlled.title }>
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                        onClick = { () => setControlledOpen( value => !value ) }
+                        size    = "sm"
+                        style   = "outline"
+                    >
+                        { controlledOpen ? t.controlled.closeIt : t.controlled.openIt }
+                    </Button>
                     <Dropdown
-                        label       = "Actions"
-                        triggerIcon = { <ChevronIcon className="size-4" /> }
-                        triggerClassName = "btn btn-primary"
-                        items       = { actionItems }
-                        placement   = "start"
+                        items        = { actionItems }
+                        label        = { t.controlled.label }
+                        onOpenChange = { setControlledOpen }
+                        open         = { controlledOpen }
+                        placement    = "start"
                     />
-                    <p className="text-xs opacity-70">Dernière action : <span className="font-mono">{ last }</span></p>
                 </div>
-            </div>
+                <p className="text-xs opacity-70"><span className="font-mono">{ `open = ${ controlledOpen }` }</span></p>
+            </ExampleCard>
 
-            {/* Links + active row */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-3">
-                    <h2 className="card-title text-sm">Dropdown — liens + actif (menu-active)</h2>
-                    <Dropdown
-                        label     = "Compte"
-                        items     = { accountItems }
-                        placement = "start"
-                    />
-                    <p className="text-xs opacity-70">« Profil » est marqué actif.</p>
-                </div>
-            </div>
+            <ExampleCard title={ t.free.title }>
+                <Dropdown label={ t.free.label } placement="start">
+                    { ( { close } ) => (
+                        <>
+                            <li className="menu-title">{ t.free.label }</li>
+                            <li>
+                                <button
+                                    onClick = { () => { setLast( t.free.label ) ; close() ; } }
+                                    type    = "button"
+                                >
+                                    { t.free.act }
+                                </button>
+                            </li>
+                        </>
+                    ) }
+                </Dropdown>
+                <p className="text-xs opacity-70">{ t.last } <span className="font-mono">{ last }</span></p>
+            </ExampleCard>
 
-            {/* Custom trigger + autoPosition */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-3">
-                    <h2 className="card-title text-sm">Dropdown — trigger custom + autoPosition</h2>
-                    <Dropdown
-                        autoPosition
-                        items   = { accountItems }
-                        trigger = {
-                            <div className="btn btn-circle btn-ghost">
-                                <div className="avatar avatar-placeholder">
-                                    <div className="bg-neutral text-neutral-content w-8 rounded-full">
-                                        <span className="text-xs">MA</span>
-                                    </div>
+            <ExampleCard text={ t.native.text } title={ t.native.title }>
+                <Dropdown label={ t.native.label } items={ nativeItems } placement="start" />
+            </ExampleCard>
+
+            <ExampleCard text={ t.actions.text } title={ t.actions.title }>
+                <Dropdown
+                    label       = { t.actions.label }
+                    triggerIcon = { <ChevronIcon className="size-4" /> }
+                    triggerClassName = "btn btn-primary"
+                    items       = { actionItems }
+                    placement   = "start"
+                />
+                <p className="text-xs opacity-70">{ t.last } <span className="font-mono">{ last }</span></p>
+            </ExampleCard>
+
+            <ExampleCard text={ t.links.text } title={ t.links.title }>
+                <Dropdown
+                    label     = { t.links.label }
+                    items     = { accountItems }
+                    placement = "start"
+                />
+            </ExampleCard>
+
+            <ExampleCard text={ t.trigger.text } title={ t.trigger.title }>
+                <Dropdown
+                    autoPosition
+                    items   = { accountItems }
+                    trigger = {
+                        <div className="btn btn-circle btn-ghost">
+                            <div className="avatar avatar-placeholder">
+                                <div className="bg-neutral text-neutral-content w-8 rounded-full">
+                                    <span className="text-xs">MA</span>
                                 </div>
                             </div>
-                        }
-                    />
-                    <p className="text-xs opacity-70">La position s'ajuste au viewport.</p>
-                </div>
-            </div>
+                        </div>
+                    }
+                />
+            </ExampleCard>
 
         </>
     ) ;
-}
+} ;
+
+export default DropdownDemo ;

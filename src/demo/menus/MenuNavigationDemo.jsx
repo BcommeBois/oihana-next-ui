@@ -3,12 +3,10 @@
 /**
  * MenuNavigation demo component.
  *
- * @module demo/MenuNavigationDemo
+ * @module demo/menus/MenuNavigationDemo
  */
 
 import { usePathname } from 'next/navigation' ;
-
-import MenuNavigation from '@/components/menus/MenuNavigation' ;
 
 import {
     MdHome as HomeIcon ,
@@ -19,166 +17,86 @@ import {
 }
 from 'react-icons/md' ;
 
-const menuItems =
+import MenuNavigation from '@/components/menus/MenuNavigation' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+
+const ITEMS =
 [
-    { id: 'home' , label: 'Accueil' , icon: <HomeIcon /> , path: '/' } ,
-    { id: 'about' , label: 'À propos' , icon: <AboutIcon /> , path: '/about' } ,
-    { id: 'services' , label: 'Services' , icon: <ServicesIcon /> , path: '/services' } ,
-    { id: 'contact' , label: 'Contact' , icon: <ContactIcon /> , path: '/contact' } ,
+    { id : 'home'     , icon : <HomeIcon />     , path : '/' } ,
+    { id : 'about'    , icon : <AboutIcon />    , path : '/about' } ,
+    { id : 'services' , icon : <ServicesIcon /> , path : '/services' } ,
+    { id : 'contact'  , icon : <ContactIcon />  , path : '/contact' } ,
 ] ;
 
-const menuItemsWithSettings =
-[
-    ...menuItems ,
-    { id: 'settings' , label: 'Paramètres' , icon: <SettingsIcon /> , path: '/settings' } ,
-] ;
+const SETTINGS = { id : 'settings' , icon : <SettingsIcon /> , path : '/settings' } ;
 
-export default function MenuNavigationDemo()
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.menus.menuNavigation'] - Dot notation path to the demo locale.
+ */
+const MenuNavigationDemo = ( { path = 'demo.menus.menuNavigation' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const pathname = usePathname() ;
 
-    // The middle item points to the current route so it renders with the
-    // native DaisyUI `menu-active` class, whatever the lab path is.
+    const name = item => ( { ...item , label : t.items[ item.id ] } ) ;
+
+    const items = ITEMS.map( name ) ;
+
+    // The middle item points to the page itself, so that it is lit.
     const activeItems =
     [
-        { id: 'dashboard' , label: 'Dashboard' , icon: <HomeIcon /> , path: '/dashboard' } ,
-        { id: 'current' , label: 'Page courante (active)' , icon: <ServicesIcon /> , path: pathname } ,
-        { id: 'contact' , label: 'Contact' , icon: <ContactIcon /> , path: '/contact' } ,
-    ] ;
+        { id : 'dashboard' , icon : <HomeIcon />     , path : '/dashboard' } ,
+        { id : 'current'   , icon : <ServicesIcon /> , path : pathname } ,
+        { id : 'contact'   , icon : <ContactIcon />  , path : '/contact' } ,
+    ]
+    .map( name ) ;
 
     return (
         <>
 
-            {/* Active item (menu-active) */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">MenuNavigation - État actif (menu-active)</h2>
-                    <MenuNavigation
-                        items={ activeItems }
-                        orientation="vertical"
-                        size="md"
-                        showIcon
-                        showLabel
-                    />
-                </div>
-            </div>
+            <ExampleCard title={ t.active }>
+                <MenuNavigation items={ activeItems } orientation="vertical" showIcon showLabel size="md" />
+            </ExampleCard>
 
-            {/* Horizontal */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">MenuNavigation - Horizontal</h2>
-                    <MenuNavigation
-                        items={ menuItems }
-                        orientation="horizontal"
-                        size="md"
-                        showIcon
-                        showLabel
-                    />
-                </div>
-            </div>
+            <ExampleCard title={ t.horizontal }>
+                <MenuNavigation items={ items } orientation="horizontal" showIcon showLabel size="md" />
+            </ExampleCard>
 
-            {/* Vertical */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">MenuNavigation - Vertical</h2>
-                    <MenuNavigation
-                        items={ menuItemsWithSettings }
-                        orientation="vertical"
-                        size="md"
-                        showIcon
-                        showLabel
-                    />
-                </div>
-            </div>
+            <ExampleCard title={ t.vertical }>
+                <MenuNavigation items={ [ ...items , name( SETTINGS ) ] } orientation="vertical" showIcon showLabel size="md" />
+            </ExampleCard>
 
-            {/* Without Icons */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">MenuNavigation - Sans icônes</h2>
-                    <MenuNavigation
-                        items={ menuItems }
-                        orientation="horizontal"
-                        size="md"
-                        showIcon={ false }
-                        showLabel
-                    />
-                </div>
-            </div>
+            <ExampleCard title={ t.noIcon }>
+                <MenuNavigation items={ items } orientation="horizontal" showIcon={ false } showLabel size="md" />
+            </ExampleCard>
 
-            {/* Icons Only */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">MenuNavigation - Icônes seules</h2>
-                    <MenuNavigation
-                        items={ menuItems }
-                        orientation="horizontal"
-                        size="md"
-                        showIcon
-                        showLabel={ false }
-                        showTooltip
-                    />
-                </div>
-            </div>
+            <ExampleCard title={ t.iconOnly }>
+                <MenuNavigation items={ items } orientation="horizontal" showIcon showLabel={ false } showTooltip size="md" />
+            </ExampleCard>
 
-            {/* Small Size */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">MenuNavigation - Taille SM</h2>
-                    <MenuNavigation
-                        items={ menuItems }
-                        orientation="horizontal"
-                        size="sm"
-                        showIcon
-                        showLabel
-                    />
-                </div>
-            </div>
+            <ExampleCard title={ t.small }>
+                <MenuNavigation items={ items } orientation="horizontal" showIcon showLabel size="sm" />
+            </ExampleCard>
 
-            {/* Large Size */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">MenuNavigation - Taille LG</h2>
-                    <MenuNavigation
-                        items={ menuItems }
-                        orientation="horizontal"
-                        size="lg"
-                        showIcon
-                        showLabel
-                    />
-                </div>
-            </div>
+            <ExampleCard title={ t.large }>
+                <MenuNavigation items={ items } orientation="horizontal" showIcon showLabel size="lg" />
+            </ExampleCard>
 
-            {/* With Tooltips */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">MenuNavigation - Avec tooltips</h2>
-                    <MenuNavigation
-                        items={ menuItems }
-                        orientation="horizontal"
-                        size="md"
-                        showIcon
-                        showLabel
-                        showTooltip
-                        tooltipPosition="bottom"
-                    />
-                </div>
-            </div>
+            <ExampleCard title={ t.tooltips }>
+                <MenuNavigation items={ items } orientation="horizontal" showIcon showLabel showTooltip size="md" tooltipPosition="bottom" />
+            </ExampleCard>
 
-            {/* Disabled */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">MenuNavigation - Désactivé</h2>
-                    <MenuNavigation
-                        items={ menuItems }
-                        orientation="horizontal"
-                        size="md"
-                        showIcon
-                        showLabel
-                        disabled
-                    />
-                </div>
-            </div>
+            <ExampleCard title={ t.disabled }>
+                <MenuNavigation disabled items={ items } orientation="horizontal" showIcon showLabel size="md" />
+            </ExampleCard>
 
         </>
     ) ;
-}
+} ;
+
+export default MenuNavigationDemo ;

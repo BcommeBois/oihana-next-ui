@@ -4,8 +4,7 @@
  * @module demo/menus/BreadcrumbsDemo
  */
 
-import Breadcrumbs    from '@/components/menus/Breadcrumbs' ;
-import BreadcrumbItem from '@/components/menus/BreadcrumbItem' ;
+import format from 'vegas-js-core/src/strings/fastformat' ;
 
 import {
     MdHome as HomeIcon ,
@@ -14,81 +13,67 @@ import {
 }
 from 'react-icons/md' ;
 
-const items =
+import Breadcrumbs    from '@/components/menus/Breadcrumbs' ;
+import BreadcrumbItem from '@/components/menus/BreadcrumbItem' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+
+const ITEMS =
 [
-    { id: 'home' , label: 'Accueil'      , href: '/' } ,
-    { id: 'docs' , label: 'Documents'    , href: '/documents' } ,
-    { id: 'add'  , label: 'Add Document' } ,
+    { id : 'home' , href : '/'          , Icon : HomeIcon } ,
+    { id : 'docs' , href : '/documents' , Icon : FolderIcon } ,
+    { id : 'add'  , Icon : AddIcon } ,
 ] ;
 
-const itemsWithIcons =
-[
-    { id: 'home' , label: 'Accueil'      , href: '/'          , icon: <HomeIcon className="w-4 h-4" /> } ,
-    { id: 'docs' , label: 'Documents'    , href: '/documents' , icon: <FolderIcon className="w-4 h-4" /> } ,
-    { id: 'add'  , label: 'Add Document' , icon: <AddIcon className="w-4 h-4" /> } ,
-] ;
+const SIZES = [ 'xs' , 'sm' , 'md' , 'lg' ] ;
 
-const longItems =
-[
-    { id: '1' , label: 'Long text 1' , href: '/1' } ,
-    { id: '2' , label: 'Long text 2' , href: '/2' } ,
-    { id: '3' , label: 'Long text 3' , href: '/3' } ,
-    { id: '4' , label: 'Long text 4' , href: '/4' } ,
-    { id: '5' , label: 'Long text 5' } ,
-] ;
+const STEPS = [ 1 , 2 , 3 , 4 , 5 ] ;
 
-export default function BreadcrumbsDemo()
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.menus.breadcrumbs'] - Dot notation path to the demo locale.
+ */
+const BreadcrumbsDemo = ( { path = 'demo.menus.breadcrumbs' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const items = ITEMS.map( ( { href , id } ) => ( { href , id , label : t.items[ id ] } ) ) ;
+
+    const itemsWithIcons = ITEMS.map( ( { href , Icon , id } ) => ( { href , icon : <Icon className="w-4 h-4" /> , id , label : t.items[ id ] } ) ) ;
+
+    const longItems = STEPS.map( step => ( { href : step < STEPS.length ? `/${ step }` : undefined , id : String( step ) , label : format( t.long , step ) } ) ) ;
+
     return (
         <>
 
-            {/* Data-driven */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Breadcrumbs — items</h2>
-                    <Breadcrumbs items={ items } />
-                </div>
-            </div>
+            <ExampleCard title={ t.data.title }>
+                <Breadcrumbs items={ items } />
+            </ExampleCard>
 
-            {/* With icons */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Breadcrumbs — avec icônes</h2>
-                    <Breadcrumbs items={ itemsWithIcons } />
-                </div>
-            </div>
+            <ExampleCard title={ t.icons.title }>
+                <Breadcrumbs items={ itemsWithIcons } />
+            </ExampleCard>
 
-            {/* Composable */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Breadcrumbs — composable</h2>
-                    <Breadcrumbs>
-                        <BreadcrumbItem href="/">Accueil</BreadcrumbItem>
-                        <BreadcrumbItem href="/documents">Documents</BreadcrumbItem>
-                        <BreadcrumbItem>Add Document</BreadcrumbItem>
-                    </Breadcrumbs>
-                </div>
-            </div>
+            <ExampleCard title={ t.compose.title }>
+                <Breadcrumbs>
+                    <BreadcrumbItem href="/">{ t.items.home }</BreadcrumbItem>
+                    <BreadcrumbItem href="/documents">{ t.items.docs }</BreadcrumbItem>
+                    <BreadcrumbItem>{ t.items.add }</BreadcrumbItem>
+                </Breadcrumbs>
+            </ExampleCard>
 
-            {/* Sizes */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body gap-2">
-                    <h2 className="card-title text-sm">Breadcrumbs — tailles</h2>
-                    <Breadcrumbs items={ items } size="xs" />
-                    <Breadcrumbs items={ items } size="sm" />
-                    <Breadcrumbs items={ items } size="md" />
-                    <Breadcrumbs items={ items } size="lg" />
-                </div>
-            </div>
+            <ExampleCard title={ t.sizes.title }>
+                { SIZES.map( size => <Breadcrumbs items={ items } key={ size } size={ size } /> ) }
+            </ExampleCard>
 
-            {/* Max-width (scroll) */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Breadcrumbs — max-width (scroll)</h2>
-                    <Breadcrumbs items={ longItems } maxWidth="max-w-xs" />
-                </div>
-            </div>
+            <ExampleCard text={ t.scroll.text } title={ t.scroll.title }>
+                <Breadcrumbs items={ longItems } maxWidth="max-w-xs" />
+            </ExampleCard>
 
         </>
     ) ;
-}
+} ;
+
+export default BreadcrumbsDemo ;

@@ -21,6 +21,10 @@ import {
     MdSubdirectoryArrowRight as ChildIcon ,
 } from 'react-icons/md' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+
 import Button from '@/components/Button' ;
 
 import NavigationProvider from '@/contexts/navigation/provider' ;
@@ -32,29 +36,30 @@ import Menu from '@/display/ui/navigation/Menu' ;
 const STORAGE_KEY_CLOSED = 'oihana-next-ui:demo:collapses:closed' ;
 const STORAGE_KEY_AUTO   = 'oihana-next-ui:demo:collapses:auto'   ;
 
-const demoItems =
+/**
+ * The items, named by the `items` of the demo's locale.
+ */
+const ITEMS =
 [
     {
         id    : 'group-a' ,
         type  : COLLAPSE  ,
-        label : 'Group A' ,
         Icon  : GroupIcon ,
         items :
         [
-            { id : 'a-menus' , type : LINK , label : 'Menus page' , path : '/components/menus' , Icon : LinkIcon } ,
-            { id : 'a-other' , type : LINK , label : 'Fictive page' , path : '/demo/a/other' , Icon : LinkIcon } ,
+            { id : 'a-menus' , type : LINK , path : '/components/menus' , Icon : LinkIcon } ,
+            { id : 'a-other' , type : LINK , path : '/demo/a/other' , Icon : LinkIcon } ,
         ] ,
     } ,
     {
         id          : 'group-b' ,
         type        : COLLAPSE  ,
-        label       : 'Group B (defaultOpen=false)' ,
         Icon        : GroupIcon ,
         defaultOpen : false     ,
         items       :
         [
-            { id : 'b-one' , type : LINK , label : 'B1' , path : '/demo/b/one' , Icon : ChildIcon } ,
-            { id : 'b-two' , type : LINK , label : 'B2' , path : '/demo/b/two' , Icon : ChildIcon } ,
+            { id : 'b-one' , type : LINK , path : '/demo/b/one' , Icon : ChildIcon } ,
+            { id : 'b-two' , type : LINK , path : '/demo/b/two' , Icon : ChildIcon } ,
         ] ,
     } ,
 ] ;
@@ -81,7 +86,7 @@ const DemoMenu = () =>
  * Refreshes on a low-frequency interval — accurate enough for a demo,
  * cheap enough to ignore.
  */
-const StorageInspector = ( { storageKey } ) =>
+const StorageInspector = ( { empty , storageKey } ) =>
 {
     const [ value , setValue ] = useState( null ) ;
 
@@ -114,13 +119,15 @@ const StorageInspector = ( { storageKey } ) =>
 
     return (
         <pre className="text-xs font-mono whitespace-pre-wrap break-all bg-base-200 rounded p-2 min-h-12">
-            { value || <span className="opacity-60">(empty)</span> }
+            { value || <span className="opacity-60">{ empty }</span> }
         </pre>
     ) ;
 } ;
 
-const DemoCard = ( { title , description , defaultMode , storageKey } ) =>
+const DemoCard = ( { defaultMode , path , storageKey } ) =>
 {
+    const t = useI18n( path ) ;
+
     const handleClear = () =>
     {
         if ( storageKey )
@@ -139,74 +146,53 @@ const DemoCard = ( { title , description , defaultMode , storageKey } ) =>
     } ;
 
     return (
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body gap-3">
-                <div>
-                    <h3 className="card-title text-sm">{ title }</h3>
-                    <p className="text-xs opacity-70">{ description }</p>
-                </div>
+        <ExampleCard text={ t[ defaultMode ].text } title={ t[ defaultMode ].title }>
+            <NavigationProvider
+                defaultNavigation = { ITEMS }
+                defaultMode       = { defaultMode }
+                storageKey        = { storageKey }
+                i18nPath          = { `${ path }.items` }
+            >
+                <DemoMenu />
+            </NavigationProvider>
 
-                <NavigationProvider
-                    defaultNavigation = { demoItems }
-                    defaultMode       = { defaultMode }
-                    storageKey        = { storageKey }
-                    i18nPath          = "demo.collapsePersistence"
-                >
-                    <DemoMenu />
-                </NavigationProvider>
-
-                { storageKey
-                    ? (
-                        <>
-                            <div className="text-xs opacity-70">
-                                <code className="font-mono">{ storageKey }</code>
-                            </div>
-                            <StorageInspector storageKey={ storageKey } />
-                            <Button
-                                className = "self-start"
-                                onClick   = { handleClear }
-                                size      = "xs"
-                                style     = "outline"
-                            >
-                                Clear &amp; reload
-                            </Button>
-                        </>
-                    )
-                    : (
-                        <div className="text-xs italic opacity-60">
-                            No storageKey — collapse state lives only in memory.
+            { storageKey
+                ? (
+                    <>
+                        <div className="text-xs opacity-70">
+                            <code className="font-mono">{ storageKey }</code>
                         </div>
-                    )
-                }
-            </div>
-        </div>
+                        <StorageInspector empty={ t.empty } storageKey={ storageKey } />
+                        <Button
+                            className = "self-start"
+                            onClick   = { handleClear }
+                            size      = "xs"
+                            style     = "outline"
+                        >
+                            { t.clear }
+                        </Button>
+                    </>
+                )
+                : (
+                    <div className="text-xs italic opacity-60">
+                        { t.memory }
+                    </div>
+                )
+            }
+        </ExampleCard>
     ) ;
 } ;
 
-const CollapsePersistenceDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.menus.collapsePersistence'] - Dot notation path to the demo locale.
+ */
+const CollapsePersistenceDemo = ( { path = 'demo.menus.collapsePersistence' } ) =>
 (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-
-        <DemoCard
-            title       = "defaultMode = 'open'"
-            description = "Legacy behaviour — every collapse starts open. No storageKey, no persistence."
-            defaultMode = "open"
-        />
-
-        <DemoCard
-            title       = "defaultMode = 'closed' + storageKey"
-            description = "All collapses start closed. Toggles persist across reloads. Group B's defaultOpen=false has no visible effect (already closed)."
-            defaultMode = "closed"
-            storageKey  = { STORAGE_KEY_CLOSED }
-        />
-
-        <DemoCard
-            title       = "defaultMode = 'auto' + storageKey"
-            description = "Group A opens automatically on /components/menus (its 'Menus page' link matches the current pathname). Group B starts closed via per-item defaultOpen=false override."
-            defaultMode = "auto"
-            storageKey  = { STORAGE_KEY_AUTO }
-        />
-
+        <DemoCard defaultMode="open" path={ path } />
+        <DemoCard defaultMode="closed" path={ path } storageKey={ STORAGE_KEY_CLOSED } />
+        <DemoCard defaultMode="auto" path={ path } storageKey={ STORAGE_KEY_AUTO } />
     </div>
 ) ;
 

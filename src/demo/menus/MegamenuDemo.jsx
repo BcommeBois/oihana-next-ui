@@ -4,68 +4,47 @@ import Container from '@/display/Container' ;
 import Divider   from '@/components/Divider' ;
 import Megamenu  from '@/components/menus/Megamenu' ;
 import Button    from '@/components/Button' ;
+import Link      from '@/components/links/Link' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
+const GROUPS =
+[
+    { id : 'services' , links : [ 'enterprise' , 'crm' , 'security' , 'consulting' ] } ,
+    { id : 'ai'       , links : [ 'infrastructure' , 'images' , 'servers' ] } ,
+    { id : 'cloud'    , links : [ 'computing' , 'storage' , 'database' , 'cdn' ] } ,
+] ;
+
+const PLAIN = [ 'one' , 'two' , 'three' ] ;
+
+const SIZES = [ 'xs' , 'sm' , 'md' , 'lg' , 'xl' ] ;
 
 /**
  * Megamenu showcase.
  *
- * Several megamenus coexist on this page : basic ones anchor each popover to its
- * own trigger (DOM-order anchor resolution), and wide/full get a unique anchor
- * name per instance so they never collide.
+ * Several megamenus live on this page : a basic one anchors each panel to its own
+ * button, and a wide or a full one has an anchor name of its own.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.menus.megamenu'] - Dot notation path to the demo locale.
  */
-const MegamenuDemo = () =>
+const MegamenuDemo = ( { path = 'demo.menus.megamenu' } ) =>
 {
-    const items =
-    [
-        {
-            label : 'Services' ,
-            links :
-            [
-                { label : 'Enterprise'   , href : '#' } ,
-                { label : 'CRM software' , href : '#' } ,
-                { label : 'Security'     , href : '#' } ,
-                { label : 'Consulting'   , href : '#' } ,
-            ] ,
-        } ,
-        {
-            label : 'AI' ,
-            links :
-            [
-                { label : 'AI infrastructure' , href : '#' } ,
-                { label : 'Image generation'  , href : '#' } ,
-                { label : 'MCP servers'       , href : '#' } ,
-            ] ,
-        } ,
-        {
-            label : 'Cloud Solutions' ,
-            links :
-            [
-                { label : 'Cloud computing'   , href : '#' } ,
-                { label : 'Storage solutions' , href : '#' } ,
-                { label : 'Database services' , href : '#' } ,
-                { label : 'CDN performance'   , href : '#' } ,
-            ] ,
-        } ,
-    ] ;
+    const t = useI18n( path ) ;
 
-    const plainItems =
-    [
-        { label : 'One'   , content : <div className="p-4">Content for the first item</div> } ,
-        { label : 'Two'   , content : <div className="p-4">Content for the second item</div> } ,
-        { label : 'Three' , content : <div className="p-4">Content for the third item</div> } ,
-    ] ;
+    const items = GROUPS.map( ( { id , links } ) => ( { label : t[ id ].title , links : links.map( link => ( { href : '#' , label : t[ id ][ link ] } ) ) } ) ) ;
+
+    const plainItems = PLAIN.map( id => ( { content : <div className="p-4"><RichText values={ [ t.plain[ id ] ] }>{ t.plain.content }</RichText></div> , label : t.plain[ id ] } ) ) ;
 
     return (
         <Container className="flex flex-col gap-8 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
 
-            <h2 className="text-3xl font-bold">Megamenu</h2>
-            <p className="text-sm text-base-content/70">
-                Built on the native popover API + CSS anchor positioning (recent browsers).
-                Multiple megamenus coexist on this page.
-            </p>
+            <p className="text-sm text-base-content/70">{ t.intro }</p>
 
-            {/* Responsive small menus */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Responsive small menus</h3>
+                <h3 className="text-xl font-semibold"><RichText>{ t.small.title }</RichText></h3>
                 <Megamenu
                     responsive
                     items     = { items }
@@ -75,9 +54,8 @@ const MegamenuDemo = () =>
 
             <Divider />
 
-            {/* Wide */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Wide popovers</h3>
+                <h3 className="text-xl font-semibold"><RichText>{ t.wide.title }</RichText></h3>
                 <Megamenu
                     responsive
                     width     = "wide"
@@ -88,28 +66,26 @@ const MegamenuDemo = () =>
 
             <Divider />
 
-            {/* Full width inside a navbar */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Full width inside a navbar</h3>
+                <h3 className="text-xl font-semibold"><RichText>{ t.full.title }</RichText></h3>
                 <div className="navbar bg-base-100 shadow-sm">
                     <div className="navbar-start">
-                        <a className="btn btn-ghost text-xl">daisyUI</a>
+                        <Link className="btn btn-ghost text-xl" href="/components/megamenu">daisyUI</Link>
                     </div>
                     <div className="navbar-center">
                         <Megamenu responsive width="full" items={ items } />
                     </div>
                     <div className="navbar-end">
-                        <Button>Login</Button>
+                        <Button>{ t.login }</Button>
                     </div>
                 </div>
             </div>
 
             <Divider />
 
-            {/* Sizes — five basic megamenus coexisting */}
             <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">Sizes</h3>
-                { [ 'xs' , 'sm' , 'md' , 'lg' , 'xl' ].map( ( size ) => (
+                <h3 className="text-xl font-semibold"><RichText>{ t.sizes.title }</RichText></h3>
+                { SIZES.map( size => (
                     <Megamenu
                         key={ size }
                         size={ size }

@@ -1,20 +1,11 @@
 'use client' ;
 
 /**
- * Two ways a control writes to the URL, side by side.
+ * Two ways a control writes to the URL.
  *
- * - `useShallowParam` for a parameter the server does not read : the address
- *   bar changes, nothing is fetched, and the history gains no entry — the
- *   value is REPLACED, so Back leaves the page rather than stepping through
- *   every sort the reader tried. The sort is shown TWICE, as two independent
- *   instances of the same control over one parameter : choosing in either must
- *   move the other, with no reload. That is the point of keeping such state in
- *   the address, and it is what a shallow write has to announce for
- *   (`helpers/routes/shallowParamEvents`).
- * - `BusyNavigationProvider` + `BusySurface` for a navigation that does reload
- *   the page : one shared transition, and the data greys out for at least the
- *   provider's floor instead of flickering. The same transition takes work
- *   that is not a push (`run`) : here a simulated wait, then a refresh.
+ * - `useShallowParam` for a parameter the server does not read. Two controls share
+ *   it here : choosing in one moves the other.
+ * - `BusyNavigationProvider` + `BusySurface` for a navigation that reloads the page.
  *
  * The navigation writes `preview`, which the lab's shell is told not to scroll
  * for (`@configs/ui/dashboard.js`), so the card stays under the pointer.
@@ -34,16 +25,22 @@ import useBusyNavigation      from '@/contexts/busyNavigation/useBusyNavigation'
 import Container              from '@/display/Container' ;
 import useShallowParam        from '@/hooks/useShallowParam' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
 /**
  * Rows the shallow sort works on — already in memory, which is the point.
- * @type {Array<{ name: string , date: string }>}
+ * @type {Array<{ id : string , date : string }>}
  */
 const ROWS =
 [
-    { name : 'Cedar'  , date : '2026-03-02' } ,
-    { name : 'Alder'  , date : '2026-01-15' } ,
-    { name : 'Birch'  , date : '2026-02-20' } ,
-    { name : 'Douglas', date : '2025-12-01' } ,
+    { id : 'cedar' , date : '2026-03-02' } ,
+    { id : 'alder' , date : '2026-01-15' } ,
+    { id : 'birch' , date : '2026-02-20' } ,
+    { id : 'oak'   , date : '2025-12-01' } ,
 ] ;
 
 /**
@@ -51,22 +48,24 @@ const ROWS =
  *
  * @returns {React.ReactElement}
  */
-const ShallowSort = () =>
+const ShallowSort = ( { path } ) =>
 {
+    const { shallow : t } = useI18n( path ) ;
+
     const [ sort , setSort ] = useShallowParam( 'sort' , 'name' ) ;
 
-    const rows = [ ...ROWS ].sort( ( a , b ) => a[ sort ]?.localeCompare?.( b[ sort ] ) ?? 0 ) ;
+    const rows = ROWS.map( row => ( { ...row , name : t.trees[ row.id ] } ) ).sort( ( a , b ) => a[ sort ]?.localeCompare?.( b[ sort ] ) ?? 0 ) ;
 
     return (
         <div className="flex flex-col gap-3">
             <SegmentedControl
-                ariaLabel = "Sort"
-                items     = { [ { key : 'name' , label : 'name' } , { key : 'date' , label : 'date' } ] }
+                ariaLabel = { t.sort }
+                items     = { [ { key : 'name' , label : t.name } , { key : 'date' , label : t.date } ] }
                 onChange  = { setSort }
                 value     = { sort }
             />
             <ul className="list-disc ps-6 text-sm">
-                { rows.map( row => <li key={ row.name }>{ row.name } — { row.date }</li> ) }
+                { rows.map( row => <li key={ row.id }>{ row.name } — { row.date }</li> ) }
             </ul>
         </div>
     ) ;
@@ -77,8 +76,10 @@ const ShallowSort = () =>
  *
  * @returns {React.ReactElement}
  */
-const PreviewStepper = () =>
+const PreviewStepper = ( { path } ) =>
 {
+    const { busy : t } = useI18n( path ) ;
+
     const { busy , navigate } = useBusyNavigation() ;
 
     const current = Number( useSearchParams().get( 'preview' ) ?? 0 ) ;
@@ -89,7 +90,7 @@ const PreviewStepper = () =>
             loading = { busy }
             onClick = { () => navigate( `?preview=${ current + 1 }` ) }
         >
-            Page suivante (preview = { current + 1 })
+            { format( t.next , current + 1 ) }
         </Button>
     ) ;
 } ;
@@ -107,8 +108,10 @@ const SIMULATED_WORK = 800 ;
  *
  * @returns {React.ReactElement}
  */
-const RereadButton = () =>
+const RereadButton = ( { path } ) =>
 {
+    const { busy : t } = useI18n( path ) ;
+
     const { busy , run } = useBusyNavigation() ;
 
     const router = useRouter() ;
@@ -123,7 +126,7 @@ const RereadButton = () =>
 
     return (
         <Button color="neutral" loading={ busy } onClick={ reread } style="outline">
-            Relire (0,8 s de travail, puis refresh)
+            { t.reread }
         </Button>
     ) ;
 } ;
@@ -133,61 +136,61 @@ const RereadButton = () =>
  *
  * @returns {React.ReactElement}
  */
-const PreviewValue = () =>
+const PreviewValue = ( { path } ) =>
 {
+    const { busy : t } = useI18n( path ) ;
+
     const current = useSearchParams().get( 'preview' ) ?? '0' ;
 
-    return <p className="text-sm">Donnée affichée pour <code>preview = { current }</code>.</p> ;
+    return <p className="text-sm"><RichText values={ [ current ] }>{ t.value }</RichText></p> ;
 } ;
 
-const ShallowParamDemo = () => (
-    <Container maxWidth="max-w-4xl">
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body gap-6">
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.paginations.shallowParam'] - Dot notation path to the demo locale.
+ */
+const ShallowParamDemo = ( { path = 'demo.paginations.shallowParam' } ) =>
+{
+    const t = useI18n( path ) ;
 
-                <h2 className="card-title">Paramètre superficiel et surface occupée</h2>
+    return (
+        <Container maxWidth="max-w-4xl">
+            <div className="card bg-base-200 shadow-xl">
+                <div className="card-body gap-6">
 
-                <section className="flex flex-col gap-2">
-                    <h3 className="font-semibold">useShallowParam</h3>
-                    <p className="text-sm text-base-content/70">
-                        Le tri s&apos;écrit dans l&apos;adresse (<code>?sort=…</code>) sans aucune requête, et
-                        remplace l&apos;entrée d&apos;historique : Précédent quitte la page au lieu de rejouer chaque
-                        tri essayé. Rechargez : le tri choisi est conservé.
-                    </p>
-                    <p className="text-sm text-base-content/70">
-                        Les deux listes lisent le même paramètre : choisir le tri dans l&apos;une déplace
-                        l&apos;autre, sans rechargement.
-                    </p>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <ShallowSort />
-                        <ShallowSort />
-                    </div>
-                </section>
+                    <h2 className="card-title">{ t.title }</h2>
 
-                <section className="flex flex-col gap-2">
-                    <h3 className="font-semibold">BusyNavigationProvider + BusySurface</h3>
-                    <p className="text-sm text-base-content/70">
-                        La navigation passe par la transition partagée : la surface se grise au moins 0,4 s et
-                        ne prend plus les clics. Le second bouton ne navigue pas : il fait tourner un travail
-                        (<code>run</code>) puis un <code>router.refresh()</code> dans la même transition.
-                    </p>
-                    <Suspense fallback={ null }>
-                        <BusyNavigationProvider>
-                            <div className="flex flex-wrap gap-2">
-                                <PreviewStepper />
-                                <RereadButton />
-                            </div>
-                            <BusySurface className="rounded-box border border-base-300 p-4">
-                                <PreviewValue />
-                            </BusySurface>
-                        </BusyNavigationProvider>
-                    </Suspense>
-                </section>
+                    <section className="flex flex-col gap-2">
+                        <h3 className="font-semibold"><RichText>{ t.shallow.title }</RichText></h3>
+                        <p className="text-sm text-base-content/70"><RichText>{ t.shallow.text }</RichText></p>
+                        <p className="text-sm text-base-content/70"><RichText>{ t.shallow.twice }</RichText></p>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <ShallowSort path={ path } />
+                            <ShallowSort path={ path } />
+                        </div>
+                    </section>
 
+                    <section className="flex flex-col gap-2">
+                        <h3 className="font-semibold"><RichText>{ t.busy.title }</RichText></h3>
+                        <p className="text-sm text-base-content/70"><RichText>{ t.busy.text }</RichText></p>
+                        <Suspense fallback={ null }>
+                            <BusyNavigationProvider>
+                                <div className="flex flex-wrap gap-2">
+                                    <PreviewStepper path={ path } />
+                                    <RereadButton path={ path } />
+                                </div>
+                                <BusySurface className="rounded-box border border-base-300 p-4">
+                                    <PreviewValue path={ path } />
+                                </BusySurface>
+                            </BusyNavigationProvider>
+                        </Suspense>
+                    </section>
+
+                </div>
             </div>
-        </div>
-    </Container>
-) ;
+        </Container>
+    ) ;
+} ;
 
 ShallowParamDemo.displayName = 'ShallowParamDemo' ;
 

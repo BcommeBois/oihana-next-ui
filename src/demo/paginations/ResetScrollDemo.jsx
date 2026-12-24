@@ -1,20 +1,10 @@
 'use client' ;
 
 /**
- * `useResetScroll` demo — which query parameters move the page, and which do not.
+ * `useResetScroll` : which query parameters move the page, and which do not.
  *
- * It lives on the pagination page because that is the case the hook was
- * written for : a list going to page four belongs at the top of page four.
- * The other half of the rule is what this shows beside it — a control that
- * swaps one card in place writes a parameter too, and sending the reader back
- * to the top is the one thing nobody asked for.
- *
- * 🚨 **The ignore list belongs to the shell, and this page cannot set it.**
- * `useResetScroll` is mounted by the `Drawer` — here through `Application` →
- * `Dashboard` — because the drawer owns the scroll container. Mounting a
- * second instance from a page changes nothing : the shell's copy still fires
- * and still scrolls `.drawer-content`. So `preview` is declared once, in
- * `@configs/ui/dashboard.js`, and this card only exercises it.
+ * The ignore list belongs to the shell : the drawer owns the scroll container, so
+ * `preview` is declared once, in `@configs/ui/dashboard.js`, and not by this card.
  *
  * @module demo/paginations/ResetScrollDemo
  */
@@ -26,6 +16,12 @@ import Link from 'next/link' ;
 import { useSearchParams } from 'next/navigation' ;
 
 import Container from '@/display/Container' ;
+
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
 
 /**
  * The parameter that swaps a card in place — ignored.
@@ -40,15 +36,10 @@ const PREVIEW = 'preview' ;
 const PAGE = 'page' ;
 
 /**
- * Tall enough that the controls sit below the fold, which is the whole point :
- * a reset that happens while the page is already at the top shows nothing.
- *
- * Built as lines rather than counted in the JSX so each one is its own key —
- * a filler never reorders, but an index key is a habit worth not having.
- *
- * @type {string[]}
+ * The lines that push the buttons below the fold : a reset shows nothing at the top.
+ * @type {number[]}
  */
-const FILLER = Array.from( { length : 24 } , ( _ , index ) => `Ligne ${ index + 1 } — de quoi faire défiler.` ) ;
+const FILLER = Array.from( { length : 24 } , ( _ , index ) => index + 1 ) ;
 
 /**
  * Builds a href with one parameter set, the rest left alone.
@@ -67,8 +58,10 @@ const hrefWith = ( searchParams , key , value ) =>
     return `?${ next.toString() }` ;
 } ;
 
-const Panel = () =>
+const Panel = ( { path } ) =>
 {
+    const t = useI18n( path ) ;
+
     const searchParams = useSearchParams() ;
 
     const preview = searchParams.get( PREVIEW ) ?? '1' ;
@@ -80,19 +73,13 @@ const Panel = () =>
         <Container className="flex flex-col gap-6" maxWidth="max-w-4xl">
 
             <div>
-                <h3 className="text-lg font-semibold">useResetScroll — les paramètres qui ne déplacent pas la page</h3>
-                <p className="text-sm text-base-content/60">
-                    Descends jusqu'aux boutons, puis compare. <code>?preview=</code> est dans la liste <code>ignore</code>
-                    du shell — déclarée une fois dans <code>@configs/ui/dashboard.js</code>, parce que c'est le tiroir
-                    qui possède le conteneur de défilement : la page ne doit pas bouger. <code>?page=</code> n'y est pas :
-                    elle doit remonter en haut. Les deux liens passent <code>scroll={ 'false' }</code>, donc ce qu'on
-                    observe est bien le hook et pas Next.
-                </p>
+                <h3 className="text-lg font-semibold"><RichText>{ t.title }</RichText></h3>
+                <p className="text-sm text-base-content/60"><RichText>{ t.text }</RichText></p>
             </div>
 
             <div className="flex flex-col gap-1 rounded-box bg-base-200/60 p-4 text-sm">
                 { FILLER.map( line => (
-                    <p className="text-base-content/40" key={ line }>{ line }</p>
+                    <p className="text-base-content/40" key={ line }>{ format( t.line , line ) }</p>
                 ) ) }
             </div>
 
@@ -101,14 +88,14 @@ const Panel = () =>
                 <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">preview = { preview }</span>
                     <Link className={ button } href={ hrefWith( searchParams , PREVIEW , Number( preview ) + 1 ) } scroll={ false }>
-                        Suivant — ignoré
+                        { t.stays }
                     </Link>
                 </div>
 
                 <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">page = { page }</span>
                     <Link className={ button } href={ hrefWith( searchParams , PAGE , Number( page ) + 1 ) } scroll={ false }>
-                        Suivant — remonte
+                        { t.moves }
                     </Link>
                 </div>
 
@@ -123,10 +110,13 @@ const Panel = () =>
  *
  * `useSearchParams` opts a statically rendered page out of prerendering unless
  * it sits under a boundary, so the panel is wrapped rather than the page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.paginations.resetScroll'] - Dot notation path to the demo locale.
  */
-const ResetScrollDemo = () => (
+const ResetScrollDemo = ( { path = 'demo.paginations.resetScroll' } ) => (
     <Suspense fallback={ null }>
-        <Panel />
+        <Panel path={ path } />
     </Suspense>
 ) ;
 

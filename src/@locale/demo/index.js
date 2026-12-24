@@ -15,6 +15,7 @@ import media     from './media' ;
 import menus     from './menus' ;
 import inputs    from './inputs' ;
 import tables    from './tables' ;
+import tabs      from './tabs' ;
 import links     from './links' ;
 import lists     from './lists' ;
 import metrics   from './metrics' ;
@@ -22,6 +23,7 @@ import modals    from './modals' ;
 import motions   from './motions' ;
 import network   from './network' ;
 import offline   from './offline' ;
+import paginations from './paginations' ;
 import panels    from './panels' ;
 import passwords from './passwords' ;
 import players   from './players' ;
@@ -62,6 +64,7 @@ const demo =
     motions ,
     network ,
     offline ,
+    paginations ,
     panels ,
     passwords ,
     players ,
@@ -74,6 +77,7 @@ const demo =
     stats ,
     storage ,
     tables ,
+    tabs ,
     timeline ,
     trees ,
     typography ,

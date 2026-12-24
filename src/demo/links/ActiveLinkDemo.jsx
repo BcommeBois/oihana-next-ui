@@ -16,6 +16,10 @@ import { usePathname } from 'next/navigation' ;
 
 import Link from '@/components/links/Link' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
 const LINK = 'link link-hover' ;
 const LIT  = 'text-primary font-bold' ;
 
@@ -30,38 +34,42 @@ const LIT  = 'text-primary font-bold' ;
 const Row = ( { children , expected } ) => (
     <li className="flex flex-wrap items-baseline justify-between gap-2 border-b border-base-300/60 py-2">
         { children }
-        <span className="text-xs text-base-content/60">{ expected }</span>
+        <span className="text-xs text-base-content/60"><RichText>{ expected }</RichText></span>
     </li>
 ) ;
 
-const ActiveLinkDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.links.active'] - Dot notation path to the demo locale.
+ */
+const ActiveLinkDemo = ( { path = 'demo.links.active' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const pathname = usePathname() ;
 
     return (
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-4">
 
-                <h2 className="card-title text-2xl">Liens actifs : exact ou section</h2>
+                <h2 className="card-title text-2xl">{ t.title }</h2>
 
                 <p className="text-sm text-base-content/70">
-                    Chemin courant : <code>{ pathname }</code>. Un lien vers la page même est allumé et son clic ne fait
-                    rien ; un lien de section (<code>exact={ '{ false }' }</code>) s&apos;allume depuis une sous-page et
-                    reste cliquable ; la racine ne s&apos;allume jamais par en dessous.
+                    <RichText values={ [ pathname ] }>{ t.text }</RichText>
                 </p>
 
                 <ul>
-                    <Row expected="allumé, aria-current=&quot;page&quot;, clic sans effet">
-                        <Link activeClassName={ LIT } className={ LINK } href={ pathname }>Cette page (exact)</Link>
+                    <Row expected={ t.pageSays }>
+                        <Link activeClassName={ LIT } className={ LINK } href={ pathname }><RichText>{ t.page }</RichText></Link>
                     </Row>
-                    <Row expected="allumé, aria-current=&quot;true&quot;, le clic navigue">
-                        <Link activeClassName={ LIT } className={ LINK } exact={ false } href="/components">/components (section)</Link>
+                    <Row expected={ t.sectionSays }>
+                        <Link activeClassName={ LIT } className={ LINK } exact={ false } href="/components"><RichText>{ t.section }</RichText></Link>
                     </Row>
-                    <Row expected="éteint">
-                        <Link activeClassName={ LIT } className={ LINK } href="/components">/components (exact)</Link>
+                    <Row expected={ t.exactSays }>
+                        <Link activeClassName={ LIT } className={ LINK } href="/components"><RichText>{ t.exact }</RichText></Link>
                     </Row>
-                    <Row expected="éteint : la racine est jugée strictement">
-                        <Link activeClassName={ LIT } className={ LINK } exact={ false } href="/">/ (section)</Link>
+                    <Row expected={ t.rootSays }>
+                        <Link activeClassName={ LIT } className={ LINK } exact={ false } href="/"><RichText>{ t.root }</RichText></Link>
                     </Row>
                 </ul>
 

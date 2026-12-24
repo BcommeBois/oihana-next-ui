@@ -21,56 +21,62 @@ import {
 
 import { COLLAPSE , DIVIDER , LINK , TITLE } from '@/contexts/navigation/types' ;
 
+import mapI18nItem from '@/contexts/navigation/helpers/mapI18nItem' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import PagedMenu from '@/components/menus/PagedMenu' ;
 
-const items =
+import ExampleCard from '@/demo/ExampleCard' ;
+
+const ITEMS =
 [
-    { id : 'title-shop' , type : TITLE , label : 'Boutique' } ,
-    { id : 'home' , type : LINK , label : 'Accueil' , path : '/' , Icon : HomeIcon } ,
+    { id : 'shop' , type : TITLE } ,
+    { id : 'home' , type : LINK , path : '/' , Icon : HomeIcon } ,
     {
         id    : 'products' ,
         type  : COLLAPSE ,
-        label : 'Produits' ,
         Icon  : ShopIcon ,
         items :
         [
-            { id : 'all-products' , type : LINK , label : 'Tous les produits' , path : '/products' , Icon : ShopIcon } ,
+            { id : 'all' , type : LINK , path : '/products' , Icon : ShopIcon } ,
             {
                 id    : 'electronics' ,
                 type  : COLLAPSE ,
-                label : 'Électronique' ,
                 Icon  : ElectronicsIcon ,
                 items :
                 [
-                    { id : 'phones' , type : LINK , label : 'Téléphones' , path : '/products/phones' , Icon : PhoneIcon } ,
-                    { id : 'laptops' , type : LINK , label : 'Ordinateurs' , path : '/products/laptops' , Icon : LaptopIcon } ,
+                    { id : 'phones' , type : LINK , path : '/products/phones' , Icon : PhoneIcon } ,
+                    { id : 'laptops' , type : LINK , path : '/products/laptops' , Icon : LaptopIcon } ,
                 ] ,
             } ,
-            { id : 'clothing' , type : LINK , label : 'Vêtements' , path : '/products/clothing' , Icon : ClothingIcon } ,
+            { id : 'clothing' , type : LINK , path : '/products/clothing' , Icon : ClothingIcon } ,
         ] ,
     } ,
 
     { id : 'div-1' , type : DIVIDER } ,
 
-    { id : 'about' , type : LINK , label : 'À propos' , path : '/about' , Icon : AboutIcon } ,
-    { id : 'support' , type : LINK , label : 'Support' , path : '/support' , Icon : SupportIcon } ,
+    { id : 'about' , type : LINK , path : '/about' , Icon : AboutIcon } ,
+    { id : 'support' , type : LINK , path : '/support' , Icon : SupportIcon } ,
 ] ;
 
-export default function PagedMenuDemo()
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.menus.pagedMenu'] - Dot notation path to the demo locale.
+ */
+const PagedMenuDemo = ( { path = 'demo.menus.pagedMenu' } ) =>
 {
+    const t = useI18n( path ) ;
+
     return (
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-sm">PagedMenu — drill-down (menu-paged)</h2>
-                <p className="text-xs opacity-70">
-                    Cliquez un groupe pour descendre d'un niveau ; l'en-tête ouvert devient un bouton « Back ». 3 niveaux : Produits → Électronique → Téléphones/Ordinateurs.
-                </p>
-                <PagedMenu
-                    items     = { items }
-                    size      = "md"
-                    className = "w-64 bg-base-100 rounded-box border border-base-300"
-                />
-            </div>
-        </div>
+        <ExampleCard text={ t.text } title={ t.title }>
+            <PagedMenu
+                className = "w-64 bg-base-100 rounded-box border border-base-300"
+                items     = { ITEMS.map( item => mapI18nItem( item , t.items ) ) }
+                size      = "md"
+            />
+        </ExampleCard>
     ) ;
-}
+} ;
+
+export default PagedMenuDemo ;

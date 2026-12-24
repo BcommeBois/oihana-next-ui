@@ -2,20 +2,7 @@
 
 /**
  * UrlPaginationDemo — `UrlPagination` on this very page : the page lives in the
- * address bar.
- *
- * Move through the pages : `?labOffset=` follows, the counter on the right
- * follows, and the browser's Back button walks the pages backwards — which is
- * the whole point of putting a page in the URL rather than in a state.
- *
- * Both rows carry `scrollToTop={ false }` : here the pagination is a section of
- * a longer page, and sending the whole page to the top would lose the very
- * thing being looked at. A full-page list keeps the default — page 3 then opens
- * on its first row.
- *
- * The second row shows the same control stripped of its counter and folded
- * early (`compactBelow="lg"`), on its own parameter : two paginated lists can
- * share a page as long as they do not share a name.
+ * address bar. Two bars, each with its own parameter.
  *
  * @module demo/paginations/UrlPaginationDemo
  */
@@ -25,6 +12,10 @@ import { useSearchParams } from 'next/navigation' ;
 import UrlPagination from '@/components/paginations/UrlPagination' ;
 
 import Container from '@/display/Container' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
 
 /**
  * The parameters this demo writes — its own, so it never fights another one.
@@ -53,8 +44,14 @@ const offsetOf = ( params , name ) =>
     return Number.isFinite( raw ) && raw > 0 ? raw : 0 ;
 } ;
 
-const UrlPaginationDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.paginations.url'] - Dot notation path to the demo locale.
+ */
+const UrlPaginationDemo = ( { path = 'demo.paginations.url' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const searchParams = useSearchParams() ;
 
     const offset = offsetOf( searchParams , OFFSET_PARAM ) ;
@@ -70,11 +67,8 @@ const UrlPaginationDemo = () =>
         <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-4xl">
 
             <div className="flex flex-col gap-1">
-                <h3 className="text-2xl font-bold">UrlPagination</h3>
-                <p className="text-sm text-base-content/60">
-                    La page vit dans l'adresse : elle se partage, et le bouton Précédent du navigateur la
-                    remonte. Le compteur et le témoin de chargement sont à droite.
-                </p>
+                <h3 className="text-2xl font-bold"><RichText>{ t.title }</RichText></h3>
+                <p className="text-sm text-base-content/60"><RichText>{ t.text }</RichText></p>
             </div>
 
             <UrlPagination
@@ -94,9 +88,7 @@ const UrlPaginationDemo = () =>
             </ul>
 
             <div className="flex flex-col gap-2">
-                <p className="text-xs font-mono text-base-content/50">
-                    { 'compactBelow="lg" showLabel={ false } scrollToTop={ false }' }
-                </p>
+                <p className="text-sm text-base-content/60"><RichText>{ t.second }</RichText></p>
                 <UrlPagination
                     compactBelow = "lg"
                     limit        = { LIMIT }
@@ -108,12 +100,7 @@ const UrlPaginationDemo = () =>
                 />
             </div>
 
-            <p className="text-xs text-base-content/40">
-                🚨 Par défaut, changer de page remonte volontairement la vue en haut : une liste pleine page
-                doit s'ouvrir sur sa première ligne. Ici les deux barres portent
-                <span className="font-mono"> scrollToTop={ '{ false }' } </span>, parce qu'une pagination posée
-                au milieu d'une page ferait perdre au lecteur ce qu'il regarde.
-            </p>
+            <p className="text-xs text-base-content/60"><RichText>{ t.note }</RichText></p>
 
         </Container>
     ) ;

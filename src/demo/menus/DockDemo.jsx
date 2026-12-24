@@ -18,6 +18,11 @@ import Button   from '@/components/Button' ;
 import Dock     from '@/components/menus/Dock' ;
 import DockItem from '@/components/menus/DockItem' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+import RichText    from '@/demo/RichText' ;
+
 import {
     MdAdd as AddIcon ,
     MdCheck as CheckIcon ,
@@ -34,20 +39,20 @@ from 'react-icons/md' ;
 
 const ICON = 'size-[1.2em]' ;
 
-const featuredItems =
+const ITEMS =
 [
-    { id: 'home'     , label: 'Accueil'   , onClick: () => alert( 'Accueil' )   , icon: <HomeIcon className={ ICON } /> } ,
-    { id: 'contacts' , label: 'Contacts'  , href: '/components' , exact: false , icon: <ContactsIcon className={ ICON } /> } ,
-    { id: 'create'   , label: 'Créer'     , onClick: () => alert( 'Créer' )     , icon: <AddIcon className="size-6" /> , featured: true } ,
-    { id: 'store'    , label: 'Catalogue' , onClick: () => alert( 'Catalogue' ) , icon: <StoreIcon className={ ICON } /> } ,
-    { id: 'stats'    , label: 'Stats'     , onClick: () => alert( 'Stats' )     , icon: <StatsIcon className={ ICON } /> } ,
+    { id : 'home'     , href : '/'    , icon : <HomeIcon className={ ICON } /> } ,
+    { id : 'inbox'    , active : true , icon : <InboxIcon className={ ICON } /> } ,
+    { id : 'settings' , icon : <SettingsIcon className={ ICON } /> } ,
 ] ;
 
-const items =
+const FEATURED_ITEMS =
 [
-    { id: 'home'     , label: 'Home'     , href: '/'          , icon: <HomeIcon className={ ICON } /> } ,
-    { id: 'inbox'    , label: 'Inbox'    , active: true       , icon: <InboxIcon className={ ICON } /> } ,
-    { id: 'settings' , label: 'Settings' , icon: <SettingsIcon className={ ICON } /> } ,
+    { id : 'home'     , icon : <HomeIcon className={ ICON } /> } ,
+    { id : 'contacts' , href : '/components' , exact : false , icon : <ContactsIcon className={ ICON } /> } ,
+    { id : 'create'   , icon : <AddIcon className="size-6" /> , featured : true } ,
+    { id : 'store'    , icon : <StoreIcon className={ ICON } /> } ,
+    { id : 'stats'    , icon : <StatsIcon className={ ICON } /> } ,
 ] ;
 
 /**
@@ -59,141 +64,120 @@ const Frame = ({ children }) => (
     </div>
 ) ;
 
-export default function DockDemo()
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.menus.dock'] - Dot notation path to the demo locale.
+ */
+const DockDemo = ( { path = 'demo.menus.dock' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const items = ITEMS.map( item => ( { ...item , label : t.items[ item.id ] } ) ) ;
+
+    const featuredItems = FEATURED_ITEMS.map( item =>
+    ({
+        ...item ,
+        label   : t.items[ item.id ] ,
+        onClick : item.href ? undefined : () => alert( t.items[ item.id ] ) ,
+    }) ) ;
+
     const [ rise , setRise ] = useState( 0 ) ;
 
     return (
         <>
 
-            {/* iOS note (for library consumers) */}
             <Alert level="info" showCloseButton={ false } className="md:col-span-2 lg:col-span-3">
-                Sur iOS, ajoutez <code className="font-mono">&lt;meta name=&quot;viewport&quot; content=&quot;viewport-fit=cover&quot;&gt;</code> au layout racine pour la réactivité du dock, et pensez à réserver un padding en bas de page pour ne pas masquer le contenu sous le dock fixé.
+                <RichText>{ t.ios }</RichText>
             </Alert>
 
-            {/* Default (md) */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Dock — items (md)</h2>
-                    <Frame>
-                        <Dock items={ items } position="relative" className="border border-base-300" />
-                    </Frame>
-                </div>
-            </div>
+            <ExampleCard title={ t.data.title }>
+                <Frame>
+                    <Dock items={ items } position="relative" className="border border-base-300" />
+                </Frame>
+            </ExampleCard>
 
-            {/* Icons only (xs) */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Dock — xs (sans labels)</h2>
-                    <Frame>
-                        <Dock items={ items } size="xs" showLabel={ false } position="relative" className="border border-base-300" />
-                    </Frame>
-                </div>
-            </div>
+            <ExampleCard title={ t.icons.title }>
+                <Frame>
+                    <Dock items={ items } size="xs" showLabel={ false } position="relative" className="border border-base-300" />
+                </Frame>
+            </ExampleCard>
 
-            {/* Large */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Dock — lg</h2>
-                    <Frame>
-                        <Dock items={ items } size="lg" position="relative" className="border border-base-300" />
-                    </Frame>
-                </div>
-            </div>
+            <ExampleCard title={ t.large.title }>
+                <Frame>
+                    <Dock items={ items } size="lg" position="relative" className="border border-base-300" />
+                </Frame>
+            </ExampleCard>
 
-            {/* Custom colors */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Dock — couleurs custom</h2>
-                    <Frame>
-                        <Dock items={ items } position="relative" className="bg-neutral text-neutral-content" />
-                    </Frame>
-                </div>
-            </div>
+            <ExampleCard title={ t.colors.title }>
+                <Frame>
+                    <Dock items={ items } position="relative" className="bg-neutral text-neutral-content" />
+                </Frame>
+            </ExampleCard>
 
-            {/* Actions : the thumb bar of a field screen */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Dock — variant=&quot;actions&quot;</h2>
-                    <p className="text-xs text-base-content/70">La barre du pouce : des boutons de la lib, le principal à droite, sans page courante. Fixée, elle réserve sa place dans la page et reste au-dessus du clavier virtuel.</p>
-                    <Frame>
-                        <Dock
-                            className = "border border-base-300"
-                            items     = { [
-                                { id : 'cancel'  , label : 'Annuler' , onClick : () => alert( 'Annuler' ) , style : 'ghost' } ,
-                                { id : 'confirm' , label : 'Valider' , onClick : () => alert( 'Valider' ) , color : 'primary' , icon : CheckIcon } ,
-                            ] }
-                            position  = "relative"
-                            variant   = "actions"
-                        />
-                    </Frame>
-                </div>
-            </div>
+            <ExampleCard text={ t.actions.text } title={ t.actions.title }>
+                <Frame>
+                    <Dock
+                        className = "border border-base-300"
+                        items     = { [
+                            { id : 'cancel'  , label : t.items.cancel , onClick : () => alert( t.items.cancel ) , style : 'ghost' } ,
+                            { id : 'confirm' , label : t.items.confirm , onClick : () => alert( t.items.confirm ) , color : 'primary' , icon : CheckIcon } ,
+                        ] }
+                        position  = "relative"
+                        variant   = "actions"
+                    />
+                </Frame>
+            </ExampleCard>
 
-            {/* Composable + action item (button) */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Dock — composable + action</h2>
-                    <Frame>
-                        <Dock position="relative" className="border border-base-300">
-                            <DockItem href="/" icon={ <HomeIcon className={ ICON } /> }>Home</DockItem>
-                            <DockItem active icon={ <InboxIcon className={ ICON } /> }>Inbox</DockItem>
-                            <DockItem
-                                icon={ <SettingsIcon className={ ICON } /> }
-                                onClick={ () => alert( 'Settings' ) }
-                            >
-                                Settings
-                            </DockItem>
-                        </Dock>
-                    </Frame>
-                </div>
-            </div>
+            <ExampleCard title={ t.compose.title }>
+                <Frame>
+                    <Dock position="relative" className="border border-base-300">
+                        <DockItem href="/" icon={ <HomeIcon className={ ICON } /> }>{ t.items.home }</DockItem>
+                        <DockItem active icon={ <InboxIcon className={ ICON } /> }>{ t.items.inbox }</DockItem>
+                        <DockItem
+                            icon={ <SettingsIcon className={ ICON } /> }
+                            onClick={ () => alert( t.items.settings ) }
+                        >
+                            { t.items.settings }
+                        </DockItem>
+                    </Dock>
+                </Frame>
+            </ExampleCard>
 
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Dock — action centrale (featured)</h2>
-                    <p className="text-xs text-base-content/70">L’action principale de l’écran, en relief au milieu : jamais active, son libellé la nomme sans s’afficher. « Contacts » pointe vers une section avec <code className="font-mono">exact: false</code> : il reste allumé sur toutes les pages en dessous, dont celle-ci.</p>
-                    <Frame>
-                        <Dock items={ featuredItems } position="relative" className="border border-base-300" />
-                    </Frame>
-                </div>
-            </div>
+            <ExampleCard text={ t.featured.text } title={ t.featured.title }>
+                <Frame>
+                    <Dock items={ featuredItems } position="relative" className="border border-base-300" />
+                </Frame>
+            </ExampleCard>
 
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Dock — pastilles (badge)</h2>
-                    <p className="text-xs text-base-content/70">Un nombre, un <code className="font-mono">0</code> passé (affiché), un nœud libre. La pastille est cachée aux lecteurs d’écran : le nom de l’item dit le compte.</p>
-                    <Frame>
-                        <Dock position="relative" className="border border-base-300">
-                            <DockItem aria-label="Panier, 3 articles" badge={ 3 } icon={ <CartIcon className={ ICON } /> } onClick={ () => alert( 'Panier' ) }>Panier</DockItem>
-                            <DockItem aria-label="Messages, aucun" badge={ 0 } badgeColor="neutral" icon={ <InboxIcon className={ ICON } /> } onClick={ () => alert( 'Messages' ) }>Messages</DockItem>
-                            <DockItem aria-label="Alertes, nouvelles" badge={ <span aria-hidden className="status status-error" /> } icon={ <BellIcon className={ ICON } /> } onClick={ () => alert( 'Alertes' ) }>Alertes</DockItem>
-                        </Dock>
-                    </Frame>
-                </div>
-            </div>
+            <ExampleCard text={ t.badge.text } title={ t.badge.title }>
+                <Frame>
+                    <Dock position="relative" className="border border-base-300">
+                        <DockItem aria-label={ t.badge.cart } badge={ 3 } icon={ <CartIcon className={ ICON } /> } onClick={ () => alert( t.items.cart ) }>{ t.items.cart }</DockItem>
+                        <DockItem aria-label={ t.badge.inbox } badge={ 0 } badgeColor="neutral" icon={ <InboxIcon className={ ICON } /> } onClick={ () => alert( t.items.inbox ) }>{ t.items.inbox }</DockItem>
+                        <DockItem aria-label={ t.badge.alerts } badge={ <span aria-hidden className="status status-error" /> } icon={ <BellIcon className={ ICON } /> } onClick={ () => alert( t.items.alerts ) }>{ t.items.alerts }</DockItem>
+                    </Dock>
+                </Frame>
+            </ExampleCard>
 
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title text-sm">Dock — as, ref et props du conteneur</h2>
-                    <p className="text-xs text-base-content/70"><code className="font-mono">as=&#123; motion.nav &#125;</code> et <code className="font-mono">aria-label</code> : un repère de navigation qui monte depuis le bas. Fixé, le dock animé garde sa cale et reste au-dessus du clavier.</p>
-                    <Button size="sm" onClick={ () => setRise( value => value + 1 ) }>Rejouer</Button>
-                    <Frame>
-                        <Dock
-                            animate    = { { y : 0 } }
-                            aria-label = "Navigation de démonstration"
-                            as         = { motion.nav }
-                            className  = "border border-base-300"
-                            initial    = { { y : '100%' } }
-                            items      = { featuredItems }
-                            key        = { rise }
-                            position   = "relative"
-                            transition = { { type : 'spring' , stiffness : 380 , damping : 34 } }
-                        />
-                    </Frame>
-                </div>
-            </div>
+            <ExampleCard text={ t.animated.text } title={ t.animated.title }>
+                <Button size="sm" onClick={ () => setRise( value => value + 1 ) }>{ t.animated.replay }</Button>
+                <Frame>
+                    <Dock
+                        animate    = { { y : 0 } }
+                        aria-label = { t.animated.aria }
+                        as         = { motion.nav }
+                        className  = "border border-base-300"
+                        initial    = { { y : '100%' } }
+                        items      = { featuredItems }
+                        key        = { rise }
+                        position   = "relative"
+                        transition = { { type : 'spring' , stiffness : 380 , damping : 34 } }
+                    />
+                </Frame>
+            </ExampleCard>
 
         </>
     ) ;
-}
+} ;
+
+export default DockDemo ;

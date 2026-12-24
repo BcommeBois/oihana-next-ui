@@ -1,12 +1,8 @@
 'use client' ;
 
 /**
- * MenuTitleDemo — a data-driven sidebar-style menu grouped into labelled
- * sections with the `menu-title` item type.
- *
- * Rendered through the recursive `Menu` renderer without a
- * `NavigationProvider`, to show that titles/dividers/links/collapses
- * compose in a plain structured menu.
+ * MenuTitleDemo — a menu in labelled parts, drawn by the recursive `Menu` without a
+ * `NavigationProvider`.
  *
  * @module demo/menus/MenuTitleDemo
  */
@@ -23,47 +19,57 @@ import {
 
 import { COLLAPSE , DIVIDER , LINK , TITLE } from '@/contexts/navigation/types' ;
 
+import mapI18nItem from '@/contexts/navigation/helpers/mapI18nItem' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import Menu from '@/display/ui/navigation/Menu' ;
 
-const items =
+import ExampleCard from '@/demo/ExampleCard' ;
+
+const ITEMS =
 [
-    { id : 'title-general' , type : TITLE , label : 'Général' } ,
-    { id : 'dashboard' , type : LINK , label : 'Tableau de bord' , path : '/dashboard' , Icon : DashboardIcon } ,
-    { id : 'stats' , type : LINK , label : 'Statistiques' , path : '/stats' , Icon : StatsIcon } ,
+    { id : 'general' , type : TITLE } ,
+    { id : 'dashboard' , type : LINK , path : '/dashboard' , Icon : DashboardIcon } ,
+    { id : 'stats' , type : LINK , path : '/stats' , Icon : StatsIcon } ,
 
     { id : 'div-1' , type : DIVIDER } ,
 
-    { id : 'title-account' , type : TITLE , label : 'Compte' , Icon : ProfileIcon } ,
-    { id : 'profile' , type : LINK , label : 'Profil' , path : '/profile' , Icon : ProfileIcon } ,
+    { id : 'account' , type : TITLE , Icon : ProfileIcon } ,
+    { id : 'profile' , type : LINK , path : '/profile' , Icon : ProfileIcon } ,
     {
         id    : 'settings' ,
         type  : COLLAPSE ,
-        label : 'Paramètres' ,
         Icon  : SettingsIcon ,
         items :
         [
-            { id : 'settings-security' , type : LINK , label : 'Sécurité' , path : '/settings/security' , Icon : SecurityIcon } ,
-            { id : 'settings-links' , type : LINK , label : 'Connexions' , path : '/settings/links' , Icon : LinkIcon } ,
+            { id : 'security' , type : LINK , path : '/settings/security' , Icon : SecurityIcon } ,
+            { id : 'links' , type : LINK , path : '/settings/links' , Icon : LinkIcon } ,
         ] ,
     } ,
 
     { id : 'div-2' , type : DIVIDER } ,
 
-    { id : 'title-session' , type : TITLE , label : 'Session' } ,
-    { id : 'logout' , type : LINK , label : 'Déconnexion' , path : '/logout' , Icon : LogoutIcon } ,
+    { id : 'session' , type : TITLE } ,
+    { id : 'logout' , type : LINK , path : '/logout' , Icon : LogoutIcon } ,
 ] ;
 
-export default function MenuTitleDemo()
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.menus.menuTitle'] - Dot notation path to the demo locale.
+ */
+const MenuTitleDemo = ( { path = 'demo.menus.menuTitle' } ) =>
 {
+    const t = useI18n( path ) ;
+
     return (
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-sm">menu-title — sections</h2>
-                <Menu
-                    className = "menu w-full max-w-xs bg-base-100 rounded-box gap-1 p-2 border border-base-300"
-                    items     = { items }
-                />
-            </div>
-        </div>
+        <ExampleCard title={ t.title }>
+            <Menu
+                className = "menu w-full max-w-xs bg-base-100 rounded-box gap-1 p-2 border border-base-300"
+                items     = { ITEMS.map( item => mapI18nItem( item , t.items ) ) }
+            />
+        </ExampleCard>
     ) ;
-}
+} ;
+
+export default MenuTitleDemo ;
