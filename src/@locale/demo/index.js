@@ -6,6 +6,8 @@ import documents from './documents' ;
 import field     from './field' ;
 import grids     from './grids' ;
 import buttons   from './buttons' ;
+import charts    from './charts' ;
+import colors    from './colors' ;
 import filters   from './filters' ;
 import images    from './images' ;
 import maps      from './maps' ;
@@ -41,6 +43,8 @@ const demo =
     backgrounds ,
     barcodes ,
     buttons ,
+    charts  ,
+    colors  ,
     dates ,
     documents ,
     field ,

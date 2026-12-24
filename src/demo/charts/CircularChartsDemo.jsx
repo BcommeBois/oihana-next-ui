@@ -10,6 +10,8 @@ import RadialBarChart from '@/components/charts/RadialBarChart' ;
 
 import Divider from '@/components/Divider' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import PalettePicker from '@/demo/PalettePicker' ;
 import Section       from './Section' ;
 
@@ -22,31 +24,11 @@ const PIE_DATA =
     { id : 'erlang' , label : 'erlang' , value : 223 } ,
 ] ;
 
-const RADIAL_DATA = [ 'Supermarket' , 'Combini' , 'Online' ].map( ( id , row ) =>
-({
-    id ,
-    data : [ 'vegetables' , 'fruits' , 'meat' ].map( ( x , index ) =>
-    ({
-        x ,
-        // Deterministic pseudo-random, so the demo does not jitter on every render.
-        y : Math.round( 30 + ( Math.sin( row * 2.1 + index * 1.3 ) + 1 ) * 35 ) ,
-    }) ) ,
-}) ) ;
+const CHANNELS = [ 'supermarket' , 'corner' , 'online' ] ;
+const PRODUCTS = [ 'vegetables' , 'fruits' , 'meat' ] ;
 
-const WINES = [ 'chardonay' , 'carmenere' , 'syrah' ] ;
-
-const RADAR_DATA = [ 'fruity' , 'bitter' , 'heavy' , 'strong' , 'sunny' ].map( ( taste , row ) =>
-{
-    const entry = { taste } ;
-
-    WINES.forEach( ( wine , index ) =>
-    {
-        // Deterministic pseudo-random, so the demo does not jitter on every render.
-        entry[ wine ] = Math.round( 30 + ( Math.sin( row * 1.7 + index * 2.4 ) + 1 ) * 35 ) ;
-    } ) ;
-
-    return entry ;
-} ) ;
+const TASTES = [ 'fruity' , 'bitter' , 'heavy' , 'strong' , 'sunny' ] ;
+const WINES  = [ 'chardonnay' , 'carménère' , 'syrah' ] ;
 
 const CHORD_KEYS = [ 'John' , 'Raoul' , 'Jane' , 'Marcel' , 'Ibrahim' ] ;
 
@@ -57,7 +39,7 @@ const CHORD_DATA = CHORD_KEYS.map( ( _ , row ) =>
     ) ,
 ) ;
 
-const BUDGET_KEYS = [ 'Loyer' , 'Courses' , 'Transport' , 'Épargne' , 'Divers' ] ;
+const BUDGET_KEYS = [ 'rent' , 'groceries' , 'transport' , 'savings' , 'other' ] ;
 
 /**
  * What a half circle costs, and how it is paid.
@@ -88,27 +70,70 @@ const HALF_CIRCLE_MARGIN = { bottom : -320 } ;
 
 // Twelve months around the circle : a cyclical index is exactly what a polar
 // layout reads better than a straight line, December sitting next to January.
-const BUDGET_DATA =
+const BUDGET =
 [
-    { mois : 'Janv' , Loyer :  64 , Courses : 109 , Transport :  34 , Épargne : 141 , Divers :  16 } ,
-    { mois : 'Févr' , Loyer :  20 , Courses : 123 , Transport :  94 , Épargne : 198 , Divers :  43 } ,
-    { mois : 'Mars' , Loyer : 169 , Courses : 130 , Transport :   8 , Épargne : 198 , Divers :   5 } ,
-    { mois : 'Avr'  , Loyer : 156 , Courses : 108 , Transport :  94 , Épargne :  25 , Divers : 166 } ,
-    { mois : 'Mai'  , Loyer : 137 , Courses :  36 , Transport :  37 , Épargne :   7 , Divers : 189 } ,
-    { mois : 'Juin' , Loyer :  10 , Courses :  52 , Transport : 105 , Épargne :  92 , Divers :  24 } ,
-    { mois : 'Juil' , Loyer :  50 , Courses : 128 , Transport :  42 , Épargne : 194 , Divers :  16 } ,
-    { mois : 'Août' , Loyer : 170 , Courses :  64 , Transport : 127 , Épargne : 117 , Divers : 168 } ,
-    { mois : 'Sept' , Loyer : 120 , Courses :  84 , Transport : 158 , Épargne :  42 , Divers : 181 } ,
-    { mois : 'Oct'  , Loyer : 188 , Courses : 152 , Transport :  93 , Épargne : 136 , Divers : 187 } ,
-    { mois : 'Nov'  , Loyer :  44 , Courses : 199 , Transport :  75 , Épargne :  64 , Divers : 131 } ,
-    { mois : 'Déc'  , Loyer :   9 , Courses : 116 , Transport :  56 , Épargne : 115 , Divers :  43 } ,
+    [  64 , 109 ,  34 , 141 ,  16 ] ,
+    [  20 , 123 ,  94 , 198 ,  43 ] ,
+    [ 169 , 130 ,   8 , 198 ,   5 ] ,
+    [ 156 , 108 ,  94 ,  25 , 166 ] ,
+    [ 137 ,  36 ,  37 ,   7 , 189 ] ,
+    [  10 ,  52 , 105 ,  92 ,  24 ] ,
+    [  50 , 128 ,  42 , 194 ,  16 ] ,
+    [ 170 ,  64 , 127 , 117 , 168 ] ,
+    [ 120 ,  84 , 158 ,  42 , 181 ] ,
+    [ 188 , 152 ,  93 , 136 , 187 ] ,
+    [  44 , 199 ,  75 ,  64 , 131 ] ,
+    [   9 , 116 ,  56 , 115 ,  43 ] ,
 ] ;
 
 /**
- * Circular charts showcase — Pie, RadialBar, Radar, Chord, PolarBar.
+ * The data of the page, named in the language on screen : a chart writes the
+ * identifiers of its series and of its categories as they are.
+ *
+ * Every figure is computed, never drawn at random : the page does not change at each render.
+ *
+ * @param {Object} t - The texts of the demo.
+ * @returns {Object} The data of each example.
  */
-const CircularChartsDemo = () =>
+const nameData = ( { budget , channels , months , products , tastes } ) =>
+({
+    budget : BUDGET.map( ( amounts , index ) =>
+    ({
+        month : months[ index ] ,
+        ...Object.fromEntries( BUDGET_KEYS.map( ( key , column ) => [ budget[ key ] , amounts[ column ] ] ) ) ,
+    }) ) ,
+
+    budgetKeys : BUDGET_KEYS.map( key => budget[ key ] ) ,
+
+    radar : TASTES.map( ( taste , row ) =>
+    ({
+        taste : tastes[ taste ] ,
+        ...Object.fromEntries( WINES.map( ( wine , index ) => [ wine , Math.round( 30 + ( Math.sin( row * 1.7 + index * 2.4 ) + 1 ) * 35 ) ] ) ) ,
+    }) ) ,
+
+    radial : CHANNELS.map( ( channel , row ) =>
+    ({
+        id   : channels[ channel ] ,
+        data : PRODUCTS.map( ( product , index ) =>
+        ({
+            x : products[ product ] ,
+            y : Math.round( 30 + ( Math.sin( row * 2.1 + index * 1.3 ) + 1 ) * 35 ) ,
+        }) ) ,
+    }) ) ,
+}) ;
+
+/**
+ * Circular charts showcase — Pie, RadialBar, Radar, Chord, PolarBar.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.charts.circular'] - Dot notation path to the demo locale.
+ */
+const CircularChartsDemo = ( { path = 'demo.charts.circular' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const data = nameData( t ) ;
+
     const [ palette , setPalette ] = useState( 'nivo' ) ;
 
     return (
@@ -119,11 +144,11 @@ const CircularChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Pie"
-                description = "Donut par défaut (innerRadius 0.5), avec les labels liés à l'extérieur. legend={{ values : true }} : sur une partition, un datum par arc, la valeur de la légende est celle du datum — c'est le seul cas où elle ne se somme pas et dit exactement ce qu'elle dit."
+                title       = { t.pie?.title }
+                description = { t.pie?.text }
             >
                 <PieChart
-                    ariaLabel = "Répartition des lignes de code par langage"
+                    ariaLabel = { t.pie.aria }
                     className = "max-w-2xl mx-auto"
                     data      = { PIE_DATA }
                     palette   = { palette }
@@ -136,11 +161,11 @@ const CircularChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Pie — camembert plein, sans labels liés"
-                description = "innerRadius=0 et arcLinkLabels=false : la marge se libère et le cercle grandit."
+                title       = { t.full?.title }
+                description = { t.full?.text }
             >
                 <PieChart
-                    ariaLabel     = "Répartition des lignes de code par langage, en camembert plein"
+                    ariaLabel     = { t.full.aria }
                     className     = "max-w-3xl mx-auto"
                     data          = { PIE_DATA }
                     palette       = { palette }
@@ -154,13 +179,13 @@ const CircularChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "RadialBar"
-                description = "Un anneau par série, coloré par catégorie. SVG uniquement chez nivo."
+                title       = { t.radial?.title }
+                description = { t.radial?.text }
             >
                 <RadialBarChart
-                    ariaLabel = "Ventes par catégorie de produit et par canal de distribution"
+                    ariaLabel = { t.radial.aria }
                     className = "max-w-2xl mx-auto"
-                    data      = { RADIAL_DATA }
+                    data      = { data.radial }
                     palette   = { palette }
                     aspect    = "1/1"
                     maxHeight = { 560 }
@@ -170,13 +195,13 @@ const CircularChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Radar"
-                description = "Compare des profils sur les mêmes dimensions. SVG uniquement chez nivo ; le survol montre toute la branche d'un coup."
+                title       = { t.radar?.title }
+                description = { t.radar?.text }
             >
                 <RadarChart
-                    ariaLabel = "Profil gustatif de trois vins sur cinq dimensions"
+                    ariaLabel = { t.radar.aria }
                     className = "max-w-2xl mx-auto"
-                    data      = { RADAR_DATA }
+                    data      = { data.radar }
                     indexBy   = "taste"
                     keys      = { WINES }
                     palette   = { palette }
@@ -188,13 +213,13 @@ const CircularChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Radar — grille anguleuse"
-                description = "gridShape='linear' : la grille suit le polygone au lieu d'être circulaire."
+                title       = { t.linear?.title }
+                description = { t.linear?.text }
             >
                 <RadarChart
-                    ariaLabel = "Profil gustatif de trois vins, grille anguleuse"
+                    ariaLabel = { t.linear.aria }
                     className = "max-w-3xl mx-auto"
-                    data      = { RADAR_DATA }
+                    data      = { data.radar }
                     indexBy   = "taste"
                     keys      = { WINES }
                     palette   = { palette }
@@ -207,11 +232,11 @@ const CircularChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Chord"
-                description = "Des flux entre entités, pas des valeurs par entité. data est une matrice carrée : data[i][j] est le flux de keys[i] vers keys[j]. Survolez un arc pour un total, un ruban pour un flux dans les deux sens."
+                title       = { t.chord?.title }
+                description = { t.chord?.text }
             >
                 <ChordChart
-                    ariaLabel = "Flux d'échanges entre cinq personnes"
+                    ariaLabel = { t.chord.aria }
                     className = "max-w-2xl mx-auto"
                     data      = { CHORD_DATA }
                     keys      = { CHORD_KEYS }
@@ -224,16 +249,16 @@ const CircularChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "PolarBar"
-                description = "Mêmes données qu'un BarChart (keys + indexBy), mais enroulées autour d'un cercle. Un budget mensuel : douze mois cycliques, où décembre voisine janvier — ce qu'une ligne droite ne montre pas. À ne pas confondre avec RadialBar, qui dessine un anneau par série. arcLabels imprime la valeur dans l'arc, dans sa propre couleur assombrie et sur un halo clair ; arcLabelsSkipRadius laisse les bandes trop fines en dehors du dessin, où le chiffre serait illisible."
+                title       = { t.polar?.title }
+                description = { t.polar?.text }
             >
                 <PolarBarChart
-                    ariaLabel   = "Budget mensuel réparti en cinq postes de dépense, sur douze mois"
+                    ariaLabel   = { t.polar.aria }
                     arcLabels   = { true }
                     className   = "max-w-2xl mx-auto"
-                    data        = { BUDGET_DATA }
-                    indexBy     = "mois"
-                    keys        = { BUDGET_KEYS }
+                    data        = { data.budget }
+                    indexBy     = "month"
+                    keys        = { data.budgetKeys }
                     nivoProps   = {{ arcLabelsSkipRadius : 14 }}
                     palette     = { palette }
                     aspect      = "1/1"
@@ -247,15 +272,15 @@ const CircularChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "PolarBar — demi-cercle"
-                description = "startAngle / endAngle ouvrent l'arc. L'axe radial suit : son angle est ramené dans l'arc dessiné, sans quoi ses graduations flotteraient dans le vide. Le couple height / margin.bottom est ce que coûte un demi-cercle — voir HALF_CIRCLE_MARGIN."
+                title       = { t.half?.title }
+                description = { t.half?.text }
             >
                 <PolarBarChart
-                    ariaLabel   = "Budget mensuel en demi-cercle, cinq postes de dépense"
+                    ariaLabel   = { t.half.aria }
                     className   = "max-w-4xl mx-auto"
-                    data        = { BUDGET_DATA }
-                    indexBy     = "mois"
-                    keys        = { BUDGET_KEYS }
+                    data        = { data.budget }
+                    indexBy     = "month"
+                    keys        = { data.budgetKeys }
                     margin      = { HALF_CIRCLE_MARGIN }
                     palette     = { palette }
                     height      = { HALF_CIRCLE_HEIGHT }

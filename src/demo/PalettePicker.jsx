@@ -1,5 +1,7 @@
 'use client' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import Select    from '@/components/selects/Select' ;
 import Container from '@/display/Container' ;
 
@@ -14,24 +16,30 @@ import Container from '@/display/Container' ;
  * @param {string} props.value - The selected palette.
  * @param {Function} props.onChange - Called with the new palette name.
  * @param {string} [props.hint] - The line under the selector. Defaults to the charts wording.
+ * @param {string} [props.path='demo.charts.palette'] - Dot notation path to its locale.
  */
-const PalettePicker = ( { value , onChange , hint } ) => (
-    <Container className="flex flex-wrap items-end gap-4" maxWidth="max-w-full">
-        <Select
-            label    = "Palette"
-            size     = "sm"
-            value    = { value }
-            onChange = { ( event ) => onChange( event.target.value ) }
-        >
-            <option value="nivo">nivo — palette par défaut</option>
-            <option value="brand">brand — dérivée du thème</option>
-            <option value="theme">theme — sémantiques DaisyUI</option>
-        </Select>
+const PalettePicker = ( { value , onChange , hint , path = 'demo.charts.palette' } ) =>
+{
+    const t = useI18n( path ) ;
 
-        <p className="text-sm text-base-content/60">
-            { hint ?? 'Basculez aussi le thème clair/sombre : les textes, axes et grilles suivent DaisyUI.' }
-        </p>
-    </Container>
-) ;
+    return (
+        <Container className="flex flex-wrap items-end gap-4" maxWidth="max-w-full">
+            <Select
+                label    = { t.label }
+                size     = "sm"
+                value    = { value }
+                onChange = { ( event ) => onChange( event.target.value ) }
+            >
+                <option value="nivo">{ t.nivo }</option>
+                <option value="brand">{ t.brand }</option>
+                <option value="theme">{ t.theme }</option>
+            </Select>
+
+            <p className="text-sm text-base-content/60">
+                { hint ?? t.hint }
+            </p>
+        </Container>
+    ) ;
+} ;
 
 export default PalettePicker ;

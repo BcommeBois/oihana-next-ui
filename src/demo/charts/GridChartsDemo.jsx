@@ -2,12 +2,17 @@
 
 import { useState } from 'react' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import CalendarChart  from '@/components/charts/CalendarChart' ;
 import HeatMapChart   from '@/components/charts/HeatMapChart' ;
 import TimeRangeChart from '@/components/charts/TimeRangeChart' ;
 import WaffleChart    from '@/components/charts/WaffleChart' ;
 
 import Divider from '@/components/Divider' ;
+
+import useI18n         from '@/contexts/locale/useI18n' ;
+import useNumberFormat from '@/hooks/useNumberFormat' ;
 
 import PalettePicker from '@/demo/PalettePicker' ;
 import Section       from './Section' ;
@@ -51,37 +56,56 @@ const CALENDAR_DATA = makeDays( '2026-01-01' , 365 ) ;
 
 const TIME_RANGE_DATA = makeDays( '2026-04-01' , 120 , 0.85 ) ;
 
-const WAFFLE_DATA =
+const PEOPLE =
 [
-    { id : 'men'      , label : 'men'      , value : 32 } ,
-    { id : 'women'    , label : 'women'    , value : 28 } ,
-    { id : 'children' , label : 'children' , value : 11 } ,
+    { id : 'men'      , value : 32 } ,
+    { id : 'women'    , value : 28 } ,
+    { id : 'children' , value : 11 } ,
 ] ;
 
-const TARGET_DATA =
-[
-    { id : 'reached' , label : 'objectif atteint' , value : 42 } ,
-] ;
+const COUNTRIES  = [ 'japan' , 'france' , 'norway' , 'germany' , 'brazil' , 'canada' ] ;
+const TRANSPORTS = [ 'train' , 'subway' , 'bus' , 'car' , 'bike' , 'boat' , 'plane' ] ;
 
-const COUNTRIES = [ 'Japan' , 'France' , 'Norway' , 'Germany' , 'Brazil' , 'Canada' ] ;
-const TRANSPORTS = [ 'Train' , 'Subway' , 'Bus' , 'Car' , 'Bike' , 'Boat' , 'Plane' ] ;
-
-const HEATMAP_DATA = COUNTRIES.map( ( id , row ) =>
+/**
+ * The data of the page, named in the language on screen : a chart writes the
+ * identifiers of its rows and of its columns as they are.
+ *
+ * Every figure is computed, never drawn at random : the page does not change at each render.
+ *
+ * @param {Object} t - The texts of the demo.
+ * @returns {Object} The data of each example.
+ */
+const nameData = ( { countries , people , target , transports } ) =>
 ({
-    id ,
-    data : TRANSPORTS.map( ( x , index ) =>
+    heatmap : COUNTRIES.map( ( country , row ) =>
     ({
-        x ,
-        // Deterministic pseudo-random, so the demo does not jitter on every render.
-        y : Math.round( ( Math.sin( row * 1.9 + index * 2.6 ) + 1 ) * 48 ) ,
+        id   : countries[ country ] ,
+        data : TRANSPORTS.map( ( transport , index ) =>
+        ({
+            x : transports[ transport ] ,
+            y : Math.round( ( Math.sin( row * 1.9 + index * 2.6 ) + 1 ) * 48 ) ,
+        }) ) ,
     }) ) ,
-}) ) ;
+
+    target : [ { id : 'reached' , label : target.reached , value : 42 } ] ,
+
+    waffle : PEOPLE.map( ( { id , value } ) => ( { id , label : people[ id ] , value } ) ) ,
+}) ;
 
 /**
  * Grid charts showcase — Waffle, Calendar, TimeRange, HeatMap.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.charts.grid'] - Dot notation path to the demo locale.
  */
-const GridChartsDemo = () =>
+const GridChartsDemo = ( { path = 'demo.charts.grid' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const { formatNumber } = useNumberFormat() ;
+
+    const data = nameData( t ) ;
+
     const [ palette , setPalette ] = useState( 'nivo' ) ;
 
     return (
@@ -92,12 +116,12 @@ const GridChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Waffle"
-                description = "Trois séries sur un total de 100 : les cellules restantes montrent ce qui n'est pas couvert."
+                title       = { t.waffle?.title }
+                description = { t.waffle?.text }
             >
                 <WaffleChart
-                    ariaLabel = "Répartition d'une population de cent personnes en trois groupes"
-                    data      = { WAFFLE_DATA }
+                    ariaLabel = { t.waffle.aria }
+                    data      = { data.waffle }
                     total     = { 100 }
                     palette   = { palette }
                     aspect    = "1/1"
@@ -108,12 +132,12 @@ const GridChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Waffle — une seule part d'un objectif"
-                description = "total=100 avec une seule série à 42 : c'est là que le waffle bat le camembert, il montre ce qui manque."
+                title       = { t.target?.title }
+                description = { t.target?.text }
             >
                 <WaffleChart
-                    ariaLabel     = "Progression vers un objectif, atteint à quarante-deux pour cent"
-                    data          = { TARGET_DATA }
+                    ariaLabel     = { t.target.aria }
+                    data          = { data.target }
                     total         = { 100 }
                     palette       = { palette }
                     aspect        = "1/1"
@@ -129,11 +153,11 @@ const GridChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Calendar"
-                description = "Une année de jours. La palette est séquentielle et non catégorielle : les cellules codent une quantité, les couleurs doivent donc être ordonnées. legend n'est pas allumée par défaut sur ce graphe ni sur TimeRange — elle l'est ici pour montrer l'échelle."
+                title       = { t.calendar?.title }
+                description = { t.calendar?.text }
             >
                 <CalendarChart
-                    ariaLabel = "Activité quotidienne sur l'année 2026"
+                    ariaLabel = { t.calendar.aria }
                     data      = { CALENDAR_DATA }
                     from      = "2026-01-01"
                     to        = "2026-12-31"
@@ -146,11 +170,11 @@ const GridChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "TimeRange"
-                description = "Même grille, mais sur une période arbitraire plutôt qu'une année entière — ici quatre mois. SVG uniquement chez nivo."
+                title       = { t.range?.title }
+                description = { t.range?.text }
             >
                 <TimeRangeChart
-                    ariaLabel = "Activité quotidienne d'avril à juillet 2026"
+                    ariaLabel = { t.range.aria }
                     data      = { TIME_RANGE_DATA }
                     from      = "2026-04-01"
                     to        = "2026-07-29"
@@ -162,31 +186,31 @@ const GridChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "HeatMap"
-                description = "Une matrice ligne × colonne. La légende est une échelle et non une liste de pastilles : une grandeur n'a pas d'entrées à nommer. Les bandes sont franches parce que le graphe range ses valeurs en seaux — un dégradé lisse dirait le contraire."
+                title       = { t.heatmap?.title }
+                description = { t.heatmap?.text }
             >
                 <HeatMapChart
-                    ariaLabel = "Fréquentation par mode de transport et par pays"
-                    data      = { HEATMAP_DATA }
+                    ariaLabel = { t.heatmap.aria }
+                    data      = { data.heatmap }
                     palette   = { palette }
                     height    = { 460 }
-                    xAxis     = {{ legend : 'transport' }}
-                    yAxis     = {{ legend : 'pays' }}
+                    xAxis     = {{ legend : t.heatmap.transport }}
+                    yAxis     = {{ legend : t.heatmap.country }}
                 />
             </Section>
 
             <Divider />
 
             <Section
-                title       = "HeatMap — l'infobulle a son propre format"
-                description = "valueFormat compacte ce que la grille écrit dans ses cases, qui n'ont la place que de quelques signes. tooltipFormat dit l'infobulle, qui a la place de tout afficher — une fonction, pas un format d3, parce qu'une devise et une locale ne s'écrivent pas en d3. Sans elle, l'infobulle suit valueFormat, et la locale active quand il n'y en a pas."
+                title       = { t.format?.title }
+                description = { t.format?.text }
             >
                 <HeatMapChart
-                    ariaLabel     = "Fréquentation par mode de transport et par pays"
-                    data          = { HEATMAP_DATA }
+                    ariaLabel     = { t.heatmap.aria }
+                    data          = { data.heatmap }
                     height        = { 420 }
                     palette       = { palette }
-                    tooltipFormat = { value => Number.isFinite( value ) ? `${ value.toLocaleString( 'fr-FR' ) } passagers` : '—' }
+                    tooltipFormat = { value => Number.isFinite( value ) ? format( t.format.passengers , formatNumber( value ) ) : '—' }
                     valueFormat   = "~s"
                 />
             </Section>
@@ -194,12 +218,12 @@ const GridChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "HeatMap — sans valeurs"
-                description = "labels=false quand la grille devient dense : la couleur suffit et les chiffres deviennent du bruit."
+                title       = { t.bare?.title }
+                description = { t.bare?.text }
             >
                 <HeatMapChart
-                    ariaLabel = "Fréquentation par mode de transport et par pays, sans valeurs affichées"
-                    data      = { HEATMAP_DATA }
+                    ariaLabel = { t.bare.aria }
+                    data      = { data.heatmap }
                     palette   = { palette }
                     height    = { 420 }
                     labels    = { false }

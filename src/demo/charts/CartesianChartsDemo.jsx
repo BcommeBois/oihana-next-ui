@@ -2,6 +2,8 @@
 
 import { useState } from 'react' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import BarChart       from '@/components/charts/BarChart' ;
 import LineChart      from '@/components/charts/LineChart' ;
 import toLineSerie    from '@/helpers/charts/toLineSerie' ;
@@ -15,131 +17,129 @@ import Select     from '@/components/selects/Select' ;
 import { MdBarChart as NoChartIcon , MdRefresh as RefreshIcon } from 'react-icons/md' ;
 
 import useLang from '@/contexts/lang/useLang' ;
+import useI18n from '@/contexts/locale/useI18n' ;
 
 import PalettePicker from '@/demo/PalettePicker' ;
+import RichText      from '@/demo/RichText' ;
 import Section       from './Section' ;
 
 // Where the legend can go. `'none'` is the picker's word for `legend={ false }`,
 // which is a boolean and cannot be the value of an <option>.
-const LEGEND_CHOICES =
+const LEGEND_PLACES = [ 'bottom' , 'top' , 'right' , 'left' , 'none' ] ;
+
+const TRANSPORTS = [ 'plane' , 'helicopter' , 'boat' , 'train' , 'subway' , 'bus' , 'car' , 'moto' , 'bicycle' ] ;
+
+const LINE_COUNTRIES = [ 'norway' , 'germany' , 'us' , 'france' , 'japan' ] ;
+
+const FOODS = [ 'hotDog' , 'burger' , 'sandwich' , 'kebab' , 'fries' , 'donut' ] ;
+
+const STACK_COUNTRIES = [ 'FR' , 'EN' , 'IT' , 'ES' , 'DE' , 'ND' , 'BE' ] ;
+
+const REVENUE_YEARS = [ 2025 , 2026 ] ;
+
+const QUARTERS = [ 3_412_587.42 , 3_987_104.19 , 2_756_930.07 , 4_120_655.73 ] ;
+
+const POPULATIONS =
 [
-    { value : 'bottom' , label : 'bottom — le défaut' } ,
-    { value : 'top'    , label : 'top' } ,
-    { value : 'right'  , label : 'right — en colonne à côté' } ,
-    { value : 'left'   , label : 'left — en colonne à côté' } ,
-    { value : 'none'   , label : 'aucune' } ,
+    { country : 'us'      , population : 480 } ,
+    { country : 'china'   , population : 355 } ,
+    { country : 'japan'   , population : 230 } ,
+    { country : 'germany' , population : 145 } ,
 ] ;
 
-const TRANSPORT = [ 'plane' , 'helicopter' , 'boat' , 'train' , 'subway' , 'bus' , 'car' , 'moto' , 'bicycle' ] ;
-
-const makeSeries = ( id , seed ) =>
+const TIME_POINTS = Array.from( { length : 24 } , ( _ , index ) =>
 ({
-    id ,
-    data : TRANSPORT.map( ( x , index ) =>
-    ({
-        x ,
-        // Deterministic pseudo-random, so the demo does not jitter on every render.
-        y : Math.round( 120 + ( Math.sin( seed * 3.7 + index * 1.9 ) + 1 ) * 380 ) ,
-    }) ) ,
-}) ;
-
-const LINE_DATA =
-[
-    makeSeries( 'norway'  , 1 ) ,
-    makeSeries( 'germany' , 2 ) ,
-    makeSeries( 'us'      , 3 ) ,
-    makeSeries( 'france'  , 4 ) ,
-    makeSeries( 'japan'   , 5 ) ,
-] ;
-
-const TIME_DATA =
-[
-    {
-        id   : 'sessions' ,
-        data : Array.from( { length : 24 } , ( _ , index ) =>
-        ({
-            x : `2026-0${ 1 + Math.floor( index / 12 ) }-${ String( ( index % 12 ) * 2 + 1 ).padStart( 2 , '0' ) }` ,
-            y : Math.round( 200 + Math.sin( index / 2 ) * 120 ) ,
-        }) ) ,
-    } ,
-] ;
-
-// Amounts with decimals and seven digits : the case the tooltip used to show raw
-// (`1234567.89`) whenever no format was given.
-const MONTHS = [ 'jan' , 'feb' , 'mar' , 'apr' , 'may' , 'jun' , 'jul' , 'aug' , 'sep' , 'oct' , 'nov' , 'dec' ] ;
-
-const REVENUE_DATA = [ 2025 , 2026 ].map( ( year , seed ) =>
-({
-    id   : String( year ) ,
-    data : MONTHS.map( ( x , index ) =>
-    ({
-        x ,
-        y : Math.round( ( 900_000 + ( Math.sin( seed * 2.1 + index * 0.8 ) + 1 ) * 350_000 ) * 100 ) / 100 + 0.89 ,
-    }) ) ,
+    x : `2026-0${ 1 + Math.floor( index / 12 ) }-${ String( ( index % 12 ) * 2 + 1 ).padStart( 2 , '0' ) }` ,
+    y : Math.round( 200 + Math.sin( index / 2 ) * 120 ) ,
 }) ) ;
-
-const QUARTER_DATA =
-[
-    { quarter : 'Q1' , revenue : 3_412_587.42 } ,
-    { quarter : 'Q2' , revenue : 3_987_104.19 } ,
-    { quarter : 'Q3' , revenue : 2_756_930.07 } ,
-    { quarter : 'Q4' , revenue : 4_120_655.73 } ,
-] ;
-
-const BAR_DATA =
-[
-    { country : 'USA'     , population : 480 } ,
-    { country : 'China'   , population : 355 } ,
-    { country : 'Japan'   , population : 230 } ,
-    { country : 'Germany' , population : 145 } ,
-] ;
-
-const FOODS = [ 'hot dog' , 'burger' , 'sandwich' , 'kebab' , 'fries' , 'donut' ] ;
-
-const STACK_DATA = [ 'FR' , 'EN' , 'IT' , 'ES' , 'DE' , 'ND' , 'BE' ].map( ( country , row ) =>
-{
-    const entry = { country } ;
-
-    FOODS.forEach( ( food , index ) =>
-    {
-        entry[ food ] = Math.round( 30 + ( Math.sin( row * 2.3 + index * 1.7 ) + 1 ) * 90 ) ;
-    } ) ;
-
-    return entry ;
-} ) ;
 
 // Cohorts of very different sizes on purpose : that difference is what the
 // bar thickness carries, and what a plain stacked bar would hide.
-const SURVEY_DATA =
+const SURVEY =
 [
-    { statement : 'Le télétravail'   , participants : 480 , pour : 312 , contre :  98 , neutre :  70 } ,
-    { statement : 'La semaine de 4j' , participants : 260 , pour : 201 , contre :  34 , neutre :  25 } ,
-    { statement : 'Le flex office'   , participants : 120 , pour :  38 , contre :  61 , neutre :  21 } ,
-    { statement : 'Les open spaces'  , participants : 640 , pour : 190 , contre : 372 , neutre :  78 } ,
+    { statement : 'remote'    , participants : 480 , yes : 312 , no :  98 , neutral :  70 } ,
+    { statement : 'fourDays'  , participants : 260 , yes : 201 , no :  34 , neutral :  25 } ,
+    { statement : 'flex'      , participants : 120 , yes :  38 , no :  61 , neutral :  21 } ,
+    { statement : 'openSpace' , participants : 640 , yes : 190 , no : 372 , neutral :  78 } ,
 ] ;
 
-const SURVEY_DIMENSIONS =
-[
-    { id : 'pour'   , value : 'pour'   } ,
-    { id : 'neutre' , value : 'neutre' } ,
-    { id : 'contre' , value : 'contre' } ,
-] ;
+const OPINIONS = [ 'yes' , 'neutral' , 'no' ] ;
 
 /**
  * Two years of made-up monthly sign-ups : the past one with a month never
  * measured, the running one cut at its last closed month.
  */
-const GAP_DATA =
-[
-    toLineSerie( 2025 , [ 140 , 152 , 171 , null , 188 , 204 , 199 , 176 , 210 , 223 , 231 , 248 ] , { labels : MONTHS } ) ,
-    toLineSerie( 2026 , [ 161 , 170 , 'n/a' , 205 , 219 , 236 , 241 , 0 , 0 , 0 , 0 , 0 ] , { labels : MONTHS , upTo : 6 } ) ,
-] ;
+const SIGN_UPS_2025 = [ 140 , 152 , 171 , null , 188 , 204 , 199 , 176 , 210 , 223 , 231 , 248 ] ;
+const SIGN_UPS_2026 = [ 161 , 170 , 'n/a' , 205 , 219 , 236 , 241 , 0 , 0 , 0 , 0 , 0 ] ;
+
+/**
+ * The data of the page, named in the language on screen : a chart writes the
+ * identifiers of its series and of its categories as they are.
+ *
+ * Every figure is computed, never drawn at random : the page does not change at each render.
+ *
+ * @param {Object} t - The texts of the demo.
+ * @returns {Object} The data of each example.
+ */
+const nameData = ( { axes , countries , foods , months , opinions , statements , transports } ) =>
+({
+    bars : POPULATIONS.map( ( { country , population } ) => ( { country : countries[ country ] , [ axes.population ] : population } ) ) ,
+
+    gaps :
+    [
+        toLineSerie( 2025 , SIGN_UPS_2025 , { labels : months } ) ,
+        toLineSerie( 2026 , SIGN_UPS_2026 , { labels : months , upTo : 6 } ) ,
+    ] ,
+
+    lines : LINE_COUNTRIES.map( ( country , row ) =>
+    ({
+        id   : countries[ country ] ,
+        data : TRANSPORTS.map( ( transport , index ) =>
+        ({
+            x : transports[ transport ] ,
+            y : Math.round( 120 + ( Math.sin( ( row + 1 ) * 3.7 + index * 1.9 ) + 1 ) * 380 ) ,
+        }) ) ,
+    }) ) ,
+
+    opinions : OPINIONS.map( id => ( { id : opinions[ id ] , value : id } ) ) ,
+
+    quarters : QUARTERS.map( ( revenue , index ) => ( { quarter : format( axes.quarter , index + 1 ) , [ axes.revenue ] : revenue } ) ) ,
+
+    revenue : REVENUE_YEARS.map( ( year , row ) =>
+    ({
+        id   : String( year ) ,
+        data : months.map( ( x , index ) =>
+        ({
+            x ,
+            y : Math.round( ( 900_000 + ( Math.sin( row * 2.1 + index * 0.8 ) + 1 ) * 350_000 ) * 100 ) / 100 + 0.89 ,
+        }) ) ,
+    }) ) ,
+
+    stack : STACK_COUNTRIES.map( ( country , row ) =>
+    ({
+        country ,
+        ...Object.fromEntries( FOODS.map( ( food , index ) => [ foods[ food ] , Math.round( 30 + ( Math.sin( row * 2.3 + index * 1.7 ) + 1 ) * 90 ) ] ) ) ,
+    }) ) ,
+
+    survey : SURVEY.map( ( { statement , ...answers } ) => ( { statement : statements[ statement ] , ...answers } ) ) ,
+
+    time : [ { id : axes.sessions , data : TIME_POINTS } ] ,
+}) ;
 
 /**
  * Cartesian charts showcase — Line, Bar, StackBar, Marimekko.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.charts.cartesian'] - Dot notation path to the demo locale.
  */
-const CartesianChartsDemo = () =>
+const CartesianChartsDemo = ( { path = 'demo.charts.cartesian' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const { axes , states } = t ;
+
+    const data = nameData( t ) ;
+
     const [ palette , setPalette ] = useState( 'nivo' ) ;
     const [ loading , setLoading ] = useState( false ) ;
 
@@ -162,89 +162,89 @@ const CartesianChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Line"
-                description = "5 séries, axe catégoriel. La légende est en HTML sous le graphe, marquée d'un trait plutôt que d'une pastille : une courbe se légende par un trait. Le sélecteur essaie les quatre placements — la bibliothèque les offre tous et n'en choisit aucun à la place de l'application, y compris de façon responsive."
+                title       = { t.line?.title }
+                description = { t.line?.text }
             >
                 <Select
                     className = "max-w-xs"
-                    label     = "Placement de la légende"
+                    label     = { t.line.legend }
                     size      = "sm"
                     value     = { legendPosition }
                     onChange  = { ( event ) => setLegendPosition( event.target.value ) }
                 >
-                    { LEGEND_CHOICES.map( choice => (
-                        <option key={ choice.value } value={ choice.value }>{ choice.label }</option>
+                    { LEGEND_PLACES.map( place => (
+                        <option key={ place } value={ place }>{ t.line[ place ] }</option>
                     ) ) }
                 </Select>
 
                 <LineChart
-                    ariaLabel = "Nombre de trajets par mode de transport, pour cinq pays"
-                    data      = { LINE_DATA }
+                    ariaLabel = { t.line.aria }
+                    data      = { data.lines }
                     palette   = { palette }
                     height    = { 420 }
                     legend    = { legendPosition === 'none' ? false : legendPosition }
-                    xAxis     = {{ legend : 'transportation' }}
-                    yAxis     = {{ legend : 'count' }}
+                    xAxis     = {{ legend : axes.transport }}
+                    yAxis     = {{ legend : axes.count }}
                 />
             </Section>
 
             <Divider />
 
             <Section
-                title       = "Line — axe temporel"
-                description = "xScale='time' : les ticks sont formatés dans la locale active (dayjs)."
+                title       = { t.time?.title }
+                description = { t.time?.text }
             >
                 <LineChart
-                    ariaLabel = "Sessions quotidiennes sur les sept premiers mois de 2026"
-                    data      = { TIME_DATA }
+                    ariaLabel = { t.time.aria }
+                    data      = { data.time }
                     palette   = { palette }
                     height    = { 320 }
                     curve     = "monotoneX"
                     enableArea
                     legend    = { false }
                     xScale    = "time"
-                    xAxis     = {{ legend : 'date' , tickRotation : -35 }}
-                    yAxis     = {{ legend : 'sessions' }}
+                    xAxis     = {{ legend : axes.date , tickRotation : -35 }}
+                    yAxis     = {{ legend : axes.sessions }}
                 />
             </Section>
 
             <Divider />
 
             <Section
-                title       = "Line — trous et année en cours"
-                description = "helpers/charts/toLineSerie : un mois sans chiffre devient un trou dans la courbe (y : null), jamais un zéro qui ferait croire à une chute. L'année en cours est coupée au dernier mois clos (upTo) : les mois à venir ne sont pas dessinés."
+                title       = { t.gaps?.title }
+                description = { t.gaps?.text }
             >
                 <LineChart
-                    ariaLabel = "Inscriptions mensuelles, deux années, avec des mois sans chiffre"
+                    ariaLabel = { t.gaps.aria }
                     curve     = "monotoneX"
-                    data      = { GAP_DATA }
+                    data      = { data.gaps }
                     height    = { 320 }
                     palette   = { palette }
-                    xAxis     = {{ legend : 'mois' }}
-                    yAxis     = {{ legend : 'inscriptions' }}
+                    xAxis     = {{ legend : axes.month }}
+                    yAxis     = {{ legend : axes.signUps }}
                 />
             </Section>
 
             <Divider />
 
             <Section
-                title       = "Infobulle formatée — Line et Bar"
-                description = "Sans format, l'infobulle écrit la valeur comme un nombre de la langue active (1 234 567,89 en français) au lieu du 1234567.89 brut de nivo. yFormat / valueFormat acceptent une chaîne d3-format ou une fonction : ici un montant en euros, pendant que l'axe garde une écriture compacte."
+                title       = { t.format?.title }
+                description = { t.format?.text }
             >
                 <div className="grid gap-6 lg:grid-cols-2">
                     <LineChart
-                        ariaLabel = "Chiffre d'affaires mensuel, sans yFormat"
+                        ariaLabel = { t.format.lineUsual }
                         curve     = "monotoneX"
-                        data      = { REVENUE_DATA }
+                        data      = { data.revenue }
                         height    = { 300 }
                         palette   = { palette }
-                        xAxis     = {{ legend : 'sans yFormat' }}
+                        xAxis     = {{ legend : t.format.withoutY }}
                         yAxis     = {{ format : formatCompact }}
                     />
                     <LineChart
-                        ariaLabel = "Chiffre d'affaires mensuel, avec yFormat en fonction"
+                        ariaLabel = { t.format.lineEuro }
                         curve     = "monotoneX"
-                        data      = { REVENUE_DATA }
+                        data      = { data.revenue }
                         height    = { 300 }
                         palette   = { palette }
                         xAxis     = {{ legend : 'yFormat = { value => euros }' }}
@@ -252,22 +252,22 @@ const CartesianChartsDemo = () =>
                         yFormat   = { formatEuro }
                     />
                     <BarChart
-                        ariaLabel = "Chiffre d'affaires par trimestre, sans valueFormat"
-                        data      = { QUARTER_DATA }
+                        ariaLabel = { t.format.barUsual }
+                        data      = { data.quarters }
                         height    = { 300 }
                         indexBy   = "quarter"
-                        keys      = { [ 'revenue' ] }
+                        keys      = { [ axes.revenue ] }
                         legend    = { false }
                         palette   = { palette }
-                        xAxis     = {{ legend : 'sans valueFormat' }}
+                        xAxis     = {{ legend : t.format.withoutValue }}
                         yAxis     = {{ format : formatCompact }}
                     />
                     <BarChart
-                        ariaLabel   = "Chiffre d'affaires par trimestre, avec valueFormat en fonction"
-                        data        = { QUARTER_DATA }
+                        ariaLabel   = { t.format.barEuro }
+                        data        = { data.quarters }
                         height      = { 300 }
                         indexBy     = "quarter"
-                        keys        = { [ 'revenue' ] }
+                        keys        = { [ axes.revenue ] }
                         legend      = { false }
                         palette     = { palette }
                         valueFormat = { formatEuro }
@@ -280,112 +280,112 @@ const CartesianChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Bar"
-                description = "Une seule série, sans légende — les marges se réduisent d'elles-mêmes."
+                title       = { t.bar?.title }
+                description = { t.bar?.text }
             >
                 <BarChart
-                    ariaLabel = "Population par pays, en millions"
-                    data      = { BAR_DATA }
+                    ariaLabel = { t.bar.aria }
+                    data      = { data.bars }
                     indexBy   = "country"
                     palette   = { palette }
                     height    = { 340 }
                     legend    = { false }
-                    xAxis     = {{ legend : 'Country' }}
-                    yAxis     = {{ legend : 'Population' }}
+                    xAxis     = {{ legend : axes.country }}
+                    yAxis     = {{ legend : axes.population }}
                 />
             </Section>
 
             <Divider />
 
             <Section
-                title       = "StackBar"
-                description = "6 séries empilées — la limite de lisibilité de la palette 'brand'. legend={{ values : true }} imprime le total de chaque série à côté de son nom : sur un empilement c'est bien une somme, et elle est éteinte par défaut parce qu'elle ne veut pas dire la même chose d'un graphe à l'autre."
+                title       = { t.stack?.title }
+                description = { t.stack?.text }
             >
                 <BarChart
-                    ariaLabel = "Répartition des ventes par type de plat et par pays"
-                    data      = { STACK_DATA }
+                    ariaLabel = { t.stack.aria }
+                    data      = { data.stack }
                     indexBy   = "country"
-                    keys      = { FOODS }
+                    keys      = { FOODS.map( food => t.foods[ food ] ) }
                     palette   = { palette }
                     stacked
                     height    = { 460 }
                     legend    = {{ values : true }}
-                    xAxis     = {{ legend : 'country' }}
-                    yAxis     = {{ legend : 'food' }}
+                    xAxis     = {{ legend : axes.country }}
+                    yAxis     = {{ legend : axes.food }}
                 />
             </Section>
 
             <Divider />
 
             <Section
-                title       = "Bar horizontal"
-                description = "layout='horizontal' — xAxis reste l'axe du bas, yAxis celui de gauche."
+                title       = { t.horizontal?.title }
+                description = { t.horizontal?.text }
             >
                 <BarChart
-                    ariaLabel = "Population par pays, en barres horizontales"
-                    data      = { BAR_DATA }
+                    ariaLabel = { t.horizontal.aria }
+                    data      = { data.bars }
                     indexBy   = "country"
                     layout    = "horizontal"
                     palette   = { palette }
                     height    = { 320 }
                     legend    = { false }
-                    xAxis     = {{ legend : 'Population' }}
+                    xAxis     = {{ legend : axes.population }}
                 />
             </Section>
 
             <Divider />
 
             <Section
-                title       = "Marimekko"
-                description = "L'épaisseur de chaque barre porte elle aussi une valeur — ici le nombre de répondants. Un empilement classique montrerait quatre barres identiques et masquerait que « Les open spaces » pèse cinq fois « Le flex office »."
+                title       = { t.marimekko?.title }
+                description = { t.marimekko?.text }
             >
                 <MarimekkoChart
-                    ariaLabel  = "Réponses à quatre affirmations, l'épaisseur donnant le nombre de répondants"
-                    data       = { SURVEY_DATA }
+                    ariaLabel  = { t.marimekko.aria }
+                    data       = { data.survey }
                     id         = "statement"
                     value      = "participants"
-                    dimensions = { SURVEY_DIMENSIONS }
+                    dimensions = { data.opinions }
                     palette    = { palette }
                     height     = { 460 }
-                    xAxis      = {{ legend : 'répondants' }}
-                    yAxis      = {{ legend : 'réponses' }}
+                    xAxis      = {{ legend : axes.respondents }}
+                    yAxis      = {{ legend : axes.answers }}
                 />
             </Section>
 
             <Divider />
 
             <Section
-                title       = "Marimekko — offset='expand'"
-                description = "Toutes les barres ramenées à la même longueur : les empilements deviennent des pourcentages, l'épaisseur garde le poids absolu."
+                title       = { t.expand?.title }
+                description = { t.expand?.text }
             >
                 <MarimekkoChart
-                    ariaLabel  = "Réponses à quatre affirmations en pourcentages, l'épaisseur donnant le nombre de répondants"
-                    data       = { SURVEY_DATA }
+                    ariaLabel  = { t.expand.aria }
+                    data       = { data.survey }
                     id         = "statement"
                     value      = "participants"
-                    dimensions = { SURVEY_DIMENSIONS }
+                    dimensions = { data.opinions }
                     offset     = "expand"
                     palette    = { palette }
                     height     = { 420 }
-                    xAxis      = {{ legend : 'répondants' }}
+                    xAxis      = {{ legend : axes.respondents }}
                 />
             </Section>
 
             <Divider />
 
             <Section
-                title       = "États — vide et chargement"
-                description = "Gérés une fois dans ChartFrame, donc identiques sur les 14 composants. La boîte garde sa taille dans les trois états : la page ne saute pas quand les données arrivent."
+                title       = { states?.title }
+                description = { states?.text }
             >
                 <div className="flex flex-col gap-4">
                     <Button size="sm" onClick={ () => setLoading( ( value ) => !value ) }>
-                        { loading ? 'Arrêter le chargement' : 'Simuler un chargement' }
+                        { loading ? states.stop : states.start }
                     </Button>
 
                     <div className="grid gap-4 md:grid-cols-2">
                         <BarChart
-                            ariaLabel = "Population par pays — exemple d'état de chargement"
-                            data      = { BAR_DATA }
+                            ariaLabel = { states.loading }
+                            data      = { data.bars }
                             indexBy   = "country"
                             palette   = { palette }
                             height    = { 260 }
@@ -394,18 +394,18 @@ const CartesianChartsDemo = () =>
                         />
 
                         <BarChart
-                            ariaLabel  = "Exemple d'état vide, sans aucune donnée"
+                            ariaLabel  = { states.empty }
                             data       = { [] }
                             indexBy    = "country"
                             palette    = { palette }
                             height     = { 260 }
                             legend     = { false }
                             loading    = { loading }
-                            emptyLabel = "Aucune donnée sur la période"
+                            emptyLabel = { states.none }
                         />
 
                         <BarChart
-                            ariaLabel  = "Exemple d'état vide enrichi, sans aucune donnée"
+                            ariaLabel  = { states.rich }
                             data       = { [] }
                             indexBy    = "country"
                             palette    = { palette }
@@ -417,12 +417,12 @@ const CartesianChartsDemo = () =>
                                     className   = "size-full"
                                     size        = "sm"
                                     icon        = { <NoChartIcon /> }
-                                    title       = "Aucune donnée sur la période"
-                                    description = "Élargis l'intervalle ou change de filtre."
+                                    title       = { states.none }
+                                    description = { states.advice }
                                     actions     = {
                                         <Button size="sm" style="outline">
                                             <RefreshIcon size={ 16 } />
-                                            Réinitialiser
+                                            { states.reset }
                                         </Button>
                                     }
                                 />
@@ -435,15 +435,15 @@ const CartesianChartsDemo = () =>
             <Divider />
 
             <Section
-                title       = "Infobulles — placement"
-                description = "La bulle se place elle-même : au-dessus du curseur tant que la fenêtre le permet, en dessous sinon, et toujours ramenée à l'intérieur de l'écran. Survole le dernier point à droite d'une courbe, puis un point tout en haut d'un graphe."
+                title       = { t.tooltip?.title }
+                description = { t.tooltip?.text }
             >
                 <div className="flex flex-col gap-4 sm:flex-row">
 
                     <div className="min-w-0 flex-1">
                         <LineChart
-                            ariaLabel = "Sessions quotidiennes, pour éprouver le placement de l'infobulle au bord droit"
-                            data      = { TIME_DATA }
+                            ariaLabel = { t.tooltip.edge }
+                            data      = { data.time }
                             palette   = { palette }
                             height    = { 260 }
                             curve     = "monotoneX"
@@ -455,12 +455,12 @@ const CartesianChartsDemo = () =>
 
                     <div className="min-w-0 flex-1 overflow-hidden rounded-box border border-base-300 p-3">
                         <p className="mb-2 text-xs text-base-content/60">
-                            Dans une carte qui coupe ce qui dépasse — <code>overflow-hidden</code> — la bulle en sort quand même.
+                            <RichText>{ t.tooltip.clipped }</RichText>
                         </p>
 
                         <BarChart
-                            ariaLabel = "Population par pays, dans une carte qui coupe ce qui dépasse"
-                            data      = { BAR_DATA }
+                            ariaLabel = { t.tooltip.aria }
+                            data      = { data.bars }
                             indexBy   = "country"
                             palette   = { palette }
                             height    = { 200 }

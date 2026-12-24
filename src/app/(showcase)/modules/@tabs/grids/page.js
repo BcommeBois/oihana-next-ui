@@ -1,26 +1,22 @@
 'use client' ;
 
 import Container      from '@/display/Container' ;
-import Page           from '@/display/Page' ;
 import GridChartsDemo from '@/demo/charts/GridChartsDemo' ;
+import ShowcasePage   from '@/demo/ShowcasePage' ;
 
 /**
- * Grid charts showcase page — Waffle, and Calendar in lot C4.
+ * Grid charts showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.grids'] - Dot notation path to the page locale.
  */
-const GridsPage = () =>
+const GridsPage = ( { path = 'app.lab.grids' } ) =>
 (
-    <Page className="gap-8" full>
-        {/* Header */}
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Grid Charts
-            </h1>
-        </Container>
-
+    <ShowcasePage path={ path }>
         <Container maxWidth="max-w-7xl">
             <GridChartsDemo />
         </Container>
-    </Page>
+    </ShowcasePage>
 ) ;
 
 export default GridsPage ;

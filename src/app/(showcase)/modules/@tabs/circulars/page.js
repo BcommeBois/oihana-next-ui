@@ -1,26 +1,22 @@
 'use client' ;
 
-import Container           from '@/display/Container' ;
-import Page                from '@/display/Page' ;
-import CircularChartsDemo  from '@/demo/charts/CircularChartsDemo' ;
+import Container          from '@/display/Container' ;
+import CircularChartsDemo from '@/demo/charts/CircularChartsDemo' ;
+import ShowcasePage       from '@/demo/ShowcasePage' ;
 
 /**
- * Circular charts showcase page — Pie, RadialBar.
+ * Circular charts showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.circulars'] - Dot notation path to the page locale.
  */
-const CircularsPage = () =>
+const CircularsPage = ( { path = 'app.lab.circulars' } ) =>
 (
-    <Page className="gap-8" full>
-        {/* Header */}
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Circular Charts
-            </h1>
-        </Container>
-
+    <ShowcasePage path={ path }>
         <Container maxWidth="max-w-7xl">
             <CircularChartsDemo />
         </Container>
-    </Page>
+    </ShowcasePage>
 ) ;
 
 export default CircularsPage ;

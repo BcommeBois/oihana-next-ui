@@ -15,6 +15,10 @@
  * @module demo/metrics/NumberFormatDemo
  */
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
 import useIsHydrated   from '@/hooks/useIsHydrated' ;
 import useNumberFormat from '@/hooks/useNumberFormat' ;
 
@@ -30,8 +34,13 @@ import formatPercent from '@/helpers/numbers/formatPercent' ;
 const SHARE = { maximumFractionDigits : 0 , smallBelow : 0.1 } ;
 
 /**
- * Ratios, including negative ones : a `ratio < 0.1` test gave every one of
- * them two decimals.
+ * The same options without `smallBelow`, to compare.
+ * @type {Object}
+ */
+const WHOLE = { maximumFractionDigits : 0 } ;
+
+/**
+ * Ratios, small and large, negative ones included.
  * @type {number[]}
  */
 const RATIOS = [ 0.254 , 0.0042 , -0.042 , -0.1234 , -0.5678 , 0 ] ;
@@ -49,18 +58,13 @@ const AMOUNTS = [ 12.5 , 168000 , 163174.19 , 85011246.93 ] ;
 const LOCALES = [ 'fr-FR' , 'en-GB' , 'en-US' , 'de-DE' ] ;
 
 /**
- * What the removed pattern printed : two decimals whenever `ratio < 0.1`,
- * negative ratios included.
- *
- * @param {number} ratio
- * @param {string} locale
- * @returns {string}
+ * @param {Object} props
+ * @param {string} [props.path='demo.metrics.numberFormat'] - Dot notation path to the demo locale.
  */
-const before = ( ratio , locale ) => new Intl.NumberFormat( locale ,
-    { style : 'percent' , maximumFractionDigits : ratio < 0.1 ? 2 : 0 } ).format( ratio ) ;
-
-const NumberFormatDemo = () =>
+const NumberFormatDemo = ( { path = 'demo.metrics.numberFormat' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const { formatCompact : compact , formatNumber : number , formatPercent : percent , locale } = useNumberFormat() ;
 
     const hydrated = useIsHydrated() ;
@@ -69,15 +73,18 @@ const NumberFormatDemo = () =>
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-6">
 
-                <h2 className="card-title">useNumberFormat — locale : <code>{ locale }</code></h2>
+                <header className="flex flex-col gap-1">
+                    <h2 className="card-title"><RichText>{ t.title }</RichText></h2>
+                    <p className="text-sm text-base-content/65"><RichText values={ [ locale ] }>{ t.text }</RichText></p>
+                </header>
 
                 <div className="overflow-x-auto">
                     <table className="table table-sm">
                         <thead>
                             <tr>
-                                <th>Ratio</th>
+                                <th>{ t.ratio }</th>
                                 <th>formatPercent</th>
-                                <th className="text-base-content/65">ratio &lt; 0.1 (avant)</th>
+                                <th className="text-base-content/65"><RichText>{ t.usual }</RichText></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -85,18 +92,20 @@ const NumberFormatDemo = () =>
                                 <tr key={ ratio }>
                                     <td><code>{ ratio }</code></td>
                                     <td className="tabular-nums">{ percent( ratio , SHARE ) }</td>
-                                    <td className="tabular-nums text-base-content/65">{ before( ratio , locale ) }</td>
+                                    <td className="tabular-nums text-base-content/65">{ percent( ratio , WHOLE ) }</td>
                                 </tr>
                             ) ) }
                         </tbody>
                     </table>
                 </div>
 
+                <p className="text-sm text-base-content/65"><RichText>{ t.note }</RichText></p>
+
                 <div className="overflow-x-auto">
                     <table className="table table-sm">
                         <thead>
                             <tr>
-                                <th>Montant</th>
+                                <th>{ t.amount }</th>
                                 <th>formatNumber (EUR)</th>
                                 <th>formatCompact (EUR)</th>
                                 <th>formatCompact</th>
@@ -120,7 +129,7 @@ const NumberFormatDemo = () =>
                         <table className="table table-sm">
                             <thead>
                                 <tr>
-                                    <th>Locale</th>
+                                    <th>{ t.locale }</th>
                                     <th>formatNumber( 1234567.891 )</th>
                                     <th>formatPercent( -0.042 )</th>
                                     <th>formatCompact( 168000 , EUR )</th>

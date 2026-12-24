@@ -1,26 +1,22 @@
 'use client' ;
 
-import Container            from '@/display/Container' ;
-import Page                 from '@/display/Page' ;
-import CartesianChartsDemo  from '@/demo/charts/CartesianChartsDemo' ;
+import Container           from '@/display/Container' ;
+import CartesianChartsDemo from '@/demo/charts/CartesianChartsDemo' ;
+import ShowcasePage        from '@/demo/ShowcasePage' ;
 
 /**
- * Cartesian charts showcase page — Line, Bar, StackBar.
+ * Lines and bars showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.charts'] - Dot notation path to the page locale.
  */
-const ChartsPage = () =>
+const ChartsPage = ( { path = 'app.lab.charts' } ) =>
 (
-    <Page className="gap-8" full>
-        {/* Header */}
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Cartesian Charts
-            </h1>
-        </Container>
-
+    <ShowcasePage path={ path }>
         <Container maxWidth="max-w-7xl">
             <CartesianChartsDemo />
         </Container>
-    </Page>
+    </ShowcasePage>
 ) ;
 
 export default ChartsPage ;

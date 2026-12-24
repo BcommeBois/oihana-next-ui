@@ -3,6 +3,9 @@ import assignments    from './assignments'
 import badges         from './badges'
 import barcodes       from './barcodes'
 import buttons        from './buttons'
+import charts         from './charts'
+import circulars      from './circulars'
+import colors         from './colors'
 import dates          from './dates'
 import documents      from './documents'
 import documentsCreate from './documentsCreate'
@@ -13,6 +16,7 @@ import offline         from './offline'
 import dropzone       from './dropzone'
 import fileInput      from './fileInput'
 import filters        from './filters'
+import grids          from './grids'
 import i18n           from './i18n'
 import images         from './images'
 import inputs         from './inputs'
@@ -54,6 +58,9 @@ const lab =
     badges         ,
     barcodes       ,
     buttons        ,
+    charts         ,
+    circulars      ,
+    colors         ,
     dates          ,
     documents      ,
     documentsCreate ,
@@ -64,6 +71,7 @@ const lab =
     dropzone       ,
     fileInput      ,
     filters        ,
+    grids          ,
     i18n           ,
     images         ,
     inputs         ,
