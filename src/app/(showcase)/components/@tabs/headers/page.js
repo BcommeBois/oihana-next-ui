@@ -1,26 +1,22 @@
 'use client' ;
 
-import PageHeaderDemo from '@/demo/headers/PageHeaderDemo.jsx';
-import Page      from '@/display/Page' ;
-import Container from '@/display/Container' ;
+import PageHeaderDemo from '@/demo/headers/PageHeaderDemo' ;
+
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Headers showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.headers'] - Dot notation path to the page locale.
  */
-const HeadersPage = () =>
+const HeadersPage = ( { path = 'app.lab.headers' } ) =>
 (
-    <Page className="gap-8" full>
+    <ShowcasePage path={ path }>
 
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Headers Component
-            </h1>
-        </Container>
+        <PageHeaderDemo />
 
-        <Container maxWidth="max-w-6xl">
-            <PageHeaderDemo />
-        </Container>
-    </Page>
+    </ShowcasePage>
 ) ;
 
 export default HeadersPage ;

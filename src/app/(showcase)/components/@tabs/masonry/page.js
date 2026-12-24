@@ -1,38 +1,40 @@
 'use client' ;
 
-import Page      from '@/display/Page' ;
-import Container from '@/display/Container' ;
-import MasonryDemo from '@/demo/layouts/MasonryDemo' ;
+import useI18n from '@/contexts/locale/useI18n' ;
 
+import Container from '@/display/Container' ;
+
+import MasonryDemo         from '@/demo/layouts/MasonryDemo' ;
 import SortableMasonryDemo from '@/demo/layouts/SortableMasonryDemo' ;
+
+import RichText     from '@/demo/RichText' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Masonry showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.masonry'] - Dot notation path to the page locale.
  */
-const MasonryPage = () =>
-(
-    <Page className="gap-8" full>
-        {/* Header */}
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Masonry Components
-            </h1>
-        </Container>
+const MasonryPage = ( { path = 'app.lab.masonry' } ) =>
+{
+    const t = useI18n( path ) ;
 
-        <Container maxWidth="max-w-6xl">
-            <MasonryDemo />
-        </Container>
+    return (
+        <ShowcasePage path={ path }>
 
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Sortable Masonry Component
-            </h1>
-        </Container>
+            <Container maxWidth="max-w-6xl">
+                <MasonryDemo />
+            </Container>
 
-        <Container maxWidth="max-w-6xl">
-            <SortableMasonryDemo />
-        </Container>
-    </Page>
-) ;
+            <Container className="flex flex-col gap-6" maxWidth="max-w-6xl">
+                <h2 className="text-3xl font-bold"><RichText>{ t.sortable }</RichText></h2>
+
+                <SortableMasonryDemo />
+            </Container>
+
+        </ShowcasePage>
+    ) ;
+} ;
 
 export default MasonryPage ;

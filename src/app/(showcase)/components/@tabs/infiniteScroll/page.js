@@ -1,22 +1,21 @@
 'use client' ;
 
-import Page               from '@/display/Page' ;
-import Container          from '@/display/Container' ;
+import Container from '@/display/Container' ;
+
 import InfiniteScrollDemo from '@/demo/layouts/InfiniteScrollDemo' ;
 import PagedSearchDemo    from '@/demo/layouts/PagedSearchDemo' ;
 
+import ShowcasePage from '@/demo/ShowcasePage' ;
+
 /**
  * InfiniteScroll showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.infiniteScroll'] - Dot notation path to the page locale.
  */
-const InfiniteScrollPage = () =>
+const InfiniteScrollPage = ( { path = 'app.lab.infiniteScroll' } ) =>
 (
-    <Page className="gap-8" full>
-        {/* Header */}
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Infinite Scroll
-            </h1>
-        </Container>
+    <ShowcasePage path={ path }>
 
         <Container maxWidth="max-w-3xl">
             <InfiniteScrollDemo />
@@ -25,7 +24,8 @@ const InfiniteScrollPage = () =>
         <Container maxWidth="max-w-3xl">
             <PagedSearchDemo />
         </Container>
-    </Page>
+
+    </ShowcasePage>
 ) ;
 
 export default InfiniteScrollPage ;

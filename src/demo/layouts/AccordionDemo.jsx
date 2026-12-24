@@ -1,83 +1,71 @@
 'use client' ;
 
-/**
- * Accordion demo component.
- *
- * Single-column, stacked sections so each accordion has room to breathe.
- *
- * @module demo/layouts/AccordionDemo
- */
-
 import Accordion from '@/components/layouts/Accordion' ;
 
-const items =
-[
-    { id: 'account'  , title: 'How do I create an account?'            , content: 'Click the "Sign Up" button in the top right corner and follow the registration process.' , defaultOpen: true } ,
-    { id: 'password' , title: 'I forgot my password. What should I do?' , content: 'Click on "Forgot Password" on the login page and follow the instructions sent to your email.' } ,
-    { id: 'profile'  , title: 'How do I update my profile information?' , content: 'Go to "My Account" settings and select "Edit Profile" to make changes.' } ,
-] ;
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
+const IDS = [ 'account' , 'password' , 'profile' ] ;
+
+const BLOCKED = 'blocked' ;
 
 /**
- * A titled example block.
+ * A titled example.
  *
  * @param {Object} props
- * @param {string} props.title
- * @param {string} [props.hint]
- * @param {import('react').ReactNode} props.children
+ * @param {React.ReactNode} props.children
+ * @param {{ text : string , title : string }} props.words
  */
-const Section = ({ title , hint , children }) => (
+const Section = ( { children , words } ) => (
     <section className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-semibold">{ title }</h2>
-            { hint && <p className="text-sm opacity-60">{ hint }</p> }
+            <h2 className="text-lg font-semibold"><RichText>{ words.title }</RichText></h2>
+            <p className="text-sm text-base-content/70"><RichText>{ words.text }</RichText></p>
         </div>
         { children }
     </section>
 ) ;
 
-export default function AccordionDemo()
+/**
+ * Demo of `Accordion`.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.accordion'] - Dot notation path to the demo locale.
+ */
+const AccordionDemo = ( { path = 'demo.layouts.accordion' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const items = IDS.map( ( id , index ) => ( { ...t.items[ id ] , defaultOpen : index === 0 , id } ) ) ;
+
     return (
         <div className="flex flex-col gap-10">
 
-            <Section
-                title = "Arrow icon (exclusif)"
-                hint  = "Un seul item ouvert à la fois."
-            >
+            <Section words={ t.arrow }>
                 <Accordion icon="arrow" items={ items } />
             </Section>
 
-            <Section title="Plus / minus icon">
+            <Section words={ t.plus }>
                 <Accordion icon="plus" items={ items } />
             </Section>
 
-            <Section
-                title = "allowMultiple"
-                hint  = "Plusieurs items peuvent rester ouverts en même temps."
-            >
+            <Section words={ t.multiple }>
                 <Accordion allowMultiple icon="arrow" items={ items } />
             </Section>
 
-            <Section
-                title = "join"
-                hint  = "Items collés, bordures et arrondis gérés automatiquement."
-            >
-                <Accordion join icon="arrow" items={ items } />
+            <Section words={ t.join }>
+                <Accordion icon="arrow" items={ items } join />
             </Section>
 
-            <Section
-                title = "Item désactivé"
-                hint  = "Le troisième item n'est pas cliquable."
-            >
-                <Accordion
-                    icon="arrow"
-                    items={[
-                        ...items.slice( 0 , 2 ) ,
-                        { id: 'disabled' , title: 'Élément désactivé' , content: 'Inaccessible.' , disabled: true } ,
-                    ]}
-                />
+            <Section words={ t.disabled }>
+                <Accordion icon="arrow" items={ [ ...items.slice( 0 , 2 ) , { ...t.items[ BLOCKED ] , disabled : true , id : BLOCKED } ] } />
             </Section>
 
         </div>
     ) ;
-}
+} ;
+
+AccordionDemo.displayName = 'AccordionDemo' ;
+
+export default AccordionDemo ;

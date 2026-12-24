@@ -1,31 +1,26 @@
 'use client' ;
 
+import Container from '@/display/Container' ;
+
 import AccordionDemo from '@/demo/layouts/AccordionDemo' ;
-import Container      from '@/display/Container' ;
-import Page           from '@/display/Page' ;
+
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Accordion showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.accordion'] - Dot notation path to the page locale.
  */
-const AccordionShowcase = () =>
-{
-    return (
-        <Page full className='gap-8'>
+const AccordionPage = ( { path = 'app.lab.accordion' } ) =>
+(
+    <ShowcasePage path={ path }>
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Accordion Component
-                </h1>
-            </Container>
+        <Container maxWidth="max-w-2xl">
+            <AccordionDemo />
+        </Container>
 
-            <Container maxWidth="max-w-2xl">
-                <AccordionDemo />
-            </Container>
+    </ShowcasePage>
+) ;
 
-        </Page>
-    ) ;
-} ;
-
-export default AccordionShowcase ;
+export default AccordionPage ;

@@ -4,10 +4,6 @@
  * A sortable table whose headers say what they sort on, and cells whose
  * missing measures say why.
  *
- * The two are shown together because that is where they meet : a table of
- * figures is exactly the place where a column is sorted and where a measure
- * may be absent.
- *
  * @module demo/layouts/TableSortHeaderDemo
  */
 
@@ -19,30 +15,50 @@ import TableSortHeader from '@/components/layouts/TableSortHeader' ;
 
 import Container from '@/display/Container' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import useNumberFormat from '@/hooks/useNumberFormat' ;
+
+import RichText from '@/demo/RichText' ;
+
 /** A finite number reads as a figure ; everything else is a missing measure. */
 const ROWS =
 [
-    { key : 'a' , name : 'Northern branch' , orders : 128 , rate : 0.184 , total : 42_500 } ,
-    { key : 'b' , name : 'Eastern branch'  , orders : 96  , rate : null  , total : 31_200 , why : 'No cost price was published for this branch.' } ,
-    { key : 'c' , name : 'Southern branch' , orders : 204 , rate : 0.231 , total : 58_940 } ,
-    { key : 'd' , name : 'Western branch'  , orders : 0   , rate : NaN   , total : null   , why : 'This branch opened after the period ended.' } ,
+    { key : 'north' , orders : 128 , rate : 0.184 , total : 42_500 } ,
+    { key : 'east'  , orders : 96  , rate : null  , total : 31_200 } ,
+    { key : 'south' , orders : 204 , rate : 0.231 , total : 58_940 } ,
+    { key : 'west'  , orders : 0   , rate : NaN   , total : null   } ,
 ] ;
 
 const COLUMNS =
 [
-    { align : 'text-left'  , column : 'name'   , label : 'Branch' } ,
-    { align : 'text-right' , column : 'orders' , label : 'Orders' } ,
-    { align : 'text-right' , column : 'total'  , label : 'Total' } ,
-    { align : 'text-right' , column : 'rate'   , label : 'Margin rate' } ,
+    { align : 'text-left'  , column : 'name'   } ,
+    { align : 'text-right' , column : 'orders' } ,
+    { align : 'text-right' , column : 'total'  } ,
+    { align : 'text-right' , column : 'rate'   } ,
 ] ;
 
 const asNumber = value => Number.isFinite( value ) ? value : Number.NEGATIVE_INFINITY ;
 
-const formatTotal = value => `${ value.toLocaleString( 'en-GB' ) } €` ;
-const formatRate  = value => `${ ( value * 100 ).toFixed( 1 ) } %` ;
+/**
+ * How the totals and the rates are written, in the language on screen.
+ */
+const EUROS   = { currency : 'EUR' , maximumFractionDigits : 0 , style : 'currency' } ;
+const PERCENT = { maximumFractionDigits : 1 , minimumFractionDigits : 1 } ;
 
-const TableSortHeaderDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.tableSortHeader'] - Dot notation path to the demo locale.
+ */
+const TableSortHeaderDemo = ( { path = 'demo.layouts.tableSortHeader' } ) =>
 {
+    const t = useI18n( path ) ;
+
+    const { formatNumber , formatPercent } = useNumberFormat() ;
+
+    const formatTotal = value => formatNumber( value , EUROS ) ;
+    const formatRate  = value => formatPercent( value , PERCENT ) ;
+
     const [ sort , setSort ] = useState( { ascending : false , column : 'total' } ) ;
 
     const toggle = column => setSort( current => (
@@ -51,7 +67,7 @@ const TableSortHeaderDemo = () =>
 
     const rows = useMemo( () =>
     {
-        const sorted = [ ...ROWS ].sort( ( a , b ) =>
+        const sorted = ROWS.map( row => ( { ...row , name : t.rows[ row.key ] , why : t.why[ row.key ] } ) ).sort( ( a , b ) =>
             sort.column === 'name'
                 ? String( a.name ).localeCompare( String( b.name ) )
                 : asNumber( a[ sort.column ] ) - asNumber( b[ sort.column ] )
@@ -59,30 +75,26 @@ const TableSortHeaderDemo = () =>
 
         return sort.ascending ? sorted : sorted.reverse() ;
     }
-    , [ sort ] ) ;
+    , [ sort , t ] ) ;
 
     return (
         <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
 
-            <h2 className="text-3xl font-bold">Table sort header</h2>
+            <h2 className="text-3xl font-bold"><RichText>{ t.title }</RichText></h2>
 
-            <p className="text-sm text-base-content/70 max-w-2xl">
-                Click a header to sort on it, click it again to turn it over. The state lives on the
-                <code> &lt;th&gt; </code>, where <code>aria-sort</code> is actually defined — inspect
-                the header row and read the attribute on the cell, not on the button inside it.
-            </p>
+            <p className="text-sm text-base-content/70 max-w-2xl"><RichText>{ t.text }</RichText></p>
 
             <div className="overflow-x-auto">
                 <table className="table table-sm">
                     <thead>
                         <tr>
-                            { COLUMNS.map( ( { align , column , label } ) => (
+                            { COLUMNS.map( ( { align , column } ) => (
                                 <TableSortHeader
                                     ascending = { sort.ascending }
                                     className = { align }
                                     column    = { column }
                                     key       = { column }
-                                    label     = { label }
+                                    label     = { t.columns[ column ] }
                                     onSort    = { toggle }
                                     sort      = { sort.column }
                                 />
@@ -106,22 +118,19 @@ const TableSortHeaderDemo = () =>
                 </table>
             </div>
 
-            <Divider>Measure, on its own</Divider>
+            <Divider><RichText>{ t.measure.title }</RichText></Divider>
 
-            <p className="text-sm text-base-content/70 max-w-2xl">
-                Only a finite number is written. A missing measure is a dash — never a zero, which
-                would claim the measure was taken and came out empty.
-            </p>
+            <p className="text-sm text-base-content/70 max-w-2xl"><RichText>{ t.measure.text }</RichText></p>
 
             <ul className="flex flex-col gap-1 text-sm">
-                <li>a figure : <Measure format={ formatTotal } value={ 42_500 } /></li>
-                <li>zero, which IS a figure : <Measure format={ formatTotal } value={ 0 } /></li>
+                <li>{ t.measure.figure } <Measure format={ formatTotal } value={ 42_500 } /></li>
+                <li>{ t.measure.zero } <Measure format={ formatTotal } value={ 0 } /></li>
                 <li>null : <Measure value={ null } /></li>
                 <li>undefined : <Measure value={ undefined } /></li>
                 <li>NaN : <Measure value={ NaN } /></li>
                 <li>Infinity : <Measure value={ Number.POSITIVE_INFINITY } /></li>
-                <li>with a reason (hover the dash) : <Measure hint="Nothing was published for this period." value={ null } /></li>
-                <li>another stand-in : <Measure placeholder="n/a" value={ null } /></li>
+                <li>{ t.measure.reason } <Measure hint={ t.measure.hint } value={ null } /></li>
+                <li>{ t.measure.other } <Measure placeholder={ t.measure.placeholder } value={ null } /></li>
             </ul>
 
         </Container>

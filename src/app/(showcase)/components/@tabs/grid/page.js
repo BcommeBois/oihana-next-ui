@@ -1,61 +1,54 @@
 'use client' ;
 
-import Page      from '@/display/Page' ;
+import useI18n from '@/contexts/locale/useI18n' ;
+
 import Container from '@/display/Container' ;
 
-import GridColumnsDemo from '@/demo/layouts/GridColumnsDemo' ;
-import GridDemo        from '@/demo/layouts/GridDemo' ;
-import GridItemDemo    from '@/demo/layouts/GridItemDemo' ;
-
+import GridColumnsDemo  from '@/demo/layouts/GridColumnsDemo' ;
+import GridDemo         from '@/demo/layouts/GridDemo' ;
+import GridItemDemo     from '@/demo/layouts/GridItemDemo' ;
 import SortableGridDemo from '@/demo/layouts/SortableGridDemo' ;
+
+import RichText     from '@/demo/RichText' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Grid showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.grid'] - Dot notation path to the page locale.
  */
-const GridPage = () =>
-(
-    <Page className="gap-8" full>
-        {/* Header */}
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Grid Components
-            </h1>
-        </Container>
+const GridPage = ( { path = 'app.lab.grid' } ) =>
+{
+    const t = useI18n( path ) ;
 
-        <Container maxWidth="max-w-6xl">
-            <GridDemo />
-        </Container>
+    return (
+        <ShowcasePage path={ path }>
 
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Grid Item Component
-            </h1>
-        </Container>
+            <Container maxWidth="max-w-6xl">
+                <GridDemo />
+            </Container>
 
-        <Container maxWidth="max-w-6xl">
-            <GridItemDemo />
-        </Container>
+            <Container className="flex flex-col gap-6" maxWidth="max-w-6xl">
+                <h2 className="text-3xl font-bold"><RichText>{ t.item }</RichText></h2>
 
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Sortable Grid Component
-            </h1>
-        </Container>
+                <GridItemDemo />
+            </Container>
 
-        <Container maxWidth="max-w-6xl">
-            <SortableGridDemo />
-        </Container>
+            <Container className="flex flex-col gap-6" maxWidth="max-w-6xl">
+                <h2 className="text-3xl font-bold"><RichText>{ t.sortable }</RichText></h2>
 
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Grid Columns Hook
-            </h1>
-        </Container>
+                <SortableGridDemo />
+            </Container>
 
-        <Container maxWidth="max-w-6xl">
-            <GridColumnsDemo />
-        </Container>
-    </Page>
-) ;
+            <Container className="flex flex-col gap-6" maxWidth="max-w-6xl">
+                <h2 className="text-3xl font-bold"><RichText>{ t.columns }</RichText></h2>
+
+                <GridColumnsDemo />
+            </Container>
+
+        </ShowcasePage>
+    ) ;
+} ;
 
 export default GridPage ;

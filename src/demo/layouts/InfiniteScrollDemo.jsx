@@ -6,6 +6,12 @@ import InfiniteScroll from '@/components/layouts/InfiniteScroll' ;
 import List           from '@/components/lists/List' ;
 import ListRow        from '@/components/lists/ListRow' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import ExampleCard from '@/demo/ExampleCard' ;
+
 /**
  * Number of items appended on each load.
  * @type {number}
@@ -28,7 +34,7 @@ const LATENCY = 700 ;
  * Simulates a paginated API call returning a slice of items.
  *
  * @param {number} page - Zero-based page index to fetch.
- * @returns {Promise<{ items: Array<{ id: number, title: string, subtitle: string }>, hasMore: boolean }>}
+ * @returns {Promise<{ items: Array<{ id: number, page: number }>, hasMore: boolean }>}
  */
 const fetchPage = ( page ) => new Promise( resolve =>
 {
@@ -43,9 +49,8 @@ const fetchPage = ( page ) => new Promise( resolve =>
         {
             items.push
             ({
-                id       : i + 1 ,
-                title    : `Item #${ i + 1 }` ,
-                subtitle : `Loaded on page ${ page + 1 }` ,
+                id   : i + 1 ,
+                page : page + 1 ,
             }) ;
         }
 
@@ -53,10 +58,6 @@ const fetchPage = ( page ) => new Promise( resolve =>
     }
     , LATENCY ) ;
 }) ;
-
-// ============================================================================
-//  Reverse / chat demo
-// ============================================================================
 
 /**
  * Number of messages loaded on each "load older" request.
@@ -71,80 +72,25 @@ const START = 'start' ;
 const END   = 'end' ;
 
 /**
- * Avatars used by the two speakers.
+ * The two people of the conversation. The one at the end is the reader.
  */
-const KENOBI_AVATAR = 'https://img.daisyui.com/images/profile/demo/kenobee@192.webp' ;
-const ANAKIN_AVATAR = 'https://img.daisyui.com/images/profile/demo/anakeen@192.webp' ;
-
-/**
- * Bubble color (DaisyUI) used for the "current user" (Anakin).
- * @type {string}
- */
-const OWN_BUBBLE_COLOR = 'chat-bubble-primary' ;
-
-/**
- * The conversation, ordered oldest → newest. Each line alternates between
- * Obi-Wan (chat-start) and Anakin (chat-end).
- */
-const SCRIPT =
-[
-    [ 'obiwan' , 'It was said that you would destroy the Sith, not join them.' ] ,
-    [ 'anakin' , "Don't lecture me, Obi-Wan." ] ,
-    [ 'obiwan' , 'It was you who would bring balance to the Force…' ] ,
-    [ 'anakin' , 'I should have known the Jedi were plotting to take over.' ] ,
-    [ 'obiwan' , '…not leave it in Darkness.' ] ,
-    [ 'anakin' , "If you're not with me, then you're my enemy." ] ,
-    [ 'obiwan' , 'Only a Sith deals in absolutes.' ] ,
-    [ 'anakin' , 'You will try.' ] ,
-    [ 'obiwan' , 'You were the Chosen One!' ] ,
-    [ 'anakin' , 'I hate you!' ] ,
-    [ 'obiwan' , 'You were my brother, Anakin.' ] ,
-    [ 'obiwan' , 'I loved you.' ] ,
-    [ 'anakin' , 'What kind of nonsense is this?' ] ,
-    [ 'anakin' , 'Put me on the Council and not make me a Master!?' ] ,
-    [ 'obiwan' , 'Anakin, calm down.' ] ,
-    [ 'anakin' , "That's never been done in the history of the Jedi." ] ,
-    [ 'anakin' , "It's insulting!" ] ,
-    [ 'obiwan' , 'You have been given a great honor.' ] ,
-    [ 'obiwan' , 'To be on the Council at your age…' ] ,
-    [ 'obiwan' , "It's never happened before." ] ,
-    [ 'anakin' , 'The Council wants me to spy on the Chancellor?' ] ,
-    [ 'obiwan' , 'The Council is asking you.' ] ,
-    [ 'anakin' , 'This is treason.' ] ,
-    [ 'obiwan' , 'Be mindful of your thoughts, Anakin.' ] ,
-    [ 'anakin' , 'I have brought peace, freedom, justice…' ] ,
-    [ 'obiwan' , 'Your new empire?!' ] ,
-    [ 'anakin' , "Don't make me kill you." ] ,
-    [ 'obiwan' , 'I will do what I must.' ] ,
-] ;
-
-/**
- * Builds the full conversation as message objects, oldest → newest.
- *
- * @returns {Array<{ id: number, side: string, author: string, avatar: string, color: string, text: string, time: string }>}
- */
-const buildConversation = () => SCRIPT.map( ( [ speaker , text ] , index ) =>
+const SPEAKERS =
 {
-    const isObiwan = speaker === 'obiwan' ;
-
-    const hours   = 12 + Math.floor( index / 60 ) ;
-    const minutes = index % 60 ;
-
-    return {
-        id     : index + 1 ,
-        side   : isObiwan ? START : END ,
-        author : isObiwan ? 'Obi-Wan Kenobi' : 'Anakin' ,
-        avatar : isObiwan ? KENOBI_AVATAR : ANAKIN_AVATAR ,
-        color  : isObiwan ? '' : OWN_BUBBLE_COLOR ,
-        text   ,
-        time   : `${ hours }:${ String( minutes ).padStart( 2 , '0' ) }` ,
-    } ;
-} ) ;
+    [ START ] : { author : 'Ana' , avatar : 'https://i.pravatar.cc/96?u=chat-ana' , color : '' } ,
+    [ END ]   : { author : 'Tom' , avatar : 'https://i.pravatar.cc/96?u=chat-tom' , color : 'chat-bubble-primary' } ,
+} ;
 
 /**
- * Full conversation, computed once.
+ * Who says each line, from the oldest to the newest. The texts come from the locale.
  */
-const CONVERSATION = buildConversation() ;
+const CONVERSATION =
+[
+    START , END , START , END , START , END , START ,
+    END , START , END , START , END , START , START ,
+    END , START , END , START , END , START , END ,
+    START , END , START , END , START , END , START ,
+]
+.map( ( side , index ) => ( { ...SPEAKERS[ side ] , id : index + 1 , side , time : `12:${ String( index ).padStart( 2 , '0' ) }` } ) ) ;
 
 /**
  * A single chat message, rendered with DaisyUI chat bubble classes.
@@ -185,8 +131,11 @@ const ChatMessage =
  * Chat panel : a reverse infinite scroll that loads older messages when the
  * user scrolls up. Messages are kept oldest → newest in state and rendered
  * newest-first, as required by `<InfiniteScroll reverse>`.
+ *
+ * @param {Object} props
+ * @param {Object} props.t - The texts.
  */
-const ChatPanel = () =>
+const ChatPanel = ( { t } ) =>
 {
     const [ loaded  , setLoaded  ] = useState( [] ) ;
     const [ loading , setLoading ] = useState( false ) ;
@@ -223,10 +172,10 @@ const ChatPanel = () =>
 
     // --------- Initial load (most recent page)
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: only the first page is loaded here, the scroll asks for the others.
     useEffect( () =>
     {
         loadOlder() ;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     } , [] ) ;
 
     return (
@@ -234,7 +183,7 @@ const ChatPanel = () =>
             className  = "max-h-96 p-4 gap-1 rounded-box border border-base-300 bg-base-100"
             endMessage = {
                 <p className="text-center text-xs opacity-60 py-2">
-                    — Beginning of the conversation —
+                    { t.start }
                 </p>
             }
             hasMore    = { hasMore }
@@ -244,7 +193,7 @@ const ChatPanel = () =>
             scrollable
         >
             { [ ...loaded ].reverse().map( message => (
-                <ChatMessage key={ message.id } { ...message } />
+                <ChatMessage key={ message.id } text={ t.messages[ message.id - 1 ] } { ...message } />
             ) ) }
         </InfiniteScroll>
     ) ;
@@ -253,9 +202,14 @@ const ChatPanel = () =>
 /**
  * InfiniteScroll showcase : a forward scrollable list and a reverse chat panel,
  * both lazily loading paginated content.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.infiniteScroll'] - Dot notation path to the demo locale.
  */
-const InfiniteScrollDemo = () =>
+const InfiniteScrollDemo = ( { path = 'demo.layouts.infiniteScroll' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const [ items   , setItems   ] = useState( [] ) ;
     const [ page    , setPage    ] = useState( 0 ) ;
     const [ loading , setLoading ] = useState( false ) ;
@@ -289,64 +243,43 @@ const InfiniteScrollDemo = () =>
 
     // --------- Initial load
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: only the first page is loaded here, the scroll asks for the others.
     useEffect( () =>
     {
         loadMore() ;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     } , [] ) ;
 
     return (
         <div className="flex flex-col gap-8">
 
-            {/* Forward scroll */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
+            <ExampleCard text={ format( t.list.text , items.length , TOTAL_ITEMS ) } title={ t.list.title }>
+                <InfiniteScroll
+                    className  = "max-h-96 py-2 rounded-box border border-base-300 bg-base-100"
+                    endMessage = {
+                        <p className="text-center text-sm opacity-60 py-4">
+                            { t.list.end }
+                        </p>
+                    }
+                    hasMore    = { hasMore }
+                    loading    = { loading }
+                    onLoadMore = { loadMore }
+                    scrollable
+                >
+                    <List>
+                        { items.map( item => (
+                            <ListRow
+                                key      = { item.id }
+                                title    = { format( t.list.item , item.id ) }
+                                subtitle = { format( t.list.page , item.page ) }
+                            />
+                        ) ) }
+                    </List>
+                </InfiniteScroll>
+            </ExampleCard>
 
-                    <h2 className="card-title text-2xl mb-2">Scrollable container</h2>
-                    <p className="text-sm opacity-70 mb-4">
-                        { items.length } / { TOTAL_ITEMS } items loaded — scroll down to load more.
-                    </p>
-
-                    <InfiniteScroll
-                        className  = "max-h-96 py-2 rounded-box border border-base-300 bg-base-100"
-                        endMessage = {
-                            <p className="text-center text-sm opacity-60 py-4">
-                                — End of the list —
-                            </p>
-                        }
-                        hasMore    = { hasMore }
-                        loading    = { loading }
-                        onLoadMore = { loadMore }
-                        scrollable
-                    >
-                        <List>
-                            { items.map( item => (
-                                <ListRow
-                                    key      = { item.id }
-                                    title    = { item.title }
-                                    subtitle = { item.subtitle }
-                                />
-                            ) ) }
-                        </List>
-                    </InfiniteScroll>
-
-                </div>
-            </div>
-
-            {/* Reverse / chat */}
-            <div className="card bg-base-200 shadow-xl">
-                <div className="card-body">
-
-                    <h2 className="card-title text-2xl mb-2">Reverse mode — chat</h2>
-                    <p className="text-sm opacity-70 mb-4">
-                        Scroll up to load older messages. New messages stay pinned at the
-                        bottom and the scroll position never jumps.
-                    </p>
-
-                    <ChatPanel />
-
-                </div>
-            </div>
+            <ExampleCard text={ t.chat.text } title={ t.chat.title }>
+                <ChatPanel t={ t.chat } />
+            </ExampleCard>
 
         </div>
     ) ;

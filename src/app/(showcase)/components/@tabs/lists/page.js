@@ -1,65 +1,59 @@
 'use client' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import Container from '@/display/Container' ;
+
 import GesturesDemo     from '@/demo/lists/GesturesDemo' ;
-import ListDemo         from '@/demo/lists/ListDemo';
+import ListDemo         from '@/demo/lists/ListDemo' ;
 import RecentListDemo   from '@/demo/lists/RecentListDemo' ;
 import SelectionDemo    from '@/demo/lists/SelectionDemo' ;
 import SortableListDemo from '@/demo/lists/SortableListDemo' ;
-import Container from '@/display/Container';
-import Page           from '@/display/Page' ;
+
+import RichText     from '@/demo/RichText' ;
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * List showcase page.
  *
  * @param {Object} props
+ * @param {string} [props.path='app.lab.lists'] - Dot notation path to the page locale.
  */
-const ModalShowcase = ({ path = 'app.test' }) =>
+const ListsPage = ( { path = 'app.lab.lists' } ) =>
 {
-    return (
-        <Page full className='gap-8'>
+    const t = useI18n( path ) ;
 
-            <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    List Component
-                </h1>
-            </Container>
+    return (
+        <ShowcasePage path={ path }>
 
             <ListDemo />
 
             <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Gestures
-                </h1>
+                <h2 className="text-3xl font-bold"><RichText>{ t.gestures }</RichText></h2>
             </Container>
 
             <GesturesDemo />
 
             <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Selection
-                </h1>
+                <h2 className="text-3xl font-bold"><RichText>{ t.selection }</RichText></h2>
             </Container>
 
             <SelectionDemo />
 
             <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Sortable List Component
-                </h1>
+                <h2 className="text-3xl font-bold"><RichText>{ t.sortable }</RichText></h2>
             </Container>
 
             <SortableListDemo />
 
             <Container className="text-center" maxWidth="max-w-4xl">
-                <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                    Recently viewed
-                </h1>
+                <h2 className="text-3xl font-bold"><RichText>{ t.recent }</RichText></h2>
             </Container>
 
             <RecentListDemo />
 
-        </Page>
+        </ShowcasePage>
     ) ;
 } ;
 
-export default ModalShowcase ;
+export default ListsPage ;

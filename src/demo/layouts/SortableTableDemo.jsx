@@ -2,283 +2,164 @@
 
 import { useState } from 'react' ;
 
-import Avatar   from '@/components/avatars/Avatar' ;
-import Badge    from '@/components/Badge' ;
-import Checkbox from '@/components/checkboxes/Checkbox' ;
-import Divider  from '@/components/Divider' ;
-
+import Avatar           from '@/components/avatars/Avatar' ;
 import SortableTable    from '@/components/layouts/SortableTable' ;
 import SortableTableRow from '@/components/layouts/SortableTableRow' ;
 
-import Container from '@/display/Container' ;
+import useI18n from '@/contexts/locale/useI18n' ;
 
-const makePeople = ( prefix , count = 5 ) =>
-    Array.from( { length : count } , ( _ , i ) => (
-    {
-        id    : `${ prefix }-${ i + 1 }` ,
-        name  : [ 'Cy Ganderton' , 'Hart Hagerty' , 'Brice Swyre' , 'Marjy Ferencz' , 'Yancy Tear' , 'Irma Vasilik' , 'Icarus Gnosis' , 'Sylvia Plummer' ][ i % 8 ] ,
-        job   : [ 'Quality Control' , 'Desktop Support' , 'Tax Accountant' , 'Insurance Broker' , 'Sales Manager' , 'Designer' , 'Developer' , 'Writer' ][ i % 8 ] ,
-        color : [ 'Blue' , 'Purple' , 'Red' , 'Green' , 'Yellow' , 'Teal' , 'Orange' , 'Pink' ][ i % 8 ] ,
-        image : `https://i.pravatar.cc/150?u=table-${ prefix }-${ i }` ,
-    })) ;
+import Code          from '@/demo/Code' ;
+import ExampleCard   from '@/demo/ExampleCard' ;
+import PropsTable    from '@/demo/PropsTable' ;
+import SaveExample   from '@/demo/sortable/SaveExample' ;
+import sortableProps from '@/demo/sortable/sortableProps' ;
 
-const SortableTableDemo = () =>
+const NAMES = [ 'Cy Ganderton' , 'Hart Hagerty' , 'Brice Swyre' , 'Marjy Ferencz' , 'Yancy Tear' , 'Irma Vasilik' , 'Icarus Gnosis' , 'Sylvia Plummer' ] ;
+
+/**
+ * People : `rank` is their place in the lists of names, jobs and colours.
+ */
+const makePeople = ( prefix , count ) => Array.from( { length : count } , ( _ , index ) =>
+({
+    id    : `${ prefix }-${ index + 1 }` ,
+    image : `https://i.pravatar.cc/150?u=table-${ prefix }-${ index }` ,
+    label : `${ index + 1 }` ,
+    name  : NAMES[ index % NAMES.length ] ,
+    rank  : index % NAMES.length ,
+}) ) ;
+
+const HANDLE_PEOPLE = makePeople( 'handle' , 5 ) ;
+const PINNED_PEOPLE = makePeople( 'pinned' , 12 ) ;
+const SAVED_PEOPLE  = makePeople( 'async' , 4 ) ;
+
+const HANDLE_CODE = `
+<SortableTable
+    defaultItems = { people }
+    head         = { [ 'Name' , 'Job' , 'Favourite colour' ] }
+    renderRow    = { person => <SortableTableRow><td>…</td></SortableTableRow> }
+/>` ;
+
+const ROW_CODE = `<SortableTable handle={ false } items={ rows } onReorder={ setRows } renderRow={ … } zebra />` ;
+
+const PINNED_CODE = `<SortableTable containerClassName="max-h-72 overflow-y-auto" pinRows renderRow={ … } />` ;
+
+/**
+ * Demo of `SortableTable`.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.sortableTable'] - Dot notation path to the demo locale.
+ * @param {string} [props.sharedPath='demo.shared.sortable'] - Dot notation path to the texts of the sortable demos.
+ */
+const SortableTableDemo = ( { path = 'demo.layouts.sortableTable' , sharedPath = 'demo.shared.sortable' } ) =>
 {
-    // --------- Controlled table
+    const t      = useI18n( path ) ;
+    const shared = useI18n( sharedPath ) ;
 
-    const [ rows , setRows ] = useState( () => makePeople( 'ctrl' ) ) ;
+    const [ rows , setRows ] = useState( () => makePeople( 'row' , 5 ) ) ;
 
-    // --------- Async reorder with optimistic revert
-
-    const [ shouldFail , setShouldFail ] = useState( false ) ;
-    const [ saveStatus , setSaveStatus ] = useState( null ) ;
-
-    const saveOrder = ( _items , { from , to } ) =>
-    {
-        setSaveStatus( 'saving' ) ;
-
-        return new Promise( ( resolve , reject ) =>
-        {
-            setTimeout( () =>
-            {
-                if ( shouldFail )
-                {
-                    setSaveStatus( 'reverted' ) ;
-                    reject( new Error( 'API error' ) ) ;
-                }
-                else
-                {
-                    setSaveStatus( `saved (moved from ${ from + 1 } to ${ to + 1 })` ) ;
-                    resolve() ;
-                }
-            } , 800 ) ;
-        }) ;
-    } ;
-
-    // --------- Render
+    const options = sortableProps( shared ) ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="flex flex-col gap-6">
 
-            {/* Basic sortable table */}
-            <div className="flex flex-col gap-4 w-full">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">
-                    Sortable Table with Drag Handles (uncontrolled)
-                </h3>
-
+            <ExampleCard text={ t.handle.text } title={ t.handle.title }>
                 <SortableTable
-                    className="bg-base-100"
-                    head={ [ 'Name' , 'Job' , 'Favorite Color' ] }
-                    defaultItems={ makePeople( 'basic' ) }
-                    renderRow={ person => (
+                    className    = "bg-base-100"
+                    defaultItems = { HANDLE_PEOPLE }
+                    head         = { [ t.name , t.job , t.colour ] }
+                    renderRow    = { person => (
                         <SortableTableRow>
                             <td>
                                 <div className="flex items-center gap-3">
                                     <Avatar innerClassName="w-8 h-8 rounded-full">
-                                        <img src={ person.image } alt={ person.name } draggable={ false } />
+                                        <img alt="" draggable={ false } src={ person.image } />
                                     </Avatar>
                                     <span className="font-semibold">{ person.name }</span>
                                 </div>
                             </td>
-                            <td>{ person.job }</td>
-                            <td>{ person.color }</td>
+                            <td>{ t.jobs[ person.rank ] }</td>
+                            <td>{ t.colours[ person.rank ] }</td>
                         </SortableTableRow>
-                    )}
+                    ) }
                 />
+                <Code>{ HANDLE_CODE }</Code>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;SortableTable</code></pre>
-                    <pre data-prefix="2"><code>    head={'{ [ \'Name\' , \'Job\' , \'Favorite Color\' ] }'}</code></pre>
-                    <pre data-prefix="3"><code>    defaultItems={'{ people }'}</code></pre>
-                    <pre data-prefix="4"><code>    renderRow={'{ person => ('}</code></pre>
-                    <pre data-prefix="5"><code>        &lt;SortableTableRow&gt;&lt;td&gt;...&lt;/td&gt;&lt;/SortableTableRow&gt;</code></pre>
-                    <pre data-prefix="6"><code>    {')}'}</code></pre>
-                    <pre data-prefix="7"><code>/&gt;</code></pre>
-                    <pre data-prefix="8"><code>{'// the empty handle-column <th> is prepended automatically'}</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Whole-row dragging, controlled */}
-            <div className="flex flex-col gap-4 w-full">
-                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2">
-                    Whole-Row Dragging (controlled, zebra)
-                </h3>
-
-                <div className="flex gap-2 items-center flex-wrap">
-                    <span className="text-sm opacity-60">Current order :</span>
-                    <span className="text-sm font-mono">
-                        { rows.map( row => row.id.replace( 'ctrl-' , '' ) ).join( ' , ' ) }
-                    </span>
-                </div>
-
+            <ExampleCard title={ t.row.title }>
+                <p className="text-sm">
+                    <span className="text-base-content/60">{ shared.current } </span>
+                    { rows.map( row => row.label ).join( ' , ' ) }
+                </p>
                 <SortableTable
-                    className="bg-base-100"
-                    zebra
-                    handle={ false }
-                    head={ [ '#' , 'Name' , 'Job' ] }
-                    items={ rows }
-                    onReorder={ next => setRows( next ) }
-                    renderRow={ ( person , index ) => (
-                        <SortableTableRow className="cursor-grab active:cursor-grabbing select-none">
+                    className = "bg-base-100"
+                    handle    = { false }
+                    head      = { [ t.index , t.name , t.job ] }
+                    items     = { rows }
+                    onReorder = { next => setRows( next ) }
+                    renderRow = { ( person , index ) => (
+                        <SortableTableRow className="cursor-grab select-none active:cursor-grabbing">
                             <td className="font-bold opacity-40">{ index + 1 }</td>
                             <td>{ person.name }</td>
-                            <td>{ person.job }</td>
+                            <td>{ t.jobs[ person.rank ] }</td>
                         </SortableTableRow>
-                    )}
+                    ) }
+                    zebra
                 />
+                <Code>{ ROW_CODE }</Code>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;SortableTable</code></pre>
-                    <pre data-prefix="2"><code>    zebra handle={'{ false }'}</code></pre>
-                    <pre data-prefix="3"><code>    items={'{ rows }'} onReorder={'{ next => setRows( next ) }'}</code></pre>
-                    <pre data-prefix="4"><code>/&gt;</code></pre>
-                    <pre data-prefix="5"><code>{'// zebra stripes follow DOM positions : they reassign after a drop'}</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Pinned rows */}
-            <div className="flex flex-col gap-4 w-full">
-                <h3 className="text-xl font-semibold border-b-2 border-accent pb-2">
-                    Sticky Header (pinRows + vertical scroll)
-                </h3>
-
+            <ExampleCard text={ t.pinned.text } title={ t.pinned.title }>
                 <SortableTable
-                    className="bg-base-100"
+                    className          = "bg-base-100"
+                    containerClassName = "max-h-72 overflow-y-auto rounded-box"
+                    defaultItems       = { PINNED_PEOPLE }
+                    head               = { [ t.name , t.job , t.colour ] }
                     pinRows
-                    containerClassName="max-h-72 overflow-y-auto rounded-box"
-                    head={ [ 'Name' , 'Job' , 'Favorite Color' ] }
-                    defaultItems={ makePeople( 'pin' , 12 ) }
-                    getItemId={ person => person.id }
-                    renderRow={ person => (
+                    renderRow          = { person => (
                         <SortableTableRow>
                             <td>{ person.name }</td>
-                            <td>{ person.job }</td>
-                            <td>{ person.color }</td>
+                            <td>{ t.jobs[ person.rank ] }</td>
+                            <td>{ t.colours[ person.rank ] }</td>
                         </SortableTableRow>
-                    )}
+                    ) }
                 />
+                <Code>{ PINNED_CODE }</Code>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;SortableTable</code></pre>
-                    <pre data-prefix="2"><code>    pinRows</code></pre>
-                    <pre data-prefix="3"><code>    containerClassName="max-h-72 overflow-y-auto"</code></pre>
-                    <pre data-prefix="4"><code>/&gt;</code></pre>
-                    <pre data-prefix="5"><code>{'// the header stays sticky while rows scroll and reorder underneath'}</code></pre>
-                </div>
-            </div>
+            <SaveExample id="sortable-table-fail">
+                { save => (
+                    <SortableTable
+                        className    = "bg-base-100"
+                        defaultItems = { SAVED_PEOPLE }
+                        head         = { [ t.name , t.job ] }
+                        onReorder    = { save }
+                        renderRow    = { person => (
+                            <SortableTableRow>
+                                <td>{ person.name }</td>
+                                <td>{ t.jobs[ person.rank ] }</td>
+                            </SortableTableRow>
+                        ) }
+                    />
+                ) }
+            </SaveExample>
 
-            <Divider />
+            <PropsTable
+                rows = { [
+                    options.items ,
+                    options.onReorder ,
+                    { name : 'renderRow'   , text : t.props.renderRow , type : '( item , index ) => element' } ,
+                    { name : 'head / foot' , text : t.props.head      , type : 'Array' } ,
+                    { name : 'handle'      , text : t.props.handle    , type : 'boolean' } ,
+                    options.getItemId ,
+                    options.disabled ,
+                    { name : 'zebra / pinRows / size / …' , text : t.props.rest , type : 'Table' } ,
+                ] }
+            />
 
-            {/* Async reorder with optimistic revert */}
-            <div className="flex flex-col gap-4 w-full">
-                <h3 className="text-xl font-semibold border-b-2 border-info pb-2">
-                    Async Reorder with API Call (optimistic revert on failure)
-                </h3>
-
-                <div className="flex gap-4 items-center flex-wrap">
-                    <label className="flex gap-2 items-center cursor-pointer" htmlFor="sortable-table-fail">
-                        <Checkbox
-                            checked  = { shouldFail }
-                            color    = "error"
-                            id       = "sortable-table-fail"
-                            onChange = { e => setShouldFail( e.target.checked ) }
-                        />
-                        <span className="text-sm">Simulate API failure</span>
-                    </label>
-
-                    { saveStatus && (
-                        <Badge color={ saveStatus === 'saving' ? 'warning' : saveStatus === 'reverted' ? 'error' : 'success' }>
-                            { saveStatus }
-                        </Badge>
-                    )}
-                </div>
-
-                <SortableTable
-                    className="bg-base-100"
-                    head={ [ 'Name' , 'Job' ] }
-                    defaultItems={ makePeople( 'async' , 4 ) }
-                    onReorder={ saveOrder }
-                    renderRow={ person => (
-                        <SortableTableRow>
-                            <td>{ person.name }</td>
-                            <td>{ person.job }</td>
-                        </SortableTableRow>
-                    )}
-                />
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;SortableTable</code></pre>
-                    <pre data-prefix="2"><code>    defaultItems={'{ people }'}</code></pre>
-                    <pre data-prefix="3"><code>    onReorder={'{ ( items ) => api.saveOrder( items ) }'}</code></pre>
-                    <pre data-prefix="4"><code>/&gt;</code></pre>
-                    <pre data-prefix="5"><code>{'// onReorder may return a promise : a rejection restores the previous order'}</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Props Reference */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">
-                    Props Reference
-                </h3>
-
-                <div className="overflow-x-auto">
-                    <table className="table table-zebra">
-                        <thead>
-                            <tr>
-                                <th>Prop</th>
-                                <th>Type</th>
-                                <th>Description</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><code className="text-xs">items / defaultItems</code></td>
-                                <td>Array</td>
-                                <td>Controlled / uncontrolled rows (each needs a stable id)</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">onReorder</code></td>
-                                <td>function</td>
-                                <td>(items, {'{ from, to, item }'}) =&gt; void | Promise — a rejected promise reverts the order (uncontrolled)</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">renderRow</code></td>
-                                <td>function</td>
-                                <td>(item, index) =&gt; SortableTableRow element (children = the td cells)</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">head / foot</code></td>
-                                <td>Array</td>
-                                <td>Header / footer cells, one entry per column (the handle column th is added automatically)</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">handle</code></td>
-                                <td>boolean</td>
-                                <td>Show a drag-handle cell (default true) ; false = whole rows draggable</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">getItemId / disabled</code></td>
-                                <td>—</td>
-                                <td>Same contract as the other sortable components</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">zebra / pinRows / size / ...</code></td>
-                                <td>Table props</td>
-                                <td>Every other prop is forwarded to Table</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-        </Container>
+        </div>
     ) ;
 } ;
+
+SortableTableDemo.displayName = 'SortableTableDemo' ;
 
 export default SortableTableDemo ;

@@ -13,7 +13,9 @@ import images    from './images' ;
 import maps      from './maps' ;
 import media     from './media' ;
 import menus     from './menus' ;
+import pageHeader from './pageHeader' ;
 import inputs    from './inputs' ;
+import layouts   from './layouts' ;
 import tables    from './tables' ;
 import tabs      from './tabs' ;
 import links     from './links' ;
@@ -32,6 +34,7 @@ import rating    from './rating' ;
 import scenarios from './scenarios' ;
 import scheduler from './scheduler' ;
 import search    from './search' ;
+import shared    from './shared' ;
 import signals   from './signals' ;
 import stats     from './stats' ;
 import storage   from './storage' ;
@@ -56,7 +59,9 @@ const demo =
     maps ,
     media ,
     menus ,
+    pageHeader ,
     inputs ,
+    layouts ,
     links ,
     lists ,
     metrics ,
@@ -73,6 +78,7 @@ const demo =
     scenarios ,
     scheduler ,
     search ,
+    shared ,
     signals ,
     stats ,
     storage ,

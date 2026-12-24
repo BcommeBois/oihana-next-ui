@@ -2,264 +2,143 @@
 
 import Flex from '@/components/layouts/Flex' ;
 
-const DemoBox = ({ children, className = '' }) => (
-    <div className={ `bg-primary/20 border-2 border-primary rounded-lg p-4 text-center font-semibold ${className}` }>
-        { children }
-    </div>
-) ;
+import useI18n from '@/contexts/locale/useI18n' ;
 
-const FlexDemo = () =>
-(
-    <div className="flex flex-col gap-8">
-        {/* Direction Variants */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Flex Direction</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Row */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Row (default)</h3>
-                        <Flex className="bg-base-300 rounded-lg p-4" gap={2}>
-                            <DemoBox>1</DemoBox>
-                            <DemoBox>2</DemoBox>
-                            <DemoBox>3</DemoBox>
-                        </Flex>
-                    </div>
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
 
-                    {/* Row Reverse */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Row Reverse</h3>
-                        <Flex className="bg-base-300 rounded-lg p-4" direction="row-reverse" gap={2}>
-                            <DemoBox>1</DemoBox>
-                            <DemoBox>2</DemoBox>
-                            <DemoBox>3</DemoBox>
-                        </Flex>
-                    </div>
+import Box           from './Box' ;
+import numberedBoxes from './numberedBoxes' ;
 
-                    {/* Column */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Column</h3>
-                        <Flex className="bg-base-300 rounded-lg p-4" direction="col" gap={2}>
-                            <DemoBox>1</DemoBox>
-                            <DemoBox>2</DemoBox>
-                            <DemoBox>3</DemoBox>
-                        </Flex>
-                    </div>
+const COLUMNS = 'grid grid-cols-1 gap-6 lg:grid-cols-2' ;
 
-                    {/* Column Reverse */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Column Reverse</h3>
-                        <Flex className="bg-base-300 rounded-lg p-4" direction="col-reverse" gap={2}>
-                            <DemoBox>1</DemoBox>
-                            <DemoBox>2</DemoBox>
-                            <DemoBox>3</DemoBox>
-                        </Flex>
-                    </div>
+const FRAME = 'bg-base-300 rounded-lg p-4' ;
+
+const SHADOWS = [ 'sm' , 'md' , 'lg' , 'xl' ] ;
+
+/**
+ * Demo of `Flex`.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.flex'] - Dot notation path to the demo locale.
+ */
+const FlexDemo = ( { path = 'demo.layouts.flex' } ) =>
+{
+    const t = useI18n( path ) ;
+
+    return (
+        <div className="flex flex-col gap-8">
+
+            <ExampleCard title={ t.direction }>
+                <div className={ COLUMNS }>
+                    <Sample title={ t.usual }>
+                        <Flex className={ FRAME } gap={ 2 }>{ numberedBoxes( 3 ) }</Flex>
+                    </Sample>
+                    <Sample title="`row-reverse`">
+                        <Flex className={ FRAME } direction="row-reverse" gap={ 2 }>{ numberedBoxes( 3 ) }</Flex>
+                    </Sample>
+                    <Sample title="`col`">
+                        <Flex className={ FRAME } direction="col" gap={ 2 }>{ numberedBoxes( 3 ) }</Flex>
+                    </Sample>
+                    <Sample title="`col-reverse`">
+                        <Flex className={ FRAME } direction="col-reverse" gap={ 2 }>{ numberedBoxes( 3 ) }</Flex>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Alignment */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Alignment</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Justify Content */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Justify Content - Center</h3>
-                        <Flex className="bg-base-300 rounded-lg p-4" gap={2} justifyContent="center">
-                            <DemoBox>1</DemoBox>
-                            <DemoBox>2</DemoBox>
-                            <DemoBox>3</DemoBox>
+            <ExampleCard title={ t.align }>
+                <div className={ COLUMNS }>
+                    <Sample title='`justifyContent="center"`'>
+                        <Flex className={ FRAME } gap={ 2 } justifyContent="center">{ numberedBoxes( 3 ) }</Flex>
+                    </Sample>
+                    <Sample title='`justifyContent="between"`'>
+                        <Flex className={ FRAME } gap={ 2 } justifyContent="between">{ numberedBoxes( 3 ) }</Flex>
+                    </Sample>
+                    <Sample title='`alignItems="center"`'>
+                        <Flex alignItems="center" className={ `${ FRAME } min-h-32` } gap={ 2 }>
+                            <Box>1</Box>
+                            <Box className="py-8">2</Box>
+                            <Box>3</Box>
                         </Flex>
-                    </div>
-
-                    {/* Space Between */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Justify Content - Between</h3>
-                        <Flex className="bg-base-300 rounded-lg p-4" gap={2} justifyContent="between">
-                            <DemoBox>1</DemoBox>
-                            <DemoBox>2</DemoBox>
-                            <DemoBox>3</DemoBox>
+                    </Sample>
+                    <Sample title='`alignItems="stretch"`'>
+                        <Flex alignItems="stretch" className={ `${ FRAME } min-h-32` } gap={ 2 }>
+                            <Box className="flex items-center justify-center">1</Box>
+                            <Box className="flex items-center justify-center py-8">2</Box>
+                            <Box className="flex items-center justify-center">3</Box>
                         </Flex>
-                    </div>
-
-                    {/* Align Items */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Align Items - Center</h3>
-                        <Flex alignItems="center" className="bg-base-300 rounded-lg p-4 min-h-32" gap={2}>
-                            <DemoBox>1</DemoBox>
-                            <DemoBox className="py-8">2</DemoBox>
-                            <DemoBox>3</DemoBox>
-                        </Flex>
-                    </div>
-
-                    {/* Stretch */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Align Items - Stretch</h3>
-                        <Flex alignItems="stretch" className="bg-base-300 rounded-lg p-4 min-h-32" gap={2}>
-                            <DemoBox className="flex items-center justify-center">1</DemoBox>
-                            <DemoBox className="flex items-center justify-center py-8">2</DemoBox>
-                            <DemoBox className="flex items-center justify-center">3</DemoBox>
-                        </Flex>
-                    </div>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Wrapping & Gaps */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Wrapping & Spacing</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Wrap */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Flex Wrap</h3>
-                        <Flex className="bg-base-300 rounded-lg p-4" gap={2} wrap>
-                            <DemoBox className="min-w-24">1</DemoBox>
-                            <DemoBox className="min-w-24">2</DemoBox>
-                            <DemoBox className="min-w-24">3</DemoBox>
-                            <DemoBox className="min-w-24">4</DemoBox>
-                            <DemoBox className="min-w-24">5</DemoBox>
-                            <DemoBox className="min-w-24">6</DemoBox>
-                        </Flex>
-                    </div>
-
-                    {/* Large Gap */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Large Gap (gap=6)</h3>
-                        <Flex className="bg-base-300 rounded-lg p-4" gap={6}>
-                            <DemoBox>1</DemoBox>
-                            <DemoBox>2</DemoBox>
-                            <DemoBox>3</DemoBox>
-                        </Flex>
-                    </div>
-
-                    {/* Gap X/Y */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Gap X & Y Different</h3>
-                        <Flex className="bg-base-300 rounded-lg p-4" gapX={4} gapY={2} wrap>
-                            <DemoBox>1</DemoBox>
-                            <DemoBox>2</DemoBox>
-                            <DemoBox>3</DemoBox>
-                            <DemoBox>4</DemoBox>
-                        </Flex>
-                    </div>
-
-                    {/* Complex Layout */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Complex: Center + Padding</h3>
-                        <Flex
-                            alignItems     = "center"
-                            className      = "bg-base-300 rounded-lg"
-                            gap            = {3}
-                            justifyContent = "center"
-                            padding        = {6}
-                        >
-                            <DemoBox>A</DemoBox>
-                            <DemoBox>B</DemoBox>
-                            <DemoBox>C</DemoBox>
-                        </Flex>
-                    </div>
+            <ExampleCard title={ t.space }>
+                <div className={ COLUMNS }>
+                    <Sample title="`wrap`">
+                        <Flex className={ FRAME } gap={ 2 } wrap>{ numberedBoxes( 6 , 'min-w-24' ) }</Flex>
+                    </Sample>
+                    <Sample title="`gap={ 6 }`">
+                        <Flex className={ FRAME } gap={ 6 }>{ numberedBoxes( 3 ) }</Flex>
+                    </Sample>
+                    <Sample title="`gapX={ 4 } gapY={ 2 }`">
+                        <Flex className={ FRAME } gapX={ 4 } gapY={ 2 } wrap>{ numberedBoxes( 4 ) }</Flex>
+                    </Sample>
+                    <Sample title="`padding={ 6 }`">
+                        <Flex alignItems="center" className="rounded-lg bg-base-300" gap={ 3 } justifyContent="center" padding={ 6 }>{ numberedBoxes( 3 ) }</Flex>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Shadow & Background Pattern */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Shadow &amp; Background Pattern</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Shadow scale */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Shadow</h3>
-                        <div className="flex flex-wrap gap-6 bg-base-300 rounded-lg p-6">
-                            {
-                                [ 'sm' , 'md' , 'lg' , 'xl' ].map( value => (
-                                    <Flex
-                                        key            = { value }
-                                        alignItems     = "center"
-                                        className      = "bg-base-100 rounded-lg size-20 font-mono text-sm"
-                                        justifyContent = "center"
-                                        shadow         = { value }
-                                    >
-                                        { value }
-                                    </Flex>
-                                ) )
-                            }
+            <ExampleCard title={ t.surface }>
+                <div className={ COLUMNS }>
+                    <Sample title="`shadow`">
+                        <div className="flex flex-wrap gap-6 rounded-lg bg-base-300 p-6">
+                            { SHADOWS.map( shadow => (
+                                <Flex alignItems="center" className="size-20 rounded-lg bg-base-100 font-mono text-sm" justifyContent="center" key={ shadow } shadow={ shadow }>
+                                    { shadow }
+                                </Flex>
+                            ) ) }
                         </div>
-                    </div>
-
-                    {/* Shadow on hover */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Shadow on hover</h3>
-                        <div className="flex flex-wrap gap-6 bg-base-300 rounded-lg p-6">
+                    </Sample>
+                    <Sample title={ t.hover }>
+                        <div className="flex flex-wrap gap-6 rounded-lg bg-base-300 p-6">
                             <Flex
                                 alignItems     = "center"
-                                className      = "bg-base-100 rounded-lg size-20 text-center text-xs transition-shadow"
+                                className      = "size-20 rounded-lg bg-base-100 text-center text-xs transition-shadow"
                                 justifyContent = "center"
                                 shadow         = { { value : 'sm' , hover : '2xl' } }
                             >
-                                hover me
+                                { t.over }
                             </Flex>
                         </div>
-                    </div>
-
-                    {/* Background pattern */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Background pattern</h3>
-                        <Flex
-                            backgroundPattern = "topography"
-                            className         = "bg-base-100 rounded-lg"
-                            gap               = {3}
-                            padding           = {6}
-                        >
-                            <DemoBox>A</DemoBox>
-                            <DemoBox>B</DemoBox>
-                        </Flex>
-                    </div>
-
-                    {/* Pattern with its own base color */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Pattern + base color</h3>
-                        <Flex
-                            backgroundPattern = { { pattern : 'waves' , baseColor : 'primary' } }
-                            className         = "bg-base-100 rounded-lg"
-                            gap               = {3}
-                            padding           = {6}
-                        >
-                            <DemoBox>A</DemoBox>
-                            <DemoBox>B</DemoBox>
-                        </Flex>
-                    </div>
+                    </Sample>
+                    <Sample title='`backgroundPattern="topography"`'>
+                        <Flex backgroundPattern="topography" className="rounded-lg bg-base-100" gap={ 3 } padding={ 6 }>{ numberedBoxes( 2 ) }</Flex>
+                    </Sample>
+                    <Sample title="`{ pattern : 'waves' , baseColor : 'primary' }`">
+                        <Flex backgroundPattern={ { pattern : 'waves' , baseColor : 'primary' } } className="rounded-lg bg-base-100" gap={ 3 } padding={ 6 }>{ numberedBoxes( 2 ) }</Flex>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Custom Component */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Custom Component (as prop)</h2>
-                <div className="grid grid-cols-1 gap-6">
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Flex as Section</h3>
-                        <Flex
-                            alignItems     = "center"
-                            as             = "section"
-                            className      = "bg-linear-to-r from-primary/10 to-secondary/10 rounded-lg border-2 border-dashed border-primary/30"
-                            gap            = {4}
-                            justifyContent = "between"
-                            padding        = {6}
-                        >
-                            <DemoBox className="bg-secondary/20 border-secondary">Header</DemoBox>
-                            <DemoBox className="bg-accent/20 border-accent grow">Content</DemoBox>
-                            <DemoBox className="bg-secondary/20 border-secondary">Footer</DemoBox>
-                        </Flex>
-                    </div>
-                </div>
-            </div>
+            <ExampleCard title={ t.as }>
+                <Flex
+                    alignItems     = "center"
+                    as             = "section"
+                    className      = "rounded-lg border-2 border-dashed border-primary/30 bg-linear-to-r from-primary/10 to-secondary/10"
+                    gap            = { 4 }
+                    justifyContent = "between"
+                    padding        = { 6 }
+                >
+                    <Box className="border-secondary bg-secondary/20">{ t.header }</Box>
+                    <Box className="grow border-accent bg-accent/20">{ t.content }</Box>
+                    <Box className="border-secondary bg-secondary/20">{ t.footer }</Box>
+                </Flex>
+            </ExampleCard>
+
         </div>
-    </div>
-) ;
+    ) ;
+} ;
+
+FlexDemo.displayName = 'FlexDemo' ;
 
 export default FlexDemo ;

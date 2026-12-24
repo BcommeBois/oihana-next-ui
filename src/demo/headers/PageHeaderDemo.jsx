@@ -1,499 +1,233 @@
 'use client' ;
 
-import { useState } from 'react' ;
+import { AiFillProduct } from 'react-icons/ai' ;
 
-import Badge     from '@/components/Badge' ;
-import Button    from '@/components/Button' ;
-import Divider   from '@/components/Divider' ;
+import {
+    MdAdd ,
+    MdDashboard ,
+    MdEdit ,
+    MdFolder ,
+    MdNotifications ,
+    MdPeople ,
+    MdRefresh ,
+    MdSettings ,
+    MdShoppingBag ,
+} from 'react-icons/md' ;
+
+import Badge      from '@/components/Badge' ;
+import Button     from '@/components/Button' ;
 import PageHeader from '@/components/headers/PageHeader' ;
+
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import Code        from '@/demo/Code' ;
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
 
 import Container from '@/display/Container' ;
 
 import SlideDown from '@/motions/SlideDown' ;
 
-import {
-    MdAdd ,
-    MdEdit ,
-    MdPeople ,
-    MdRefresh ,
-    MdSettings ,
-    MdShoppingBag ,
-    MdDashboard ,
-    MdFolder ,
-    MdNotifications ,
-} from 'react-icons/md' ;
+const FRAME = 'bg-base-100 rounded-box p-4' ;
 
-import { AiFillProduct } from 'react-icons/ai' ;
+const TITLE_CODE = `<PageHeader title="Products" />` ;
 
-const PageHeaderDemo = () =>
+const TEXTS_CODE = `
+<PageHeader
+    description = "Browse and manage all the products."
+    subtitle    = "48 results"
+    title       = "Products"
+/>` ;
+
+const ICON_CODE = `
+<PageHeader icon={ MdFolder } title="…" />
+<PageHeader icon={ <MdFolder className="size-5 text-primary" /> } title="…" />` ;
+
+const RIGHT_CODE = `
+<PageHeader
+    icon  = { AiFillProduct }
+    right = {
+        <div className="flex items-center gap-2">
+            <Button icon={ MdRefresh } title="Refresh" />
+            <Button color="primary" icon={ MdAdd }>Add</Button>
+        </div>
+    }
+    title = "Products"
+/>` ;
+
+const DIVIDER_CODE = `<PageHeader showDivider title="Products" />` ;
+
+const ANIMATED_CODE = `
+import SlideDown from 'oihana-next-ui/motions/SlideDown' ;
+
+<PageHeader animated motionOptions={ { delay : 0 , start : -20 } } MotionComponent={ SlideDown } title="Notifications" />` ;
+
+const AVATAR_CODE = `<PageHeader avatar={ <span className="font-bold">WS</span> } title="West Studio" />` ;
+
+const NONE_CODE = `<PageHeader showAvatar={ false } title="Settings" />` ;
+
+const THINGS_CODE = `
+<ThingsPage
+    addable
+    addPath         = "/products/add"
+    icon            = { AiFillProduct }
+    path            = "app.products"
+    refreshable
+    showDescription
+    showHeader
+    url             = "products"
+/>` ;
+
+const STACK_CODE = `<PageHeader right={ … } stackBelow="2xl" title="…" />` ;
+
+/**
+ * Demo of `PageHeader`.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.pageHeader'] - Dot notation path to the demo locale.
+ */
+const PageHeaderDemo = ( { path = 'demo.pageHeader' } ) =>
 {
-    const [ count , setCount ] = useState( 0 ) ;
+    const t = useI18n( path ) ;
+
+    const refresh = <Button icon={ MdRefresh } shape="square" size="sm" style="ghost" title={ t.refresh } /> ;
+
+    const actions = (
+        <div className="flex items-center gap-2">
+            { refresh }
+            <Button color="primary" icon={ MdAdd } size="sm">{ t.add }</Button>
+        </div>
+    ) ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <Container className="flex flex-col gap-6" maxWidth="max-w-5xl">
 
-            <h2 className="text-3xl font-bold">PageHeader Examples</h2>
+            <ExampleCard title={ t.title }>
+                <div className={ FRAME }><PageHeader title={ t.products } /></div>
+                <Code>{ TITLE_CODE }</Code>
+            </ExampleCard>
 
-            {/* Title only */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">
-                    Title Only
-                </h3>
+            <ExampleCard title={ t.texts }>
+                <div className={ FRAME }><PageHeader description={ t.productsText } title={ t.products } /></div>
+                <div className={ FRAME }><PageHeader description={ t.productsText } subtitle={ t.results } title={ t.products } /></div>
+                <Code>{ TEXTS_CODE }</Code>
+            </ExampleCard>
 
-                <div className="bg-base-100 rounded-box p-4">
-                    <PageHeader title="Products" />
+            <ExampleCard text={ t.icon.text } title={ t.icon.title }>
+                <div className={ FRAME }><PageHeader description={ t.productsText } icon={ AiFillProduct } title={ t.products } /></div>
+                <div className={ FRAME }><PageHeader icon={ MdPeople } title={ t.customers } /></div>
+                <div className={ FRAME }><PageHeader description={ t.week } icon={ MdDashboard } subtitle={ t.overview } title={ t.dashboard } /></div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className={ FRAME }><PageHeader icon={ MdFolder } title={ t.icon.component } /></div>
+                    <div className={ FRAME }><PageHeader icon={ <MdFolder className="size-5 text-primary" /> } title={ t.icon.element } /></div>
                 </div>
+                <Code>{ ICON_CODE }</Code>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;PageHeader title="Products" /&gt;</code></pre>
+            <ExampleCard title={ t.right.title }>
+                <div className={ FRAME }>
+                    <PageHeader icon={ AiFillProduct } right={ <Button icon={ MdRefresh } size="sm" style="ghost">{ t.refresh }</Button> } title={ t.products } />
                 </div>
-            </div>
-
-            <Divider />
-
-            {/* Title + description */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2">
-                    Title + Description
-                </h3>
-
-                <div className="bg-base-100 rounded-box p-4">
+                <div className={ FRAME }>
                     <PageHeader
-                        title       = "Products"
-                        description = "Browse and manage the full product catalog."
-                    />
-                </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;PageHeader</code></pre>
-                    <pre data-prefix="2"><code>    title       = "Products"</code></pre>
-                    <pre data-prefix="3"><code>    description = "Browse and manage the full product catalog."</code></pre>
-                    <pre data-prefix="4"><code>/&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Title + subtitle + description */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-accent pb-2">
-                    Title + Subtitle + Description
-                </h3>
-
-                <div className="bg-base-100 rounded-box p-4">
-                    <PageHeader
-                        title       = "Products"
-                        subtitle    = "48 results"
-                        description = "Browse and manage the full product catalog."
-                    />
-                </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;PageHeader</code></pre>
-                    <pre data-prefix="2"><code>    title       = "Products"</code></pre>
-                    <pre data-prefix="3"><code>    subtitle    = "48 results"</code></pre>
-                    <pre data-prefix="4"><code>    description = "Browse and manage the full product catalog."</code></pre>
-                    <pre data-prefix="5"><code>/&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* With icon */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-info pb-2">
-                    With Icon
-                </h3>
-
-                <div className="flex flex-col gap-3">
-
-                    <div className="bg-base-100 rounded-box p-4">
-                        <PageHeader
-                            icon        = { AiFillProduct }
-                            title       = "Products"
-                            description = "Browse and manage the full product catalog."
-                        />
-                    </div>
-
-                    <div className="bg-base-100 rounded-box p-4">
-                        <PageHeader
-                            icon  = { MdPeople }
-                            title = "Customers"
-                        />
-                    </div>
-
-                    <div className="bg-base-100 rounded-box p-4">
-                        <PageHeader
-                            icon        = { MdDashboard }
-                            title       = "Dashboard"
-                            subtitle    = "Overview"
-                            description = "Your activity summary for this week."
-                        />
-                    </div>
-
-                </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>import {'{ AiFillProduct }'} from 'react-icons/ai' ;</code></pre>
-                    <pre data-prefix="2"><code></code></pre>
-                    <pre data-prefix="3"><code>&lt;PageHeader</code></pre>
-                    <pre data-prefix="4"><code>    icon        = {'{ AiFillProduct }'}</code></pre>
-                    <pre data-prefix="5"><code>    title       = "Products"</code></pre>
-                    <pre data-prefix="6"><code>    description = "Browse and manage the full product catalog."</code></pre>
-                    <pre data-prefix="7"><code>/&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* With right actions */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-success pb-2">
-                    With Right Actions
-                </h3>
-
-                <div className="flex flex-col gap-3">
-
-                    {/* Refresh only */}
-                    <div className="bg-base-100 rounded-box p-4">
-                        <PageHeader
-                            icon  = { AiFillProduct }
-                            title = "Products"
-                            right = {
-                                <Button
-                                    style = "ghost"
-                                    icon  = { MdRefresh }
-                                    size  = "sm"
-                                    onClick = { () => setCount( c => c + 1 ) }
-                                >
-                                    Refresh
-                                </Button>
-                            }
-                        />
-                    </div>
-
-                    {/* Refresh + Add */}
-                    <div className="bg-base-100 rounded-box p-4">
-                        <PageHeader
-                            icon  = { MdShoppingBag }
-                            title = "Orders"
-                            right = {
-                                <div className="flex items-center gap-2">
-                                    <Button style="ghost"   icon={ MdRefresh } size="sm" shape="square" title="Refresh" />
-                                    <Button color="primary" icon={ MdAdd }     size="sm">New Order</Button>
-                                </div>
-                            }
-                        />
-                    </div>
-
-                    {/* Badges + Edit */}
-                    <div className="bg-base-100 rounded-box p-4">
-                        <PageHeader
-                            icon     = { MdFolder }
-                            title    = "Documents"
-                            subtitle = "12 files"
-                            right    = {
-                                <div className="flex items-center gap-2">
-                                    <Badge color="success" style="soft">Synced</Badge>
-                                    <Button style="ghost" icon={ MdEdit }    size="sm"  shape="square" title="Edit" />
-                                    <Button style="ghost" icon={ MdSettings } size="sm" shape="square" title="Settings" />
-                                </div>
-                            }
-                        />
-                    </div>
-
-                </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;PageHeader</code></pre>
-                    <pre data-prefix="2"><code>    icon  = {'{ AiFillProduct }'}</code></pre>
-                    <pre data-prefix="3"><code>    title = "Products"</code></pre>
-                    <pre data-prefix="4"><code>    right = {'{'}</code></pre>
-                    <pre data-prefix="5"><code>        &lt;div className="flex items-center gap-2"&gt;</code></pre>
-                    <pre data-prefix="6"><code>            &lt;Button icon={'{ MdRefresh }'} /&gt;</code></pre>
-                    <pre data-prefix="7"><code>            &lt;Button color="primary" icon={'{ MdAdd }'}&gt;Add&lt;/Button&gt;</code></pre>
-                    <pre data-prefix="8"><code>        &lt;/div&gt;</code></pre>
-                    <pre data-prefix="9"><code>    {'}'}</code></pre>
-                    <pre data-prefix="10"><code>/&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* With divider */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-warning pb-2">
-                    With Divider
-                </h3>
-
-                <div className="bg-base-100 rounded-box p-4">
-                    <PageHeader
-                        icon        = { AiFillProduct }
-                        title       = "Products"
-                        description = "Browse and manage the full product catalog."
-                        right       = {
-                            <Button color="primary" icon={ MdAdd } size="sm">
-                                Add Product
-                            </Button>
+                        icon  = { MdShoppingBag }
+                        right = {
+                            <div className="flex items-center gap-2">
+                                { refresh }
+                                <Button color="primary" icon={ MdAdd } size="sm">{ t.order }</Button>
+                            </div>
                         }
-                        showDivider = { true }
+                        title = { t.orders }
                     />
-                    <p className="text-sm text-base-content/60 mt-2">
-                        Content below the divider...
-                    </p>
                 </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;PageHeader</code></pre>
-                    <pre data-prefix="2"><code>    showDivider = {'{ true }'}</code></pre>
-                    <pre data-prefix="3"><code>    title       = "Products"</code></pre>
-                    <pre data-prefix="4"><code>/&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* With animation */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-error pb-2">
-                    With Motion Animation
-                </h3>
-
-                <div className="bg-base-100 rounded-box p-4">
+                <div className={ FRAME }>
                     <PageHeader
-                        animated        = { true }
+                        icon     = { MdFolder }
+                        right    = {
+                            <div className="flex items-center gap-2">
+                                <Badge color="success" style="soft">{ t.synced }</Badge>
+                                <Button icon={ MdEdit }     shape="square" size="sm" style="ghost" title={ t.edit } />
+                                <Button icon={ MdSettings } shape="square" size="sm" style="ghost" title={ t.settings } />
+                            </div>
+                        }
+                        subtitle = { t.files }
+                        title    = { t.documents }
+                    />
+                </div>
+                <Code>{ RIGHT_CODE }</Code>
+            </ExampleCard>
+
+            <ExampleCard title={ t.divider.title }>
+                <div className={ FRAME }>
+                    <PageHeader description={ t.productsText } icon={ AiFillProduct } right={ <Button color="primary" icon={ MdAdd } size="sm">{ t.add }</Button> } showDivider title={ t.products } />
+                    <p className="mt-2 text-sm text-base-content/60">{ t.divider.below }</p>
+                </div>
+                <Code>{ DIVIDER_CODE }</Code>
+            </ExampleCard>
+
+            <ExampleCard title={ t.animated.title }>
+                <div className={ FRAME }>
+                    <PageHeader
+                        animated
                         icon            = { MdNotifications }
-                        MotionComponent = { SlideDown }
                         motionOptions   = { { delay : 0 , start : -20 } }
-                        title           = "Notifications"
-                        subtitle        = "3 unread"
-                        right           = {
-                            <Badge color="error">3</Badge>
-                        }
+                        MotionComponent = { SlideDown }
+                        right           = { <Badge color="error">3</Badge> }
+                        subtitle        = { t.unread }
+                        title           = { t.notifications }
                     />
                 </div>
+                <Code>{ ANIMATED_CODE }</Code>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>import SlideDown from 'oihana-next-ui/motions/SlideDown' ;</code></pre>
-                    <pre data-prefix="2"><code></code></pre>
-                    <pre data-prefix="3"><code>&lt;PageHeader</code></pre>
-                    <pre data-prefix="4"><code>    animated        = {'{ true }'}</code></pre>
-                    <pre data-prefix="5"><code>    MotionComponent = {'{ SlideDown }'}</code></pre>
-                    <pre data-prefix="6"><code>    motionOptions   = {'{ { delay: 0, start: -20 } }'}</code></pre>
-                    <pre data-prefix="7"><code>    title           = "Notifications"</code></pre>
-                    <pre data-prefix="8"><code>/&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Custom avatar */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">
-                    Custom Avatar Content
-                </h3>
-
-                <div className="flex flex-col gap-3">
-
-                    {/* Initials */}
-                    <div className="bg-base-100 rounded-box p-4">
-                        <PageHeader
-                            avatar               = { <span className="text-lg font-bold text-primary">AS</span> }
-                            avatarClassName      = "bg-primary/10"
-                            title                = "Acme Studio"
-                            subtitle             = "Design & prototyping"
-                            description          = "Everything the studio makes, in one place."
-                        />
-                    </div>
-
-                    {/* Emoji */}
-                    <div className="bg-base-100 rounded-box p-4">
-                        <PageHeader
-                            avatar  = { <span className="text-2xl">🧰</span> }
-                            title   = "Shared tools"
-                            subtitle = "Booked by the hour"
-                        />
-                    </div>
-
-                </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;PageHeader</code></pre>
-                    <pre data-prefix="2"><code>    avatar  = {'{ <span className="font-bold">AS</span> }'}</code></pre>
-                    <pre data-prefix="3"><code>    title   = "Acme Studio"</code></pre>
-                    <pre data-prefix="4"><code>    subtitle = "Design & prototyping"</code></pre>
-                    <pre data-prefix="5"><code>/&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* No avatar */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2">
-                    Without Avatar
-                </h3>
-
-                <div className="bg-base-100 rounded-box p-4">
+            <ExampleCard title={ t.avatar.title }>
+                <div className={ FRAME }>
                     <PageHeader
+                        avatar          = { <span className="text-lg font-bold text-primary">{ t.initials }</span> }
+                        avatarClassName = "bg-primary/10"
+                        description     = { t.studioText }
+                        subtitle        = { t.studioSubtitle }
+                        title           = { t.studio }
+                    />
+                </div>
+                <div className={ FRAME }><PageHeader avatar={ <span className="text-2xl">🧰</span> } subtitle={ t.toolsSubtitle } title={ t.tools } /></div>
+                <Code>{ AVATAR_CODE }</Code>
+            </ExampleCard>
+
+            <ExampleCard title={ t.none.title }>
+                <div className={ FRAME }>
+                    <PageHeader
+                        description = { t.settingsText }
+                        right       = { <Button icon={ MdSettings } shape="square" size="sm" style="ghost" title={ t.settings } /> }
                         showAvatar  = { false }
-                        title       = "Settings"
-                        description = "Manage your account and preferences."
-                        right       = {
-                            <Button style="ghost" icon={ MdSettings } size="sm" title="Settings" />
-                        }
+                        title       = { t.settings }
                     />
                 </div>
+                <Code>{ NONE_CODE }</Code>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;PageHeader</code></pre>
-                    <pre data-prefix="2"><code>    showAvatar  = {'{ false }'}</code></pre>
-                    <pre data-prefix="3"><code>    title       = "Settings"</code></pre>
-                    <pre data-prefix="4"><code>    description = "Manage your account and preferences."</code></pre>
-                    <pre data-prefix="5"><code>/&gt;</code></pre>
-                </div>
-            </div>
+            <ExampleCard text={ t.things.text } title={ t.things.title }>
+                <div className={ FRAME }><PageHeader description={ t.productsText } icon={ AiFillProduct } right={ actions } showDivider title={ t.products } /></div>
+                <Code>{ THINGS_CODE }</Code>
+            </ExampleCard>
 
-            <Divider />
-
-            {/* Real-world: ThingsPage header */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-accent pb-2">
-                    Real-world — ThingsPage Header
-                </h3>
-
-                <p className="text-sm text-base-content/60">
-                    Usage via <code className="badge badge-xs">ThingsPage</code> — the header is rendered automatically from i18n + icon props.
-                </p>
-
-                <div className="bg-base-100 rounded-box p-4">
-                    <PageHeader
-                        icon        = { AiFillProduct }
-                        title       = "Produits"
-                        description = "Consultez la liste des produits disponibles."
-                        right       = {
-                            <div className="flex items-center gap-2">
-                                <Button style="ghost"   icon={ MdRefresh } size="sm" title="Actualiser" />
-                                <Button color="primary" icon={ MdAdd }     size="sm">Ajouter</Button>
-                            </div>
-                        }
-                        showDivider = { true }
-                    />
-                    <p className="text-sm text-base-content/50 mt-2 italic">
-                        ← Rendered by ThingsPage when showHeader=true
-                    </p>
-                </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;ThingsPage</code></pre>
-                    <pre data-prefix="2"><code>    icon            = {'{ AiFillProduct }'}</code></pre>
-                    <pre data-prefix="3"><code>    path            = "app.products"</code></pre>
-                    <pre data-prefix="4"><code>    showHeader      = {'{ true }'}</code></pre>
-                    <pre data-prefix="5"><code>    showDescription = {'{ true }'}</code></pre>
-                    <pre data-prefix="6"><code>    refreshable     = {'{ true }'}</code></pre>
-                    <pre data-prefix="7"><code>    addable         = {'{ true }'}</code></pre>
-                    <pre data-prefix="8"><code>    addPath         = "/products/add"</code></pre>
-                    <pre data-prefix="9"><code>    url             = "products"</code></pre>
-                    <pre data-prefix="10"><code>/&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* icon as an element */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">
-                    icon — composant ou élément
-                </h3>
-
-                <p className="text-sm text-base-content/60">
-                    Un Server Component ne peut pas passer un TYPE de composant à un Client Component.
-                    Il rend donc l'icône lui-même et transmet le nœud : <code className="badge badge-xs">icon</code> accepte les deux.
-                </p>
-
-                <div className="bg-base-100 rounded-box p-4 flex flex-col gap-4">
-                    <PageHeader
-                        icon  = { MdFolder }
-                        title = "Composant — icon={ MdFolder }"
-                    />
-                    <PageHeader
-                        icon  = { <MdFolder className="size-5 text-primary" /> }
-                        title = "Élément — icon={ <MdFolder className=… /> }"
-                    />
-                </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;PageHeader icon={'{ MdFolder }'} title="…" /&gt;</code></pre>
-                    <pre data-prefix="2"><code>&lt;PageHeader icon={'{ <MdFolder className="size-5 text-primary" /> }'} title="…" /&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* stackBelow */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2">
-                    stackBelow — la zone droite passe à la ligne
-                </h3>
-
-                <p className="text-sm text-base-content/60">
-                    Sous le point de rupture, les actions prennent une ligne à elles. Sans cela, la colonne
-                    du titre — qui peut se réduire à zéro — se plie en quatre lignes autour des boutons au
-                    lieu de les pousser dessous.
-                </p>
-
-                <p className="text-sm text-base-content/60">
-                    Le premier en-tête est réglé sur <code className="badge badge-xs">2xl</code> : il se plie
-                    déjà sur cet écran. Le deuxième garde le défaut <code className="badge badge-xs">sm</code> —
-                    rétrécissez la fenêtre sous 640 px pour le voir faire. Le troisième est à
-                    <code className="badge badge-xs">false</code> : il ne se plie jamais.
-                </p>
-
-                <div className="bg-base-100 rounded-box p-4 flex flex-col gap-6">
-
-                    <PageHeader
-                        icon        = { MdNotifications }
-                        title       = "stackBelow = 2xl"
-                        description = "Un titre assez long pour disputer la place aux boutons de droite."
-                        right       = {
-                            <div className="flex items-center gap-2">
-                                <Button style="ghost"   icon={ MdRefresh } size="sm" title="Actualiser" />
-                                <Button color="primary" icon={ MdAdd }     size="sm">Ajouter</Button>
-                            </div>
-                        }
-                        stackBelow  = "2xl"
-                    />
-
-                    <PageHeader
-                        icon        = { MdNotifications }
-                        title       = "stackBelow = sm (défaut)"
-                        description = "Un titre assez long pour disputer la place aux boutons de droite."
-                        right       = {
-                            <div className="flex items-center gap-2">
-                                <Button style="ghost"   icon={ MdRefresh } size="sm" title="Actualiser" />
-                                <Button color="primary" icon={ MdAdd }     size="sm">Ajouter</Button>
-                            </div>
-                        }
-                    />
-
-                    <PageHeader
-                        icon        = { MdNotifications }
-                        title       = "stackBelow = false"
-                        description = "Un titre assez long pour disputer la place aux boutons de droite."
-                        right       = {
-                            <div className="flex items-center gap-2">
-                                <Button style="ghost"   icon={ MdRefresh } size="sm" title="Actualiser" />
-                                <Button color="primary" icon={ MdAdd }     size="sm">Ajouter</Button>
-                            </div>
-                        }
-                        stackBelow  = { false }
-                    />
-
-                </div>
-            </div>
+            <ExampleCard text={ t.stack.text } title={ t.stack.title }>
+                <Sample title={ t.stack.wide }>
+                    <div className={ FRAME }><PageHeader description={ t.stack.description } icon={ MdNotifications } right={ actions } stackBelow="2xl" title={ t.notifications } /></div>
+                </Sample>
+                <Sample title={ t.stack.usual }>
+                    <div className={ FRAME }><PageHeader description={ t.stack.description } icon={ MdNotifications } right={ actions } title={ t.notifications } /></div>
+                </Sample>
+                <Sample title={ t.stack.never }>
+                    <div className={ FRAME }><PageHeader description={ t.stack.description } icon={ MdNotifications } right={ actions } stackBelow={ false } title={ t.notifications } /></div>
+                </Sample>
+                <Code>{ STACK_CODE }</Code>
+            </ExampleCard>
 
         </Container>
     ) ;
 } ;
+
+PageHeaderDemo.displayName = 'PageHeaderDemo' ;
 
 export default PageHeaderDemo ;

@@ -2,29 +2,29 @@
 
 import { Suspense } from 'react' ;
 
-import Page      from '@/display/Page' ;
 import Container from '@/display/Container' ;
 
-import LayoutDemo          from '@/demo/layouts/LayoutDemo' ;
-import DisplayDropdownDemo from '@/demo/layouts/DisplayDropdownDemo';
-import ItemsLayoutDemo     from '@/demo/layouts/ItemsLayoutDemo' ;
-import NavbarDemo          from '@/demo/layouts/NavbarDemo' ;
 import CookieDemo          from '@/demo/layouts/CookieDemo' ;
+import DisplayDropdownDemo from '@/demo/layouts/DisplayDropdownDemo' ;
+import ItemsLayoutDemo     from '@/demo/layouts/ItemsLayoutDemo' ;
+import LayoutDemo          from '@/demo/layouts/LayoutDemo' ;
+import NavbarDemo          from '@/demo/layouts/NavbarDemo' ;
+
+import ShowcasePage from '@/demo/ShowcasePage' ;
 
 /**
  * Layout showcase page.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='app.lab.layout'] - Dot notation path to the page locale.
  */
-const LayoutPage = () =>
+const LayoutPage = ( { path = 'app.lab.layout' } ) =>
 (
-    <Page className="gap-8" full>
-        {/* Header */}
-        <Container className="text-center" maxWidth="max-w-4xl">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
-                Layout Component
-            </h1>
-        </Container>
+    <ShowcasePage path={ path }>
 
-        <LayoutDemo />
+        <Container maxWidth="max-w-6xl">
+            <LayoutDemo />
+        </Container>
 
         <ItemsLayoutDemo />
 
@@ -35,7 +35,8 @@ const LayoutPage = () =>
         <CookieDemo />
 
         <NavbarDemo />
-    </Page>
+
+    </ShowcasePage>
 ) ;
 
 export default LayoutPage ;

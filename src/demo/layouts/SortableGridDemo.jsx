@@ -2,310 +2,167 @@
 
 import { useState } from 'react' ;
 
-import Badge    from '@/components/Badge' ;
-import Button   from '@/components/Button' ;
-import Checkbox from '@/components/checkboxes/Checkbox' ;
-import Divider  from '@/components/Divider' ;
+import { MdFavorite } from 'react-icons/md' ;
 
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import Badge            from '@/components/Badge' ;
+import Button           from '@/components/Button' ;
 import SortableGrid     from '@/components/layouts/SortableGrid' ;
 import SortableGridItem from '@/components/layouts/SortableGridItem' ;
 
-import Container from '@/display/Container' ;
+import useI18n from '@/contexts/locale/useI18n' ;
 
-import { MdFavorite } from 'react-icons/md' ;
+import Code          from '@/demo/Code' ;
+import ExampleCard   from '@/demo/ExampleCard' ;
+import PropsTable    from '@/demo/PropsTable' ;
+import SaveExample   from '@/demo/sortable/SaveExample' ;
+import sortableProps from '@/demo/sortable/sortableProps' ;
 
-const SortableGridDemo = () =>
+const PHOTOS = Array.from( { length : 8 } , ( _ , index ) => ( { id : index + 1 , image : `https://i.pravatar.cc/300?u=grid-${ index + 1 }` } ) ) ;
+
+const LETTERS =
+[
+    { id : 'a' , label : 'A' , color : 'bg-primary' } ,
+    { id : 'b' , label : 'B' , color : 'bg-secondary' } ,
+    { id : 'c' , label : 'C' , color : 'bg-accent' } ,
+    { id : 'd' , label : 'D' , color : 'bg-info' } ,
+    { id : 'e' , label : 'E' , color : 'bg-success' } ,
+    { id : 'f' , label : 'F' , color : 'bg-warning' } ,
+] ;
+
+const CARD = 'rounded-box overflow-hidden shadow-md bg-base-100' ;
+
+const GRAB = 'cursor-grab active:cursor-grabbing' ;
+
+const PHOTOS_CODE = `
+<SortableGrid
+    cols         = { { xs : 2 , md : 3 , xl : 4 } }
+    defaultItems = { photos }
+    gap          = { 4 }
+    renderItem   = { photo => <SortableGridItem><img draggable={ false } … /></SortableGridItem> }
+/>` ;
+
+const ITEMS_CODE = `<SortableGrid cols={ 3 } items={ cards } onReorder={ setCards } renderItem={ … } />` ;
+
+/**
+ * One photo : the browser must not drag the image itself.
+ */
+const Photo = ( { image , title } ) => <img alt={ title } className="aspect-square w-full select-none object-cover" draggable={ false } src={ image } /> ;
+
+/**
+ * Demo of `SortableGrid`.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.sortableGrid'] - Dot notation path to the demo locale.
+ * @param {string} [props.sharedPath='demo.shared.sortable'] - Dot notation path to the texts of the sortable demos.
+ */
+const SortableGridDemo = ( { path = 'demo.layouts.sortableGrid' , sharedPath = 'demo.shared.sortable' } ) =>
 {
-    // --------- Sortable photo gallery (uncontrolled)
+    const t      = useI18n( path ) ;
+    const shared = useI18n( sharedPath ) ;
 
-    const photos = Array.from({ length : 8 } , ( _ , i ) => (
-    {
-        id    : i + 1 ,
-        title : `Photo ${ i + 1 }` ,
-        image : `https://i.pravatar.cc/300?u=grid-${ i + 1 }` ,
-    })) ;
+    const [ letters , setLetters ] = useState( LETTERS ) ;
 
-    // --------- Controlled sortable grid
+    const options = sortableProps( shared ) ;
 
-    const [ cards , setCards ] = useState(
-    [
-        { id : 'a' , label : 'A' , color : 'bg-primary'   } ,
-        { id : 'b' , label : 'B' , color : 'bg-secondary' } ,
-        { id : 'c' , label : 'C' , color : 'bg-accent'    } ,
-        { id : 'd' , label : 'D' , color : 'bg-info'      } ,
-        { id : 'e' , label : 'E' , color : 'bg-success'   } ,
-        { id : 'f' , label : 'F' , color : 'bg-warning'   } ,
-    ]) ;
-
-    // --------- Async reorder with optimistic revert
-
-    const [ shouldFail , setShouldFail ] = useState( false ) ;
-    const [ saveStatus , setSaveStatus ] = useState( null ) ;
-
-    const saveOrder = ( items , { from , to } ) =>
-    {
-        setSaveStatus( 'saving' ) ;
-
-        return new Promise( ( resolve , reject ) =>
-        {
-            setTimeout( () =>
-            {
-                if ( shouldFail )
-                {
-                    setSaveStatus( 'reverted' ) ;
-                    reject( new Error( 'API error' ) ) ;
-                }
-                else
-                {
-                    setSaveStatus( `saved (moved from ${ from + 1 } to ${ to + 1 })` ) ;
-                    resolve() ;
-                }
-            } , 800 ) ;
-        }) ;
-    } ;
-
-    // --------- Render
+    const nameOf = photo => format( t.photos.photo , photo.id ) ;
 
     return (
-        <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <div className="flex flex-col gap-6">
 
-            {/* Sortable Photo Gallery */}
-            <div className="flex flex-col gap-4 w-full">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">
-                    Sortable Photo Gallery (whole cards draggable, responsive columns)
-                </h3>
-
+            <ExampleCard text={ t.photos.text } title={ t.photos.title }>
                 <SortableGrid
-                    cols={ { xs : 2 , md : 3 , xl : 4 } }
-                    gap={ 4 }
-                    defaultItems={ photos }
-                    renderItem={ photo => (
-                        <SortableGridItem className="rounded-box overflow-hidden shadow-md cursor-grab active:cursor-grabbing bg-base-100">
-                            <img
-                                src={ photo.image }
-                                alt={ photo.title }
-                                draggable={ false }
-                                className="w-full aspect-square object-cover select-none"
-                            />
-                            <div className="p-2 text-sm font-semibold text-center">
-                                { photo.title }
-                            </div>
+                    cols         = { { xs : 2 , md : 3 , xl : 4 } }
+                    defaultItems = { PHOTOS }
+                    gap          = { 4 }
+                    renderItem   = { photo => (
+                        <SortableGridItem className={ `${ CARD } ${ GRAB }` }>
+                            <Photo image={ photo.image } title={ nameOf( photo ) } />
+                            <p className="p-2 text-center text-sm font-semibold">{ nameOf( photo ) }</p>
                         </SortableGridItem>
-                    )}
+                    ) }
                 />
+                <Code>{ PHOTOS_CODE }</Code>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;SortableGrid</code></pre>
-                    <pre data-prefix="2"><code>    cols={'{ { xs : 2 , md : 3 , xl : 4 } }'} gap={'{ 4 }'}</code></pre>
-                    <pre data-prefix="3"><code>    defaultItems={'{ photos }'}</code></pre>
-                    <pre data-prefix="4"><code>    renderItem={'{ photo => ('}</code></pre>
-                    <pre data-prefix="5"><code>        &lt;SortableGridItem&gt;&lt;img draggable={'{ false }'} ... /&gt;&lt;/SortableGridItem&gt;</code></pre>
-                    <pre data-prefix="6"><code>    {')}'}</code></pre>
-                    <pre data-prefix="7"><code>/&gt;</code></pre>
+            <ExampleCard title={ t.items.title }>
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm text-base-content/60">{ shared.current }</span>
+                    { letters.map( letter => <Badge color="neutral" key={ letter.id } size="sm">{ letter.label }</Badge> ) }
                 </div>
-            </div>
-
-            <Divider />
-
-            {/* Controlled Sortable Grid */}
-            <div className="flex flex-col gap-4 w-full">
-                <h3 className="text-xl font-semibold border-b-2 border-secondary pb-2">
-                    Controlled Sortable Grid
-                </h3>
-
-                <div className="flex gap-2 items-center flex-wrap">
-                    <span className="text-sm opacity-60">Current order :</span>
-                    { cards.map( card => (
-                        <Badge key={ card.id } color="neutral" size="sm">
-                            { card.label }
-                        </Badge>
-                    ))}
-                </div>
-
                 <div className="w-full max-w-lg">
                     <SortableGrid
-                        cols={ 3 }
-                        gap={ 4 }
-                        items={ cards }
-                        onReorder={ next => setCards( next ) }
-                        renderItem={ card => (
-                            <SortableGridItem
-                                className={ `${ card.color } text-primary-content rounded-box h-24 flex items-center justify-center text-3xl font-bold cursor-grab active:cursor-grabbing select-none` }
-                            >
-                                { card.label }
+                        cols       = { 3 }
+                        gap        = { 4 }
+                        items      = { letters }
+                        onReorder  = { next => setLetters( next ) }
+                        renderItem = { letter => (
+                            <SortableGridItem className={ `${ letter.color } ${ GRAB } flex h-24 select-none items-center justify-center rounded-box text-3xl font-bold text-primary-content` }>
+                                { letter.label }
                             </SortableGridItem>
-                        )}
+                        ) }
                     />
                 </div>
+                <Code>{ ITEMS_CODE }</Code>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;SortableGrid</code></pre>
-                    <pre data-prefix="2"><code>    cols={'{ 3 }'} gap={'{ 4 }'}</code></pre>
-                    <pre data-prefix="3"><code>    items={'{ cards }'}</code></pre>
-                    <pre data-prefix="4"><code>    onReorder={'{ next => setCards( next ) }'}</code></pre>
-                    <pre data-prefix="5"><code>    renderItem={'{ card => <SortableGridItem ... /> }'}</code></pre>
-                    <pre data-prefix="6"><code>/&gt;</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Overlay drag handles */}
-            <div className="flex flex-col gap-4 w-full">
-                <h3 className="text-xl font-semibold border-b-2 border-accent pb-2">
-                    Overlay Drag Handles (cards with interactive content)
-                </h3>
-
+            <ExampleCard text={ t.handle.text } title={ t.handle.title }>
                 <div className="w-full max-w-2xl">
                     <SortableGrid
-                        cols={ 3 }
-                        gap={ 4 }
+                        cols         = { 3 }
+                        defaultItems = { PHOTOS.slice( 0 , 6 ) }
+                        gap          = { 4 }
+                        getItemId    = { photo => `handle-${ photo.id }` }
                         handle
-                        defaultItems={ photos.slice( 0 , 6 ) }
-                        getItemId={ photo => `handle-${ photo.id }` }
-                        renderItem={ photo => (
-                            <SortableGridItem className="rounded-box overflow-hidden shadow-md bg-base-100">
-                                <img
-                                    src={ photo.image }
-                                    alt={ photo.title }
-                                    draggable={ false }
-                                    className="w-full aspect-square object-cover select-none"
-                                />
-                                <div className="p-2 flex items-center justify-between">
-                                    <span className="text-sm font-semibold">{ photo.title }</span>
-                                    <Button size="xs" shape="square" style="ghost" icon={ MdFavorite } title={ `Like ${ photo.title }` } />
+                        renderItem   = { photo => (
+                            <SortableGridItem className={ CARD }>
+                                <Photo image={ photo.image } title={ nameOf( photo ) } />
+                                <div className="flex items-center justify-between p-2">
+                                    <span className="text-sm font-semibold">{ nameOf( photo ) }</span>
+                                    <Button icon={ MdFavorite } shape="square" size="xs" style="ghost" title={ format( t.photos.like , photo.id ) } />
                                 </div>
                             </SortableGridItem>
-                        )}
+                        ) }
                     />
                 </div>
+            </ExampleCard>
 
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;SortableGrid</code></pre>
-                    <pre data-prefix="2"><code>    handle</code></pre>
-                    <pre data-prefix="3"><code>    defaultItems={'{ photos }'}</code></pre>
-                    <pre data-prefix="4"><code>    renderItem={'{ photo => <SortableGridItem>...</SortableGridItem> }'}</code></pre>
-                    <pre data-prefix="5"><code>/&gt;</code></pre>
-                    <pre data-prefix="6"><code>{'// handle : items drag only from the overlay button (top-right corner)'}</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Async reorder with optimistic revert */}
-            <div className="flex flex-col gap-4 w-full">
-                <h3 className="text-xl font-semibold border-b-2 border-info pb-2">
-                    Async Reorder with API Call (optimistic revert on failure)
-                </h3>
-
-                <div className="flex gap-4 items-center flex-wrap">
-                    <label className="flex gap-2 items-center cursor-pointer" htmlFor="sortable-grid-fail">
-                        <Checkbox
-                            checked  = { shouldFail }
-                            color    = "error"
-                            id       = "sortable-grid-fail"
-                            onChange = { e => setShouldFail( e.target.checked ) }
+            <SaveExample id="sortable-grid-fail">
+                { save => (
+                    <div className="w-full max-w-lg">
+                        <SortableGrid
+                            cols         = { 3 }
+                            defaultItems = { PHOTOS.slice( 0 , 6 ) }
+                            gap          = { 4 }
+                            getItemId    = { photo => `async-${ photo.id }` }
+                            onReorder    = { save }
+                            renderItem   = { photo => (
+                                <SortableGridItem className={ `${ CARD } ${ GRAB }` }>
+                                    <Photo image={ photo.image } title={ nameOf( photo ) } />
+                                </SortableGridItem>
+                            ) }
                         />
-                        <span className="text-sm">Simulate API failure</span>
-                    </label>
+                    </div>
+                ) }
+            </SaveExample>
 
-                    { saveStatus && (
-                        <Badge color={ saveStatus === 'saving' ? 'warning' : saveStatus === 'reverted' ? 'error' : 'success' }>
-                            { saveStatus }
-                        </Badge>
-                    )}
-                </div>
+            <PropsTable
+                rows = { [
+                    options.items ,
+                    options.onReorder ,
+                    options.renderItem ,
+                    { name : 'handle' , text : t.props.handle , type : 'boolean' } ,
+                    options.getItemId ,
+                    options.disabled ,
+                    { name : 'cols / gap / …' , text : t.props.rest , type : 'Grid' } ,
+                ] }
+            />
 
-                <div className="w-full max-w-lg">
-                    <SortableGrid
-                        cols={ 3 }
-                        gap={ 4 }
-                        defaultItems={ photos.slice( 0 , 6 ) }
-                        getItemId={ photo => `async-${ photo.id }` }
-                        onReorder={ saveOrder }
-                        renderItem={ photo => (
-                            <SortableGridItem className="rounded-box overflow-hidden shadow-md bg-base-100 cursor-grab active:cursor-grabbing">
-                                <img
-                                    src={ photo.image }
-                                    alt={ photo.title }
-                                    draggable={ false }
-                                    className="w-full aspect-square object-cover select-none"
-                                />
-                            </SortableGridItem>
-                        )}
-                    />
-                </div>
-
-                <div className="mockup-code text-xs">
-                    <pre data-prefix="1"><code>&lt;SortableGrid</code></pre>
-                    <pre data-prefix="2"><code>    defaultItems={'{ photos }'}</code></pre>
-                    <pre data-prefix="3"><code>    onReorder={'{ ( items ) => api.saveOrder( items ) }'}</code></pre>
-                    <pre data-prefix="4"><code>    renderItem={'{ photo => <SortableGridItem>...</SortableGridItem> }'}</code></pre>
-                    <pre data-prefix="5"><code>/&gt;</code></pre>
-                    <pre data-prefix="6"><code>{'// onReorder may return a promise : a rejection restores the previous order'}</code></pre>
-                </div>
-            </div>
-
-            <Divider />
-
-            {/* Props Reference */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold border-b-2 border-primary pb-2">
-                    Props Reference
-                </h3>
-
-                <div className="overflow-x-auto">
-                    <table className="table table-zebra">
-                        <thead>
-                            <tr>
-                                <th>Prop</th>
-                                <th>Type</th>
-                                <th>Description</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><code className="text-xs">items / defaultItems</code></td>
-                                <td>Array</td>
-                                <td>Controlled / uncontrolled items (each needs a stable id)</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">onReorder</code></td>
-                                <td>function</td>
-                                <td>(items, {'{ from, to, item }'}) =&gt; void | Promise — a rejected promise reverts the order (uncontrolled)</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">renderItem</code></td>
-                                <td>function</td>
-                                <td>(item, index) =&gt; SortableGridItem element</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">handle</code></td>
-                                <td>boolean</td>
-                                <td>Show an overlay drag handle (default false : whole items draggable)</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">getItemId</code></td>
-                                <td>function</td>
-                                <td>Custom accessor for item identity (defaults to item.id)</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">disabled</code></td>
-                                <td>boolean</td>
-                                <td>Disable dragging for all items</td>
-                            </tr>
-                            <tr>
-                                <td><code className="text-xs">cols / gap / ...</code></td>
-                                <td>Grid props</td>
-                                <td>Every other prop is forwarded to Grid (responsive cols, gaps, alignment, ...)</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-        </Container>
+        </div>
     ) ;
 } ;
+
+SortableGridDemo.displayName = 'SortableGridDemo' ;
 
 export default SortableGridDemo ;

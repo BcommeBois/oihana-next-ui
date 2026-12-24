@@ -1,8 +1,13 @@
+import basic    from './basic' ;
+import sortable from './sortable' ;
+
 /**
  * Labels of the list demos.
  */
 const lists =
 {
+    basic ,
+
     gestures :
     {
         fr :
@@ -119,6 +124,8 @@ const lists =
             help     : 'The hook knows only keys; the order of a range is the order of the list on screen.' ,
         } ,
     } ,
+
+    sortable ,
 } ;
 
 export default lists ;

@@ -3,13 +3,8 @@
 /**
  * NavbarDemo — the end section of a `Navbar`, composed.
  *
- * The three built-in controls are shown as they come, then dropped one by one
- * through `controls`, then kept for a wide screen only — the case an
- * application reaches for when the top-right corner is out of thumb's reach on
- * a hand-held device. The last card puts the bar in a narrow box, where the
- * title is cut rather than pushing the controls off the end — with two controls
- * dropped, since a bar keeps only half its width for the title and five icons
- * would not fit whatever the title did.
+ * The built-in controls as they come, then without one of them, then on a wide
+ * screen only, then in a narrow bar whose title is cut.
  *
  * @module demo/layouts/NavbarDemo
  */
@@ -19,15 +14,21 @@ import Navbar from '@/display/ui/Navbar' ;
 
 import { MdShoppingCart as CartIcon , MdPerson as ProfileIcon } from 'react-icons/md' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
 /**
  * The controls an application adds of its own, which `right` always shows.
  *
+ * @param {Object} props
+ * @param {Object} props.t - The texts.
  * @returns {React.ReactElement}
  */
-const AppControls = () => (
+const AppControls = ( { t } ) => (
     <>
-        <Button icon={ CartIcon } shape="circle" size="sm" style="ghost" title="Cart" />
-        <Button icon={ ProfileIcon } shape="circle" size="sm" style="ghost" title="Profile" />
+        <Button icon={ CartIcon } shape="circle" size="sm" style="ghost" title={ t.cart } />
+        <Button icon={ ProfileIcon } shape="circle" size="sm" style="ghost" title={ t.profile } />
     </>
 ) ;
 
@@ -42,69 +43,75 @@ const AppControls = () => (
  */
 const Case = ( { children , code , title } ) => (
     <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold opacity-70 uppercase">{ title }</h3>
+        <h3 className="text-sm font-semibold opacity-70">{ title }</h3>
         { children }
         <code className="text-xs text-base-content/50">{ code }</code>
     </div>
 ) ;
 
-const NavbarDemo = () => (
-    <div className="card bg-base-200 shadow-xl">
-        <div className="card-body">
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.navbar'] - Dot notation path to the demo locale.
+ */
+const NavbarDemo = ( { path = 'demo.layouts.navbar' } ) =>
+{
+    const t = useI18n( path ) ;
 
-            <h2 className="card-title text-2xl mb-4">Navbar — end section</h2>
+    return (
+        <div className="card bg-base-200 shadow-xl">
+            <div className="card-body">
 
-            <div className="flex flex-col gap-6">
+                <h2 className="card-title mb-4"><RichText>{ t.title }</RichText></h2>
 
-                <Case title="Default" code="<Navbar right={ … } />">
-                    <Navbar className="rounded-box border border-base-300" right={ <AppControls /> } />
-                </Case>
+                <div className="flex flex-col gap-6">
 
-                <Case title="Theme control dropped" code="controls={ { theme : false } }">
-                    <Navbar
-                        className = "rounded-box border border-base-300"
-                        controls  = { { theme : false } }
-                        right     = { <AppControls /> }
-                    />
-                </Case>
+                    <Case title={ t.usual } code="<Navbar right={ … } />">
+                        <Navbar className="rounded-box border border-base-300" right={ <AppControls t={ t } /> } />
+                    </Case>
 
-                <Case
-                    title = "Preferences kept for a wide screen"
-                    code  = "controls={ { lang : 'hidden lg:inline-flex' , theme : 'hidden lg:inline-flex' } }"
-                >
-                    <Navbar
-                        className = "rounded-box border border-base-300"
-                        controls  = { {
-                            lang  : 'hidden lg:inline-flex' ,
-                            theme : 'hidden lg:inline-flex' ,
-                        } }
-                        right     = { <AppControls /> }
-                    />
-                </Case>
-
-                <Case
-                    title = "Narrow bar — the title is cut, the controls stay"
-                    code  = "min-w-0 + truncate — a bar only has half its width for the title"
-                >
-                    <div className="w-80 max-w-full">
+                    <Case title={ t.dropped } code="controls={ { theme : false } }">
                         <Navbar
                             className = "rounded-box border border-base-300"
-                            controls  = { { lang : false , theme : false } }
-                            right     = { <AppControls /> }
+                            controls  = { { theme : false } }
+                            right     = { <AppControls t={ t } /> }
                         />
-                    </div>
-                </Case>
+                    </Case>
+
+                    <Case
+                        title = { t.wide }
+                        code  = "controls={ { lang : 'hidden lg:inline-flex' , theme : 'hidden lg:inline-flex' } }"
+                    >
+                        <Navbar
+                            className = "rounded-box border border-base-300"
+                            controls  = { {
+                                lang  : 'hidden lg:inline-flex' ,
+                                theme : 'hidden lg:inline-flex' ,
+                            } }
+                            right     = { <AppControls t={ t } /> }
+                        />
+                    </Case>
+
+                    <Case
+                        title = { t.narrow }
+                        code  = "controls={ { lang : false , theme : false } }"
+                    >
+                        <div className="w-80 max-w-full">
+                            <Navbar
+                                className = "rounded-box border border-base-300"
+                                controls  = { { lang : false , theme : false } }
+                                right     = { <AppControls t={ t } /> }
+                            />
+                        </div>
+                    </Case>
+
+                </div>
+
+                <p className="text-xs text-base-content/60"><RichText>{ t.note }</RichText></p>
 
             </div>
-
-            <p className="text-xs text-base-content/40">
-                Each key of <code>controls</code> takes <code>true</code>, <code>false</code> or a class name
-                applied to a wrapper — the breakpoint stays the application&apos;s.
-            </p>
-
         </div>
-    </div>
-) ;
+    ) ;
+} ;
 
 NavbarDemo.displayName = 'NavbarDemo' ;
 

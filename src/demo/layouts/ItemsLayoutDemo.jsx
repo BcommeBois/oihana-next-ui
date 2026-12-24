@@ -9,9 +9,6 @@
  * from the left of a row to the top of a card. The last item is
  * `navigable={ false }` : it is shown, it is not opened.
  *
- * The remove button is the one `ItemsLayout` gives each item ; « Restore »
- * puts the collection back.
- *
  * @module demo/layouts/ItemsLayoutDemo
  */
 
@@ -24,18 +21,28 @@ import LinkCard        from '@/components/links/LinkCard' ;
 
 import Container from '@/display/Container' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
+/**
+ * Dot notation path to the demo locale.
+ * @type {string}
+ */
+const PATH = 'demo.layouts.itemsLayout' ;
+
 /**
  * The collection — an imaginary gallery.
  * @type {Object[]}
  */
 const ITEMS =
 [
-    { id : 'aurora'   , title : 'Aurore boréale'       , accent : '#6366f1' , seed : 401 } ,
-    { id : 'dune'     , title : 'Dune au crépuscule'   , accent : '#f59e0b' , seed : 402 } ,
-    { id : 'alley'    , title : 'Ruelle sous la pluie' , accent : '#0ea5e9' , seed : 403 } ,
-    { id : 'bridge'   , title : 'Pont de fer'          , accent : '#64748b' , seed : 404 } ,
-    { id : 'forest'   , title : 'Forêt de brume'       , accent : '#22c55e' , seed : 405 } ,
-    { id : 'beacon'   , title : 'Phare au matin'       , locked : true      , seed : 406 } ,
+    { id : 'aurora'   , accent : '#6366f1' , seed : 401 } ,
+    { id : 'dune'     , accent : '#f59e0b' , seed : 402 } ,
+    { id : 'alley'    , accent : '#0ea5e9' , seed : 403 } ,
+    { id : 'bridge'   , accent : '#64748b' , seed : 404 } ,
+    { id : 'forest'   , accent : '#22c55e' , seed : 405 } ,
+    { id : 'beacon'   , locked : true      , seed : 406 } ,
 ] ;
 
 /**
@@ -46,26 +53,37 @@ const ITEMS =
  *
  * @param {Object} props
  * @param {Object} props.item
+ * @param {string} [props.path='demo.layouts.itemsLayout'] - Dot notation path to the demo locale.
  */
-const GalleryCard = ( { item , ...rest } ) =>
-(
-    <LinkCard
-        { ...rest }
-        accentColor = { item.accent }
-        after       = {
-            <span className="text-xs text-base-content/50">
-                { item.locked ? 'Hors de portée' : '1920 × 1080' }
-            </span>
-        }
-        href        = { `/components/layout#${ item.id }` }
-        imageUrl    = { `https://picsum.photos/480/360?random=${ item.seed }` }
-        navigable   = { !item.locked }
-        title       = { item.title }
-    />
-) ;
-
-const ItemsLayoutDemo = () =>
+const GalleryCard = ( { item , path = PATH , ...rest } ) =>
 {
+    const t = useI18n( path ) ;
+
+    return (
+        <LinkCard
+            { ...rest }
+            accentColor = { item.accent }
+            after       = {
+                <span className="text-xs text-base-content/50">
+                    { item.locked ? t.locked : '1920 × 1080' }
+                </span>
+            }
+            href        = { `/components/layout#${ item.id }` }
+            imageUrl    = { `https://picsum.photos/480/360?random=${ item.seed }` }
+            navigable   = { !item.locked }
+            title       = { t.items[ item.id ] }
+        />
+    ) ;
+} ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.itemsLayout'] - Dot notation path to the demo locale.
+ */
+const ItemsLayoutDemo = ( { path = PATH } ) =>
+{
+    const t = useI18n( path ) ;
+
     const [ display , setDisplay ] = useState( 'grid' ) ;
     const [ items , setItems ]     = useState( ITEMS ) ;
 
@@ -77,11 +95,8 @@ const ItemsLayoutDemo = () =>
             <div className="flex flex-wrap items-center justify-between gap-4">
 
                 <div className="flex flex-col gap-1">
-                    <h3 className="text-2xl font-bold">ItemsLayout + LinkCard</h3>
-                    <p className="text-sm text-base-content/60">
-                        Une collection, un composant de ligne, trois dispositions. Le dernier élément
-                        n'est pas navigable : même carte, sans lien ni survol.
-                    </p>
+                    <h3 className="text-2xl font-bold"><RichText>{ t.title }</RichText></h3>
+                    <p className="text-sm text-base-content/60"><RichText>{ t.text }</RichText></p>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -102,16 +117,11 @@ const ItemsLayoutDemo = () =>
 
             { items.length < ITEMS.length &&
                 <Button className="self-start" onClick={ () => setItems( ITEMS ) } size="sm" style="outline">
-                    Tout remettre
+                    { t.restore }
                 </Button>
             }
 
-            <p className="text-xs text-base-content/40">
-                🔑 <span className="font-mono">ItemComponent</span> est un composant, pas une fonction de
-                rendu : une page rendue côté serveur peut nommer le composant de ses lignes, elle ne peut pas
-                lui passer une fonction. <span className="font-mono">itemPropName</span> dit sous quel nom
-                chaque ligne reçoit sa valeur — ici le défaut, <span className="font-mono">item</span>.
-            </p>
+            <p className="text-xs text-base-content/60"><RichText>{ t.note }</RichText></p>
 
         </Container>
     ) ;

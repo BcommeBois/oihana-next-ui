@@ -17,6 +17,10 @@ import Button from '@/components/Button' ;
 import removeCookie from '@/helpers/storage/removeCookie' ;
 import setCookie    from '@/helpers/storage/setCookie' ;
 
+import useI18n from '@/contexts/locale/useI18n' ;
+
+import RichText from '@/demo/RichText' ;
+
 /**
  * The cookie this demo writes.
  * @type {string}
@@ -27,7 +31,7 @@ const KEY = 'lab__cookie' ;
  * Samples that a raw write would have broken.
  * @type {string[]}
  */
-const SAMPLES = [ '100%' , 'remise 2%' , 'a b' , 'x;y' , 'été' ] ;
+const SAMPLES = [ '100%' , '5% off' , 'a b' , 'x;y' , 'été' ] ;
 
 /**
  * The raw `key=value` pair of the demo cookie, or `null`.
@@ -37,8 +41,14 @@ const SAMPLES = [ '100%' , 'remise 2%' , 'a b' , 'x;y' , 'été' ] ;
 const readRaw = () =>
     document.cookie.split( '; ' ).find( pair => pair.startsWith( `${ KEY }=` ) ) ?? null ;
 
-const CookieDemo = () =>
+/**
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.cookie'] - Dot notation path to the demo locale.
+ */
+const CookieDemo = ( { path = 'demo.layouts.cookie' } ) =>
 {
+    const t = useI18n( path ) ;
+
     const [ typed , setTyped ] = useState( SAMPLES[ 0 ] ) ;
     const [ raw   , setRaw   ] = useState( null ) ;
 
@@ -61,7 +71,9 @@ const CookieDemo = () =>
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-4">
 
-                <h2 className="card-title">Cookies : setCookie encode, la lecture rend la saisie</h2>
+                <h2 className="card-title"><RichText>{ t.title }</RichText></h2>
+
+                <p className="text-sm text-base-content/70">{ t.text }</p>
 
                 <div className="flex flex-wrap gap-2">
                     { SAMPLES.map( sample => (
@@ -75,18 +87,18 @@ const CookieDemo = () =>
                             { sample }
                         </Button>
                     ) ) }
-                    <Button onClick={ erase } size="sm" style="ghost">removeCookie</Button>
+                    <Button onClick={ erase } size="sm" style="ghost">{ t.erase }</Button>
                 </div>
 
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                    <dt className="text-base-content/65">Saisi</dt>
+                    <dt className="text-base-content/65">{ t.typed }</dt>
                     <dd><code>{ JSON.stringify( typed ) }</code></dd>
-                    <dt className="text-base-content/65">Cookie écrit</dt>
+                    <dt className="text-base-content/65">{ t.written }</dt>
                     <dd><code>{ raw ?? '—' }</code></dd>
-                    <dt className="text-base-content/65">Relu</dt>
+                    <dt className="text-base-content/65">{ t.read }</dt>
                     <dd>
                         <code>{ decoded === null ? '—' : JSON.stringify( decoded ) }</code>
-                        { decoded !== null && ( decoded === typed ? ' ✔︎ identique' : ' ✘ différent' ) }
+                        { decoded !== null && ` (${ decoded === typed ? t.same : t.different })` }
                     </dd>
                 </dl>
 

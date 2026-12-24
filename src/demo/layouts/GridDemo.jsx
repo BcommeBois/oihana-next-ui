@@ -3,320 +3,147 @@
 import Grid     from '@/components/layouts/Grid' ;
 import GridItem from '@/components/layouts/GridItem' ;
 
-const GridBox = ({ children, className = '' }) => (
-    <div className={ `bg-secondary/20 border-2 border-secondary rounded-lg p-4 text-center font-semibold ${className}` }>
-        { children }
-    </div>
-) ;
+import useI18n from '@/contexts/locale/useI18n' ;
 
-const GridDemo = () =>
-(
-    <div className="flex flex-col gap-8">
-        {/* Basic Columns */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Grid Columns</h2>
+import ExampleCard from '@/demo/ExampleCard' ;
+import Sample      from '@/demo/Sample' ;
+
+import Box           from './Box' ;
+import numberedBoxes from './numberedBoxes' ;
+
+const COLUMNS = 'grid grid-cols-1 gap-6 lg:grid-cols-2' ;
+
+const FRAME = 'bg-base-300 rounded-lg p-4' ;
+
+const SHADOWS = [ 'sm' , 'md' , 'lg' , 'xl' ] ;
+
+const SQUARE = 'flex size-16 items-center justify-center' ;
+
+/**
+ * Demo of `Grid`.
+ *
+ * @param {Object} props
+ * @param {string} [props.path='demo.layouts.grid'] - Dot notation path to the demo locale.
+ */
+const GridDemo = ( { path = 'demo.layouts.grid' } ) =>
+{
+    const t = useI18n( path ) ;
+
+    return (
+        <div className="flex flex-col gap-8">
+
+            <ExampleCard title={ t.cols }>
                 <div className="grid grid-cols-1 gap-6">
-                    {/* 2 Columns */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">2 Columns</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" cols={2} gap={3}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                        </Grid>
-                    </div>
-
-                    {/* 3 Columns */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">3 Columns</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" cols={3} gap={3}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                            <GridBox>5</GridBox>
-                            <GridBox>6</GridBox>
-                        </Grid>
-                    </div>
-
-                    {/* 4 Columns */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">4 Columns</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" cols={4} gap={3}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                            <GridBox>5</GridBox>
-                            <GridBox>6</GridBox>
-                            <GridBox>7</GridBox>
-                            <GridBox>8</GridBox>
-                        </Grid>
-                    </div>
+                    <Sample title="`cols={ 2 }`">
+                        <Grid className={ FRAME } cols={ 2 } gap={ 3 }>{ numberedBoxes( 4 ) }</Grid>
+                    </Sample>
+                    <Sample title="`cols={ 3 }`">
+                        <Grid className={ FRAME } cols={ 3 } gap={ 3 }>{ numberedBoxes( 6 ) }</Grid>
+                    </Sample>
+                    <Sample title="`cols={ 4 }`">
+                        <Grid className={ FRAME } cols={ 4 } gap={ 3 }>{ numberedBoxes( 8 ) }</Grid>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Rows & Cols */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Grid Rows & Columns</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Explicit Grid */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">2 Rows × 2 Cols</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" cols={2} gap={3} rows={2}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                        </Grid>
-                    </div>
-
-                    {/* 3x3 Grid */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">3 Rows × 3 Cols</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" cols={3} gap={2} rows={3}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                            <GridBox>5</GridBox>
-                            <GridBox>6</GridBox>
-                            <GridBox>7</GridBox>
-                            <GridBox>8</GridBox>
-                            <GridBox>9</GridBox>
-                        </Grid>
-                    </div>
+            <ExampleCard title={ t.rows }>
+                <div className={ COLUMNS }>
+                    <Sample title="`rows={ 2 } cols={ 2 }`">
+                        <Grid className={ FRAME } cols={ 2 } gap={ 3 } rows={ 2 }>{ numberedBoxes( 4 ) }</Grid>
+                    </Sample>
+                    <Sample title="`rows={ 3 } cols={ 3 }`">
+                        <Grid className={ FRAME } cols={ 3 } gap={ 2 } rows={ 3 }>{ numberedBoxes( 9 ) }</Grid>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Auto Flow */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Grid Flow</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Flow Row (default) */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Flow Row (default)</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" cols={3} gap={2}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                            <GridBox>5</GridBox>
-                        </Grid>
-                    </div>
-
-                    {/* Flow Column */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Flow Column</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" flow="col" gap={2} rows={3}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                            <GridBox>5</GridBox>
-                        </Grid>
-                    </div>
+            <ExampleCard title={ t.flow }>
+                <div className={ COLUMNS }>
+                    <Sample title={ t.flowRow }>
+                        <Grid className={ FRAME } cols={ 3 } gap={ 2 }>{ numberedBoxes( 5 ) }</Grid>
+                    </Sample>
+                    <Sample title={ t.flowCol }>
+                        <Grid className={ FRAME } flow="col" gap={ 2 } rows={ 3 }>{ numberedBoxes( 5 ) }</Grid>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Alignment */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Grid Alignment</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Center Items */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Place Items - Center</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4 min-h-48" cols={2} gap={3} placeItems="center">
-                            <GridBox className="w-16 h-16 flex items-center justify-center">1</GridBox>
-                            <GridBox className="w-16 h-16 flex items-center justify-center">2</GridBox>
-                            <GridBox className="w-16 h-16 flex items-center justify-center">3</GridBox>
-                            <GridBox className="w-16 h-16 flex items-center justify-center">4</GridBox>
+            <ExampleCard title={ t.align }>
+                <div className={ COLUMNS }>
+                    <Sample title='`placeItems="center"`'>
+                        <Grid className={ `${ FRAME } min-h-48` } cols={ 2 } gap={ 3 } placeItems="center">{ numberedBoxes( 4 , SQUARE ) }</Grid>
+                    </Sample>
+                    <Sample title='`alignItems="stretch"`'>
+                        <Grid alignItems="stretch" className={ FRAME } cols={ 2 } gap={ 3 }>
+                            <Box className="flex items-center justify-center">1</Box>
+                            <Box className="flex items-center justify-center py-12">2</Box>
+                            <Box className="flex items-center justify-center">3</Box>
+                            <Box className="flex items-center justify-center">4</Box>
                         </Grid>
-                    </div>
-
-                    {/* Stretch (default) */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Align Items - Stretch</h3>
-                        <Grid alignItems="stretch" className="bg-base-300 rounded-lg p-4" cols={2} gap={3}>
-                            <GridBox className="flex items-center justify-center">1</GridBox>
-                            <GridBox className="flex items-center justify-center py-12">2</GridBox>
-                            <GridBox className="flex items-center justify-center">3</GridBox>
-                            <GridBox className="flex items-center justify-center">4</GridBox>
-                        </Grid>
-                    </div>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Gap Variations */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Gap Variations</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* No Gap */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">No Gap</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" cols={3}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                            <GridBox>5</GridBox>
-                            <GridBox>6</GridBox>
-                        </Grid>
-                    </div>
-
-                    {/* Large Gap */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Large Gap (gap=6)</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" cols={3} gap={6}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                            <GridBox>5</GridBox>
-                            <GridBox>6</GridBox>
-                        </Grid>
-                    </div>
-
-                    {/* Different X/Y Gap */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Gap X=6, Y=2</h3>
-                        <Grid className="bg-base-300 rounded-lg p-4" cols={3} gapX={6} gapY={2}>
-                            <GridBox>1</GridBox>
-                            <GridBox>2</GridBox>
-                            <GridBox>3</GridBox>
-                            <GridBox>4</GridBox>
-                            <GridBox>5</GridBox>
-                            <GridBox>6</GridBox>
-                        </Grid>
-                    </div>
-
-                    {/* Complex Layout */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Complex: Center + Padding</h3>
-                        <Grid
-                            className   = "bg-base-300 rounded-lg"
-                            cols        = {2}
-                            gap         = {4}
-                            padding     = {6}
-                            placeItems  = "center"
-                        >
-                            <GridBox className="w-20 h-20 flex items-center justify-center">A</GridBox>
-                            <GridBox className="w-20 h-20 flex items-center justify-center">B</GridBox>
-                            <GridBox className="w-20 h-20 flex items-center justify-center">C</GridBox>
-                            <GridBox className="w-20 h-20 flex items-center justify-center">D</GridBox>
-                        </Grid>
-                    </div>
+            <ExampleCard title={ t.gap }>
+                <div className={ COLUMNS }>
+                    <Sample title={ t.none }>
+                        <Grid className={ FRAME } cols={ 3 }>{ numberedBoxes( 6 ) }</Grid>
+                    </Sample>
+                    <Sample title="`gap={ 6 }`">
+                        <Grid className={ FRAME } cols={ 3 } gap={ 6 }>{ numberedBoxes( 6 ) }</Grid>
+                    </Sample>
+                    <Sample title="`gapX={ 6 } gapY={ 2 }`">
+                        <Grid className={ FRAME } cols={ 3 } gapX={ 6 } gapY={ 2 }>{ numberedBoxes( 6 ) }</Grid>
+                    </Sample>
+                    <Sample title="`gap={ 4 } padding={ 6 }`">
+                        <Grid className="rounded-lg bg-base-300" cols={ 2 } gap={ 4 } padding={ 6 } placeItems="center">{ numberedBoxes( 4 , SQUARE ) }</Grid>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Shadow & Background Pattern */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Shadow &amp; Background Pattern</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Shadow scale */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Shadow</h3>
-                        <Grid className="bg-base-300 rounded-lg" cols={4} gap={4} padding={6}>
-                            {
-                                [ 'sm' , 'md' , 'lg' , 'xl' ].map( value => (
-                                    <Grid
-                                        key        = { value }
-                                        className  = "bg-base-100 rounded-lg h-20 font-mono text-sm"
-                                        placeItems = "center"
-                                        shadow     = { value }
-                                    >
-                                        { value }
-                                    </Grid>
-                                ) )
-                            }
+            <ExampleCard title={ t.surface }>
+                <div className={ COLUMNS }>
+                    <Sample title="`shadow`">
+                        <Grid className="rounded-lg bg-base-300" cols={ 4 } gap={ 4 } padding={ 6 }>
+                            { SHADOWS.map( shadow => (
+                                <Grid className="h-20 rounded-lg bg-base-100 font-mono text-sm" key={ shadow } placeItems="center" shadow={ shadow }>{ shadow }</Grid>
+                            ) ) }
                         </Grid>
-                    </div>
-
-                    {/* Shadow on hover */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Shadow on hover</h3>
-                        <Grid className="bg-base-300 rounded-lg" cols={2} gap={4} padding={6}>
-                            <Grid
-                                className  = "bg-base-100 rounded-lg h-20 text-center text-xs transition-shadow"
-                                placeItems = "center"
-                                shadow     = { { value : 'sm' , hover : '2xl' } }
-                            >
-                                hover me
-                            </Grid>
+                    </Sample>
+                    <Sample title={ t.hover }>
+                        <Grid className="rounded-lg bg-base-300" cols={ 2 } gap={ 4 } padding={ 6 }>
+                            <Grid className="h-20 rounded-lg bg-base-100 text-center text-xs transition-shadow" placeItems="center" shadow={ { value : 'sm' , hover : '2xl' } }>{ t.over }</Grid>
                         </Grid>
-                    </div>
-
-                    {/* Background pattern */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Background pattern</h3>
-                        <Grid
-                            backgroundPattern = "circuit-board"
-                            className         = "bg-base-100 rounded-lg"
-                            cols              = {2}
-                            gap               = {4}
-                            padding           = {6}
-                        >
-                            <GridBox>A</GridBox>
-                            <GridBox>B</GridBox>
-                        </Grid>
-                    </div>
-
-                    {/* Pattern and shadow together */}
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Pattern + shadow</h3>
-                        <Grid
-                            backgroundPattern = { { pattern : 'hexagons' , baseColor : 'secondary' } }
-                            className         = "bg-base-100 rounded-lg"
-                            cols              = {2}
-                            gap               = {4}
-                            padding           = {6}
-                            shadow            = "xl"
-                        >
-                            <GridBox>A</GridBox>
-                            <GridBox>B</GridBox>
-                        </Grid>
-                    </div>
+                    </Sample>
+                    <Sample title='`backgroundPattern="circuit-board"`'>
+                        <Grid backgroundPattern="circuit-board" className="rounded-lg bg-base-100" cols={ 2 } gap={ 4 } padding={ 6 }>{ numberedBoxes( 2 ) }</Grid>
+                    </Sample>
+                    <Sample title={ t.both }>
+                        <Grid backgroundPattern={ { pattern : 'hexagons' , baseColor : 'secondary' } } className="rounded-lg bg-base-100" cols={ 2 } gap={ 4 } padding={ 6 } shadow="xl">{ numberedBoxes( 2 ) }</Grid>
+                    </Sample>
                 </div>
-            </div>
-        </div>
+            </ExampleCard>
 
-        {/* Custom Component */}
-        <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
-                <h2 className="card-title text-2xl mb-4">Custom Component (as prop)</h2>
-                <div className="grid grid-cols-1 gap-6">
-                    <div className="flex flex-col gap-3">
-                        <h3 className="text-sm font-semibold opacity-70 uppercase">Grid as Article</h3>
-                        <Grid
-                            as        = "article"
-                            className = "bg-linear-to-br from-accent/10 to-info/10 rounded-lg border-2 border-dashed border-accent/30"
-                            cols      = {3}
-                            gap       = {4}
-                            padding   = {6}
-                        >
-                            <GridItem><GridBox className="bg-info/20 border-info">Header</GridBox></GridItem>
-                            <GridItem colSpan={2}><GridBox className="bg-accent/20 border-accent">Main Content</GridBox></GridItem>
-                            <GridItem><GridBox className="bg-warning/20 border-warning">Sidebar</GridBox></GridItem>
-                            <GridItem colSpan={2}><GridBox className="bg-success/20 border-success">Article</GridBox></GridItem>
-                            <GridItem colSpan="full"><GridBox className="bg-info/20 border-info">Footer</GridBox></GridItem>
-                        </Grid>
-                    </div>
-                </div>
-            </div>
+            <ExampleCard title={ t.as }>
+                <Grid
+                    as        = "article"
+                    className = "rounded-lg border-2 border-dashed border-accent/30 bg-linear-to-br from-accent/10 to-info/10"
+                    cols      = { 3 }
+                    gap       = { 4 }
+                    padding   = { 6 }
+                >
+                    <GridItem><Box className="border-info bg-info/20">{ t.header }</Box></GridItem>
+                    <GridItem colSpan={ 2 }><Box className="border-accent bg-accent/20">{ t.main }</Box></GridItem>
+                    <GridItem><Box className="border-warning bg-warning/20">{ t.aside }</Box></GridItem>
+                    <GridItem colSpan={ 2 }><Box className="border-success bg-success/20">{ t.article }</Box></GridItem>
+                    <GridItem colSpan="full"><Box className="border-info bg-info/20">{ t.footer }</Box></GridItem>
+                </Grid>
+            </ExampleCard>
+
         </div>
-    </div>
-) ;
+    ) ;
+} ;
+
+GridDemo.displayName = 'GridDemo' ;
 
 export default GridDemo ;
