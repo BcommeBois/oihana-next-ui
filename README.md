@@ -79,7 +79,7 @@ the host application :
 | `oihana-inject-version` | `src/version.js`, `public/version.json` (`version` and the deployed `commit`) and `public/sw.js`, from `version` and the `pwa` block of your `package.json` (`offline`, `cachePrefix`, `offlineShell`, `excludedPaths`) |
 | `oihana-cache-size` | nothing — it reports the weight of `.next` and its Turbopack caches (`--all` for the full breakdown) |
 | `oihana-generate-splash` | the iOS splash screens under `public/assets/splash` (`--bg`, `--landscape`, `--force`) ; requires `sharp` in the host |
-| `oihana-copy-maplibre-worker` | the map engine's worker under `public/maplibre/` — only needed with `maplibre-gl` 6, which loads its worker from a file ; the library stays on 5, which needs none — see the [maps guide](wiki/components/maps/README.md) |
+| `oihana-copy-maplibre-worker` | the map engine's worker under `public/maplibre/` — optional : `Map` lets Next serve it, unless you give your own `workerUrl` ; see the [maps guide](wiki/components/maps/README.md) |
 | `oihana-copy-zxing-wasm` | the barcode reader's WebAssembly under `public/zxing/<version>/`, so the camera scanner reads without a CDN and offline ; exits `0` when the optional `zxing-wasm` is absent — see the [barcodes guide](wiki/components/barcodes/README.md) |
 | `oihana-copy-pdfjs-assets` | the PDF engine's worker, WebAssembly decoders and fonts under `public/pdfjs/<version>/`, so a document opens without a CDN and offline ; exits `0` when the optional `react-pdf` is absent |
 

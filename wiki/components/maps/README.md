@@ -22,17 +22,15 @@ build-time `Module not found`.
 | Anything in `components/maps` | `maplibre-gl @vis.gl/react-maplibre` |
 | `helpers/geo/*` only | nothing — they have no dependency at all |
 
-**`maplibre-gl` is pinned to the 5 line, and that is not conservatism.** Version 6 splits its
-web worker into a separate `maplibre-gl-worker.mjs` and resolves it as a sibling of
-`import.meta.url` at runtime. Under a bundler that relocates the chunk — Next with Turbopack,
-among others — that sibling does not exist : the request 404s, the dev server answers with its
-HTML page, and the browser refuses it with *"non-JavaScript MIME type of text/html"*. The map
-mounts, the controls appear, and **no tile is ever drawn**. Version 5 inlines its worker as a
-blob and has no such file, so it just works.
+**It takes `maplibre-gl` 6.13 or above, and there is nothing to copy.** The engine reads its tiles
+in a web worker, loaded from a file of its own. `Map` names that file so that Next emits it with
+the rest of the build, under a name that changes with the version and under your `basePath` when
+there is one.
 
-Nothing in your `next.config` fixes version 6 : the worker URL is computed from a string at
-runtime, so no bundler can see it to rewrite it. The escape hatch, if you ever need 6, is to
-copy that worker into `public/` and pass `mapProps={{ workerUrl : '/maplibre-gl-worker.mjs' }}`.
+To serve the worker yourself, give its address : `<Map workerUrl="/maplibre/maplibre-gl-worker.mjs" />`.
+`oihana-copy-maplibre-worker` copies it there, on a `predev` and a `prebuild` hook. When the address
+is wrong, the map mounts, its controls appear, and **no tile is ever drawn** : look for the worker
+in the network panel.
 
 The engine's stylesheet is imported for you, once, by `components/maps/engine`. A bundler that
 does not handle CSS imports from `node_modules` will need

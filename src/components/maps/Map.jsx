@@ -139,11 +139,10 @@ const toCorners = ( bounds ) =>
  * raises later (a tile that fails, a style that cannot be read) are not that :
  * they go to `onError`, and to the console when there is none.
  *
- * 🚨 **A host application has one thing to set up : the engine's worker.**
- * It is served from its own `public/` folder, by `oihana-copy-maplibre-worker`
- * on a `predev` and a `prebuild` hook. Without it the map mounts, draws its
- * controls and never requests a tile, with nothing on the page saying why —
- * see `MAPLIBRE_WORKER_URL` in `components/maps/engine`.
+ * **The engine's worker is served by Next, with nothing to set up.** An
+ * application that serves it from somewhere else gives `workerUrl` : a wrong one
+ * leaves a map that mounts, draws its controls and never requests a tile, with
+ * nothing on the page saying why.
  *
  * @param {Object} props
  * @param {string} [props.ariaLabel] - Text alternative for the frame.
@@ -169,7 +168,7 @@ const toCorners = ( bounds ) =>
  * @param {string|{ light : string , dark : string }} props.mapStyle - Style URL. Required — a map without one has nothing to draw.
  * @param {number|string} [props.maxHeight] - Ceiling on the frame's height.
  * @param {Object} [props.ref] - Ref on the map instance (`flyTo`, `fitBounds`, …), not on the frame.
- * @param {string} [props.workerUrl] - Where the engine's worker is served from. Defaults to `MAPLIBRE_WORKER_URL` ; an application under a `basePath` prefixes it.
+ * @param {string} [props.workerUrl] - Where the engine's worker is served from. Defaults to the file Next emits, `basePath` included.
  * @param {number} [props.zoom=13] - Opening zoom.
  *
  * @example

@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - the map engine's worker is served by Next (2026-12-25)
+
+- `Map` : nothing to copy any more. Next emits the worker of MapLibre with the rest of the build, under a name that changes with the version : after an upgrade,
+  a browser no longer keeps the worker of the older one.
+- **To check when upgrading :** `maplibre-gl` 6.13 or above is required. `oihana-copy-maplibre-worker` is optional : take it out of `predev` and `prebuild`,
+  unless you give your own `workerUrl`. An application that prefixes `MAPLIBRE_WORKER_URL` with its `basePath` stops doing so : it is already there.
+- `oihana-copy-maplibre-worker` copies the worker alone : `maplibre-gl-shared.mjs` is empty since 6.13.
+- The maps guide and the `README` no longer say that the library stays on MapLibre 5.
+- The showcase's tooling : `maplibre-gl` 6.23.1, `terra-draw` 1.41.1.
+
 ### Changed - markers grouped without `supercluster` (2026-12-25)
 
 - `MapMarkers` groups its points on its own. An application without `supercluster` no longer fails to build with « Module not found » as soon as it uses
