@@ -8,12 +8,25 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.65.0] — 2026-12-25
+
+**Maps with less to install.** The markers are grouped without `supercluster`, and Next serves the worker of MapLibre : nothing to copy any more. `Stats` can go
+to the next line, and an empty chart can say more.
+
+**To check when upgrading :**
+
+- No locale key to add. An application without a map has nothing to do.
+- `maplibre-gl` 6.13 or above is required, in place of 6.4.1.
+- `supercluster` is no longer a peer dependency : remove it, unless your own code uses it. `cluster` reads `radius`, `maxZoom` and `minPoints` ; any other
+  option of `supercluster` it was given is now ignored.
+- `oihana-copy-maplibre-worker` is optional : take it out of `predev` and `prebuild`, and delete `public/maplibre/`, unless you give your own `workerUrl`.
+- An application that prefixes `MAPLIBRE_WORKER_URL` with its `basePath` stops doing so : it is already there.
+- Then open a page with a map, after a real build too : if the background stays empty, the worker did not load.
+
 ### Changed - the map engine's worker is served by Next (2026-12-25)
 
 - `Map` : nothing to copy any more. Next emits the worker of MapLibre with the rest of the build, under a name that changes with the version : after an upgrade,
   a browser no longer keeps the worker of the older one.
-- **To check when upgrading :** `maplibre-gl` 6.13 or above is required. `oihana-copy-maplibre-worker` is optional : take it out of `predev` and `prebuild`,
-  unless you give your own `workerUrl`. An application that prefixes `MAPLIBRE_WORKER_URL` with its `basePath` stops doing so : it is already there.
 - `oihana-copy-maplibre-worker` copies the worker alone : `maplibre-gl-shared.mjs` is empty since 6.13.
 - The maps guide and the `README` no longer say that the library stays on MapLibre 5.
 - The showcase's tooling : `maplibre-gl` 6.23.1, `terra-draw` 1.41.1.
@@ -22,8 +35,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `MapMarkers` groups its points on its own. An application without `supercluster` no longer fails to build with « Module not found » as soon as it uses
   `MapMarkers`, even without `cluster`.
-- **To check when upgrading :** `supercluster` is no longer a peer dependency : remove it, unless your own code uses it. `cluster` reads `radius`, `maxZoom`
-  and `minPoints` ; any other option of `supercluster` it was given is now ignored.
 - `cluster` written as an inline object no longer groups every point again at each render.
 - New helper `helpers/geo/clusterPoints`, without any dependency : it groups points for every zoom, then reads the ones of a frame.
 
