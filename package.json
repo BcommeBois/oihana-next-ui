@@ -99,7 +99,6 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-pdf": "^11.0.0",
-    "supercluster": "^9.0.0",
     "tailwindcss": "^4.0.0",
     "terra-draw": "^1.32.0",
     "terra-draw-maplibre-gl-adapter": "^1.4.0",
@@ -158,9 +157,6 @@
       "optional": true
     },
     "react-pdf": {
-      "optional": true
-    },
-    "supercluster": {
       "optional": true
     },
     "terra-draw": {
@@ -238,7 +234,6 @@
     "react-dom": "^19.3.1",
     "react-pdf": "^11.1.0",
     "sharp": "^0.35.6",
-    "supercluster": "^9.1.0",
     "tailwind-scrollbar": "^4.0.2",
     "tailwindcss": "^4.3.5",
     "tailwindcss-animated": "^2.1.0",

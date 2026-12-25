@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - markers grouped without `supercluster` (2026-12-25)
+
+- `MapMarkers` groups its points on its own. An application without `supercluster` no longer fails to build with « Module not found » as soon as it uses
+  `MapMarkers`, even without `cluster`.
+- **To check when upgrading :** `supercluster` is no longer a peer dependency : remove it, unless your own code uses it. `cluster` reads `radius`, `maxZoom`
+  and `minPoints` ; any other option of `supercluster` it was given is now ignored.
+- `cluster` written as an inline object no longer groups every point again at each render.
+- New helper `helpers/geo/clusterPoints`, without any dependency : it groups points for every zoom, then reads the ones of a frame.
+
 ### Added - figures that go to the next line (2026-12-24)
 
 - `Stats` : with `wrap`, the blocks that do not fit go to the next line, in place of scrolling sideways. Off by default.

@@ -43,7 +43,7 @@ import MapMarker  from './MapMarker' ;
  * agree : a bigger bubble is never a paler one.
  *
  * @param {Object} props
- * @param {boolean|Object} [props.cluster=false] - Group nearby points. An object is passed to supercluster — `radius`, `maxZoom`, `minPoints`.
+ * @param {boolean|Object} [props.cluster=false] - Group nearby points. An object says how — `radius` in pixels (60), `maxZoom` (16), `minPoints` (2).
  * @param {import('../../themes/components/map').MapMarkerColor} [props.clusterColor] - Bubble color, as a theme token. Uniform across levels.
  * @param {Function} [props.clusterLabel] - `( count ) => string`, the accessible name of a bubble.
  * @param {string|string[]} [props.clusterPalette] - A palette name — `'brand'`, `'theme'`, `'nivo'` — or explicit colors. Grades the bubbles by level, and wins over `clusterColor`.

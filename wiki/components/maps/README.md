@@ -20,7 +20,6 @@ build-time `Module not found`.
 | What you use | `npm i` |
 |---|---|
 | Anything in `components/maps` | `maplibre-gl @vis.gl/react-maplibre` |
-| `MapMarkers` with `cluster` | the above, plus `supercluster` |
 | `helpers/geo/*` only | nothing — they have no dependency at all |
 
 **`maplibre-gl` is pinned to the 5 line, and that is not conservatism.** Version 6 splits its
@@ -117,13 +116,14 @@ merged into the `MapMarker`. The mapping from a business type to a colour stays 
 application, where it belongs ; the component stays data-driven.
 
 **Clustering is off by default**, because it changes where the points appear and that is not a
-component's decision to make. Turned on, it groups through `supercluster` — the very algorithm
-MapLibre embeds — called in plain JavaScript rather than read back from rendered tiles, which is
-what lets the bubbles stay DOM elements styled from the theme. A bubble opens on click, easing
-to the zoom at which it comes apart.
+component's decision to make. Turned on, it groups through `helpers/geo/clusterPoints`, in plain
+JavaScript rather than read back from rendered tiles, which is what lets the bubbles stay DOM
+elements styled from the theme. A bubble opens on click, easing to the zoom at which it comes
+apart.
 
-`cluster` also takes an object, passed straight to supercluster : `{ radius , maxZoom ,
-minPoints }`.
+`cluster` also takes an object : `radius`, how close two points have to be to group, in pixels
+(60) ; `maxZoom`, the closest zoom at which points are still grouped (16) ; `minPoints`, the fewest
+points that make a group (2).
 
 ### The same points, as a list
 
