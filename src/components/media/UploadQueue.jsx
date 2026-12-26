@@ -99,13 +99,13 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
 
             <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <FileName busy={ busy } label={ labels.open } name={ name } onOpen={ onOpen } />
-                <span className="flex min-w-0 items-baseline gap-2 text-xs">
-                    <span className="shrink-0 text-base-content/60 tabular-nums">
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-xs">
+                    <span className="min-w-0 wrap-anywhere text-base-content/60 tabular-nums">
                         { formatFileSize( size , locale ) }
                         { folderOf( path ) && ` · ${ folderOf( path ) }` }
                         <FileFacts info={ info } unplayable={ labels.unplayable } />
                     </span>
-                    <span className={ cn( 'min-w-0 truncate tabular-nums' , statusLooks[ status ] ) }>{ words }</span>
+                    <span className={ cn( 'min-w-0 wrap-anywhere tabular-nums' , statusLooks[ status ] ) }>{ words }</span>
                 </span>
                 { ( moving || read ) && (
                     <Progress

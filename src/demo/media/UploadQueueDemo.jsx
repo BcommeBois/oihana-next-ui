@@ -49,6 +49,14 @@ const REASON_OF = { duplicate : 'duplicate' , full : 'storageFull' } ;
  */
 const readFile = ( file , options ) => readMediaInfo( file , { ...options , pdf : readPdfInfo } ) ;
 
+/**
+ * A small text, taken from a folder deep in the others.
+ *
+ * @param {string} path - Where it was, its name included.
+ * @returns {{ file : File , path : string }}
+ */
+const deepFile = path => ( { file : new File( [ 'Oihana' ] , path.split( '/' ).pop() , { type : 'text/plain' } ) , path } ) ;
+
 let turn = 0 ;
 
 /**
@@ -222,6 +230,9 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
                 <div className="flex flex-wrap gap-2">
                     <Button color="primary" disabled={ queue.counts.ready + queue.counts.preparing === 0 && !queue.stopped } onClick={ queue.start }>
                         { queue.stopped ? t.resume : format( t.start ?? '{0}' , queue.counts.ready + queue.counts.preparing ) }
+                    </Button>
+                    <Button disabled={ full } onClick={ () => queue.add( [ deepFile( t.deepPath ) ] ) } style="outline">
+                        { t.deep }
                     </Button>
                     <Button disabled={ queue.counts.done + queue.counts.refused + queue.counts.failed + queue.counts.cancelled === 0 } onClick={ queue.clear } style="outline">
                         { t.clear }

@@ -876,7 +876,7 @@ const FileDropzone =
                                     : <Icon aria-hidden="true" className="size-10 shrink-0 p-1.5 text-base-content/50" /> }
                                 <span className="flex min-w-0 flex-1 flex-col">
                                     <FileName busy={ files.loading } label={ labels.open } name={ item.file.name } onOpen={ files.open && ( () => files.open( item.id ) ) } />
-                                    <span className="text-xs text-base-content/60 tabular-nums">
+                                    <span className="wrap-anywhere text-xs text-base-content/60 tabular-nums">
                                         { item.originalSize ? `${ formatFileSize( item.originalSize , locale ) } → ` : '' }
                                         { formatFileSize( item.file.size , locale ) }
                                         { item.width ? ` · ${ item.width } × ${ item.height } px` : '' }

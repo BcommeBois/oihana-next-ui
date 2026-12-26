@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - the state of a file with a long path (2026-12-26)
+
+- `UploadQueue` : the path of a folder no longer pushes the state of the file out of sight. What does not fit goes to the next line, the reason of a refusal
+  included.
+- `FileDropzone` : a long path is cut where it has to be.
+
 ## [0.66.1] — 2026-12-26
 
 **The colours of the calendar.** An event with a CSS colour of its own has it in every view of the `Scheduler`, the month included.

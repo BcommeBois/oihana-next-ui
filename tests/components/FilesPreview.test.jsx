@@ -35,6 +35,18 @@ describe( 'the files of a list' , () =>
         expect( render( <FileDropzone preview={ load } value={ value } /> ) ).toContain( 'aria-label="See “harbour.mp4”"' ) ;
     } ) ;
 
+    test( 'keep the state of a file in sight, whatever its path' , () =>
+    {
+        const html = renderQueue( { path : `${ 'Reports/'.repeat( 20 ) }harbour.mp4` , status : UPLOAD_STATUS.REFUSED } ) ;
+
+        const line = html.match( /<span class="[^"]*items-baseline[^"]*">.*?<\/span><\/span>/ )[ 0 ] ;
+
+        expect( line ).toContain( 'flex-wrap' ) ;
+        expect( line ).toContain( 'Reports/Reports' ) ;
+        expect( line ).not.toMatch( /shrink-0|truncate/ ) ;
+        expect( line.match( /wrap-anywhere/g ) ).toHaveLength( 2 ) ;
+    } ) ;
+
     test( 'show what was read' , () =>
     {
         const info = { duration : 65 , playable : false } ;
