@@ -5,6 +5,9 @@ import RichText from './RichText' ;
 /**
  * One example of the lab, in a card : a title, a sentence, and the example.
  *
+ * The title is a `block` : `card-title` is a flex row, which sets the text and its
+ * `code` apart as columns.
+ *
  * @module demo/ExampleCard
  *
  * @param {Object} props
@@ -16,7 +19,7 @@ import RichText from './RichText' ;
 const ExampleCard = ( { children , className , text , title } ) => (
     <div className={ cn( 'card bg-base-200 shadow-xl' , className ) }>
         <div className="card-body gap-3">
-            <h2 className="card-title text-sm"><RichText>{ title }</RichText></h2>
+            <h2 className="card-title block text-sm"><RichText>{ title }</RichText></h2>
             { text && <p className="text-xs text-base-content/70"><RichText>{ text }</RichText></p> }
             { children }
         </div>

@@ -79,7 +79,7 @@ const SmartBackLinkDemo = ( { path = 'demo.links.smartBack' } ) =>
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-6">
 
-                <h2 className="card-title text-2xl"><RichText>{ t.title }</RichText></h2>
+                <h2 className="card-title block text-2xl"><RichText>{ t.title }</RichText></h2>
 
                 <p className="text-sm text-base-content/60"><RichText>{ t.text }</RichText></p>
 

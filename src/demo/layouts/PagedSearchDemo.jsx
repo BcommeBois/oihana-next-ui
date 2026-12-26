@@ -74,7 +74,7 @@ const PagedSearchDemo = ( { path = 'demo.layouts.pagedSearch' } ) =>
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-4">
 
-                <h2 className="card-title"><RichText>{ t.title }</RichText></h2>
+                <h2 className="card-title block"><RichText>{ t.title }</RichText></h2>
 
                 <div className="flex flex-wrap items-center gap-3">
                     <input

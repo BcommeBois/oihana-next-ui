@@ -141,7 +141,7 @@ const LinkTabsDemo = ( { path = 'demo.tabs.linkTabs' } ) =>
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-6">
 
-                <h2 className="card-title"><RichText>{ t.title }</RichText></h2>
+                <h2 className="card-title block"><RichText>{ t.title }</RichText></h2>
 
                 <div className="flex flex-col gap-2">
                     <p className="text-sm text-base-content/70"><RichText>{ t.path.text }</RichText></p>

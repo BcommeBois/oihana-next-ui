@@ -74,7 +74,7 @@ const NumberFormatDemo = ( { path = 'demo.metrics.numberFormat' } ) =>
             <div className="card-body gap-6">
 
                 <header className="flex flex-col gap-1">
-                    <h2 className="card-title"><RichText>{ t.title }</RichText></h2>
+                    <h2 className="card-title block"><RichText>{ t.title }</RichText></h2>
                     <p className="text-sm text-base-content/65"><RichText values={ [ locale ] }>{ t.text }</RichText></p>
                 </header>
 

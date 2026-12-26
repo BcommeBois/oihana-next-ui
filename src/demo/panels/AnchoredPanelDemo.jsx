@@ -243,7 +243,7 @@ const AnchoredPanelDemo = ( { path = 'demo.panels.anchored' } ) =>
         <div className="card bg-base-200 shadow-xl">
             <div className="card-body gap-4">
 
-                <h2 className="card-title"><RichText>{ t.title }</RichText></h2>
+                <h2 className="card-title block"><RichText>{ t.title }</RichText></h2>
 
                 <p className="text-sm text-base-content/70"><RichText>{ t.text }</RichText></p>
 
