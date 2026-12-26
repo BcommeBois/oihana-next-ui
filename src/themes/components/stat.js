@@ -19,6 +19,8 @@ import getResponsiveDefinition , { create } from '../helpers/getResponsiveDefini
 
 import getTextColor from '../colors/textColor' ;
 
+import getGridCols from '../layout/gridCols' ;
+
 import { HORIZONTAL , VERTICAL } from '../enums/orientations' ;
 
 export { HORIZONTAL , VERTICAL } from '../enums/orientations' ;
@@ -66,6 +68,17 @@ export const STAT         = 'stat' ;
  */
 export const STATS_WRAP = 'flex flex-wrap overflow-hidden *:-ms-px *:-mt-px *:w-auto *:flex-auto *:border-0 *:border-s *:border-t *:border-dashed *:border-current/10 [&_.stat-title]:whitespace-normal [&_.stat-value]:whitespace-normal [&_.stat-desc]:whitespace-normal' ;
 
+/**
+ * The blocks of a `stats` container are set in columns.
+ *
+ * Each block draws its divider after and below itself. Those of the last column and of the
+ * last line are pulled out of the container, which cuts them. A line that is not full keeps
+ * a whole divider above it : the blocks of the line before draw it.
+ *
+ * `grid-flow-row` undoes DaisyUI's `column`, which would fill the columns sideways.
+ */
+export const STATS_COLUMNS = 'grid w-full grid-flow-row overflow-hidden *:-me-px *:-mb-px *:w-auto *:border-0 *:border-e *:border-b *:border-dashed *:border-current/10 [&_.stat-title]:whitespace-normal [&_.stat-value]:whitespace-normal [&_.stat-value]:wrap-anywhere [&_.stat-desc]:whitespace-normal' ;
+
 export const STAT_TITLE   = 'stat-title' ;
 export const STAT_VALUE   = 'stat-value' ;
 export const STAT_DESC    = 'stat-desc' ;
@@ -85,6 +98,7 @@ export const STAT_ACTIONS = 'stat-actions' ;
  * @param {Object} [props.before] - Class definitions to prepend.
  * @param {string} [props.beforeClassName] - ClassName to prepend.
  * @param {string} [props.className] - ClassName to append.
+ * @param {number | Object<string, number>} [props.columns] - The number of columns, scalar or per breakpoint. Wins over `wrap` and `direction`.
  * @param {StatsDirection | ResponsiveStatsDirection} [props.direction] - Layout direction, scalar or per breakpoint. Left aside with `wrap`.
  * @param {boolean} [props.wrap=false] - The blocks go to the next line when they do not fit.
  *
@@ -108,17 +122,20 @@ export const getStatsClasses =
     before ,
     beforeClassName ,
     className ,
+    columns ,
     direction ,
     wrap = false ,
 } = {} ) => cn
 (
     beforeClassName ,
     STATS ,
-    wrap && STATS_WRAP ,
+    !!columns && STATS_COLUMNS ,
+    !columns && wrap && STATS_WRAP ,
     {
         ...before ,
 
-        ...!wrap && !!direction && getStatsDirection( direction ) ,
+        ...!!columns && getGridCols( columns ) ,
+        ...!columns && !wrap && !!direction && getStatsDirection( direction ) ,
 
         ...after ,
     } ,

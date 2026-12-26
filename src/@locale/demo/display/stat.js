@@ -36,6 +36,14 @@ const stat =
             wrap       : 'Trop étroit, avec `wrap` : les blocs passent à la ligne' ,
         } ,
 
+        columns :
+        {
+            title      : 'En colonnes (`columns`)' ,
+            text       : 'Le même nombre par ligne, sur toute la largeur.' ,
+            responsive : 'Une colonne sur un téléphone, deux sur une tablette, quatre sur un grand écran' ,
+            odd        : 'Trois blocs sur deux colonnes' ,
+        } ,
+
         extras :
         {
             title    : 'Au centre, avec des boutons (`centered`, `actions`)' ,
@@ -81,6 +89,14 @@ const stat =
             responsive : 'In a column on a small screen, then in a row' ,
             overflow   : 'Too narrow: the blocks scroll sideways' ,
             wrap       : 'Too narrow, with `wrap`: the blocks go to the next line' ,
+        } ,
+
+        columns :
+        {
+            title      : 'In columns (`columns`)' ,
+            text       : 'The same number on each line, over the whole width.' ,
+            responsive : 'One column on a phone, two on a tablet, four on a large screen' ,
+            odd        : 'Three blocks on two columns' ,
         } ,
 
         extras :

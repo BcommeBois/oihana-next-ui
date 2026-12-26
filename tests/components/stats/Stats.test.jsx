@@ -33,4 +33,22 @@ describe( 'Stats' , () =>
         expect( names ).not.toContain( VERTICAL ) ;
         expect( html ).not.toContain( ' wrap=' ) ;
     } ) ;
+
+    test( 'columns : a number, or one by breakpoint, before wrap and direction' , () =>
+    {
+        const names = classes( renderToStaticMarkup( <Stats columns={ 2 } direction="vertical" items={ ITEMS } wrap /> ) ) ;
+
+        for ( const name of [ 'stats' , 'grid' , 'grid-flow-row' , 'grid-cols-2' , '*:border-0' , '*:border-e' , '*:border-b' ] )
+        {
+            expect( names ).toContain( name ) ;
+        }
+
+        expect( names ).not.toContain( 'flex-wrap' ) ;
+        expect( names ).not.toContain( VERTICAL ) ;
+
+        const html = renderToStaticMarkup( <Stats columns={ { xs : 1 , sm : 2 , xl : 4 } } items={ ITEMS } /> ) ;
+
+        expect( classes( html ).filter( name => name.includes( 'grid-cols-' ) ) ).toEqual( [ 'grid-cols-1' , 'sm:grid-cols-2' , 'xl:grid-cols-4' ] ) ;
+        expect( html ).not.toContain( ' columns=' ) ;
+    } ) ;
 } ) ;

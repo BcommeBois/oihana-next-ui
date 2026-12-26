@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - New component `components/layouts/FormZone` : a frame with a header (an icon, a title, a short detail, a switch or a button at its end), then the fields of
   one subject. Without a field, only the header is drawn. A screen reader announces the title with the fields.
 
+### Added - the figures in columns (2026-12-26)
+
+- `Stats` : `columns` sets how many blocks there are on a line, for every width or by breakpoint : `{ xs : 1 , sm : 2 , xl : 4 }`. The band takes the whole
+  width, with a divider between the columns and between the lines.
+
 ## [0.66.2] — 2026-12-26
 
 **The flags of the languages, and the long paths of the upload queue.** A language is under the flag of its country, and the state of a file stays in sight.

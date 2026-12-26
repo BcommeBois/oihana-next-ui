@@ -33,8 +33,11 @@ import { getStatsClasses } from '../../themes/components/stat' ;
  * With `wrap`, the blocks that do not fit go to the next line, and the band takes the whole
  * width. It suits many short figures, where a column would be long.
  *
+ * With `columns`, the blocks line up in as many columns as asked, on the whole width : two by
+ * two on a tablet, four on a computer.
+ *
  * Note also that DaisyUI sets `white-space: nowrap` on the title, value and description :
- * long labels do not wrap, they widen the block. With `wrap`, they may.
+ * long labels do not wrap, they widen the block. With `wrap` or `columns`, they may.
  *
  * @module components/stats/Stats
  *
@@ -42,6 +45,7 @@ import { getStatsClasses } from '../../themes/components/stat' ;
  * @param {boolean} [props.centered=false] - Default alignment for every block ; an item's own `centered` wins.
  * @param {React.ReactNode} [props.children] - Raw `<Stat>` children. Used instead of `items` when provided.
  * @param {string} [props.className] - Additional class name on the container.
+ * @param {number | { xs?: number , sm?: number , md?: number , lg?: number , xl?: number , xxl?: number }} [props.columns] - The number of columns, scalar or per breakpoint. Wins over `wrap` and `direction`.
  * @param {import('../../themes/components/stat').StatsDirection | import('../../themes/components/stat').ResponsiveStatsDirection} [props.direction] - Layout direction, scalar or per breakpoint. Left aside with `wrap`.
  * @param {StatItem[]} [props.items=[]] - The blocks. Ignored when `children` is provided.
  * @param {React.Ref} [props.ref] - Forwarded to the container.
@@ -61,6 +65,11 @@ import { getStatsClasses } from '../../themes/components/stat' ;
  * />
  * ```
  *
+ * @example Two by two, then four in a row
+ * ```jsx
+ * <Stats columns={ { xs : 1 , sm : 2 , xl : 4 } } items={ items } />
+ * ```
+ *
  * @example Composed
  * ```jsx
  * <Stats className="shadow">
@@ -73,6 +82,7 @@ const Stats =
     centered = false ,
     children ,
     className ,
+    columns ,
     direction ,
     items = [] ,
     ref ,
@@ -82,7 +92,7 @@ const Stats =
 {
     return (
         <div
-            className = { getStatsClasses({ className , direction , wrap }) }
+            className = { getStatsClasses({ className , columns , direction , wrap }) }
             ref       = { ref }
             { ...rest }
         >

@@ -42,6 +42,8 @@ const EUROS = { style : 'currency' , currency : 'EUR' , maximumFractionDigits : 
 
 const BALANCE = 89400 ;
 
+const COLUMNS = { xs : 1 , sm : 2 , xl : 4 } ;
+
 const RESPONSIVE = { xs : VERTICAL , lg : HORIZONTAL } ;
 
 /**
@@ -96,7 +98,7 @@ ColorExample.displayName = 'ColorExample' ;
  */
 const StatDemo = ( { path = 'demo.display.stat' } ) =>
 {
-    const { basic , colors , direction : way , extras , more , none , period , titles } = useI18n( path ) ;
+    const { basic , colors , columns , direction : way , extras , more , none , period , titles } = useI18n( path ) ;
 
     const { formatCompact , formatNumber , formatPercent } = useNumberFormat() ;
 
@@ -152,6 +154,22 @@ const StatDemo = ( { path = 'demo.display.stat' } ) =>
                     <div className="max-w-md rounded-box border border-dashed border-base-300 p-2">
                         <Stats className="bg-base-100 shadow" items={ items } wrap />
                     </div>
+                </Sample>
+
+            </ExampleCard>
+
+            <ExampleCard text={ columns.text } title={ columns.title }>
+
+                <Sample title={ columns.responsive }>
+                    <Stats
+                        className = "bg-base-100 shadow"
+                        columns   = { COLUMNS }
+                        items     = { [ ...items , { description : period , id : 'views' , title : titles.views , value : formatCompact( 2600000 ) } ] }
+                    />
+                </Sample>
+
+                <Sample title={ columns.odd }>
+                    <Stats className="bg-base-100 shadow" columns={ 2 } items={ items } />
                 </Sample>
 
             </ExampleCard>
