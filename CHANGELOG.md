@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.70.0] — 2026-12-26
+
+**Maps that measure, and two areas to share out.** A distance or an area is read on the map and handed to the code, a drawing can be undone, and `SplitView` puts
+a separator to move between two areas.
+
+**To check when upgrading :**
+
+- `MapDraw` : pulling a handle of a circle or of a rectangle now changes its size, and no longer its form. Those already saved with an odd form stay as they are.
+- A locale of your own needs `undo` and `redo` in `components.map.draw` if you turn `undoable` on, `components.map.measure` for `MapMeasure` and
+  `components.splitView` for `SplitView`. They are in English otherwise.
+- The new props of `MapDraw` are off by default. No dependency to add.
+
 ### Added - Measuring on a map (2026-12-26)
 
 - `MapMeasure` (`components/maps`) : a ruler in a corner of the map. Each click adds a point and the distance, or the area, follows. A point is dragged to move
