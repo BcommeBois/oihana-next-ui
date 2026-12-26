@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - development packages (2026-12-26)
+
+- `@vis.gl/react-maplibre` goes back to 8.1.3 : 8.2.0 depends on a package still in alpha. What the library asks of an application does not change.
+
 ## [0.68.0] — 2026-12-26
 
 **Nothing lost by mistake, and long pages by groups.** The browser asks before an unsaved form is left, a toast can take back what was just done, and
