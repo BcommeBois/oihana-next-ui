@@ -3,6 +3,7 @@ import collapse        from './collapse' ;
 import cookie          from './cookie' ;
 import displayDropdown from './displayDropdown' ;
 import flex            from './flex' ;
+import formZone        from './formZone' ;
 import grid            from './grid' ;
 import gridItem        from './gridItem' ;
 import infiniteScroll  from './infiniteScroll' ;
@@ -25,6 +26,7 @@ const layouts =
     cookie ,
     displayDropdown ,
     flex ,
+    formZone ,
     grid ,
     gridItem ,
     infiniteScroll ,

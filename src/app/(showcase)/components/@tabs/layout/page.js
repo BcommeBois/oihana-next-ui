@@ -6,6 +6,7 @@ import Container from '@/display/Container' ;
 
 import CookieDemo          from '@/demo/layouts/CookieDemo' ;
 import DisplayDropdownDemo from '@/demo/layouts/DisplayDropdownDemo' ;
+import FormZoneDemo        from '@/demo/layouts/FormZoneDemo' ;
 import ItemsLayoutDemo     from '@/demo/layouts/ItemsLayoutDemo' ;
 import LayoutDemo          from '@/demo/layouts/LayoutDemo' ;
 import NavbarDemo          from '@/demo/layouts/NavbarDemo' ;
@@ -25,6 +26,8 @@ const LayoutPage = ( { path = 'app.lab.layout' } ) =>
         <Container maxWidth="max-w-6xl">
             <LayoutDemo />
         </Container>
+
+        <FormZoneDemo />
 
         <ItemsLayoutDemo />
 

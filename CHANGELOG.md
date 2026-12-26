@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - a zone of a form (2026-12-26)
+
+- New component `components/layouts/FormZone` : a frame with a header (an icon, a title, a short detail, a switch or a button at its end), then the fields of
+  one subject. Without a field, only the header is drawn. A screen reader announces the title with the fields.
+
 ## [0.66.2] — 2026-12-26
 
 **The flags of the languages, and the long paths of the upload queue.** A language is under the flag of its country, and the state of a file stays in sight.
