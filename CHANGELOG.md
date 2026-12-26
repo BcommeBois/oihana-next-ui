@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.66.2] — 2026-12-26
+
+**The flags of the languages, and the long paths of the upload queue.** A language is under the flag of its country, and the state of a file stays in sight.
+
+**To check when upgrading :**
+
+- No locale key to add, no dependency to add.
+- `Flag` : where `lang` is given the code of a **country**, give it to `country`. `lang="gb"` now draws a globe.
+- `FlagMenu` with `orientation="vertical"` is now a column : look at the room it has.
+- Run `bun audit` : the refreshed packages are not in this one, an application refreshes them in its own lockfile.
+
 ### Fixed - the flag of a language (2026-12-26)
 
 - `Flag` : a language is shown under the flag of its country. `sv` gave El Salvador and `ar` Argentina ; `da`, `ja` or `zh` gave nothing. `LangDropDown` and
