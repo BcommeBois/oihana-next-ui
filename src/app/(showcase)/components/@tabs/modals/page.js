@@ -3,6 +3,7 @@
 import AsyncConfirmModalDemo from '@/demo/modals/AsyncConfirmModalDemo' ;
 import BottomSheetDemo      from '@/demo/modals/BottomSheetDemo' ;
 import CRUDDemo             from '@/demo/modals/CRUDModalDemo';
+import EscapeLockDemo       from '@/demo/modals/EscapeLockDemo' ;
 import FormModalDemo        from '@/demo/modals/FormModalDemo' ;
 import InputModalDemo       from '@/demo/modals/InputModalDemo';
 import ModalDemo            from '@/demo/modals/ModalDemo';
@@ -61,6 +62,8 @@ const ModalShowcase = ( { path = 'app.lab.modals' } = {} ) =>
             <MountedOpenModalDemo />
 
             <BottomSheetDemo />
+
+            <EscapeLockDemo />
 
             <Container maxWidth="max-w-7xl">
                 <Divider>{ benches }</Divider>

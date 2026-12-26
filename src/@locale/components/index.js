@@ -21,6 +21,7 @@ import timeline   from './timeline'
 import toast      from './toast'
 import dropdowns  from './dropdowns'
 import embed      from './embed'
+import escapeLock from './escapeLock'
 import fab        from './fab'
 import audioRecorder from './audioRecorder'
 import audioTrimmer from './audioTrimmer'
@@ -81,6 +82,7 @@ const components =
     toast ,
     dropdowns,
     embed ,
+    escapeLock ,
     fab ,
     audioRecorder ,
     audioTrimmer ,

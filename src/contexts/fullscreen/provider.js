@@ -1,8 +1,20 @@
 'use client' ;
 
-import { useRef , useState } from 'react' ;
+import { useEffect , useRef , useState , useSyncExternalStore } from 'react' ;
+
+import readStorage      from '../../helpers/storage/readStorage' ;
+import subscribeStorage from '../../helpers/storage/subscribeStorage' ;
+import writeStorage     from '../../helpers/storage/writeStorage' ;
 
 import FullscreenContext from './context' ;
+
+const NEVER_CHANGES = () => () => {} ;
+
+/** The server knows neither the browser nor what the device keeps. */
+const NOTHING_STORED = () => null ;
+const UNKNOWN        = () => false ;
+
+const canLock = () => typeof navigator.keyboard?.lock === 'function' ;
 
 /**
  * Provides fullscreen context with toggle functionality.
@@ -21,9 +33,14 @@ import FullscreenContext from './context' ;
  * that locks the key owes its users that explanation. Where the API does not
  * exist (Firefox, Safari) nothing changes, and `escapeLocked` says so.
  *
+ * The reader may choose : `setLockEscape` keeps the choice on the device, and it
+ * wins over the prop. {@link module:components/checkboxes/EscapeLockToggle} is a
+ * switch ready for the settings of an application.
+ *
  * @param {Object} props
  * @param {React.ReactNode} props.children - Child components.
- * @param {boolean} [props.lockEscape=false] - Keep Escape for the page while in full screen, where the browser allows it.
+ * @param {boolean} [props.lockEscape=false] - Keep Escape for the page while in full screen, where the browser allows it. What the reader chose on this device wins.
+ * @param {string} [props.storageKey='fullscreen'] - The prefix of the stored key. Name it per application : two applications served from one origin would otherwise share it.
  *
  * @returns {React.ReactElement} The provider component.
  *
@@ -49,8 +66,15 @@ import FullscreenContext from './context' ;
  * </button>
  * ```
  */
-const FullscreenProvider = ( { children , lockEscape = false } ) =>
+const FullscreenProvider = ( { children , lockEscape : defaultLockEscape = false , storageKey = 'fullscreen' } ) =>
 {
+    const key = `${ storageKey }:lock-escape` ;
+
+    const canLockEscape = useSyncExternalStore( NEVER_CHANGES , canLock , UNKNOWN ) ;
+    const stored        = useSyncExternalStore( subscribeStorage , () => readStorage( key ) , NOTHING_STORED ) ;
+
+    const lockEscape = typeof stored === 'boolean' ? stored : defaultLockEscape ;
+
     const ref = useRef( null ) ;
 
     const [ isFullscreen , setIsFullscreen ] = useState( false ) ;
@@ -80,28 +104,31 @@ const FullscreenProvider = ( { children , lockEscape = false } ) =>
 
     // The lock lives exactly as long as the full screen : the API only works
     // inside one, and the browser drops it on its own when full screen ends.
-    const onFullscreenChange = () =>
+    useEffect( () =>
     {
-        const active = document.fullscreenElement === ref.current ;
-
-        setIsFullscreen( active ) ;
-
-        const keyboard = navigator.keyboard ;
-
-        if ( active && lockEscape && typeof keyboard?.lock === 'function' )
+        if ( !canLockEscape || !isFullscreen || !lockEscape )
         {
-            keyboard.lock( [ 'Escape' ] ).then( () => setEscapeLocked( true ) , () => setEscapeLocked( false ) ) ;
+            return undefined ;
         }
-        else
-        {
-            if ( typeof keyboard?.unlock === 'function' )
-            {
-                keyboard.unlock() ;
-            }
 
+        const { keyboard } = navigator ;
+
+        let current = true ;
+
+        keyboard.lock( [ 'Escape' ] ).then( () => { if ( current ) { setEscapeLocked( true ) ; } } , () => {} ) ;
+
+        return () =>
+        {
+            current = false ;
+            keyboard.unlock?.() ;
             setEscapeLocked( false ) ;
-        }
-    } ;
+        } ;
+    }
+    , [ canLockEscape , isFullscreen , lockEscape ] ) ;
+
+    const onFullscreenChange = () => setIsFullscreen( document.fullscreenElement === ref.current ) ;
+
+    const setLockEscape = next => writeStorage( key , !!next , { cookie : false } ) ;
 
     return (
         <div
@@ -109,7 +136,7 @@ const FullscreenProvider = ( { children , lockEscape = false } ) =>
             onFullscreenChange = { onFullscreenChange }
             ref                = { ref }
         >
-            <FullscreenContext value={ { escapeLocked , isFullscreen , toggleFullscreen } }>
+            <FullscreenContext value={ { canLockEscape , escapeLocked , isFullscreen , lockEscape , setLockEscape , toggleFullscreen } }>
                 { children }
             </FullscreenContext>
         </div>

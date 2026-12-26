@@ -1,6 +1,7 @@
 import asyncConfirm     from './asyncConfirm' ;
 import bottomSheet      from './bottomSheet' ;
 import crud             from './crud' ;
+import escapeLock       from './escapeLock' ;
 import form             from './form' ;
 import input            from './input' ;
 import modal            from './modal' ;
@@ -15,6 +16,7 @@ const modals =
     asyncConfirm ,
     bottomSheet ,
     crud ,
+    escapeLock ,
     form ,
     input ,
     modal ,

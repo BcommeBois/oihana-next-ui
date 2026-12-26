@@ -8,10 +8,13 @@ import FullscreenContext from './context'
  * React hook to access fullscreen context.
  *
  * @returns {{
+ *   canLockEscape: boolean,
  *   escapeLocked: boolean,
  *   isFullscreen: boolean,
+ *   lockEscape: boolean,
+ *   setLockEscape: (lock: boolean) => void,
  *   toggleFullscreen: () => void
- * }} `escapeLocked` is true while the Escape key is kept for the page (`lockEscape` on the provider, in a browser that has the Keyboard Lock API, in full screen).
+ * }} `escapeLocked` is true while the Escape key is kept for the page (`lockEscape` on the provider, in a browser that has the Keyboard Lock API, in full screen). `lockEscape` is the setting, `setLockEscape` keeps the reader's choice on the device, `canLockEscape` says the browser has the API : false on the server and on the first render.
  *
  * @throws {Error} If used outside FullscreenContext.
  *

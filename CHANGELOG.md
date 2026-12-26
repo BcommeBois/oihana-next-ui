@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Escape in full screen, a choice of the reader (2026-12-26)
+
+- `EscapeLockToggle` (`components/checkboxes`) : a switch for the settings of an application. On, Escape closes the open window and full screen stays ; off, the
+  browser leaves full screen. It renders nothing where the browser cannot do it (Safari, Firefox).
+- `FullscreenProvider` : keeps that choice on the device, under `storageKey`, and it applies at once, in full screen too. `lockEscape` becomes the value of a
+  device that has not chosen : an application that changes nothing behaves as before.
+- `useFullscreen` : `lockEscape`, `setLockEscape` and `canLockEscape`.
+- `ApplicationProviders` : `fullscreenStorageKey`.
+- Labels : `components.escapeLock` (`label`, `helper`), in French and in English.
+
 ## [0.68.1] — 2026-12-26
 
 **Scroll bars that keep quiet.** A thin bar of the colour of the text, on a light theme as on a dark one, and hidden where a component asks for it.

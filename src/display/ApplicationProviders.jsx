@@ -38,7 +38,8 @@
  * @param {Object}          props
  * @param {React.ReactNode} props.children                      - The application tree.
  * @param {Object}          [props.config]                      - Application configuration, handed to the `ConfigProvider` ; its `defaultLang`, `version` and `versionCheck` are read here.
- * @param {boolean}         [props.fullscreenLockEscape=false]  - In the browser's full screen, keep the Escape key for the page (`FullscreenProvider`'s `lockEscape`) : a dialog or a viewer closes on Escape, and full screen is left through the button or by holding Escape. Chrome and Edge only ; off by default.
+ * @param {boolean}         [props.fullscreenLockEscape=false]  - In the browser's full screen, keep the Escape key for the page (`FullscreenProvider`'s `lockEscape`) : a dialog or a viewer closes on Escape, and full screen is left through the button or by holding Escape. Chrome and Edge only ; off by default. The reader may choose otherwise, with `EscapeLockToggle`.
+ * @param {string}          [props.fullscreenStorageKey]        - Where the device keeps that choice (`FullscreenProvider`). Name it per application : two applications served from one origin would otherwise share it.
  * @param {string}          [props.feedbackStorageKey]          - Where the device's sound and vibration settings are kept (`FeedbackProvider`). Name it per application : two applications served from one origin would otherwise share them.
  * @param {string}          [props.initialLang]                 - Language resolved on the server (a cookie, a header), so the first render agrees with the client.
  * @param {Array}           [props.languages]                   - Available languages.
@@ -94,6 +95,7 @@ const ApplicationProviders = (
     config ,
     feedbackStorageKey ,
     fullscreenLockEscape = false ,
+    fullscreenStorageKey ,
     initialLang ,
     languages ,
     locale ,
@@ -142,7 +144,7 @@ const ApplicationProviders = (
 
                     <ThemeProvider>
                         <ApplicationProvider>
-                            <FullScreenProvider lockEscape={ fullscreenLockEscape }>
+                            <FullScreenProvider lockEscape={ fullscreenLockEscape } storageKey={ fullscreenStorageKey }>
                                 <NavigationProvider
                                     defaultNavigation = { navigation }
                                     pendingIndicator  = { navigationPendingIndicator }

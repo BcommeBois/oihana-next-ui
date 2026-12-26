@@ -42,6 +42,12 @@ const RECENT_PAGES = { owner : 'visitor' , storageKey : 'oihana-next-ui:lab:page
 
 const FEEDBACK_STORAGE_KEY = 'oihana-next-ui:lab:feedback' ;
 
+/**
+ * Where the choice of the reader for the Escape key in full screen is kept.
+ * @type {string}
+ */
+const FULLSCREEN_STORAGE_KEY = 'oihana-next-ui:lab:fullscreen' ;
+
 const FROM_SMALL = 'hidden sm:inline-flex' ;
 
 /**
@@ -83,6 +89,7 @@ const Application = ( { children , initialLang } ) => (
         config                     = { config }
         feedbackStorageKey         = { FEEDBACK_STORAGE_KEY }
         fullscreenLockEscape       = { FULLSCREEN_LOCK_ESCAPE }
+        fullscreenStorageKey       = { FULLSCREEN_STORAGE_KEY }
         initialLang                = { initialLang }
         languages                  = { languages }
         locale                     = { locale }
