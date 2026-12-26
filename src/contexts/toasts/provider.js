@@ -10,12 +10,17 @@ import { useEffect , useRef , useState } from 'react' ;
 
 import { createPortal } from 'react-dom' ;
 
-import { AnimatePresence , motion } from 'motion/react' ;
-
-import Alert from '../../components/Alert' ;
+import { AnimatePresence } from 'motion/react' ;
 
 import getToastClasses , { BOTTOM , END } from '../../themes/components/toast' ;
 
+import isEditableTarget from '../../helpers/keyboard/isEditableTarget' ;
+import matchesHotkey    from '../../helpers/keyboard/matchesHotkey' ;
+import parseHotkey      from '../../helpers/keyboard/parseHotkey' ;
+
+import useApplePlatform from '../../hooks/useApplePlatform' ;
+
+import Toast        from './Toast' ;
 import ToastContext from './context' ;
 
 /**
@@ -25,6 +30,9 @@ import ToastContext from './context' ;
  * follows the topmost open `<dialog>` (if any), so they paint above modal
  * backdrops via the dialog's own top-layer entry. When no dialog is open,
  * the portal target falls back to `document.body`.
+ *
+ * While a message can be undone ({@link module:hooks/useUndo}), ⌘Z on a Mac and
+ * Ctrl+Z elsewhere undo the last one, except in a text field.
  *
  * @param {Object} props
  * @param {React.ReactNode} props.children - Child components.
@@ -64,6 +72,38 @@ const ToastProvider =
     {
         setToasts( [] ) ;
     } ;
+
+    const apple = useApplePlatform() ;
+
+    // The newest comes first.
+    const undo = toasts.find( ( { options } ) => options?.action?.undo )?.options.action.onAction ?? null ;
+
+    useEffect( () =>
+    {
+        if ( !undo )
+        {
+            return undefined ;
+        }
+
+        const hotkey = parseHotkey( apple ? 'meta+z' : 'ctrl+z' ) ;
+
+        const onKeyDown = event =>
+        {
+            // A key held down would undo everything at once.
+            if ( event.defaultPrevented || event.repeat || !matchesHotkey( event , hotkey ) || isEditableTarget( event.target ) )
+            {
+                return ;
+            }
+
+            event.preventDefault() ;
+            undo() ;
+        } ;
+
+        document.addEventListener( 'keydown' , onKeyDown ) ;
+
+        return () => document.removeEventListener( 'keydown' , onKeyDown ) ;
+    }
+    , [ apple , undo ] ) ;
 
     // We own a single, stable <div> in the DOM that hosts the toast UI via
     // a React portal. React only ever sees this div as the portal target —
@@ -205,27 +245,9 @@ const ToastProvider =
         <div className={ toastClasses }>
             <AnimatePresence mode="popLayout">
             {
-                toasts.map( ({ id , message , level , options }) =>
+                toasts.map( toast =>
                 (
-                    <motion.div
-                        key        = { id }
-                        className  = "w-80 min-w-80 pointer-events-auto"
-                        initial    = {{ opacity: 0 , scale: 0.8 , y: -20 }}
-                        animate    = {{ opacity: 1 , scale: 1 , y: 0 }}
-                        exit       = {{ opacity: 0 , scale: 0.8 , x: 100 }}
-                        transition = {{ duration: 0.2 , ease: 'easeOut' }}
-                        layout
-                    >
-                        <Alert
-                            level           = { level }
-                            onClose         = { closeToast( id ) }
-                            showIcon
-                            showCloseButton
-                            { ...options }
-                        >
-                            { message }
-                        </Alert>
-                    </motion.div>
+                    <Toast key={ toast.id } onClose={ closeToast( toast.id ) } toast={ toast } />
                 ) )
             }
             </AnimatePresence>

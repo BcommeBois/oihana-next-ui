@@ -18,6 +18,7 @@ import scanList   from './scanList'
 import signature  from './signature'
 import textViewer from './textViewer'
 import timeline   from './timeline'
+import toast      from './toast'
 import dropdowns  from './dropdowns'
 import embed      from './embed'
 import fab        from './fab'
@@ -77,6 +78,7 @@ const components =
     signature ,
     textViewer ,
     timeline ,
+    toast ,
     dropdowns,
     embed ,
     fab ,

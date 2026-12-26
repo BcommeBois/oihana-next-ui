@@ -27,6 +27,29 @@ const toast =
             frameText      : 'Un message avec une ombre plus forte' ,
             content        : 'Un texte plus grand (`contentClassName`)' ,
             contentText    : 'Un message en grand' ,
+            delay          : 'Dix secondes (`delay`)' ,
+            delayText      : 'Ce message reste dix secondes' ,
+        } ,
+
+        action :
+        {
+            title  : 'Un bouton (`action`)' ,
+            text   : 'Le message reste huit secondes. Le temps s’arrête tant que le pointeur est dessus.' ,
+            open   : 'Afficher un message avec un bouton' ,
+            ready  : 'Le fichier est prêt.' ,
+            label  : 'Ouvrir' ,
+            opened : 'Le fichier est ouvert.' ,
+        } ,
+
+        undo :
+        {
+            title   : 'Annuler ce qui vient d’être fait (`useUndo`)' ,
+            text    : 'Retirez des fruits, puis annulez avec le bouton du message ou avec **{0}**. Dans le champ, le raccourci reste celui du champ.' ,
+            items   : [ 'Abricot' , 'Banane' , 'Cerise' , 'Figue' , 'Mangue' ] ,
+            remove  : 'Retirer {0}' ,
+            removed : '« {0} » retiré' ,
+            empty   : 'La liste est vide.' ,
+            field   : 'Un champ de texte' ,
         } ,
 
         several :
@@ -75,6 +98,29 @@ const toast =
             frameText      : 'A message with a stronger shadow' ,
             content        : 'A larger text (`contentClassName`)' ,
             contentText    : 'A message in large' ,
+            delay          : 'Ten seconds (`delay`)' ,
+            delayText      : 'This message stays ten seconds' ,
+        } ,
+
+        action :
+        {
+            title  : 'A button (`action`)' ,
+            text   : 'The message stays eight seconds. The time stops while the pointer is on it.' ,
+            open   : 'Show a message with a button' ,
+            ready  : 'The file is ready.' ,
+            label  : 'Open' ,
+            opened : 'The file is open.' ,
+        } ,
+
+        undo :
+        {
+            title   : 'Take back what was just done (`useUndo`)' ,
+            text    : 'Remove some fruits, then undo with the button of the message or with **{0}**. In the field, the shortcut stays the one of the field.' ,
+            items   : [ 'Apricot' , 'Banana' , 'Cherry' , 'Fig' , 'Mango' ] ,
+            remove  : 'Remove {0}' ,
+            removed : '“{0}” removed' ,
+            empty   : 'The list is empty.' ,
+            field   : 'A text field' ,
         } ,
 
         several :

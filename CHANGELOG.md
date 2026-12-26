@@ -36,6 +36,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   crosses the groups, `fill` for a dialog.
 - Labels : `components.groupBrowser` (`label`, `back`), in French and in English.
 
+### Added - a button in a toast, and « Undo » (2026-12-26)
+
+- `useToast` : `toast( message , level , { action : { label , onAction } } )` shows a
+  button beside the close cross. One press closes the message and runs the action, once.
+  Such a message shows for 8 seconds, and its time stops while the pointer or the focus is
+  on it.
+- `useToast` : `delay` in the options of one message, over the one of the hook. `0` keeps
+  it until it is closed.
+- `useUndo` : `undoable( message , onUndo )` says what was just done, with an « Undo »
+  button and ⌘Z on a Mac, Ctrl+Z elsewhere : the last message first, then the one before.
+  In a text field, the shortcut stays the one of the field.
+- `Alert` : `action`, a button before the close cross, which `option` replaces.
+- Label : `components.toast.undo`, in French and in English.
+
 ## [0.67.0] — 2026-12-26
 
 **Forms with several subjects, figures in columns, rights in a table.** A framed zone for each subject of a form, `Stats` in as many columns as asked, and check

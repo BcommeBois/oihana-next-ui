@@ -13,7 +13,7 @@ import { createContext } from 'react' ;
  * @property {string} id - Unique toast identifier.
  * @property {string} message - Toast message content.
  * @property {string | null} level - Toast level (success, error, warning, info).
- * @property {Object} options - Additional toast options.
+ * @property {Object} options - The props of the `Alert`, and for a message with a button its `action` and its `delay`.
  */
 
 /**

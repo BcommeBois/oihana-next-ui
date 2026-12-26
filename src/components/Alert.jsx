@@ -34,6 +34,7 @@ import { ERROR, INFO, SUCCESS, WARNING } from '../themes/colors' ;
  * ```
  *
  * @param {Object} props
+ * @param {import('react').ReactNode} [props.action] - A button before the close cross, which it does not replace — `option` does.
  * @param {import('../themes/components/alert').AlertAlign} [props.align='center'] - Where the icon and the close button sit : `'center'` on the middle of the content, `'start'` on its first line — for a message that wraps, whose icon would otherwise float halfway down the block.
  * @param {import('react').ReactNode} props.children - Alert content
  * @param {string} [props.className] - Container class name
@@ -57,6 +58,7 @@ import { ERROR, INFO, SUCCESS, WARNING } from '../themes/colors' ;
  */
 const Alert =
 ({
+    action ,
     children ,
     align ,
     className ,
@@ -175,7 +177,7 @@ const Alert =
         >
             { iconElement }
             { contentElement }
-            { optionElement }
+            { action ? <div className="flex shrink-0 items-center gap-1">{ action }{ optionElement }</div> : optionElement }
         </div>
     ) ;
 } ;

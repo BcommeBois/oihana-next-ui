@@ -107,7 +107,7 @@ talks to.
 | `FullScreenProvider` | `useFullscreen()`, derived from the document, so Escape reports itself. **`fullscreenLockEscape`** keeps the Escape key for the page in full screen (Keyboard Lock API, Chrome and Edge) : a dialog or a viewer closes on Escape, full screen is left through the button or by holding Escape — off by default, and `escapeLocked` says whether it took |
 | `NavigationProvider` | the menu tree, its open groups, its mode |
 | `LoadingProvider` | one global `loading` flag — `useLoading` |
-| `ToastProvider` | `useToast()` — `toast( message , level )` |
+| `ToastProvider` | `useToast()` — `toast( message , level )` ; `useUndo()` — `undoable( message , onUndo )` |
 | `FeedbackProvider` | the device's sound and vibration — see the [feedback guide](../../contexts/feedback/README.md) |
 | `SelectProvider` | the selection of a list, for the lists that offer one |
 
