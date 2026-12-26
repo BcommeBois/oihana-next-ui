@@ -71,7 +71,8 @@ const Breadcrumbs =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const classes = getBreadcrumbsClasses({ className , maxWidth , size }) ;
+    // The fade says there is more : no bar under the trail.
+    const classes = getBreadcrumbsClasses({ beforeClassName : '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden' , className , maxWidth , size }) ;
 
     const root  = useRef( null ) ;
     const trail = useRef( null ) ;

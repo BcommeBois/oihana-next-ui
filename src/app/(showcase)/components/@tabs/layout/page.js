@@ -10,6 +10,7 @@ import FormZoneDemo        from '@/demo/layouts/FormZoneDemo' ;
 import ItemsLayoutDemo     from '@/demo/layouts/ItemsLayoutDemo' ;
 import LayoutDemo          from '@/demo/layouts/LayoutDemo' ;
 import NavbarDemo          from '@/demo/layouts/NavbarDemo' ;
+import ScrollDemo          from '@/demo/layouts/ScrollDemo' ;
 
 import ShowcasePage from '@/demo/ShowcasePage' ;
 
@@ -28,6 +29,8 @@ const LayoutPage = ( { path = 'app.lab.layout' } ) =>
         </Container>
 
         <FormZoneDemo />
+
+        <ScrollDemo />
 
         <ItemsLayoutDemo />
 

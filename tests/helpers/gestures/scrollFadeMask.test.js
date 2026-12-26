@@ -26,6 +26,17 @@ describe( 'scrollFadeMask' , () =>
         expect( sides( at( -300 , true ) ) ).toEqual( [ false , true ] ) ;
     } ) ;
 
+    test( 'fades a list at its top and its bottom' , () =>
+    {
+        const list = scrollTop => scrollFadeMask( { axis : 'y' , clientHeight : 200 , rtl : true , scrollHeight : 500 , scrollTop } ) ;
+
+        expect( list( 150 ) ).toStartWith( 'linear-gradient(to bottom,' ) ;
+        expect( sides( list( 0 ) ) ).toEqual( [ false , true ] ) ;
+        expect( sides( list( 150 ) ) ).toEqual( [ true , true ] ) ;
+        expect( sides( list( 300 ) ) ).toEqual( [ true , false ] ) ;
+        expect( scrollFadeMask( { axis : 'y' , clientHeight : 200 , scrollHeight : 200 , scrollTop : 0 } ) ).toBe( '' ) ;
+    } ) ;
+
     test( 'is empty when everything fits, a rounded pixel included' , () =>
     {
         expect( scrollFadeMask( { clientWidth : 200 , scrollLeft : 0 , scrollWidth : 200 } ) ).toBe( '' ) ;

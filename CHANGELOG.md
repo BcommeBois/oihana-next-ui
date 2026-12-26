@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - the scroll bars (2026-12-26)
+
+- `themes/base.css` : a bar was black on a black track, heavy on a light theme and nearly invisible on a dark one. The track is transparent, and the thumb takes
+  the colour of the text, stronger while the pointer is on the area.
+- `themes/base.css` : the rule passed over every class, so a component that hides its bar with `[scrollbar-width:none]` still showed it : the shortcuts of
+  `Calendar`, `MediaGallery`, and the strips of an application. It is in a layer now, and any class wins over it.
+- `GroupBrowser` : the bar of the list no longer covers the counts, and the list fades at the top or at the bottom, where it goes on.
+- `Breadcrumbs` : no bar under the trail, the fade says there is more.
+
+### Added - a vertical fade (2026-12-26)
+
+- `useScrollFade( ref , { axis : 'y' } )` : the same fade for a list that scrolls up and down. `scrollFadeMask` takes `axis` too.
+
 ### Changed - development packages (2026-12-26)
 
 - `@vis.gl/react-maplibre` goes back to 8.1.3 : 8.2.0 depends on a package still in alpha. What the library asks of an application does not change.

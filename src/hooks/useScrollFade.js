@@ -2,39 +2,48 @@
 
 import { useEffect , useLayoutEffect } from 'react' ;
 
-import scrollFadeMask , { FADE } from '../helpers/gestures/scrollFadeMask' ;
+import scrollFadeMask , { FADE , X , Y } from '../helpers/gestures/scrollFadeMask' ;
 
 /**
- * Fades the strip on the side where more of it is hidden.
+ * Fades the element on the side where more of it is hidden.
  *
  * @param {?HTMLElement} node
+ * @param {'x'|'y'} axis
  */
-const paint = node =>
+const paint = ( node , axis ) =>
 {
     if ( !node )
     {
         return ;
     }
 
-    const { direction , overflowX } = getComputedStyle( node ) ;
+    const { direction , overflowX , overflowY } = getComputedStyle( node ) ;
+
+    const overflow = axis === Y ? overflowY : overflowX ;
 
     // A strip that becomes a column on a wide screen hides nothing any more.
-    const mask = overflowX === 'visible' ? '' : scrollFadeMask
+    const mask = overflow === 'visible' ? '' : scrollFadeMask
     ( {
-        clientWidth : node.clientWidth ,
-        rtl         : direction === 'rtl' ,
-        scrollLeft  : node.scrollLeft ,
-        scrollWidth : node.scrollWidth ,
+        axis ,
+        clientHeight : node.clientHeight ,
+        clientWidth  : node.clientWidth ,
+        rtl          : direction === 'rtl' ,
+        scrollHeight : node.scrollHeight ,
+        scrollLeft   : node.scrollLeft ,
+        scrollTop    : node.scrollTop ,
+        scrollWidth  : node.scrollWidth ,
     } ) ;
 
-    node.style.maskImage           = mask ;
-    node.style.webkitMaskImage     = mask ;
-    node.style.scrollPaddingInline = mask ? `${ FADE }px` : '' ; // The keyboard brings an item clear of the fade.
+    node.style.maskImage       = mask ;
+    node.style.webkitMaskImage = mask ;
+
+    // The keyboard brings an item clear of the fade.
+    node.style[ axis === Y ? 'scrollPaddingBlock' : 'scrollPaddingInline' ] = mask ? `${ FADE }px` : '' ;
 } ;
 
 /**
- * A strip that scrolls sideways fades where there is more to see, instead of
- * cutting an item in two. The fade follows the scroll, the width and the content,
+ * A strip that scrolls sideways — or a list that scrolls up and down, with
+ * `axis : 'y'` — fades where there is more to see, instead of cutting an item in two. The fade follows the scroll, the width and the content,
  * and goes away when everything fits.
  *
  * It writes on the element itself, with no render : give no `mask-image` of your
@@ -43,6 +52,8 @@ const paint = node =>
  * @module hooks/useScrollFade
  *
  * @param {React.RefObject<HTMLElement>} ref - The element that scrolls.
+ * @param {Object}  [options]
+ * @param {'x'|'y'} [options.axis='x'] - The way it scrolls.
  *
  * @example
  * ```jsx
@@ -53,10 +64,10 @@ const paint = node =>
  * return <div className="flex overflow-x-auto" ref={ strip }>…</div> ;
  * ```
  */
-const useScrollFade = ( ref ) =>
+const useScrollFade = ( ref , { axis = X } = {} ) =>
 {
     // After every render : its content may have changed.
-    useLayoutEffect( () => paint( ref.current ) ) ;
+    useLayoutEffect( () => paint( ref.current , axis ) ) ;
 
     useEffect( () =>
     {
@@ -67,7 +78,7 @@ const useScrollFade = ( ref ) =>
             return undefined ;
         }
 
-        const repaint = () => paint( node ) ;
+        const repaint = () => paint( node , axis ) ;
 
         node.addEventListener( 'scroll' , repaint , { passive : true } ) ;
 
@@ -81,7 +92,7 @@ const useScrollFade = ( ref ) =>
             observer?.disconnect() ;
         } ;
     }
-    , [ ref ] ) ;
+    , [ axis , ref ] ) ;
 } ;
 
 export default useScrollFade ;

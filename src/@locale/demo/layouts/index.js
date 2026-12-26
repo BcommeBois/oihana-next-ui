@@ -12,6 +12,7 @@ import layout          from './layout' ;
 import masonry         from './masonry' ;
 import navbar          from './navbar' ;
 import pagedSearch     from './pagedSearch' ;
+import scroll          from './scroll' ;
 import sortableFlex    from './sortableFlex' ;
 import sortableGrid    from './sortableGrid' ;
 import sortableMasonry from './sortableMasonry' ;
@@ -35,6 +36,7 @@ const layouts =
     masonry ,
     navbar ,
     pagedSearch ,
+    scroll ,
     sortableFlex ,
     sortableGrid ,
     sortableMasonry ,

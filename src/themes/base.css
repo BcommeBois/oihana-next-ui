@@ -20,8 +20,8 @@
  *     `getLangScript` is used ;
  *   - `text-glow` — a halo tinted with the current `primary` ;
  *   - the base layer (body and heading fonts, heading scale, no spinners on a
- *     number input), the transparent fullscreen backdrop, and a thin
- *     scrollbar.
+ *     number input), the transparent fullscreen backdrop, and thin scrollbars
+ *     of the colour of the text, which any class can change or hide.
  */
 
 @custom-variant theme-dark (&:is([data-dark="true"] *));
@@ -101,27 +101,42 @@ html[data-lang-pending] > body
    Scrollbar
    ============================= */
 
-/* Firefox */
-*
+/* In a layer : `[scrollbar-width:none]` on a component hides its bar. `html *`, and not `*` :
+   the `tailwind-scrollbar` plugin puts the bars of the browser back on `*`, in this layer.
+   The thumb takes the colour of the text, so it holds on any ground, light or dark. */
+@layer base
 {
-    scrollbar-width : thin ;
-    scrollbar-color : rgba(0,0,0,0.5) rgba(0,0,0,0.2) ;
-}
+    html , html *
+    {
+        scrollbar-width : thin ;
+        scrollbar-color : color-mix( in oklab , currentColor 25% , transparent ) transparent ;
+    }
 
-/* Chrome, Edge, Safari */
-*::-webkit-scrollbar { width: 4px ; }
+    html *:hover
+    {
+        scrollbar-color : color-mix( in oklab , currentColor 45% , transparent ) transparent ;
+    }
 
-*::-webkit-scrollbar-track
-{
-    background    : rgba(0,0,0,0.2) ;
-    border-radius : 4px ;
-}
+    /* The browsers that do not know the two properties above. */
+    @supports not ( scrollbar-color : auto )
+    {
+        html *::-webkit-scrollbar
+        {
+            width  : 6px ;
+            height : 6px ;
+        }
 
-*::-webkit-scrollbar-thumb
-{
-    background-color : rgba(0,0,0,0.5) ;
-    border-radius    : 9999px ;
-    border           : 1px solid transparent ;
+        html *::-webkit-scrollbar-track
+        {
+            background : transparent ;
+        }
+
+        html *::-webkit-scrollbar-thumb
+        {
+            background-color : color-mix( in oklab , currentColor 25% , transparent ) ;
+            border-radius    : 9999px ;
+        }
+    }
 }
 
 /* =============================

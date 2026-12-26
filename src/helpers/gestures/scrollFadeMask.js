@@ -10,20 +10,30 @@ export const FADE = 20 ;
  */
 const TOLERANCE = 1 ;
 
+/** A strip that scrolls sideways. */
+export const X = 'x' ;
+
+/** A list that scrolls up and down. */
+export const Y = 'y' ;
+
 /**
- * The CSS mask of a strip that scrolls sideways : it fades where more of it is
- * hidden, and on that side only.
+ * The CSS mask of a strip that scrolls sideways, or of a list that scrolls up and
+ * down : it fades where more of it is hidden, and on that side only.
  *
  * `scrollLeft` is the one of the browser : in a page read from right to left, it
  * starts at 0 on the right and goes down.
  *
  * @module helpers/gestures/scrollFadeMask
  *
- * @param {Object}  strip
- * @param {number}  strip.clientWidth
- * @param {boolean} [strip.rtl=false] - The strip is read from right to left.
- * @param {number}  strip.scrollLeft
- * @param {number}  strip.scrollWidth
+ * @param {Object}    strip
+ * @param {'x'|'y'}   [strip.axis='x']
+ * @param {number}    [strip.clientHeight] - With `y`, as are `scrollHeight` and `scrollTop`.
+ * @param {number}    [strip.clientWidth]  - With `x`, as are `scrollLeft` and `scrollWidth`.
+ * @param {boolean}   [strip.rtl=false]    - The strip is read from right to left.
+ * @param {number}    [strip.scrollHeight]
+ * @param {number}    [strip.scrollLeft]
+ * @param {number}    [strip.scrollTop]
+ * @param {number}    [strip.scrollWidth]
  * @param {number}  [fade] - How much fades, in pixels.
  * @returns {string} A `mask-image`, empty when nothing is hidden.
  *
@@ -33,24 +43,26 @@ const TOLERANCE = 1 ;
  * // → 'linear-gradient(to right,black 0,black calc(100% - 20px),transparent)'
  * ```
  */
-const scrollFadeMask = ( { clientWidth , rtl = false , scrollLeft , scrollWidth } , fade = FADE ) =>
+const scrollFadeMask = ( { axis = X , clientHeight , clientWidth , rtl = false , scrollHeight , scrollLeft , scrollTop , scrollWidth } , fade = FADE ) =>
 {
-    const hidden = scrollWidth - clientWidth ;
-    const left   = rtl ? hidden + scrollLeft : scrollLeft ;
-    const right  = hidden - left ;
+    const down = axis === Y ;
 
-    const fadesLeft  = hidden > TOLERANCE && left  > TOLERANCE ;
-    const fadesRight = hidden > TOLERANCE && right > TOLERANCE ;
+    const hidden = down ? scrollHeight - clientHeight : scrollWidth - clientWidth ;
+    const before = down ? scrollTop : ( rtl ? hidden + scrollLeft : scrollLeft ) ;
+    const after  = hidden - before ;
 
-    if ( !fadesLeft && !fadesRight )
+    const fadesBefore = hidden > TOLERANCE && before > TOLERANCE ;
+    const fadesAfter  = hidden > TOLERANCE && after  > TOLERANCE ;
+
+    if ( !fadesBefore && !fadesAfter )
     {
         return '' ;
     }
 
-    const start = fadesLeft  ? `transparent,black ${ fade }px`              : 'black 0' ;
-    const end   = fadesRight ? `black calc(100% - ${ fade }px),transparent` : 'black 100%' ;
+    const start = fadesBefore ? `transparent,black ${ fade }px`              : 'black 0' ;
+    const end   = fadesAfter  ? `black calc(100% - ${ fade }px),transparent` : 'black 100%' ;
 
-    return `linear-gradient(to right,${ start },${ end })` ;
+    return `linear-gradient(to ${ down ? 'bottom' : 'right' },${ start },${ end })` ;
 } ;
 
 export default scrollFadeMask ;

@@ -63,7 +63,8 @@ import { MdArrowBack as BackIcon } from 'react-icons/md' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
-import useValue from '../../hooks/useValue' ;
+import useScrollFade from '../../hooks/useScrollFade' ;
+import useValue      from '../../hooks/useValue' ;
 
 import cn from '../../themes/helpers/cn' ;
 
@@ -87,7 +88,7 @@ const CLASSES =
         hidden  : 'max-sm:hidden' ,
         row     : 'sm:min-h-9 sm:text-sm' ,
         start   : 'sm:grid-cols-[15rem_minmax(0,1fr)]' ,
-        sticky  : 'sm:sticky sm:top-(--group-browser-top) sm:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] sm:self-start sm:overflow-y-auto' ,
+        sticky  : 'sm:sticky sm:top-(--group-browser-top) sm:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] sm:self-start sm:overflow-y-auto sm:pe-2' ,
     } ,
     [ MD ] :
     {
@@ -98,7 +99,7 @@ const CLASSES =
         hidden  : 'max-md:hidden' ,
         row     : 'md:min-h-9 md:text-sm' ,
         start   : 'md:grid-cols-[15rem_minmax(0,1fr)]' ,
-        sticky  : 'md:sticky md:top-(--group-browser-top) md:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] md:self-start md:overflow-y-auto' ,
+        sticky  : 'md:sticky md:top-(--group-browser-top) md:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] md:self-start md:overflow-y-auto md:pe-2' ,
     } ,
     [ LG ] :
     {
@@ -109,7 +110,7 @@ const CLASSES =
         hidden  : 'max-lg:hidden' ,
         row     : 'lg:min-h-9 lg:text-sm' ,
         start   : 'lg:grid-cols-[15rem_minmax(0,1fr)]' ,
-        sticky  : 'lg:sticky lg:top-(--group-browser-top) lg:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] lg:self-start lg:overflow-y-auto' ,
+        sticky  : 'lg:sticky lg:top-(--group-browser-top) lg:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] lg:self-start lg:overflow-y-auto lg:pe-2' ,
     } ,
     [ XL ] :
     {
@@ -120,7 +121,7 @@ const CLASSES =
         hidden  : 'max-xl:hidden' ,
         row     : 'xl:min-h-9 xl:text-sm' ,
         start   : 'xl:grid-cols-[15rem_minmax(0,1fr)]' ,
-        sticky  : 'xl:sticky xl:top-(--group-browser-top) xl:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] xl:self-start xl:overflow-y-auto' ,
+        sticky  : 'xl:sticky xl:top-(--group-browser-top) xl:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] xl:self-start xl:overflow-y-auto xl:pe-2' ,
     } ,
 } ;
 
@@ -196,6 +197,8 @@ const GroupBrowser =
     // What the reader just asked for, and the group they came from.
     const asked = useRef( null ) ;
     const last  = useRef( null ) ;
+
+    useScrollFade( listRef , { axis : 'y' } ) ;
 
     const groups = ( sections ?? [] ).flatMap( section => section.groups ?? [] ) ;
     const chosen = groups.find( ( { id } ) => id === value ) ?? null ;
@@ -287,7 +290,7 @@ const GroupBrowser =
                 (
                     'flex min-w-0 flex-col gap-4' ,
                     align === END && classes.endList ,
-                    fill ? 'min-h-0 overflow-y-auto' : classes.sticky ,
+                    fill ? 'min-h-0 overflow-y-auto pe-2' : classes.sticky , // The bar has its place, beside the counts.
                     inside && classes.hidden ,
                 ) }
                 ref        = { listRef }
