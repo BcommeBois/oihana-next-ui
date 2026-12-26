@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.66.1] — 2026-12-26
+
+**The colours of the calendar.** An event with a CSS colour of its own has it in every view of the `Scheduler`, the month included.
+
+**To check when upgrading :**
+
+- No locale key to add, no dependency to add.
+- Look at the month, and at the all-day band of the week and the day : the events with a CSS colour of their own have a background again.
+
 ### Fixed - a free colour lost to a received style (2026-12-26)
 
 - `Scheduler` : an event with a CSS colour of its own has its background and its rule in the month view, and in the all-day band of the week and the day. The
