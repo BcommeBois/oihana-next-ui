@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.68.1] — 2026-12-26
+
+**Scroll bars that keep quiet.** A thin bar of the colour of the text, on a light theme as on a dark one, and hidden where a component asks for it.
+
+**To check when upgrading :**
+
+- An application gets the new bars by `themes/base.css`, with nothing to change. One that wrote its own colours for them keeps them.
+- A strip that hides its bar with `[scrollbar-width:none]` now really hides it : see that something else says it goes on, `useScrollFade` for one.
+- No locale key to add, no dependency to add.
+
 ### Fixed - the scroll bars (2026-12-26)
 
 - `themes/base.css` : a bar was black on a black track, heavy on a light theme and nearly invisible on a dark one. The track is transparent, and the thumb takes
