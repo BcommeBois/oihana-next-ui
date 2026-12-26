@@ -31,6 +31,7 @@ import refusedFolder  from '../../helpers/files/refusedFolder' ;
 import readImageSize  from '../../helpers/images/readImageSize' ;
 import resizeImage    from '../../helpers/images/resizeImage' ;
 import mapPool        from '../../helpers/promises/mapPool' ;
+import ErrorLine      from './ErrorLine' ;
 import fileTypeIcon   from './fileTypeIcon' ;
 
 import CropButton  from './cropper/CropButton' ;
@@ -856,11 +857,11 @@ const FileDropzone =
 
             { refused.slice( 0 , REFUSALS_SHOWN ).map( ( { file , message : text } , index ) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: two refusals may share a file name.
-                <p className="text-xs text-error" key={ `${ file.name }-${ index }` } role="alert">{ text }</p>
+                <ErrorLine key={ `${ file.name }-${ index }` } role="alert">{ text }</ErrorLine>
             ) ) }
 
             { refused.length > REFUSALS_SHOWN && (
-                <p className="text-xs text-error">{ format( labels.moreRefused ?? 'And {0} more.' , refused.length - REFUSALS_SHOWN ) }</p>
+                <ErrorLine icon={ false }>{ format( labels.moreRefused ?? 'And {0} more.' , refused.length - REFUSALS_SHOWN ) }</ErrorLine>
             ) }
 
             { showList && list.length > 0 && (
@@ -902,13 +903,13 @@ const FileDropzone =
                 </ul>
             ) }
 
-            { files.failed && <p className="text-xs text-error" role="alert">{ labels.previewFailed ?? 'The viewer could not open. Try again.' }</p> }
+            { files.failed && <ErrorLine role="alert">{ labels.previewFailed ?? 'The viewer could not open. Try again.' }</ErrorLine> }
 
-            { error && <p className="text-xs text-error">{ error }</p> }
+            { error && <ErrorLine>{ error }</ErrorLine> }
 
-            { cropping.failed && <p className="text-xs text-error" role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</p> }
+            { cropping.failed && <ErrorLine role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</ErrorLine> }
 
-            { trimming.failed && <p className="text-xs text-error" role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</p> }
+            { trimming.failed && <ErrorLine role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</ErrorLine> }
 
             { showList && files.viewer }
 

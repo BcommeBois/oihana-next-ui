@@ -9,6 +9,7 @@ const dropzone =
             title  : 'Des documents' ,
             label  : 'Bons de livraison' ,
             helper : 'PDF, 5 Mo au plus, 3 fichiers au plus' ,
+            refuse : 'Essayer sept fichiers refusés' ,
         } ,
 
         images :
@@ -104,6 +105,7 @@ const dropzone =
             title  : 'Documents' ,
             label  : 'Delivery notes' ,
             helper : 'PDF, 5 MB at most, 3 files at most' ,
+            refuse : 'Try seven refused files' ,
         } ,
 
         images :

@@ -15,6 +15,8 @@ import NO_LOCALE       from '../../contexts/locale/noLocale' ;
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 import useValue        from '../../hooks/useValue' ;
 
+import ErrorLine from './ErrorLine' ;
+
 import usePhotoCamera from './camera/usePhotoCamera' ;
 
 import CropButton  from './cropper/CropButton' ;
@@ -476,24 +478,22 @@ const PhotoCapture =
             <p aria-live="polite" className="sr-only">{ pending > 0 ? labels.processing : '' }</p>
 
             { refused.map( ( { name : file , reason } ) => (
-                <p className="text-xs text-error" key={ `${ file }-${ reason }` } role="alert">
+                <ErrorLine key={ `${ file }-${ reason }` } role="alert">
                     { format( labels.errors?.[ reason ] ?? '{0}' , file ) }
-                </p>
+                </ErrorLine>
             ) ) }
 
-            { cropping.failed && <p className="text-xs text-error" role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</p> }
+            { cropping.failed && <ErrorLine role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</ErrorLine> }
 
             { cropping.modal }
 
-            { camera.failed && <p className="text-xs text-error" role="alert">{ labels.cameraFailed ?? 'The camera could not open. Try again.' }</p> }
+            { camera.failed && <ErrorLine role="alert">{ labels.cameraFailed ?? 'The camera could not open. Try again.' }</ErrorLine> }
 
             { camera.modal }
 
-            { ( error || helper ) && (
-                <p className={ cn( 'text-xs' , error ? 'text-error' : 'text-base-content/70' ) }>
-                    { error || helper }
-                </p>
-            ) }
+            { error && <ErrorLine>{ error }</ErrorLine> }
+
+            { !error && helper && <p className="text-xs text-base-content/70">{ helper }</p> }
         </div>
     ) ;
 } ;

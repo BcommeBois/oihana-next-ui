@@ -23,6 +23,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - New component `components/checkboxes/CheckMatrix` : who may do what, a row for each holder and a column for each right. It ticks nothing by itself :
   `onToggle` receives the row, the column and the state asked for. A row may wait (`busy`), a box may be out of reach (`isDisabled`).
 
+### Changed - an icon before the errors of the files (2026-12-26)
+
+- `FileDropzone`, `UploadQueue`, `PhotoCapture` and `AudioRecorder` : an icon stands before each error, a refused file included. The colour was its only sign.
+  A very long file name is cut where it has to be.
+
 ## [0.66.2] — 2026-12-26
 
 **The flags of the languages, and the long paths of the upload queue.** A language is under the flag of its country, and the state of a file stays in sight.

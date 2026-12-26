@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useState } from 'react' ;
+import { useRef , useState } from 'react' ;
 
 import Container from '@/display/Container' ;
 
@@ -17,6 +17,14 @@ const MB = 1024 * 1024 ;
 const describe = ( { file , url : _url , ...item } ) => ( { ...item , file : { name : file.name , size : file.size , type : file.type } } ) ;
 
 /**
+ * Files the zone of the documents refuses : more than it writes, one with a very long name.
+ *
+ * @returns {File[]}
+ */
+const wrongFiles = () => [ 'setup' , 'report-'.repeat( 24 ) , 'update' , 'player' , 'driver' , 'backup' , 'tool' ]
+    .map( name => new File( [ 'Oihana' ] , `${ name }.exe` , { type : 'application/x-msdownload' } ) ) ;
+
+/**
  * FileDropzone demo.
  *
  * Documents under a type, weight and count ; images under minimum dimensions,
@@ -31,12 +39,29 @@ const FileDropzoneDemo = ( { path = 'demo.media.dropzone' } = {} ) =>
 {
     const t = useI18n( path ) ?? {} ;
 
+    const documentsRef = useRef( null ) ;
+
     const [ changed  , setChanged  ] = useState( null ) ;
     const [ rejected , setRejected ] = useState( null ) ;
     const [ sent     , setSent     ] = useState( null ) ;
 
     const onChange = files => setChanged( files.map( describe ) ) ;
     const onReject = rejections => setRejected( rejections.map( ( { file , message , reason } ) => ( { file : file.name , message , reason } ) ) ) ;
+
+    // As if they had been chosen : the zone sees a real event of its field.
+    const refuse = () =>
+    {
+        const field    = documentsRef.current?.querySelector( 'input[type="file"]' ) ;
+        const transfer = new DataTransfer() ;
+
+        for ( const file of wrongFiles() )
+        {
+            transfer.items.add( file ) ;
+        }
+
+        field.files = transfer.files ;
+        field.dispatchEvent( new Event( 'change' , { bubbles : true } ) ) ;
+    } ;
 
     const onSubmit = event =>
     {
@@ -51,7 +76,7 @@ const FileDropzoneDemo = ( { path = 'demo.media.dropzone' } = {} ) =>
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
 
-                <div className="flex flex-col gap-3">
+                <div className="flex min-w-0 flex-col gap-3" ref={ documentsRef }>
                     <h4 className="font-semibold">{ t.documents?.title }</h4>
                     <FileDropzone
                         accept   = ".pdf,application/pdf"
@@ -62,6 +87,7 @@ const FileDropzoneDemo = ( { path = 'demo.media.dropzone' } = {} ) =>
                         onChange = { onChange }
                         onReject = { onReject }
                     />
+                    <Button className="self-start" onClick={ refuse } size="sm" style="outline">{ t.documents?.refuse }</Button>
                 </div>
 
                 <div className="flex flex-col gap-3">

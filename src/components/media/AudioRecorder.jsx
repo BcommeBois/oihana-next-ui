@@ -57,6 +57,8 @@ import formatMediaTime    from '../../helpers/players/formatMediaTime' ;
 import Button      from '../Button' ;
 import AudioPlayer from '../players/AudioPlayer' ;
 
+import ErrorLine from './ErrorLine' ;
+
 import LiveWaveform from './recorder/LiveWaveform' ;
 import useFileTrim  from './trimmer/useFileTrim' ;
 
@@ -373,7 +375,7 @@ const AudioRecorder =
 
             { idle && note && NOTICES[ notice ] && <p className="text-sm text-base-content/70" role="status">{ labels.notices?.[ notice ] ?? NOTICES[ notice ] }</p> }
 
-            { trimming.failed && <p className="text-sm text-error" role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</p> }
+            { trimming.failed && <ErrorLine className="text-sm" role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</ErrorLine> }
 
             <p aria-live="polite" className="sr-only">{ said }</p>
 
@@ -381,7 +383,9 @@ const AudioRecorder =
 
             { trimming.modal }
 
-            { ( error || helper ) && <p className={ cn( 'text-xs' , error ? 'text-error' : 'text-base-content/70' ) }>{ error || helper }</p> }
+            { error && <ErrorLine>{ error }</ErrorLine> }
+
+            { !error && helper && <p className="text-xs text-base-content/70">{ helper }</p> }
         </div>
     ) ;
 } ;

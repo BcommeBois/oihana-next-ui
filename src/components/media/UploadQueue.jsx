@@ -24,6 +24,7 @@ import folderOf       from '../../helpers/files/folderOf' ;
 import formatFileSize from '../../helpers/files/formatFileSize' ;
 
 import Progress     from '../progress/Progress' ;
+import ErrorLine    from './ErrorLine' ;
 import fileTypeIcon from './fileTypeIcon' ;
 
 import CropButton  from './cropper/CropButton' ;
@@ -264,11 +265,11 @@ const UploadQueue =
                 ) ) }
             </ul>
 
-            { files.failed && <p className="text-xs text-error" role="alert">{ labels.previewFailed ?? 'The viewer could not open. Try again.' }</p> }
+            { files.failed && <ErrorLine role="alert">{ labels.previewFailed ?? 'The viewer could not open. Try again.' }</ErrorLine> }
 
-            { cropping.failed && <p className="text-xs text-error" role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</p> }
+            { cropping.failed && <ErrorLine role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</ErrorLine> }
 
-            { trimming.failed && <p className="text-xs text-error" role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</p> }
+            { trimming.failed && <ErrorLine role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</ErrorLine> }
 
             { files.viewer }
 
