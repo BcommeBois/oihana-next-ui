@@ -33,6 +33,8 @@ import {
     MdShoppingCartCheckout as CheckoutIcon ,
     MdReceiptLong        as InvoiceIcon ,
     MdPinDrop            as TrackingIcon ,
+    MdGroups             as HrIcon ,
+    MdBeachAccess        as LeaveIcon ,
     MdWidgets            as ComponentsIcon ,
     MdTexture            as PatternsIcon ,
     MdTextSnippet        as TypographyIcon ,
@@ -417,6 +419,15 @@ const navigation =
                     { id : 'picking'   , type : LINK  , Icon : PickingIcon   , path  : '/scenarios/logistics/picking'   } ,
                     { id : 'receiving' , type : LINK  , Icon : ReceivingIcon , path  : '/scenarios/logistics/receiving' } ,
                     { id : 'inventory' , type : LINK  , Icon : InventoryIcon , path  : '/scenarios/logistics/inventory' } ,
+                ]
+            } ,
+            {
+                id   : 'hr'     ,
+                type : COLLAPSE ,
+                Icon : HrIcon   ,
+                items :
+                [
+                    { id : 'leave' , type : LINK , Icon : LeaveIcon , path : '/scenarios/hr/leave' } ,
                 ]
             } ,
         ]

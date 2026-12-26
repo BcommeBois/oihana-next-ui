@@ -30,10 +30,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Keys, once the map was clicked : ⌘Z and ⇧⌘Z on a Mac, Ctrl+Z and Ctrl+Y (or Ctrl+Shift+Z) elsewhere. A text field keeps its own.
 - Labels to add for an application that writes its own : `undo` and `redo`, in `components.map.draw` and in `components.map.measure`. They are in English otherwise.
 
-### Added - A scenario in the showcase (2026-12-26)
+### Added - Two scenarios in the showcase (2026-12-26)
 
 - E-commerce, « Order tracking » : an order in two parcels at four moments, their journal, the map, another delivery day, a cancellation that can be undone, a
   problem reported with photos, and the proof of delivery. The checkout leads to it.
+- Human resources, a new section, « Leave requests » : an employee asks, by halves of days and without the public holidays of France, a manager accepts or
+  refuses, and the team shares one planning.
 
 ### Fixed - Circles and rectangles in `MapDraw` (2026-12-26)
 
