@@ -6,7 +6,8 @@
  *
  * `empty`, `noStyle` and `failed` are what `Map` shows instead of a map ;
  * `geolocate` and `search` name the buttons of `MapGeolocate` and `MapSearch`,
- * `stop` the stops of `MapRoute` that have no name (`{0}`, their rank).
+ * `stop` the stops of `MapRoute` that have no name (`{0}`, their rank). `measure` is
+ * the panel of `MapMeasure`.
  */
 const map =
 {
@@ -27,6 +28,21 @@ const map =
             empty   : 'Aucun lieu à afficher' ,
             label   : 'Lieux de la carte' ,
             unnamed : 'Lieu {0}' ,
+        } ,
+        measure :
+        {
+            area      : 'Surface' ,
+            clear     : 'Retirer les points' ,
+            crossed   : 'Les côtés se croisent : déplacez un point' ,
+            crow      : 'À vol d’oiseau' ,
+            distance  : 'Distance' ,
+            measure   : 'Mesurer' ,
+            more      : { area : 'Il faut au moins trois points' , distance : 'Cliquez un deuxième point' } ,
+            perimeter : 'Périmètre {0}' ,
+            point     : 'Point {0}' ,
+            start     : 'Cliquez sur la carte pour poser un point' ,
+            stop      : 'Arrêter de mesurer' ,
+            undo      : 'Retirer le dernier point' ,
         } ,
         noStyle : 'Aucun style de carte' ,
         search  : 'Rechercher' ,
@@ -49,6 +65,21 @@ const map =
             empty   : 'No place to show' ,
             label   : 'Places on the map' ,
             unnamed : 'Place {0}' ,
+        } ,
+        measure :
+        {
+            area      : 'Area' ,
+            clear     : 'Remove the points' ,
+            crossed   : 'The sides cross: move a point' ,
+            crow      : 'As the crow flies' ,
+            distance  : 'Distance' ,
+            measure   : 'Measure' ,
+            more      : { area : 'Three points at least' , distance : 'Click a second point' } ,
+            perimeter : 'Perimeter {0}' ,
+            point     : 'Point {0}' ,
+            start     : 'Click the map to add a point' ,
+            stop      : 'Stop measuring' ,
+            undo      : 'Remove the last point' ,
         } ,
         noStyle : 'No map style' ,
         search  : 'Search' ,

@@ -21,6 +21,15 @@ const zones =
             note  : 'Dessinez un cercle et regardez ce qui sort : `circle`, avec un centre et un rayon, pas un polygone de soixante-quatre points. Le mode flèche reprend une forme existante, sommet par sommet ou en entier.' ,
         } ,
 
+        measure :
+        {
+            title : 'Mesurer (`MapMeasure`)' ,
+            text  : 'Chaque clic pose un point et la mesure suit. Un point se déplace en le tirant. La règle, en haut à gauche, ouvre et ferme la mesure.' ,
+            label : 'Mesure d’une distance ou d’une surface' ,
+            zones : 'La surface des trois zones, lue dans leurs données par `measureShape` :' ,
+            note  : 'La distance est à vol d’oiseau : la route demande un service en ligne. Les unités changent avec la taille : m et km, puis m², ha et km².' ,
+        } ,
+
         trip :
         {
             title  : 'L’aller et le retour' ,
@@ -50,6 +59,15 @@ const zones =
             one   : 'What would be saved: {0} area' ,
             many  : 'What would be saved: {0} areas' ,
             note  : 'Draw a circle and look at what comes out: `circle`, with a centre and a radius, not a polygon of sixty-four points. The arrow mode takes an existing shape again, point by point or as a whole.' ,
+        } ,
+
+        measure :
+        {
+            title : 'Measuring (`MapMeasure`)' ,
+            text  : 'Each click adds a point and the measure follows. Drag a point to move it. The ruler, at the top left, opens and closes the measure.' ,
+            label : 'Measuring a distance or an area' ,
+            zones : 'The area of the three zones, read in their data by `measureShape`:' ,
+            note  : 'The distance is as the crow flies: the road needs an online service. The units change with the size: m and km, then m², ha and km².' ,
         } ,
 
         trip :

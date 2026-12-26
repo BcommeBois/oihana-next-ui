@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Measuring on a map (2026-12-26)
+
+- `MapMeasure` (`components/maps`) : a ruler in a corner of the map. Each click adds a point and the distance, or the area, follows. A point is dragged to move
+  it. The distance is as the crow flies, an area comes with its perimeter, and gives no figure when its sides cross. `onChange` hands over the figures and the
+  points. Nothing to install.
+- `helpers/geo` : `measureDistance`, `measureArea`, `measureShape` and `measurePerimeter` (a `GeoShape`, a `Place` or a GeoJSON `Feature`) and `isCrossed`. They
+  measure on the ellipsoid of GPS, not on a ball.
+- `helpers/numbers` : `formatDistance` (m, km) and `formatArea` (m², ha, km²).
+- Labels : `components.map.measure`, in French and in English.
+
 ## [0.69.0] — 2026-12-26
 
 **Quieter fields, and a choice for the Escape key.** The browser no longer offers under a field what was typed in another form, and the reader chooses whether

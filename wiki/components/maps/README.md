@@ -487,6 +487,30 @@ that never draws pays for neither.
 |---|---|
 | `MapDraw` | `terra-draw terra-draw-maplibre-gl-adapter` |
 
+### Measuring
+
+```jsx
+<Map { ...centre } mapStyle={ style }>
+    <MapMeasure onChange={ ( { area , distance , points } ) => … } />
+</Map>
+```
+
+A ruler in a corner. Each click adds a point and the measure follows : there is nothing to finish, so the gesture is the same with a finger. A point is dragged
+to move it, and an area closes itself from the third one. `modes` keeps one of `distance` and `area`.
+
+**The distance is as the crow flies**, and the panel says so. An area comes with its perimeter. Where its sides cross, no figure is given : it would mean
+nothing.
+
+`onChange` gives the figures as they are, in metres and square metres, ready for a form or a price : `{ area , distance , mode , perimeter , points }`.
+
+**It is an estimate, not a survey.** The measures are made on the real shape of the Earth, that of GPS, so what counts is the click : zoom in before placing a
+point. The area is seen from above, and a slope is not counted.
+
+While it measures, a double click no longer zooms. A marker that has its own `onClick` keeps it. Use one tool at a time : `MapDraw` listens to the clicks too.
+
+**Adding a point needs a mouse or a finger** : the keyboard reaches the panel, not a place on the map. For a zone already saved, give its area in the text with
+`measureShape`.
+
 ### Writing a shape back
 
 `toGeoShape` is the way back, and it lives in `parseGeoShape`'s own file so the two halves of the
@@ -542,6 +566,13 @@ They have no dependency, so they can be used — and read — without a map anyw
 | `parseGeoShape( shape )` | A `GeoShape` → a GeoJSON `Feature`. A circle becomes a `Point` with `properties.radius` |
 | `toGeoJSON( sources , { prefer , properties } )` | A list of places → a `FeatureCollection` of points |
 | `formatCoordinates( point , { format , digits } )` | `decimal` or `dms` notation |
+| `measureDistance( points )` | The length of a path in metres, as the crow flies |
+| `measureArea( points )` | The area inside points, in square metres |
+| `measureShape( shape )` | The area of a `GeoShape`, a `Place` or a `Feature`, or `null` |
+| `measurePerimeter( shape )` | The length around the same, or around a list of points, or `null` |
+| `isCrossed( points )` | Whether two sides cross : the area then means nothing |
+
+`formatDistance` and `formatArea`, in `helpers/numbers`, write them in the unit that suits : `850 m`, `12,4 km`, `5 200 m²`, `3,2 ha`, `45,1 km²`.
 
 **`prefer` exists because a `Place` says it twice.** schema.org lets it carry both a `geo`
 object and its own flat `latitude` / `longitude`, and a back office can emit either. `geo` wins

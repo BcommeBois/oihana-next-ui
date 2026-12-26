@@ -8,6 +8,7 @@ import format from 'vegas-js-core/src/strings/fastformat' ;
 import Map       from '@/components/maps/Map' ;
 import MapMarker from '@/components/maps/MapMarker' ;
 import MapDraw   from '@/components/maps/MapDraw' ;
+import MapMeasure from '@/components/maps/MapMeasure' ;
 import MapZone   from '@/components/maps/MapZone' ;
 
 import CodeBlock from '@/components/typography/CodeBlock' ;
@@ -16,6 +17,8 @@ import useI18n from '@/contexts/locale/useI18n' ;
 
 import Note    from '@/demo/charts/Note' ;
 import Section from '@/demo/charts/Section' ;
+
+import RichText from '@/demo/RichText' ;
 
 import MissingStyle from './MissingStyle' ;
 
@@ -27,6 +30,10 @@ import config from '@/@configs' ;
 
 import parseGeoShape , { toGeoShape } from '@/helpers/geo/parseGeoShape' ;
 import fromSchema from '@/helpers/geo/fromSchema' ;
+import measureShape from '@/helpers/geo/measureShape' ;
+import formatArea from '@/helpers/numbers/formatArea' ;
+
+import useNumberFormat from '@/hooks/useNumberFormat' ;
 
 const ROUND_TRIP = ZONES[ 0 ].geo ;
 
@@ -41,6 +48,8 @@ const MapZoneDemo = ( { path = 'demo.maps.zones' } ) =>
     const t = useI18n( path ) ;
 
     const { zones } = useI18n( 'demo.maps.places' ) ;
+
+    const { locale } = useNumberFormat() ;
 
     const mapStyle = config?.ui?.map?.style ;
 
@@ -120,6 +129,38 @@ const MapZoneDemo = ( { path = 'demo.maps.zones' } ) =>
                 </div>
 
                 <Note>{ t.draw.note }</Note>
+            </Section>
+
+            <Section
+                title       = { t.measure.title }
+                description = { t.measure.text }
+            >
+                <Map
+                    ariaLabel = { t.measure.label }
+                    aspect    = "16/9"
+                    mapStyle  = { mapStyle }
+                    maxHeight = { 560 }
+                    zoom      = { 10 }
+                    { ...fromSchema( CENTRE ) }
+                >
+                    { ZONES.map( ( zone ) => <MapZone color={ zone.color } key={ zone.id } shape={ zone } /> ) }
+                    <MapMeasure defaultActive />
+                </Map>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                    <span><RichText>{ t.measure.zones }</RichText></span>
+                    {
+                        ZONES.map( ( zone ) => (
+                            <span className="flex items-center gap-2" key={ zone.id }>
+                                <span className="size-3 rounded-full bg-warning" style={ zone.color.startsWith( '#' ) ? { background : zone.color } : undefined } />
+                                { zones[ zone.id ] }
+                                <strong className="tabular-nums">{ formatArea( measureShape( zone ) , locale ) }</strong>
+                            </span>
+                        ) )
+                    }
+                </div>
+
+                <Note>{ t.measure.note }</Note>
             </Section>
 
             <Section
