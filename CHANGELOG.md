@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.67.0] — 2026-12-26
+
+**Forms with several subjects, figures in columns, rights in a table.** A framed zone for each subject of a form, `Stats` in as many columns as asked, and check
+boxes in rows and columns. An error about a file has an icon.
+
+**To check when upgrading :**
+
+- No locale key to add, no dependency to add.
+- Look at the errors under `FileDropzone`, `UploadQueue`, `PhotoCapture` and `AudioRecorder` : each has an icon before it. An application that puts its own in
+  `error` would show two.
+
 ### Added - a zone of a form (2026-12-26)
 
 - New component `components/layouts/FormZone` : a frame with a header (an icon, a title, a short detail, a switch or a button at its end), then the fields of
