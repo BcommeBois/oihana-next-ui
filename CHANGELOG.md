@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.68.0] — 2026-12-26
+
+**Nothing lost by mistake, and long pages by groups.** The browser asks before an unsaved form is left, a toast can take back what was just done, and
+`GroupBrowser` puts a list of groups beside its content. A trail too long for its place fades where it goes on.
+
+**To check when upgrading :**
+
+- `FormModal` and `AssignmentEditorModal` now make the browser ask before the page is reloaded or closed, while something is not saved. An application that
+  already does it around them can drop its own code ; `leaveWarning={ false }` turns it off.
+- Two groups of locale keys to add for an application that writes its own : `components.groupBrowser` (`label`, `back`) and `components.toast` (`undo`). Without
+  them, these words are in English.
+- No dependency to add.
+
 ### Added - asking before the page is left (2026-12-26)
 
 - `useLeaveWarning( active )` : while something would be lost, the browser asks before
