@@ -155,17 +155,18 @@ const PdfToolbar =
                 <PdfToolButton { ...shared } disabled={ !ready || page <= 1 } icon={ MdNavigateBefore } label={ labels.previous } onClick={ () => goTo( page - 1 ) } tooltipAlign="start" />
 
                 <input
-                    aria-label = { labels.page }
-                    className  = "input input-sm input-bordered w-14 text-center tabular-nums"
-                    disabled   = { !ready }
-                    inputMode  = "numeric"
-                    max        = { pages }
-                    min        = { 1 }
-                    onBlur     = { commit }
-                    onChange   = { event => setDraft( event.target.value ) }
-                    onKeyDown  = { event => { if ( event.key === 'Enter' ) { event.preventDefault() ; commit() ; } } }
-                    type       = "number"
-                    value      = { draft }
+                    aria-label   = { labels.page }
+                    autoComplete = "off"
+                    className    = "input input-sm input-bordered w-14 text-center tabular-nums"
+                    disabled     = { !ready }
+                    inputMode    = "numeric"
+                    max          = { pages }
+                    min          = { 1 }
+                    onBlur       = { commit }
+                    onChange     = { event => setDraft( event.target.value ) }
+                    onKeyDown    = { event => { if ( event.key === 'Enter' ) { event.preventDefault() ; commit() ; } } }
+                    type         = "number"
+                    value        = { draft }
                 />
 
                 <span className="text-sm tabular-nums text-base-content/70">{ format( labels.of ?? 'of {0}' , pages ) }</span>

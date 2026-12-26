@@ -19,12 +19,13 @@ const CropField = ( { label , max , min = 0 , onChange , value } ) =>
         <label className="flex items-center gap-2 text-sm">
             <span className="text-base-content/70">{ label }</span>
             <input
-                className = "input input-sm w-24 tabular-nums"
-                inputMode = "numeric"
-                max       = { max }
-                min       = { min }
-                onBlur    = { () => setDraft( null ) }
-                onChange  = { event =>
+                autoComplete = "off"
+                className    = "input input-sm w-24 tabular-nums"
+                inputMode    = "numeric"
+                max          = { max }
+                min          = { min }
+                onBlur       = { () => setDraft( null ) }
+                onChange     = { event =>
                 {
                     const { value : typed , valueAsNumber : next } = event.target ;
 
@@ -35,7 +36,7 @@ const CropField = ( { label , max , min = 0 , onChange , value } ) =>
                         onChange( next ) ;
                     }
                 } }
-                onKeyDown = { event =>
+                onKeyDown    = { event =>
                 {
                     // The form the image is in would leave.
                     if ( event.key === 'Enter' )
@@ -44,8 +45,8 @@ const CropField = ( { label , max , min = 0 , onChange , value } ) =>
                         setDraft( null ) ;
                     }
                 } }
-                type      = "number"
-                value     = { draft ?? value }
+                type         = "number"
+                value        = { draft ?? value }
             />
         </label>
     ) ;

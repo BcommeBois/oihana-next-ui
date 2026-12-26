@@ -18,6 +18,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `ApplicationProviders` : `fullscreenStorageKey`.
 - Labels : `components.escapeLock` (`label`, `helper`), in French and in English.
 
+### Changed - Fields no longer offer what was typed elsewhere (2026-12-26)
+
+- `Input`, and the fields made of it (`InputCounter`, `InputPercentage`, `InputCurrency`, `InputHexColor`, `I18nInput`, `InputModal`…) : `autoComplete` is `'off'`
+  by default. `'on'` or a token (`'name'`, `'username'`…) gives the suggestions back, `null` writes no attribute, as before. The types `email`, `password` and
+  `tel` are left to the browser.
+- `InputPassword` : `autoComplete`, none by default, and the same whether the password is shown or hidden.
+- `CropFields`, `DualRangeInput`, `OptionFilterPicker`, `Pagination`, `PdfSearch` and `PdfToolbar` : off too.
+
+**To check when upgrading :** a field where people give their own details (name, address, sign-in name) now has to say so, with `autoComplete="name"`,
+`"street-address"` or `"username"`. An `autoComplete="off"` written by hand is no longer needed on an `Input` of another type than `email`, `password` or `tel`.
+
 ## [0.68.1] — 2026-12-26
 
 **Scroll bars that keep quiet.** A thin bar of the colour of the text, on a light theme as on a dark one, and hidden where a component asks for it.

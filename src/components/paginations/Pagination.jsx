@@ -533,6 +533,7 @@ const Pagination =
                 <input
                     ref          = { jumpInputRef }
                     aria-label   = { pageNumberLabel }
+                    autoComplete = "off"
                     className    = { getInputClasses({ size , className : 'w-14 text-center' }) }
                     defaultValue = { currentPage }
                     disabled     = { disabled }
@@ -581,6 +582,7 @@ const Pagination =
                             <input
                                 ref          = { jumpInputRef }
                                 aria-label   = { pageNumberLabel }
+                                autoComplete = "off"
                                 className    = "input input-sm w-24"
                                 defaultValue = { currentPage }
                                 id           = { jumpFieldId }

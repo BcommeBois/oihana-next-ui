@@ -130,15 +130,16 @@ const DualRangeInput =
 
     const field = ( key , text ) => (
         <input
-            type        = "number"
-            aria-label  = { `${ namePrefix }${ text }` }
-            className   = { getInputClasses( { size : compact ? 'xs' : size , className : cn( 'text-right tabular-nums' , compact ? 'w-16' : 'w-full' ) } ) }
-            disabled    = { disabled }
-            min         = { min }
-            placeholder = { text }
-            step        = { step }
-            value       = { value[ key ] ?? '' }
-            onChange    = { event => onChange?.( { ...value , [ key ] : event.target.value } ) }
+            type         = "number"
+            autoComplete = "off"
+            aria-label   = { `${ namePrefix }${ text }` }
+            className    = { getInputClasses( { size : compact ? 'xs' : size , className : cn( 'text-right tabular-nums' , compact ? 'w-16' : 'w-full' ) } ) }
+            disabled     = { disabled }
+            min          = { min }
+            placeholder  = { text }
+            step         = { step }
+            value        = { value[ key ] ?? '' }
+            onChange     = { event => onChange?.( { ...value , [ key ] : event.target.value } ) }
         />
     ) ;
 

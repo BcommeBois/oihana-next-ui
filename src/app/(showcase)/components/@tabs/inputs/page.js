@@ -16,6 +16,7 @@ import useShallowParam from '@/hooks/useShallowParam' ;
 
 import I18nInputDemo       from '@/demo/inputs/I18nInputDemo' ;
 import InputActionDemo     from '@/demo/inputs/InputActionDemo' ;
+import InputAutoCompleteDemo from '@/demo/inputs/InputAutoCompleteDemo' ;
 import InputCardDemo       from '@/demo/inputs/InputCardDemo' ;
 import InputClearDemo      from '@/demo/inputs/InputClearDemo' ;
 import InputCopyDemo       from '@/demo/inputs/InputCopyDemo' ;
@@ -61,6 +62,7 @@ import {
     MdSearch ,
     MdTextFields ,
     MdSchedule ,
+    MdSpeakerNotesOff ,
     MdStraighten ,
     MdTranslate ,
     MdVerified ,
@@ -121,6 +123,7 @@ const ROWS =
     { key : 'clear'             , icon : MdClear         , category : 'text'        , component : <InputClearDemo /> } ,
     { key : 'search'            , icon : MdSearch        , category : 'text'        , component : <InputSearchDemo /> } ,
     { key : 'sizes'             , icon : MdStraighten    , category : 'text'        , component : <InputSizesDemo /> } ,
+    { key : 'suggestions'       , icon : MdSpeakerNotesOff , category : 'text'      , component : <InputAutoCompleteDemo /> } ,
     { key : 'action'            , icon : MdPlaylistAdd   , category : 'text'        , component : <InputActionDemo /> } ,
     { key : 'copy'              , icon : MdContentCopy   , category : 'text'        , component : <InputCopyDemo /> } ,
     { key : 'tags'              , icon : MdLabel         , category : 'text'        , component : <InputTagsDemo /> } ,

@@ -1,4 +1,5 @@
 import action     from './action' ;
+import autoComplete from './autoComplete' ;
 import card       from './card' ;
 import copy      from './copy' ;
 import clear      from './clear' ;
@@ -32,6 +33,7 @@ import validator  from './validator' ;
 const inputs =
 {
     action ,
+    autoComplete ,
     card ,
     clear ,
     copy ,

@@ -23,6 +23,7 @@ from 'react-icons/md' ;
  * InputPassword component - A password input with optional visibility toggle.
  *
  * @param {Object} props
+ * @param {string|null} [props.autoComplete=null] - The field's `autocomplete` attribute : `'current-password'` or `'new-password'` helps the password managers. None by default.
  * @param {string} [props.defaultValue=''] - Default value
  * @param {string} [props.value] - Controlled value
  * @param {Function} [props.onChange] - Change handler
@@ -74,6 +75,9 @@ from 'react-icons/md' ;
  */
 const InputPassword =
 ({
+    // Not left to `Input`, which decides by the type : shown, the password is a `text`.
+    autoComplete = null,
+
     defaultValue,
     onChange,
     value,
@@ -180,6 +184,7 @@ const InputPassword =
     return (
         <Input
             type          = { isVisible ? 'text' : 'password' }
+            autoComplete  = { autoComplete }
             value         = { value }
             defaultValue  = { defaultValue }
             onChange      = { onChange }

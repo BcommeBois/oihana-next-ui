@@ -10,8 +10,15 @@ import getInputClasses   from '../../themes/components/input'
 
 import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
 
+/** Left to the browser and to the password managers, unless the caller says otherwise. */
+const BROWSER_TYPES = [ 'email' , 'password' , 'tel' ] ;
+
 /**
  * Input component with optional icon, action buttons, error states, transformations, and HTML5 validation.
+ *
+ * **The browser's suggestions are off by default** : what was typed in another form says nothing of
+ * a weight or a reference. A field where people give their own details says so with a token —
+ * `autoComplete="name"`, `"username"`, `"street-address"`.
  *
  * @param {Object} props
  * @param {React.ReactNode|React.ReactNode[]} [props.actions] - Action button(s) on the right
@@ -52,6 +59,7 @@ import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/
  * @param {Function} [props.process] - Process value before sending to onChange
  * @param {Function} [props.processOnBlur] - Additional processing on blur
  * @param {boolean} [props.revertOnBlurIfInvalid=true] - Revert to previous value on blur if invalid
+ * @param {string|null} [props.autoComplete] - The field's `autocomplete` attribute. `'off'` by default, except for the types `email`, `password` and `tel`, left to the browser. `'on'` or a token gives the suggestions back, `null` writes no attribute.
  * @param {boolean} [props.autoFocus=false] - The field takes the focus when it mounts, and when the dialog it sits in opens.
  * @param {Object} props.inputProps - Additional props for the input element
  *
@@ -81,6 +89,7 @@ const Input =
     id,
     ref,
     type = 'text',
+    autoComplete = BROWSER_TYPES.includes( type ) ? null : 'off',
     placeholder,
     icon,
     iconClassName,
@@ -178,6 +187,7 @@ const Input =
                         id               = { inputId }
                         ref              = { mergedRef }
                         type             = { type }
+                        autoComplete     = { autoComplete }
                         className        = "grow"
                         placeholder      = { placeholder }
                         required         = { required }

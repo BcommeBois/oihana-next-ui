@@ -56,6 +56,11 @@ const inputs =
                 label       : 'Tailles' ,
                 description : 'Les boutons collés à un champ prennent sa taille.' ,
             } ,
+            'suggestions' :
+            {
+                label       : 'Propositions' ,
+                description : 'Ce que le navigateur propose sous un champ : rien par défaut.' ,
+            } ,
             'action' :
             {
                 label       : 'Action' ,
@@ -202,6 +207,11 @@ const inputs =
             {
                 label       : 'Sizes' ,
                 description : 'The buttons attached to a field follow its size.' ,
+            } ,
+            'suggestions' :
+            {
+                label       : 'Suggestions' ,
+                description : 'What the browser offers under a field : nothing by default.' ,
             } ,
             'action' :
             {

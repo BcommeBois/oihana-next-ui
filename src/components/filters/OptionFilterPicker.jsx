@@ -129,11 +129,12 @@ const SingleOptionFilter =
             <label className="input input-sm flex w-full items-center gap-2">
                 <MdSearch size={ 16 } className="shrink-0 text-base-content/50" aria-hidden="true" />
                 <input
-                    type        = "text"
-                    className   = "grow"
-                    value       = { query }
-                    onChange    = { event => setQuery( event.target.value ) }
-                    placeholder = { labels.search }
+                    type         = "text"
+                    autoComplete = "off"
+                    className    = "grow"
+                    value        = { query }
+                    onChange     = { event => setQuery( event.target.value ) }
+                    placeholder  = { labels.search }
                 />
             </label>
         </div>

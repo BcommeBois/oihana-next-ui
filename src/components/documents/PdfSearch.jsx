@@ -66,14 +66,15 @@ const PdfSearch = ( { className } ) =>
     return (
         <search className={ cn( 'flex flex-wrap items-center gap-2 border-b border-base-300 bg-base-100 px-2 py-1' , className ) }>
             <input
-                aria-label  = { labels.search }
-                className   = "input input-sm input-bordered w-48 max-w-full"
-                onChange    = { event => setQuery( event.target.value ) }
-                onKeyDown   = { onKeyDown }
-                placeholder = { labels.searchPlaceholder }
-                ref         = { field }
-                type        = "search"
-                value       = { query }
+                aria-label   = { labels.search }
+                autoComplete = "off"
+                className    = "input input-sm input-bordered w-48 max-w-full"
+                onChange     = { event => setQuery( event.target.value ) }
+                onKeyDown    = { onKeyDown }
+                placeholder  = { labels.searchPlaceholder }
+                ref          = { field }
+                type         = "search"
+                value        = { query }
             />
             <span aria-live="polite" className="min-w-16 text-sm tabular-nums text-base-content/70">{ counter }</span>
             <div className="join">
