@@ -2,8 +2,9 @@
 
 import Container from '@/display/Container' ;
 
-import CheckBoxDemo from '@/demo/checkboxes/CheckBoxDemo' ;
-import ShowcasePage from '@/demo/ShowcasePage' ;
+import CheckBoxDemo    from '@/demo/checkboxes/CheckBoxDemo' ;
+import CheckMatrixDemo from '@/demo/checkboxes/CheckMatrixDemo' ;
+import ShowcasePage    from '@/demo/ShowcasePage' ;
 
 /**
  * Checkboxes showcase page.
@@ -17,6 +18,10 @@ const CheckboxesPage = ( { path = 'app.lab.checkboxes' } ) =>
 
         <Container maxWidth="max-w-7xl">
             <CheckBoxDemo />
+        </Container>
+
+        <Container maxWidth="max-w-7xl">
+            <CheckMatrixDemo />
         </Container>
 
     </ShowcasePage>
