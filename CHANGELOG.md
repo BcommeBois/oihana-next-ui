@@ -18,6 +18,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `MapMarker` and `MapMarkerList` : `iconSrc`, the address of the icon to draw in place of `Icon`.
 - The showcase has a page about icons.
 
+### Fixed - text that stays readable on a free colour (2026-12-26)
+
+- `LabelBadge` with a custom CSS colour : in `solid`, the text is black or white after its background, in place of always white. In `soft` and `outline`, it is
+  the text of the theme with a tint of the colour, in place of the colour itself. `textColor` and `labelTextColor` still win.
+- `Scheduler` : an event with a CSS colour of its own keeps the text of the theme, as one with a theme colour does ; its background is as strong as theirs.
+- `InputHexColor` : the icon of the preview is black on the bright greens.
+- Theme colours (`primary`, `error`…) do not change.
+
 ## [0.65.0] — 2026-12-25
 
 **Maps with less to install.** The markers are grouped without `supercluster`, and Next serves the worker of MapLibre : nothing to copy any more. `Stats` can go

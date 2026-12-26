@@ -11,6 +11,8 @@
  * @see module:themes/components/badge
  */
 
+import readableOn from '../../helpers/colors/readableOn' ;
+
 import cn from '../helpers/cn' ;
 
 import getBadgeClassNames from './badge' ;
@@ -136,6 +138,18 @@ const segmentPadding =
 export const LABEL_BADGE = 'label-badge' ;
 
 /**
+ * The text of the theme, tinted with a free colour.
+ *
+ * The colour itself is no ink : a pale one vanishes on a light theme, a dark one
+ * on a dark theme. At 30 % the hue still shows — it is all an `outline` segment
+ * has to carry it — and the text keeps a contrast above 4.5 on both.
+ *
+ * @param {string} color - Any CSS color.
+ * @returns {string}
+ */
+const tintedInk = color => `color-mix(in oklab, ${ color } 30%, var(--color-base-content))` ;
+
+/**
  * Resolves a segment color into either a class name (DaisyUI token) or an
  * inline style (custom CSS color).
  *
@@ -164,15 +178,15 @@ export const resolveSegment =
     {
         if ( style === SOFT )
         {
-            return { className : '' , style : { backgroundColor : `color-mix(in oklab, ${color} 15%, transparent)` , color } } ;
+            return { className : '' , style : { backgroundColor : `color-mix(in oklab, ${color} 15%, transparent)` , color : tintedInk( color ) } } ;
         }
 
         if ( style === OUTLINE )
         {
-            return { className : outlineDivider ? 'border-l border-base-300' : '' , style : { color } } ;
+            return { className : outlineDivider ? 'border-l border-base-300' : '' , style : { color : tintedInk( color ) } } ;
         }
 
-        return { className : '' , style : { backgroundColor : color , color : '#fff' } } ; // solid
+        return { className : '' , style : { backgroundColor : color , color : readableOn( color ) } } ; // solid
     }
 
     const c = color || NEUTRAL ;

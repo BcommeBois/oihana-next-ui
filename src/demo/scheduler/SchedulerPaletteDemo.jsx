@@ -15,6 +15,15 @@ import { libraryProgram , rooms } from './libraryProgram' ;
 /** The month the fixture is written around, so every example opens on something. */
 const ANCHOR = new Date( '2026-08-12T00:00:00' ) ;
 
+/** Events that carry a colour of their own, from the palest to the darkest. */
+const FREE =
+[
+    { id : 'pale'   , color : '#FDE68A' , start : '2026-08-13T09:00' , end : '2026-08-13T10:30' } ,
+    { id : 'bright' , color : '#22C55E' , start : '2026-08-13T09:30' , end : '2026-08-13T11:00' } ,
+    { id : 'mid'    , color : '#7C3AED' , start : '2026-08-13T11:30' , end : '2026-08-13T13:00' } ,
+    { id : 'dark'   , color : '#1E293B' , start : '2026-08-13T12:00' , end : '2026-08-13T13:30' } ,
+] ;
+
 const getEventId = source => source._key ?? source.id ;
 
 /** The room an event happens in — a bare reference or a resolved `Place`, both accepted. */
@@ -28,7 +37,7 @@ const getRoomKey = source => ( typeof source.location === 'object' ? source.loca
  */
 const SchedulerPaletteDemo = ( { path = 'demo.scheduler.schedulerPalette' } ) =>
 {
-    const { description , hint , key , stable , title , wins } = useI18n( path ) ;
+    const { description , free , hint , key , stable , title , wins } = useI18n( path ) ;
 
     const [ palette , setPalette ] = useState( 'brand' ) ;
 
@@ -81,6 +90,25 @@ const SchedulerPaletteDemo = ( { path = 'demo.scheduler.schedulerPalette' } ) =>
                         getEventId    = { getEventId }
                         getColorKey   = { getRoomKey }
                         palette       = { palette }
+                    />
+                </div>
+            </section>
+
+            <Divider />
+
+            <section className="flex flex-col gap-3">
+                <h3 className="text-xl font-semibold">{ free?.title }</h3>
+                <p className="text-sm text-base-content/60">{ free?.description }</p>
+
+                <div className="rounded-box bg-base-100 p-2 sm:p-4">
+                    <Scheduler
+                        dayEnd      = { 14 * 60 }
+                        dayStart    = { 8 * 60 }
+                        defaultDate = { new Date( '2026-08-13T00:00:00' ) }
+                        defaultView = "day"
+                        events      = { FREE.map( event => ( { ...event , title : free?.events?.[ event.id ] } ) ) }
+                        height      = "20rem"
+                        toolbar     = { false }
                     />
                 </div>
             </section>

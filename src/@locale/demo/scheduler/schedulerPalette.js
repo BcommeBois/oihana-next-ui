@@ -18,6 +18,13 @@ const schedulerPalette =
             description : "Par défaut la clé est la ressource, ce qui est l'intention courante. Ici on colorie explicitement par salle : les trois salles prennent trois teintes, et les événements sans salle restent neutres." ,
         } ,
 
+        free :
+        {
+            title       : 'Une couleur libre' ,
+            description : 'Un événement peut porter n’importe quelle couleur CSS. Elle va dans le fond et le trait, jamais dans le texte : il reste lisible, même avec une couleur très pâle ou très foncée.' ,
+            events      : { pale : 'Jaune pâle' , bright : 'Vert vif' , mid : 'Violet' , dark : 'Bleu nuit' } ,
+        } ,
+
         stable :
         {
             title       : 'Pourquoi c’est stable' ,
@@ -41,6 +48,13 @@ const schedulerPalette =
         {
             title       : 'getColorKey' ,
             description : 'The key defaults to the resource, which is the usual intent. Here the colour is explicitly by room: three rooms take three tints, and the events without one stay neutral.' ,
+        } ,
+
+        free :
+        {
+            title       : 'A free colour' ,
+            description : 'An event can carry any CSS colour. It goes in the background and the rule, never in the text: it stays readable, even with a very pale or a very dark colour.' ,
+            events      : { pale : 'Pale yellow' , bright : 'Bright green' , mid : 'Purple' , dark : 'Midnight blue' } ,
         } ,
 
         stable :

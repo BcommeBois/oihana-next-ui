@@ -19,6 +19,7 @@ const labelBadge =
         free :
         {
             title    : 'Une couleur libre' ,
+            text     : 'Le texte reste lisible, sur une couleur pâle comme sur une couleur foncée.' ,
             build    : 'version' ,
             passing  : 'valide' ,
             coverage : 'couverture' ,
@@ -70,6 +71,7 @@ const labelBadge =
         free :
         {
             title    : 'A free colour' ,
+            text     : 'The text stays readable, on a pale colour as on a dark one.' ,
             build    : 'build' ,
             passing  : 'passing' ,
             coverage : 'coverage' ,

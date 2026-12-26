@@ -616,10 +616,10 @@ export const resolveDotColor = ( color ) =>
  *
  * @example
  * resolveEventColor( 'primary' )
- * // → { definition : { 'bg-primary/10 border-s-primary text-primary' : true } , style : undefined }
+ * // → { definition : { 'bg-primary/20 border-s-primary text-base-content' : true } , style : undefined }
  *
  * resolveEventColor( '#7B1E3A' )
- * // → { definition : {} , style : { backgroundColor : 'color-mix(…)' , … } }
+ * // → { definition : { 'text-base-content' : true } , style : { backgroundColor : 'color-mix(…)' , … } }
  */
 export const resolveEventColor = ( color ) =>
 {
@@ -633,13 +633,13 @@ export const resolveEventColor = ( color ) =>
         return { definition : { [ colorMap[ color ] ] : true } , style : undefined } ;
     }
 
+    // The parts of `colorMap`, the colour being inline : it never paints the text.
     return {
-        definition : {} ,
+        definition : { 'text-base-content' : true } ,
         style :
         {
-            backgroundColor        : `color-mix(in oklab, ${ color } 12%, transparent)` ,
+            backgroundColor        : `color-mix(in oklab, ${ color } 20%, transparent)` ,
             borderInlineStartColor : color ,
-            color ,
         } ,
     } ;
 } ;

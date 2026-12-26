@@ -24,6 +24,9 @@ const COLORS = [ 'neutral' , 'primary' , 'secondary' , 'accent' , 'info' , 'succ
 
 const VIOLET = '#7c3aed' ;
 
+/** A pale colour, a mid one and a dark one. */
+const FREE_COLORS = [ '#FACC15' , '#0D9488' , '#1E293B' ] ;
+
 const STYLES = [ SOLID , SOFT , OUTLINE ] ;
 
 const ROW = 'flex flex-wrap items-center gap-2' ;
@@ -81,13 +84,18 @@ const LabelBadgeDemo = ( { path = 'demo.display.labelBadge' } ) =>
                     </div>
                 </ExampleCard>
 
-                <ExampleCard title={ free.title }>
+                <ExampleCard text={ free.text } title={ free.title }>
                     <div className={ ROW }>
                         <LabelBadge color="#16a34a" label={ free.build }    value={ free.passing } />
                         <LabelBadge color={ VIOLET } label={ free.coverage } value={ formatPercent( 0.98 ) } />
                         <LabelBadge color="#0ea5e9" label={ <><MdStar aria-hidden /> { free.stars }</> } value="1.2k" />
                         <LabelBadge color="oklch(0.7 0.2 30)" label={ t.color } value="oklch(0.7 0.2 30)" />
                     </div>
+                    { FREE_COLORS.map( color => (
+                        <div className={ ROW } key={ color }>
+                            { STYLES.map( style => <LabelBadge key={ style } color={ color } label={ style } style={ style } value={ color } /> ) }
+                        </div>
+                    ) ) }
                 </ExampleCard>
 
                 <ExampleCard title={ t.styles }>

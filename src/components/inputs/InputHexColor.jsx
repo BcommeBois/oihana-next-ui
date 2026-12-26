@@ -4,11 +4,11 @@ import { useState } from 'react' ;
 
 import Input from './Input' ;
 
+import iconInkOn        from '../../helpers/colors/iconInkOn' ;
 import validateHexColor from '../../helpers/colors/validateHexColor' ;
 
 import fastFormat from 'vegas-js-core/src/strings/fastformat' ;
 import hexToRgb   from 'vegas-js-core/src/colors/hexToRgb';
-import rgbIsDark  from 'vegas-js-core/src/colors/rgbIsDark' ;
 
 import { MdColorLens as ColorIcon } from 'react-icons/md' ;
 
@@ -195,13 +195,9 @@ const InputHexColor =
                 alphaValue = parseInt( alphaHex, 16 ) / 255 ;
             }
 
-            // Determine icon color based on background brightness
-            const isDark = rgbIsDark( r, g, b ) ;
-            const iconColor = isDark ? '#FFFFFF' : '#000000' ;
-
             return {
                 backgroundColor: `rgba(${r}, ${g}, ${b}, ${alphaValue})`,
-                color: iconColor
+                color: iconInkOn( hexColor )
             } ;
         }
         catch ( error )

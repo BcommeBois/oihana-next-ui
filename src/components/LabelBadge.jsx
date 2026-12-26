@@ -7,7 +7,9 @@
  * colored value on the right. It reuses the DaisyUI `.badge` shell, so radius,
  * height, spacing and font-size all follow the current theme, while the right
  * color accepts either a DaisyUI token (`primary`, `success`, …) or any custom
- * CSS color (`#7c3aed`, `oklch(…)`, …).
+ * CSS color (`#7c3aed`, `oklch(…)`, …). The text stays readable on a custom one :
+ * black or white when `solid`, the text of the theme with a tint of the color
+ * otherwise. `textColor` and `labelTextColor` have the last word.
  *
  * **Accessibility** — the two segments are real text, so a screen reader reads
  * them naturally. When `label` and `value` are plain strings, an accessible
