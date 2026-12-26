@@ -8,7 +8,8 @@
  * children for custom rendering.
  *
  * A trail wider than its place scrolls, and starts on its end : the page the
- * reader is on stays in sight, the way back is a swipe away.
+ * reader is on stays in sight, the way back is a swipe away. It fades on the side
+ * where more of it is hidden, and on that side only.
  *
  * @module components/menus/Breadcrumbs
  * @see https://daisyui.com/components/breadcrumbs
@@ -36,6 +37,8 @@ import { useLayoutEffect , useRef } from 'react' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
+import useScrollFade from '../../hooks/useScrollFade' ;
 
 import cn                    from '../../themes/helpers/cn' ;
 import getBreadcrumbsClasses from '../../themes/components/breadcrumbs' ;
@@ -93,6 +96,9 @@ const Breadcrumbs =
             node.scrollLeft = getComputedStyle( node ).direction === 'rtl' ? -overflow : overflow ;
         }
     } ) ;
+
+    // After the effect above : it measures the trail where it was sent.
+    useScrollFade( root ) ;
 
     return (
         <nav ref={ root } className={ classes } aria-label={ labels.label ?? 'Breadcrumb' }>

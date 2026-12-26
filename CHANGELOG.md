@@ -17,6 +17,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   `AssignmentEditorModal`. **On by default** : `leaveWarning={ false }` leaves the page
   alone.
 
+### Added - a strip that fades where it goes on (2026-12-26)
+
+- `useScrollFade( ref )` : a strip that scrolls sideways fades on the side where more of
+  it is hidden, and on that side only. `scrollFadeMask` is the function under it.
+- `Breadcrumbs` : a trail too long for its place fades instead of cutting a page in two.
+
+### Changed - the shortcuts of the calendar (2026-12-26)
+
+- `Calendar` : on a phone, the row of shortcuts fades only where there is more to see. It
+  faded on both sides at all times, over the first shortcut too.
+
 ## [0.67.0] — 2026-12-26
 
 **Forms with several subjects, figures in columns, rights in a table.** A framed zone for each subject of a form, `Stats` in as many columns as asked, and check
