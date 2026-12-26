@@ -15,6 +15,10 @@
  *  - dirty  → the exit confirmation is asked, and only its agreement closes ;
  *  - clean  → closes straight away, there is nothing to lose.
  *
+ * **The page asks too.** While the form is dirty or saving, reloading or closing the
+ * page brings the browser's own question ({@link module:hooks/useLeaveWarning}).
+ * `leaveWarning={ false }` leaves the page alone.
+ *
  * The header carries a close button of its own rather than the `Modal` one,
  * which would close without asking.
  *
@@ -66,6 +70,8 @@ import useModal     from './hooks/useModal' ;
 
 import isSubmitKey from '../../helpers/events/isSubmitKey' ;
 
+import useLeaveWarning from '../../hooks/useLeaveWarning' ;
+
 /**
  * Wording of the exit confirmation. Each key falls back to the i18n bundle,
  * then to English.
@@ -91,6 +97,7 @@ import isSubmitKey from '../../helpers/events/isSubmitKey' ;
  * @param {string}          [props.fullScreenBreakpoint='md']    - Below this breakpoint, the dialog takes the whole screen.
  * @param {React.ReactNode} [props.headerOptions]                - Controls in the header, BEFORE the close button, which stays last.
  * @param {React.ReactNode} [props.icon]                         - Title icon.
+ * @param {boolean}         [props.leaveWarning=true]            - Ask before the page is reloaded or closed, while the form is dirty or saving.
  * @param {string}          [props.maxWidth='max-w-2xl']         - Tailwind max-width of the dialog.
  * @param {string}          [props.modalBoxClassName]            - Extra classes on the dialog box — a pinned height, so a long list does not make it jump.
  * @param {Function}        [props.onClose]                      - Called once, when the dialog has closed, whichever path closed it.
@@ -116,6 +123,7 @@ const FormModal =
     fullScreenBreakpoint = 'md' ,
     headerOptions ,
     icon ,
+    leaveWarning         = true ,
     maxWidth             = 'max-w-2xl' ,
     modalBoxClassName ,
     onClose ,
@@ -139,6 +147,8 @@ const FormModal =
 
     // The exit question, asked only when there is something to lose.
     const { modalRef : exitRef , open : openExit } = useModal() ;
+
+    useLeaveWarning( leaveWarning && ( dirty || saving ) ) ;
 
     const requestClose = () =>
     {

@@ -3,7 +3,7 @@ const form =
     fr :
     {
         title       : 'FormModal & ModalFooter' ,
-        description : 'Modifiez le nom puis fermez : la question est posée. Enregistrez : le bouton attend, tout est verrouillé, puis la modale se ferme — sauf si le serveur refuse.' ,
+        description : 'Modifiez le nom puis fermez : la question est posée. Enregistrez : le bouton attend, tout est verrouillé, puis la modale se ferme — sauf si le serveur refuse. Modifiez le nom puis rechargez la page : le navigateur pose la question à son tour.' ,
 
         openForm   : 'Ouvrir le formulaire' ,
         openInfo   : 'Ouvrir une fiche en lecture' ,
@@ -26,7 +26,7 @@ const form =
     en :
     {
         title       : 'FormModal & ModalFooter' ,
-        description : 'Change the name then close : the question is asked. Save : the button waits, everything locks, then the dialog closes — unless the server refuses.' ,
+        description : 'Change the name then close : the question is asked. Save : the button waits, everything locks, then the dialog closes — unless the server refuses. Change the name then reload the page : the browser asks in its turn.' ,
 
         openForm   : 'Open the form' ,
         openInfo   : 'Open a read-only panel' ,

@@ -14,7 +14,8 @@ import filesViewer      from '@/components/media/preview/filesViewer' ;
 import SegmentedControl from '@/components/SegmentedControl' ;
 import Toggle           from '@/components/checkboxes/Toggle' ;
 
-import useFileDrop from '@/hooks/useFileDrop' ;
+import useFileDrop     from '@/hooks/useFileDrop' ;
+import useLeaveWarning from '@/hooks/useLeaveWarning' ;
 
 import useUploadQueue , { defaultUploadSettle , UPLOAD_STATUS , UPLOAD_VERDICTS } from '@/hooks/useUploadQueue' ;
 
@@ -148,6 +149,9 @@ const UploadQueueDemo = ( { path = 'demo.media.dropzone.queue' } = {} ) =>
         send      : ( item , options ) => pretend( item , options , answer ) ,
         settle    : response => response?.status === 507 ? UPLOAD_VERDICTS.STOP : defaultUploadSettle( response ) ,
     }) ;
+
+    // Reloading the page would stop what is on its way.
+    useLeaveWarning( queue.busy ) ;
 
     const full = oneFile && queue.items.length > 0 ;
 

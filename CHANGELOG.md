@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - asking before the page is left (2026-12-26)
+
+- `useLeaveWarning( active )` : while something would be lost, the browser asks before
+  the page is reloaded or closed. Moves inside the application ask nothing, and iOS
+  rarely asks.
+- `FormModal` : asks the same way while it is `dirty` or `saving`, and so does
+  `AssignmentEditorModal`. **On by default** : `leaveWarning={ false }` leaves the page
+  alone.
+
 ## [0.67.0] — 2026-12-26
 
 **Forms with several subjects, figures in columns, rights in a table.** A framed zone for each subject of a form, `Stats` in as many columns as asked, and check
