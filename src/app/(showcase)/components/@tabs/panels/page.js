@@ -10,6 +10,7 @@ import PanelEntryDemo    from '@/demo/panels/PanelEntryDemo' ;
 import ShowcasePage      from '@/demo/ShowcasePage' ;
 import SidePanelDemo     from '@/demo/panels/SidePanelDemo' ;
 import SplitPanelDemo    from '@/demo/panels/SplitPanelDemo' ;
+import SplitViewDemo     from '@/demo/panels/SplitViewDemo' ;
 
 /**
  * Panels showcase page.
@@ -39,6 +40,10 @@ const PanelShowcase = ( { path = 'app.lab.panels' } ) =>
             <Divider>{ t.split }</Divider>
 
             <SplitPanelDemo />
+
+            <Divider>{ t.view }</Divider>
+
+            <SplitViewDemo />
 
             <Divider>{ t.groups }</Divider>
 

@@ -53,6 +53,7 @@ import selectionBar from './selectionBar'
 import sortable   from './sortable'
 import splashScreen from './splashScreen'
 import splitPanel from './splitPanel'
+import splitView  from './splitView'
 import tree       from './tree'
 import videoFramePicker from './videoFramePicker'
 import yesNo      from './yesNo'
@@ -114,6 +115,7 @@ const components =
     sortable ,
     splashScreen ,
     splitPanel ,
+    splitView ,
     tree ,
     videoFramePicker ,
     yesNo ,

@@ -37,6 +37,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Human resources, a new section, « Leave requests » : an employee asks, by halves of days and without the public holidays of France, a manager accepts or
   refuses, and the team shares one planning.
 
+### Added - Two areas and a separator to move (2026-12-26)
+
+- `SplitView` (`components/panels`) : `start` and `end`, side by side or one above the other (`orientation`), with a separator dragged with a mouse or a finger,
+  or moved with the arrows. A double click gives the first size back. `minStart` and `minEnd` keep both areas usable. Under `breakpoint` (`md`) they follow each
+  other, without a separator. Nothing to install.
+- `collapsible`, off by default, folds the first area, which slides out ; `animate={ false }` folds it at once, as does a device that asks for less motion.
+  `storageKey`, off by default, keeps the size on the device.
+- `helpers/gestures/splitSize` : the size of the first area, once both least sizes are kept.
+- Labels : `components.splitView`, in French and in English.
+- Showcase : three examples on the « Panels » page, and the invoice scenario, whose preview can be widened. A guide : `wiki/components/panels`.
+- `SplitPanel` does not change.
+
 ### Fixed - Circles and rectangles in `MapDraw` (2026-12-26)
 
 - A circle given in `defaultValue`, or any shape written with more than nine decimals, did not appear : the drawing engine refused it without a word.

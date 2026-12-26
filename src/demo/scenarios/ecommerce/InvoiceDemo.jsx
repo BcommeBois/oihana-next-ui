@@ -18,6 +18,8 @@ import PdfDownloadButton from '@/components/documents/PdfDownloadButton' ;
 import PdfPanel          from '@/components/documents/PdfPanel' ;
 import PdfPreview        from '@/components/documents/PdfPreview' ;
 
+import SplitView from '@/components/panels/SplitView' ;
+
 import useModal from '@/components/modals/hooks/useModal' ;
 
 import useToast from '@/contexts/toasts/useToast' ;
@@ -51,6 +53,7 @@ const USED =
     { href : '/modules/documentsCreate'     , name : 'PdfPreview' } ,
     { href : '/modules/documentsCreate'     , name : 'PdfDownloadButton' } ,
     { href : '/modules/documentsCreate'     , name : 'PdfPanel' } ,
+    { href : '/components/panels'           , name : 'SplitView' } ,
     { href : '/modules/documentsCreate'     , name : 'PdfQRCode' } ,
     { href : '/modules/documentsCreate'     , name : 'PdfBarcode' } ,
     { href : '/components/inputs'           , name : 'Input' } ,
@@ -206,9 +209,23 @@ const InvoiceDemo = ( { path = 'demo.scenarios.ecommerce.invoice' } = {} ) =>
 
             { missing && <Badge color="warning" style="soft">@react-pdf/renderer</Badge> }
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-
-                <div className="flex flex-col gap-6">
+            <SplitView
+                breakpoint     = "lg"
+                className      = "gap-6 lg:gap-0"
+                defaultSize    = { 40 }
+                end            = { (
+                    <PdfPreview
+                        className    = "h-[70vh] rounded-box border border-base-300 lg:h-auto lg:min-h-[70vh] lg:flex-1"
+                        document     = { element }
+                        fileName     = { fileName }
+                        onGenerated  = { ( { blob } ) => { generated.current = blob ; } }
+                        toolbarProps = { { showRotate : false , showSearch : false } }
+                    />
+                ) }
+                endClassName   = "flex flex-col lg:ps-2"
+                minEnd         = { 360 }
+                minStart       = { 300 }
+                start          = { ( <>
                     <Panel title={ t.form?.title }>
                         <Input label={ t.form?.customer } onChange={ setCustomer } value={ customerValue } />
                         <Input label={ t.form?.address } onChange={ setAddress } value={ addressValue } />
@@ -225,17 +242,9 @@ const InvoiceDemo = ( { path = 'demo.scenarios.ecommerce.invoice' } = {} ) =>
                             <Button icon={ MdDns } loading={ rendering } onClick={ renderOnServer } style="outline">{ t.actions?.server }</Button>
                         </div>
                     </Panel>
-                </div>
-
-                <PdfPreview
-                    className    = "h-[70vh] rounded-box border border-base-300 lg:h-auto lg:min-h-[70vh]"
-                    document     = { element }
-                    fileName     = { fileName }
-                    onGenerated  = { ( { blob } ) => { generated.current = blob ; } }
-                    toolbarProps = { { showRotate : false , showSearch : false } }
-                />
-
-            </div>
+                </> ) }
+                startClassName = "flex flex-col gap-6 lg:pe-2"
+            />
 
             <PdfPanel
                 fileName   = { fileName }

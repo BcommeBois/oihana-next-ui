@@ -3,6 +3,7 @@ import groupBrowser from './groupBrowser' ;
 import panelEntry   from './panelEntry' ;
 import side         from './side' ;
 import split        from './split' ;
+import view         from './view' ;
 
 const panels =
 {
@@ -11,6 +12,7 @@ const panels =
     panelEntry ,
     side ,
     split ,
+    view ,
 } ;
 
 export default panels ;
