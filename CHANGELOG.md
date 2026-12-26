@@ -22,6 +22,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   included.
 - `FileDropzone` : a long path is cut where it has to be.
 
+### Security - indirect dependencies (2026-12-26)
+
+- `domutils`, `es-toolkit`, `hast-util-raw`, `parse5` and `terser` are refreshed in the lockfile of this repository : no high alert is left in `bun audit`. The
+  package does not carry that file : an application refreshes its own.
+
 ## [0.66.1] — 2026-12-26
 
 **The colours of the calendar.** An event with a CSS colour of its own has it in every view of the `Scheduler`, the month included.
