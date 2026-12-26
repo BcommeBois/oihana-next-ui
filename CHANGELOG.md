@@ -50,6 +50,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `Alert` : `action`, a button before the close cross, which `option` replaces.
 - Label : `components.toast.undo`, in French and in English.
 
+### Changed - development packages (2026-12-26)
+
+- `@vis.gl/react-maplibre` 8.2.0, `terra-draw` 1.42.0, `@biomejs/biome` 2.6.12. What the
+  library asks of an application does not change.
+
 ## [0.67.0] — 2026-12-26
 
 **Forms with several subjects, figures in columns, rights in a table.** A framed zone for each subject of a form, `Stats` in as many columns as asked, and check

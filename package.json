@@ -202,7 +202,7 @@
     "vegas-js-core": "^1.0.47"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@cantoo/pdf-lib": "^2.11.1",
     "@nivo/arcs": "^0.99.0",
     "@nivo/bar": "^0.99.0",
@@ -222,7 +222,7 @@
     "@types/node": "^26.6.12",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@types/sanitize-html": "^2.16.2",
-    "@vis.gl/react-maplibre": "^8.1.3",
+    "@vis.gl/react-maplibre": "^8.2.0",
     "babel-plugin-react-compiler": "1.0.0",
     "daisyui": "^5.8.3",
     "fake-indexeddb": "^6.2.9",
@@ -238,7 +238,7 @@
     "tailwindcss": "^4.3.5",
     "tailwindcss-animated": "^2.1.0",
     "tailwindcss-opentype": "^1.2.0",
-    "terra-draw": "^1.41.1",
+    "terra-draw": "^1.42.0",
     "terra-draw-maplibre-gl-adapter": "^1.5.0",
     "zxing-wasm": "^3.1.9"
   },
