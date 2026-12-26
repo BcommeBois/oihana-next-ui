@@ -28,6 +28,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `Calendar` : on a phone, the row of shortcuts fades only where there is more to see. It
   faded on both sides at all times, over the first shortcut too.
 
+### Added - a page by groups (2026-12-26)
+
+- `GroupBrowser` : a list of groups on one side, the content of the chosen one beside it ;
+  on a phone, one after the other, with a way back. Sections with a title, an icon and a
+  count per group, `align` for the side, `breakpoint`, `searching` for a search that
+  crosses the groups, `fill` for a dialog.
+- Labels : `components.groupBrowser` (`label`, `back`), in French and in English.
+
 ## [0.67.0] — 2026-12-26
 
 **Forms with several subjects, figures in columns, rights in a table.** A framed zone for each subject of a form, `Stats` in as many columns as asked, and check

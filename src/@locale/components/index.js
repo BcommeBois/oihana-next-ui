@@ -24,6 +24,7 @@ import fab        from './fab'
 import audioRecorder from './audioRecorder'
 import audioTrimmer from './audioTrimmer'
 import cameraCapture from './cameraCapture'
+import groupBrowser from './groupBrowser'
 import imageCropper from './imageCropper'
 import imageViewer from './imageViewer'
 import filter     from './filter'
@@ -82,6 +83,7 @@ const components =
     audioRecorder ,
     audioTrimmer ,
     cameraCapture ,
+    groupBrowser ,
     imageCropper ,
     imageViewer ,
     filter ,

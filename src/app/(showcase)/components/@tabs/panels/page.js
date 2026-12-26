@@ -5,6 +5,7 @@ import Divider from '@/components/Divider' ;
 import useI18n from '@/contexts/locale/useI18n' ;
 
 import AnchoredPanelDemo from '@/demo/panels/AnchoredPanelDemo' ;
+import GroupBrowserDemo  from '@/demo/panels/GroupBrowserDemo' ;
 import PanelEntryDemo    from '@/demo/panels/PanelEntryDemo' ;
 import ShowcasePage      from '@/demo/ShowcasePage' ;
 import SidePanelDemo     from '@/demo/panels/SidePanelDemo' ;
@@ -38,6 +39,10 @@ const PanelShowcase = ( { path = 'app.lab.panels' } ) =>
             <Divider>{ t.split }</Divider>
 
             <SplitPanelDemo />
+
+            <Divider>{ t.groups }</Divider>
+
+            <GroupBrowserDemo />
 
         </ShowcasePage>
     ) ;
