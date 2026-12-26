@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - `preload` on `ThemedImage` (2026-12-26)
+
+- `ThemedImage` : `preload` reached no image. It now does, and a `Logo` alone is asked for as soon as the page starts. Beside `dark`, it stays without effect :
+  both images would be fetched, and only one is shown.
+
 ## [0.70.0] — 2026-12-26
 
 **Maps that measure, and two areas to share out.** A distance or an area is read on the map and handed to the code, a drawing can be undone, and `SplitView` puts

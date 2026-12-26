@@ -6,13 +6,13 @@ import ThemedImage from './images/ThemedImage' ;
  * Logo component with automatic dark mode support.
  *
  * Specialized wrapper around ThemedImage for logo usage.
- * Sets default preload to true for better LCP performance.
+ * Preloads the logo by default, for a better LCP. Beside `dark`, nothing is preloaded : see `ThemedImage`.
  *
  * @param {Object} props - Component props.
  * @param {string} [props.alt='Logo'] - Alt text for the logo.
- * @param {string | import('next/image').StaticImageData} props.lightSrc - Light mode logo source.
- * @param {string | import('next/image').StaticImageData} [props.darkSrc] - Dark mode logo source.
- * @param {boolean} [props.preload=true] - Preload the logo (default true for logos).
+ * @param {string | import('next/image').StaticImageData} props.src - Light mode logo source.
+ * @param {string | import('next/image').StaticImageData} [props.dark] - Dark mode logo source.
+ * @param {boolean} [props.preload=true] - Preload the logo. Without effect beside `dark`.
  *
  * @returns {React.ReactElement}
  *

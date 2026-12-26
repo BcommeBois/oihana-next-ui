@@ -16,8 +16,7 @@ import cn from '../../themes/helpers/cn';
  * Logo component for splash screen.
  * Uses ThemedImage for automatic theme-aware switching.
  *
- * One logo is preloaded. With two, neither is : both would be fetched, and only one is
- * shown. Loaded lazily, the hidden one is never asked for.
+ * One logo is preloaded. With two, neither is, and the hidden one is never fetched : see ThemedImage.
  *
  * @param {SplashLogoProps} props
  * @returns {React.JSX.Element}
@@ -29,7 +28,7 @@ const SplashLogo = ( { logo, logoDark, alt = 'Application logo', className = '' 
             dark     = { logoDark }
             alt      = { alt }
             fill     = { true }
-            priority = { !logoDark }
+            preload
         />
     </div>
 );

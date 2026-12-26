@@ -10,18 +10,21 @@ import cn from '../../themes/helpers/cn' ;
  * @property {string} [className] - CSS class name.
  * @property {string | import('next/image').StaticImageData} src - Light mode image source.
  * @property {string | import('next/image').StaticImageData} [dark] - Optional dark mode image source.
- * @property {boolean} [preload=false] - Preload the image.
+ * @property {boolean} [preload=false] - Preload the image. Without effect beside `dark`.
  */
 
 /**
  * Generic image component with automatic dark mode support.
+ *
+ * With `dark`, both images are in the page and one is hidden. They are loaded lazily, so the
+ * hidden one is never fetched, and `preload` is ignored : it would fetch both.
  *
  * @param {Object} props
  * @param {string} [props.alt='Image'] - Alt text.
  * @param {string} [props.className] - CSS class name.
  * @param {string | import('next/image').StaticImageData} props.src - Light mode source.
  * @param {string | import('next/image').StaticImageData} [props.dark] - Dark mode source.
- * @param {boolean} [props.preload=false] - Preload the image.
+ * @param {boolean} [props.preload=false] - Preload the image. Without effect beside `dark`.
  *
  * @returns {React.ReactElement}
  */
@@ -43,6 +46,7 @@ const ThemedImage =
                 className = { className }
                 src       = { src }
                 alt       = { alt }
+                preload   = { preload }
                 { /** @type {any} */ ...rest }
             />
         ) ;
