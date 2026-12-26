@@ -32,6 +32,7 @@ import {
     MdChair              as ProductIcon ,
     MdShoppingCartCheckout as CheckoutIcon ,
     MdReceiptLong        as InvoiceIcon ,
+    MdPinDrop            as TrackingIcon ,
     MdWidgets            as ComponentsIcon ,
     MdTexture            as PatternsIcon ,
     MdTextSnippet        as TypographyIcon ,
@@ -403,6 +404,7 @@ const navigation =
                 [
                     { id : 'product'  , type : LINK  , Icon : ProductIcon  , path  : '/scenarios/ecommerce/product'  } ,
                     { id : 'checkout' , type : LINK  , Icon : CheckoutIcon , path  : '/scenarios/ecommerce/checkout' } ,
+                    { id : 'tracking' , type : LINK  , Icon : TrackingIcon , path  : '/scenarios/ecommerce/tracking' } ,
                     { id : 'invoice'  , type : LINK  , Icon : InvoiceIcon  , path  : '/scenarios/ecommerce/invoice'  } ,
                 ]
             } ,

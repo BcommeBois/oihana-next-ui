@@ -20,6 +20,7 @@ import InputCardNumber    from '@/components/inputs/InputCardNumber' ;
 import InputCounter       from '@/components/inputs/InputCounter' ;
 import InputDatePicker    from '@/components/inputs/InputDatePicker' ;
 import InputPin           from '@/components/inputs/InputPin' ;
+import LinkButton         from '@/components/links/LinkButton' ;
 import PickerOption       from '@/components/pickers/PickerOption' ;
 import QRCode             from '@/components/barcodes/QRCode' ;
 import Steps              from '@/components/steps/Steps' ;
@@ -486,8 +487,9 @@ const CheckoutDemo = ( { path = 'demo.scenarios.ecommerce.checkout' } = {} ) =>
                                 <span className="font-mono text-sm">{ t.done?.record }</span>
                                 <pre className="overflow-x-auto rounded-box bg-base-200 p-3 text-xs">{ JSON.stringify( order , null , 2 ) }</pre>
                             </div>
-                            <div>
-                                <Button color="primary" onClick={ restart }>{ t.done?.again }</Button>
+                            <div className="flex flex-wrap gap-2">
+                                <LinkButton color="primary" href="/scenarios/ecommerce/tracking">{ t.done?.track }</LinkButton>
+                                <Button onClick={ restart }>{ t.done?.again }</Button>
                             </div>
                         </Panel>
                     ) }

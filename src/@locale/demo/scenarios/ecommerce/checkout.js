@@ -93,6 +93,7 @@ const checkout =
             toast    : 'Commande {0} confirmée.' ,
             record   : 'Ce que l’application enverrait' ,
             again    : 'Nouvelle commande' ,
+            track    : 'Suivre la commande' ,
         } ,
 
         used :
@@ -195,6 +196,7 @@ const checkout =
             toast    : 'Order {0} confirmed.' ,
             record   : 'What the application would send' ,
             again    : 'New order' ,
+            track    : 'Track the order' ,
         } ,
 
         used :
