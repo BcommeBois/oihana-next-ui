@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   A file of another origin has to allow the reading (CORS).
 - New helper `helpers/colors/iconInkOn` : black or white for a drawing on a colour, where `readableOn` answers for a text.
 - `MapMarker` and `MapMarkerList` : `iconSrc`, the address of the icon to draw in place of `Icon`.
+- `FilterBar`, `OptionFilterPicker`, `ChecklistPanel` and `MenuFilterPanel` : an option takes `iconSrc`, the address of its icon, drawn on its `color` in place of the
+  dot. Its chip shows it too. `FilterOption` and `FilterChip` take it directly.
 - The showcase has a page about icons.
 
 ### Fixed - text that stays readable on a free colour (2026-12-26)

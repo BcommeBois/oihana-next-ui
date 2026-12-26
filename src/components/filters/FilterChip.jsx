@@ -4,9 +4,10 @@
  * FilterChip — an applied filter, shown under its bar : what narrows the list,
  * a way back into the criterion, and a way out of it.
  *
- * A pill : an optional colour dot, then the label — a button that reopens the
- * criterion when `onOpen` is given, with an optional icon before it and a
- * count after it — then a round « × » that clears the filter.
+ * A pill : an optional colour dot or icon of the data, then the label — a
+ * button that reopens the criterion when `onOpen` is given, with an optional
+ * icon before it and a count after it — then a round « × » that clears the
+ * filter.
  *
  * The label is free : a name, or a path « A › B » for a criterion that picks a
  * node of a tree. The count goes through `hooks/useNumberFormat`, never a bare
@@ -25,6 +26,7 @@
 import { MdClose } from 'react-icons/md' ;
 
 import Jump            from '../../motions/Jump' ;
+import FilterMark      from './FilterMark' ;
 import useFilterLabels from './useFilterLabels' ;
 
 import useNumberFormat from '../../hooks/useNumberFormat' ;
@@ -52,6 +54,7 @@ export const FILTER_CHIP_LABEL = 'inline-flex flex-wrap items-center gap-x-1.5 g
  * @param {string}            [props.color]        - A CSS colour : a dot before the label.
  * @param {number}            [props.count]        - A number after the label.
  * @param {React.ElementType} [props.icon]         - An icon before the label.
+ * @param {string}            [props.iconSrc]      - The address of an icon (SVG, PNG or WebP), drawn on `color` in place of the dot.
  * @param {Function}          props.onClear        - Clears the filter.
  * @param {Function}          [props.onOpen]       - Reopens the criterion ; without it the label is plain text.
  * @param {string}            [props.openLabel]    - Accessible name of the label button, when its text is not enough (a path).
@@ -73,6 +76,7 @@ const FilterChip =
     color ,
     count ,
     icon : Icon ,
+    iconSrc ,
     onClear ,
     onOpen ,
     openLabel ,
@@ -98,13 +102,7 @@ const FilterChip =
     const chip = (
         <span className={ cn( FILTER_CHIP , className ) }>
 
-            { color && (
-                <span
-                    aria-hidden = "true"
-                    className   = "size-2.5 shrink-0 rounded-full"
-                    style       = { { backgroundColor : color } }
-                />
-            ) }
+            <FilterMark color={ color } iconSrc={ iconSrc } size="xs" />
 
             { onOpen
                 ? (

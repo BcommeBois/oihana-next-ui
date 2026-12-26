@@ -12,7 +12,8 @@
  * stop on every row. In `multiple` mode the row carries `aria-pressed`.
  *
  * `color` puts a dot before the label — the colour of the badge the same value
- * wears elsewhere, so the row and the badge read as one thing.
+ * wears elsewhere, so the row and the badge read as one thing. `iconSrc` puts the
+ * icon of the value on that colour, in place of the dot.
  *
  * `muted` is the look of the « All » row : italic, dimmed, it resets rather
  * than selects. The count goes through `hooks/useNumberFormat`, never a bare
@@ -22,6 +23,8 @@
  */
 
 import { MdCheck , MdCheckBox , MdCheckBoxOutlineBlank } from 'react-icons/md' ;
+
+import FilterMark from './FilterMark' ;
 
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 
@@ -45,6 +48,8 @@ export const MULTIPLE = 'multiple' ;
  * @param {string}          [props.className]     - Additional class names for the row.
  * @param {string}          [props.color]         - A CSS colour : a dot before the label.
  * @param {number}          [props.count]         - The number shown on the right ; omitted, nothing is shown.
+ * @param {boolean}         [props.iconSpace=false] - Keep the space of an icon when the row has none, for the labels to stay aligned.
+ * @param {string}          [props.iconSrc]       - The address of an icon (SVG, PNG or WebP), drawn on `color` in place of the dot.
  * @param {React.ReactNode} props.label           - What the row is.
  * @param {'single'|'multiple'} [props.mode='single'] - The mark : a tick or a box.
  * @param {boolean}         [props.muted=false]   - The « All » look : italic and dimmed.
@@ -56,7 +61,7 @@ export const MULTIPLE = 'multiple' ;
  * <FilterOption checked={ value === 'red' } count={ 42 } label="Red" onClick={ () => pick( 'red' ) } />
  * ```
  */
-const FilterOption = ( { checked = false , className , color , count , label , mode = SINGLE , muted = false , onClick } ) =>
+const FilterOption = ( { checked = false , className , color , count , iconSpace = false , iconSrc , label , mode = SINGLE , muted = false , onClick } ) =>
 {
     const { formatNumber } = useNumberFormat() ;
 
@@ -82,13 +87,7 @@ const FilterOption = ( { checked = false , className , color , count , label , m
                 }
             </span>
 
-            { color && (
-                <span
-                    aria-hidden = "true"
-                    className   = "size-2.5 shrink-0 rounded-full"
-                    style       = { { backgroundColor : color } }
-                />
-            ) }
+            <FilterMark color={ color } iconSpace={ iconSpace } iconSrc={ iconSrc } />
 
             <span className={ cn( 'min-w-0 flex-1 truncate text-sm' , muted && 'italic text-base-content/70' ) }>
                 { label }

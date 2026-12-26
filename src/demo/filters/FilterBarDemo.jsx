@@ -54,6 +54,12 @@ const PREFIX = 'photo-' ;
 const number = text => ( text === '' || Number.isNaN( Number( text ) ) ? null : Number( text ) ) ;
 
 /**
+ * A list of ids.
+ * @type {{ read : Function , write : Function }}
+ */
+const LIST = { read : text => text.split( COMMA ) , write : ids => ids.join( COMMA ) } ;
+
+/**
  * How each criterion is written in the address, and read from it. A criterion
  * that is a plain text needs neither.
  * @type {Object<string, { read : Function , write : Function }>}
@@ -81,7 +87,8 @@ const CODECS =
         } ,
         write : ( { width } ) => `${ width.min ?? '' }${ BETWEEN }${ width.max ?? '' }` ,
     } ,
-    status : { read : text => text.split( COMMA ) , write : ids => ids.join( COMMA ) } ,
+    status : LIST ,
+    theme  : LIST ,
 } ;
 
 /**

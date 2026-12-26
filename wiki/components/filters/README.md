@@ -51,6 +51,14 @@ client component.
 panel takes goes through `panelProps` : `loading`, `error`, `onReload`, `buckets`, `presets`,
 `searchThreshold`, `showAll`…
 
+An option takes a `color`, a CSS colour shown as a dot before its name, and an `iconSrc`, the address of
+an icon (SVG, PNG or WebP) drawn on that colour in place of the dot. Its chip shows the same mark. When
+only some options have an icon, the others keep a dot in the same space, and the names stay aligned.
+
+```jsx
+const CATEGORIES = categories.map( ( { color , icon , id , name } ) => ( { color , iconSrc : icon , id , name } ) )
+```
+
 An option carries its `count` when the server gives one. The chip of `remote` needs the `label` of the
 record : after a reload only its id is in the address, so read the name with the page.
 

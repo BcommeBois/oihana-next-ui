@@ -7,13 +7,13 @@
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
-import { MdAspectRatio , MdEvent , MdFlag , MdNorth , MdPalette , MdPerson , MdSortByAlpha , MdSouth , MdStar , MdSwapVert , MdThumbUp } from 'react-icons/md' ;
+import { MdAspectRatio , MdCategory , MdEvent , MdFlag , MdNorth , MdPalette , MdPerson , MdSortByAlpha , MdSouth , MdStar , MdSwapVert , MdThumbUp } from 'react-icons/md' ;
 
 import { CHOICE , CHOICES , CUSTOM , MENU , PERIOD , RANGE , REMOTE , TOGGLE } from '@/helpers/filters/filterTypes' ;
 
 import PhotoRatingPanel from './PhotoRatingPanel' ;
 
-import { AUTHORS , COLOURS , PHOTOS , RECENT , STATUSES } from './photos' ;
+import { AUTHORS , COLOURS , PHOTOS , RECENT , STATUSES , THEMES } from './photos' ;
 
 /**
  * How long the fake server takes, in milliseconds.
@@ -54,6 +54,7 @@ const SORTS =
 
 const COLOUR_OPTIONS = counted( COLOURS , 'colour' ) ;
 const STATUS_OPTIONS = counted( STATUSES , 'status' ) ;
+const THEME_OPTIONS  = counted( THEMES , 'theme' ) ;
 
 const FIELDS = [ { id : 'width' , unit : 'px' , max : 6000 , step : 100 } ] ;
 
@@ -70,7 +71,7 @@ const named = ( options , names ) => options.map( option => ( { ...option , name
  * The ids of the criteria.
  * @type {string[]}
  */
-export const PHOTO_CRITERIA = [ 'period' , 'author' , 'status' , 'colour' , 'size' , 'rating' , 'favourite' , 'sort' ] ;
+export const PHOTO_CRITERIA = [ 'period' , 'author' , 'theme' , 'status' , 'colour' , 'size' , 'rating' , 'favourite' , 'sort' ] ;
 
 /**
  * @param {Object} values - What is applied, by criterion.
@@ -81,6 +82,7 @@ const photoCriteria = ( values , texts ) =>
 [
     { id : 'period'    , type : PERIOD  , icon : MdEvent } ,
     { id : 'author'    , type : REMOTE  , icon : MdPerson      , loader : findAuthors } ,
+    { id : 'theme'     , type : CHOICES , icon : MdCategory    , options : named( THEME_OPTIONS , texts.themes ) , panelProps : { panelHeight : 300 , showSearch : false } } ,
     { id : 'status'    , type : CHOICES , icon : MdFlag        , options : named( STATUS_OPTIONS , texts.statuses ) , panelProps : { panelHeight : 260 , showSearch : false } } ,
     { id : 'colour'    , type : CHOICE  , icon : MdPalette     , options : named( COLOUR_OPTIONS , texts.colours ) , panelProps : { panelHeight : 240 , showSearch : false } } ,
     { id : 'size'      , type : RANGE   , icon : MdAspectRatio , fields : FIELDS } ,

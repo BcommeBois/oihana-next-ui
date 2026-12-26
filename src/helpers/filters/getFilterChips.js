@@ -21,6 +21,7 @@ const UNKNOWN = '{0}' ;
  * @property {string}            [color] - A CSS colour : a dot before the label.
  * @property {number}            [count] - A number after the label.
  * @property {React.ElementType} [icon]  - Its own icon, over the criterion's.
+ * @property {string}            [iconSrc] - The address of an icon, drawn on `color` in place of the dot.
  * @property {*}                 [next]  - The value of the criterion once the chip is removed. Omitted, the criterion is cleared.
  */
 
@@ -70,7 +71,7 @@ const getFilterChips = ( filter , { formatPeriod = formatPeriodText , formatRang
     {
         const option = [ ...options , ...( panelProps.extraOptions ?? [] ) ].find( item => item.id === key ) ;
 
-        return { color : option?.color , count : option?.count , id : String( key ) , label : nameOf( option?.name , key ) , next } ;
+        return { color : option?.color , count : option?.count , iconSrc : option?.iconSrc , id : String( key ) , label : nameOf( option?.name , key ) , next } ;
     } ;
 
     switch ( type )

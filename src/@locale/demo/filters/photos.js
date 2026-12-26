@@ -11,6 +11,7 @@ const photos =
         colours  : { red : 'Rouge' , green : 'Vert' , blue : 'Bleu' , grey : 'Gris' } ,
         statuses : { draft : 'Brouillon' , review : 'À valider' , published : 'Publiée' } ,
         sorts    : { recent : 'Plus récentes' , oldest : 'Plus anciennes' , name : 'Par nom' } ,
+        themes   : { city : 'Ville' , nature : 'Nature' , sea : 'Mer' , travel : 'Voyage' } ,
 
         criteria :
         {
@@ -22,6 +23,7 @@ const photos =
             size      : 'Largeur' ,
             sort      : 'Trier' ,
             status    : 'Statut' ,
+            theme     : 'Thème' ,
         } ,
 
         count     : '{0} sur {1} photos' ,
@@ -44,6 +46,7 @@ const photos =
         colours  : { red : 'Red' , green : 'Green' , blue : 'Blue' , grey : 'Grey' } ,
         statuses : { draft : 'Draft' , review : 'To approve' , published : 'Published' } ,
         sorts    : { recent : 'Newest first' , oldest : 'Oldest first' , name : 'By name' } ,
+        themes   : { city : 'City' , nature : 'Nature' , sea : 'Sea' , travel : 'Travel' } ,
 
         criteria :
         {
@@ -55,6 +58,7 @@ const photos =
             size      : 'Width' ,
             sort      : 'Sort' ,
             status    : 'Status' ,
+            theme     : 'Theme' ,
         } ,
 
         count     : '{0} of {1} photos' ,

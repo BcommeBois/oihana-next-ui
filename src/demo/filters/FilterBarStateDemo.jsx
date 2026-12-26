@@ -22,7 +22,7 @@ import { findPhotos } from './photos' ;
  * The criteria kept for this list.
  * @type {string[]}
  */
-const KEPT = [ 'colour' , 'status' , 'sort' ] ;
+const KEPT = [ 'theme' , 'colour' , 'status' , 'sort' ] ;
 
 /**
  * @param {Object} props

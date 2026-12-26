@@ -39,6 +39,7 @@ const PhotoList = ( { path = 'demo.filters.photos' , photos } ) =>
                             { [
                                 AUTHORS.find( author => author._key === photo.author )?.name ,
                                 formatDate( photo.day , { pattern : 'll' } ) ,
+                                texts.themes[ photo.theme ] ,
                                 texts.colours[ photo.colour ] ,
                                 texts.statuses[ photo.status ] ,
                                 `${ photo.width } px` ,

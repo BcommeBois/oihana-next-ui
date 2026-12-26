@@ -21,6 +21,7 @@ import { useRef } from 'react' ;
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
 import Popover , { RESPONSIVE } from '../Popover' ;
+import FilterMark               from './FilterMark' ;
 import useFilterLabels          from './useFilterLabels' ;
 
 import useNumberFormat from '../../hooks/useNumberFormat' ;
@@ -52,6 +53,7 @@ const PANEL_WIDTH = 256 ;
  * @property {string}            [color] - A CSS colour : a dot before the name.
  * @property {number}            [count] - The number on the right.
  * @property {React.ElementType} [icon]  - The icon before the name.
+ * @property {string}            [iconSrc] - The address of an icon (SVG, PNG or WebP), drawn on `color` in place of the dot.
  */
 
 /**
@@ -100,6 +102,8 @@ const MenuFilterPanel =
 
     const applied = selectedId ?? '' ;
 
+    const illustrated = options.some( ( { iconSrc } ) => !!iconSrc ) ;
+
     // The applied option, or the first one when none is.
     const focused = Math.max( 0 , options.findIndex( option => option.id === applied ) ) ;
 
@@ -127,7 +131,7 @@ const MenuFilterPanel =
             panelWidth      = { PANEL_WIDTH }
         >
             <ul className={ cn( 'menu max-h-[60vh] w-64 max-w-[85vw] flex-nowrap gap-1 overflow-y-auto p-0' , className ) }>
-                { options.map( ( { id , name , color , count , icon : Icon } , index ) => (
+                { options.map( ( { id , name , color , count , icon : Icon , iconSrc } , index ) => (
                     <li key={ id }>
                         <button
                             ref          = { index === focused ? focusRef : undefined }
@@ -137,13 +141,7 @@ const MenuFilterPanel =
                             onClick      = { () => select( id ) }
                         >
                             { Icon && <Icon size={ 16 } aria-hidden="true" className="shrink-0" /> }
-                            { color && (
-                                <span
-                                    aria-hidden = "true"
-                                    className   = "size-2.5 shrink-0 rounded-full"
-                                    style       = { { backgroundColor : color } }
-                                />
-                            ) }
+                            <FilterMark color={ color } iconSpace={ illustrated } iconSrc={ iconSrc } />
                             <span className="min-w-0 flex-1 truncate">{ name ?? format( labels.unknown , id ) }</span>
                             { typeof count === 'number' && (
                                 <span className="shrink-0 text-xs opacity-60 tabular-nums">

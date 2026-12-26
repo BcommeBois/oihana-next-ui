@@ -6,6 +6,8 @@
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
+import { ICONS } from '@/demo/icons/icons' ;
+
 /**
  * The fake colours. Their names are in the locale.
  * @type {Object[]}
@@ -22,6 +24,22 @@ export const STATUSES =
     { id : 'review'    , color : '#fbbf24' } ,
     { id : 'published' , color : '#34d399' } ,
 ] ;
+
+/**
+ * The fake themes, with their colour and the address of their icon. One has no
+ * icon : a dot takes its place.
+ * @type {Object[]}
+ */
+export const THEMES =
+[
+    { id : 'city'   , color : '#7C3AED' , iconSrc : ICONS.building } ,
+    { id : 'nature' , color : '#16A34A' , iconSrc : ICONS.tree } ,
+    { id : 'sea'    , color : '#0284C7' , iconSrc : ICONS.anchor } ,
+    { id : 'travel' , color : '#F97316' } ,
+] ;
+
+/** The theme of each subject, in the order of the locale. @type {string[]} */
+const SUBJECT_THEMES = [ 'sea' , 'nature' , 'city' , 'nature' , 'sea' , 'travel' , 'travel' , 'city' ] ;
 
 /**
  * The fake authors, searched on a fake server.
@@ -57,6 +75,7 @@ export const PHOTOS = Array.from( { length : 24 } , ( _ , index ) => (
     rating    : index % 5 + 1 ,
     status    : STATUSES[ ( index * 2 + Math.floor( index / 4 ) ) % STATUSES.length ].id ,
     subject   : index % SUBJECTS ,
+    theme     : SUBJECT_THEMES[ index % SUBJECTS ] ,
     width     : WIDTHS[ ( index * 7 + Math.floor( index / 3 ) ) % WIDTHS.length ] ,
 } ) ) ;
 
@@ -93,7 +112,7 @@ const COMPARE =
  * @param {Object} texts  - The locale of the library, for the sort by name.
  * @returns {Object[]}
  */
-export const findPhotos = ( { author , colour , favourite , period , rating , size , sort , status } , texts ) => PHOTOS
+export const findPhotos = ( { author , colour , favourite , period , rating , size , sort , status , theme } , texts ) => PHOTOS
     .filter( photo =>
         ( !author || photo.author === author.id ) &&
         ( !colour || photo.colour === colour ) &&
@@ -103,5 +122,6 @@ export const findPhotos = ( { author , colour , favourite , period , rating , si
         ( !rating || photo.rating >= rating ) &&
         photo.width >= ( size?.width?.min ?? 0 ) &&
         photo.width <= ( size?.width?.max ?? Number.POSITIVE_INFINITY ) &&
-        ( !status?.length || status.includes( photo.status ) ) )
+        ( !status?.length || status.includes( photo.status ) ) &&
+        ( !theme?.length || theme.includes( photo.theme ) ) )
     .sort( ( a , b ) => ( COMPARE[ sort ] ?? COMPARE[ RECENT ] )( a , b , texts ) ) ;

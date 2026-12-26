@@ -2,7 +2,8 @@
 
 /**
  * FilterBarChips — the chips of one criterion of `FilterBar`, one by choice it
- * applies. A chip that has a colour dot does without the icon of its criterion.
+ * applies. A chip that has a colour dot, or an icon of the data, does without
+ * the icon of its criterion.
  *
  * @module components/filters/FilterBarChips
  */
@@ -34,7 +35,8 @@ const FilterBarChips = ( { filter , onChange , onOpen } ) =>
             clearLabel = { typeof chip.label === 'string' ? format( labels.removeNamed , chip.label ) : undefined }
             color      = { chip.color }
             count      = { chip.count }
-            icon       = { chip.icon ?? ( chip.color ? undefined : filter.icon ) }
+            icon       = { chip.icon ?? ( chip.color || chip.iconSrc ? undefined : filter.icon ) }
+            iconSrc    = { chip.iconSrc }
             onClear    = { () => onChange( chip.next ?? null ) }
             onOpen     = { filter.type === TOGGLE ? undefined : onOpen }
             path       = { filter.path }

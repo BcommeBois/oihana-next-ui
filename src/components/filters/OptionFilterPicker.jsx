@@ -57,6 +57,8 @@ import foldText from '../../helpers/strings/foldText' ;
  * @property {string}  id      - What is selected.
  * @property {?string} [name]  - What is shown ; missing, the `unknown` label with the id.
  * @property {number}  [count] - The number on the right.
+ * @property {string}  [color] - A CSS colour : a dot before the name.
+ * @property {string}  [iconSrc] - The address of an icon (SVG, PNG or WebP), drawn on `color` in place of the dot.
  */
 
 /**
@@ -113,6 +115,8 @@ const SingleOptionFilter =
             String( fold( option.name ?? '' ) ?? '' ).includes( folded ) ||
             String( fold( String( option.id ) ) ?? '' ).includes( folded ) ) ;
     } , [ options , searched , fold ] ) ;
+
+    const illustrated = options.some( ( { iconSrc } ) => !!iconSrc ) ;
 
     const select = ( id ) =>
     {
@@ -182,12 +186,14 @@ const SingleOptionFilter =
                         ? <p className="py-6 text-center text-sm text-base-content/60">{ labels.empty }</p>
                         : visible.map( option => (
                             <FilterOption
-                                key     = { option.id }
-                                checked = { option.id === selectedId }
-                                color   = { option.color }
-                                count   = { option.count }
-                                label   = { option.name ?? format( labels.unknown , option.id ) }
-                                onClick = { () => select( option.id ) }
+                                key       = { option.id }
+                                checked   = { option.id === selectedId }
+                                color     = { option.color }
+                                count     = { option.count }
+                                iconSpace = { illustrated }
+                                iconSrc   = { option.iconSrc }
+                                label     = { option.name ?? format( labels.unknown , option.id ) }
+                                onClick   = { () => select( option.id ) }
                             />
                         ) )
                     }

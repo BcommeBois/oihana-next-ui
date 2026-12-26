@@ -27,7 +27,7 @@
  *     (a mode applied to the whole selection) ;
  *   - the search, then `countCaption` naming what the numbers count ;
  *   - `showAll` : an « All » row that empties the draft ;
- *   - one `FilterOption` per option (box, optional colour dot, count) — shown
+ *   - one `FilterOption` per option (box, optional colour dot or icon, count) — shown
  *     `pageSize` rows at a time when set, the next slice as the list is
  *     scrolled ;
  *   - `extraOptions`, pinned under the list and hidden while searching : a
@@ -64,6 +64,7 @@ import cn from '../../themes/helpers/cn' ;
  * @property {?string} [name]  - What is shown ; missing, the `unknown` label with the id.
  * @property {number}  [count] - The number on the right.
  * @property {string}  [color] - A CSS colour : a dot before the name.
+ * @property {string}  [iconSrc] - The address of an icon (SVG, PNG or WebP), drawn on `color` in place of the dot.
  */
 
 /**
@@ -198,6 +199,8 @@ const ChecklistPanel =
     const hasMore  = windowed && shownCount < visible.length ;
     const loadMore = useCallback( () => setShownCount( count => count + pageSize ) , [ pageSize ] ) ;
 
+    const illustrated = options.some( ( { iconSrc } ) => !!iconSrc ) ;
+
     const toggle = ( id ) => setDraft( previous =>
     {
         const next = new Set( previous ) ;
@@ -227,14 +230,16 @@ const ChecklistPanel =
      */
     const row = ( option , muted = false ) => (
         <FilterOption
-            key     = { option.id }
-            checked = { draft.has( option.id ) }
-            color   = { option.color }
-            count   = { option.count }
-            label   = { option.name ?? format( labels.unknown , option.id ) }
-            mode    = { MULTIPLE }
-            muted   = { muted }
-            onClick = { () => toggle( option.id ) }
+            key       = { option.id }
+            checked   = { draft.has( option.id ) }
+            color     = { option.color }
+            count     = { option.count }
+            iconSpace = { illustrated && !muted }
+            iconSrc   = { option.iconSrc }
+            label     = { option.name ?? format( labels.unknown , option.id ) }
+            mode      = { MULTIPLE }
+            muted     = { muted }
+            onClick   = { () => toggle( option.id ) }
         />
     ) ;
 
