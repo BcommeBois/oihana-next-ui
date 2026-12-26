@@ -61,6 +61,11 @@ a separator to move between two areas.
 - Showcase : three examples on the « Panels » page, and the invoice scenario, whose preview can be widened. A guide : `wiki/components/panels`.
 - `SplitPanel` does not change.
 
+### Added - A logo for a dark theme while the application loads (2026-12-26)
+
+- `SplashScreen` : `logoDark`, shown instead of `logo` on a dark theme, from the first paint where the page runs `getThemeScript`. Only the logo on show is
+  downloaded. Without it, `logo` serves both themes, as before. `ApplicationProviders` takes it in `splashScreen`.
+
 ### Fixed - Circles and rectangles in `MapDraw` (2026-12-26)
 
 - A circle given in `defaultValue`, or any shape written with more than nine decimals, did not appear : the drawing engine refused it without a word.

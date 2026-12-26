@@ -27,6 +27,7 @@ import SplashLogo   from './splashScreen/SplashLogo' ;
  * @param {string}  [props.loaderClassName]      - Additional class names for the loader (DaisyUI variants).
  * @param {*}       [props.logo]                 - Logo asset passed to SplashLogo.
  * @param {string}  [props.logoClassName]        - Additional class names for the logo.
+ * @param {*}       [props.logoDark]             - The logo of a dark theme. Without it, `logo` serves both ; without `logo`, nothing is shown.
  * @param {string}  [props.path='components.splashScreen'] - i18n path the names read by a screen reader come from ; in English otherwise.
  * @param {boolean} [props.showFooter=true]      - Whether to render the footer.
  * @param {boolean} [props.showHeader=true]      - Whether to render the header.
@@ -62,6 +63,7 @@ const SplashScreen =
      loaderClassName = '' ,
      logo ,
      logoClassName   = '' ,
+     logoDark ,
      path            = 'components.splashScreen' ,
      showFooter    = true ,
      showHeader    = true ,
@@ -96,6 +98,7 @@ const SplashScreen =
                         <SplashLogo
                             alt       = { labels.logo }
                             logo      = { logo }
+                            logoDark  = { logoDark }
                             className = { logoClassName }
                         />
                     )
