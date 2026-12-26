@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.69.0] — 2026-12-26
+
+**Quieter fields, and a choice for the Escape key.** The browser no longer offers under a field what was typed in another form, and the reader chooses whether
+Escape closes the open window or leaves full screen.
+
+**To check when upgrading :**
+
+- A field where people give their own details (name, address, sign-in name) now has to say so, with `autoComplete="name"`, `"street-address"` or `"username"` :
+  without it, the browser offers nothing.
+- An `autoComplete="off"` written by hand is no longer needed on an `Input` of another type than `email`, `password` or `tel`.
+- `EscapeLockToggle` reads its texts at `components.escapeLock` : a locale of your own needs its `label` and its `helper`, in English otherwise.
+- Two applications served from one origin share the choice of the Escape key, unless each names its `fullscreenStorageKey`.
+
 ### Added - Escape in full screen, a choice of the reader (2026-12-26)
 
 - `EscapeLockToggle` (`components/checkboxes`) : a switch for the settings of an application. On, Escape closes the open window and full screen stays ; off, the
@@ -25,9 +38,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   `tel` are left to the browser.
 - `InputPassword` : `autoComplete`, none by default, and the same whether the password is shown or hidden.
 - `CropFields`, `DualRangeInput`, `OptionFilterPicker`, `Pagination`, `PdfSearch` and `PdfToolbar` : off too.
-
-**To check when upgrading :** a field where people give their own details (name, address, sign-in name) now has to say so, with `autoComplete="name"`,
-`"street-address"` or `"username"`. An `autoComplete="off"` written by hand is no longer needed on an `Input` of another type than `email`, `password` or `tel`.
 
 ## [0.68.1] — 2026-12-26
 
