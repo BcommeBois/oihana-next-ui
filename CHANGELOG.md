@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.66.0] — 2026-12-26
+
+**Icons that come from the data.** An icon chosen by the user is drawn on its colour, in black or white : in a list, on a map, in the filters. A free colour no
+longer makes a text hard to read.
+
+**To check when upgrading :**
+
+- No locale key to add, no dependency to add.
+- Look at the `Scheduler` whose events have a CSS colour of their own : the text is now the one of the theme, on a stronger background.
+- Look at the `LabelBadge` with a custom CSS colour : the text may turn black in `solid`, and is darker or lighter than the colour in `soft` and `outline`. To
+  keep your own, give `textColor` and `labelTextColor`.
+- An icon served by another domain has to allow the reading (CORS), or nothing is drawn.
+
 ### Added - icons that come from the data (2026-12-26)
 
 - New component `components/icons/IconTile` : an icon given by its address (SVG, PNG or WebP), in black or white on a shape of a colour. Seven shapes, five
@@ -16,8 +29,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   A file of another origin has to allow the reading (CORS).
 - New helper `helpers/colors/iconInkOn` : black or white for a drawing on a colour, where `readableOn` answers for a text.
 - `MapMarker` and `MapMarkerList` : `iconSrc`, the address of the icon to draw in place of `Icon`.
-- `FilterBar`, `OptionFilterPicker`, `ChecklistPanel` and `MenuFilterPanel` : an option takes `iconSrc`, the address of its icon, drawn on its `color` in place of the
-  dot. Its chip shows it too. `FilterOption` and `FilterChip` take it directly.
+- `FilterBar`, `OptionFilterPicker`, `ChecklistPanel` and `MenuFilterPanel` : an option takes `iconSrc`, the address of its icon, drawn on its `color` in
+  place of the dot. Its chip shows it too. `FilterOption` and `FilterChip` take it directly.
 - The showcase has a page about icons.
 
 ### Fixed - text that stays readable on a free colour (2026-12-26)
