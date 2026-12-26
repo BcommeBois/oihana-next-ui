@@ -32,6 +32,7 @@ import { getSchedulerChipClasses } from '../../themes/components/scheduler' ;
  * @param {string} [props.path='components.scheduler'] - i18n path the labels are read from.
  * @param {'sm'|'md'} [props.size='sm'] - `sm` for a month cell, `md` for a list — the day popover, where the cell's size is simply too small to read.
  * @param {boolean} [props.showTime=true] - Prefix the title with the start time. Ignored for an all-day event, and by a bar continuing from the previous row — where the time shown would not be the one the event starts at.
+ * @param {Object} [props.style] - Extra inline styles, over the colour : the place in a grid.
  */
 const SchedulerEvent =
 ({
@@ -43,6 +44,7 @@ const SchedulerEvent =
     path = 'components.scheduler' ,
     size = 'sm' ,
     showTime = true ,
+    style ,
     ...rest
 }) =>
 {
@@ -54,7 +56,7 @@ const SchedulerEvent =
         return null ;
     }
 
-    const { className : chipClassName , style } = getSchedulerChipClasses
+    const { className : chipClassName , style : chipStyle } = getSchedulerChipClasses
     ({
         className ,
         color  : event.color ,
@@ -64,6 +66,8 @@ const SchedulerEvent =
         size ,
         status : event.status ,
     }) ;
+
+    const styles = { ...chipStyle , ...style } ;
 
     const withTime = showTime && !event.allDay && !continuesBefore ;
 
@@ -83,7 +87,7 @@ const SchedulerEvent =
     if ( !onSelect )
     {
         return (
-            <span className={ chipClassName } style={ style } { ...rest }>
+            <span className={ chipClassName } style={ styles } { ...rest }>
                 { content }
             </span>
         ) ;
@@ -97,7 +101,7 @@ const SchedulerEvent =
             // is actually about.
             aria-label = { describeEvent( event , { labels , lang , segment : { continuesAfter , continuesBefore , end : event.end , start : event.start } } ) }
             className = { chipClassName }
-            style     = { style }
+            style     = { styles }
             onClick   = { () => onSelect( event ) }
             { ...rest }
         >

@@ -21,6 +21,7 @@ const FREE =
     { id : 'pale'   , color : '#FDE68A' , start : '2026-08-13T09:00' , end : '2026-08-13T10:30' } ,
     { id : 'bright' , color : '#22C55E' , start : '2026-08-13T09:30' , end : '2026-08-13T11:00' } ,
     { id : 'mid'    , color : '#7C3AED' , start : '2026-08-13T11:30' , end : '2026-08-13T13:00' } ,
+    { id : 'long'   , color : '#F97316' , start : '2026-08-13' , end : '2026-08-15' , allDay : true } ,
     { id : 'dark'   , color : '#1E293B' , start : '2026-08-13T12:00' , end : '2026-08-13T13:30' } ,
 ] ;
 
@@ -108,7 +109,6 @@ const SchedulerPaletteDemo = ( { path = 'demo.scheduler.schedulerPalette' } ) =>
                         defaultView = "day"
                         events      = { FREE.map( event => ( { ...event , title : free?.events?.[ event.id ] } ) ) }
                         height      = "20rem"
-                        toolbar     = { false }
                     />
                 </div>
             </section>

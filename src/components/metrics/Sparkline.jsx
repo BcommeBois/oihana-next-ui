@@ -127,6 +127,7 @@ const MIN_BAR_HEIGHT = 2 ;
  * @param {boolean} [props.showLast=false] - Mark the last point with a dot. `variant="line"` and `"area"` only.
  * @param {import('../../themes/components/sparkline').SparklineSize|Object} [props.size='md'] - Height, scalar or per breakpoint.
  * @param {number} [props.strokeWidth=2] - Line thickness, in pixels whatever the stretch.
+ * @param {Object} [props.style] - Extra inline styles, over the colour.
  * @param {import('../../themes/components/sparkline').SparklineVariant} [props.variant='line'] - `'line'`, `'area'` or `'bar'`.
  *
  * @example Beside a number
@@ -164,6 +165,7 @@ const Sparkline =
     showLast = false ,
     size ,
     strokeWidth = 2 ,
+    style ,
     variant = 'line' ,
     ...rest
 }) =>
@@ -184,11 +186,13 @@ const Sparkline =
         ? 'flat'
         : last > first ? 'up' : 'down' ;
 
-    const { className : svgClassName , style } = getSparkline({
+    const { className : svgClassName , style : svgStyle } = getSparkline({
         className ,
         color : colorByTrend ? TREND_COLORS[ trend ] : color ,
         size ,
     }) ;
+
+    const styles = { ...svgStyle , ...style } ;
 
     const lo = min ?? ( values.length > 0 ? Math.min( ...values ) : 0 ) ;
     const hi = max ?? ( values.length > 0 ? Math.max( ...values ) : 0 ) ;
@@ -378,7 +382,7 @@ const Sparkline =
                 preserveAspectRatio = "none"
                 ref                 = { ref }
                 role                = "img"
-                style               = { style }
+                style               = { styles }
                 viewBox             = { viewBox }
                 { ...rest }
             >
@@ -393,7 +397,7 @@ const Sparkline =
             className           = { svgClassName }
             preserveAspectRatio = "none"
             ref                 = { ref }
-            style               = { style }
+            style               = { styles }
             viewBox             = { viewBox }
             { ...rest }
         >

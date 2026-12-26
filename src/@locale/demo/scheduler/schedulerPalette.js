@@ -21,8 +21,8 @@ const schedulerPalette =
         free :
         {
             title       : 'Une couleur libre' ,
-            description : 'Un événement peut porter n’importe quelle couleur CSS. Elle va dans le fond et le trait, jamais dans le texte : il reste lisible, même avec une couleur très pâle ou très foncée.' ,
-            events      : { pale : 'Jaune pâle' , bright : 'Vert vif' , mid : 'Violet' , dark : 'Bleu nuit' } ,
+            description : 'Un événement peut porter n’importe quelle couleur CSS. Elle va dans le fond et le trait, jamais dans le texte : il reste lisible, même avec une couleur très pâle ou très foncée. Changez de vue : la couleur suit l’événement.' ,
+            events      : { pale : 'Jaune pâle' , bright : 'Vert vif' , long : 'Orange, trois jours' , mid : 'Violet' , dark : 'Bleu nuit' } ,
         } ,
 
         stable :
@@ -53,8 +53,8 @@ const schedulerPalette =
         free :
         {
             title       : 'A free colour' ,
-            description : 'An event can carry any CSS colour. It goes in the background and the rule, never in the text: it stays readable, even with a very pale or a very dark colour.' ,
-            events      : { pale : 'Pale yellow' , bright : 'Bright green' , mid : 'Purple' , dark : 'Midnight blue' } ,
+            description : 'An event can carry any CSS colour. It goes in the background and the rule, never in the text: it stays readable, even with a very pale or a very dark colour. Switch views: the colour follows the event.' ,
+            events      : { pale : 'Pale yellow' , bright : 'Bright green' , long : 'Orange, three days' , mid : 'Purple' , dark : 'Midnight blue' } ,
         } ,
 
         stable :

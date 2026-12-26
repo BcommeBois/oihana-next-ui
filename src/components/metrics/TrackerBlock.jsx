@@ -19,6 +19,7 @@ import Tooltip from '../Tooltip' ;
  * @param {boolean} [props.hoverEffect=false] - Fade the block on hover.
  * @param {string} [props.label] - Text alternative. Defaults to the tooltip.
  * @param {string} [props.status] - Block colour : a DaisyUI token, or any CSS colour.
+ * @param {Object} [props.style] - Extra inline styles, over the colour.
  * @param {string} [props.tooltip] - Text shown on hover.
  */
 const TrackerBlock =
@@ -27,11 +28,14 @@ const TrackerBlock =
     hoverEffect = false ,
     label ,
     status ,
+    style ,
     tooltip ,
     ...rest
 }) =>
 {
-    const { className : blockClassName , style } = getTrackerBlock({ className , hoverEffect , status }) ;
+    const { className : blockClassName , style : blockStyle } = getTrackerBlock({ className , hoverEffect , status }) ;
+
+    const styles = { ...blockStyle , ...style } ;
 
     // `Tooltip` renders its children and nothing else when disabled, and a block has no
     // children — so the two cases are separate elements rather than one `show` prop.
@@ -42,14 +46,14 @@ const TrackerBlock =
                 aria-label = { label ?? tooltip }
                 as         = "li"
                 className  = { blockClassName }
-                style      = { style }
+                style      = { styles }
                 tip        = { tooltip }
                 { ...rest }
             />
         ) ;
     }
 
-    return <li aria-label={ label } className={ blockClassName } style={ style } { ...rest } /> ;
+    return <li aria-label={ label } className={ blockClassName } style={ styles } { ...rest } /> ;
 } ;
 
 TrackerBlock.displayName = 'TrackerBlock' ;

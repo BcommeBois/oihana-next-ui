@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - a free colour lost to a received style (2026-12-26)
+
+- `Scheduler` : an event with a CSS colour of its own has its background and its rule in the month view, and in the all-day band of the week and the day. The
+  place it was given in the grid erased them.
+- `SchedulerEvent`, `Sparkline` and `TrackerBlock` : a `style` is added to the colour, in place of replacing it. It still wins on the same property.
+
 ## [0.66.0] — 2026-12-26
 
 **Icons that come from the data.** An icon chosen by the user is drawn on its colour, in black or white : in a list, on a map, in the filters. A free colour no
