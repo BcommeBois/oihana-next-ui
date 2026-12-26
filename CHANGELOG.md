@@ -18,6 +18,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `helpers/numbers` : `formatDistance` (m, km) and `formatArea` (m², ha, km²).
 - Labels : `components.map.measure`, in French and in English.
 
+### Added - The area of a drawn shape (2026-12-26)
+
+- `MapDraw` : `showArea`, off by default, writes the area of each shape in its middle. It follows while the shape is drawn, moved or resized.
+
+### Fixed - Circles and rectangles in `MapDraw` (2026-12-26)
+
+- A circle given in `defaultValue`, or any shape written with more than nine decimals, did not appear : the drawing engine refused it without a word.
+- Pulling a handle of a circle or of a rectangle deformed it, and what was saved was no longer what was seen : a circle kept its old radius. Both now change
+  size and keep their form.
+
 ## [0.69.0] — 2026-12-26
 
 **Quieter fields, and a choice for the Escape key.** The browser no longer offers under a field what was typed in another form, and the reader chooses whether

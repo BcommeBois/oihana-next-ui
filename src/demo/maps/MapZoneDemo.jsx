@@ -30,8 +30,10 @@ import config from '@/@configs' ;
 
 import parseGeoShape , { toGeoShape } from '@/helpers/geo/parseGeoShape' ;
 import fromSchema from '@/helpers/geo/fromSchema' ;
+import measurePerimeter from '@/helpers/geo/measurePerimeter' ;
 import measureShape from '@/helpers/geo/measureShape' ;
 import formatArea from '@/helpers/numbers/formatArea' ;
+import formatDistance from '@/helpers/numbers/formatDistance' ;
 
 import useNumberFormat from '@/hooks/useNumberFormat' ;
 
@@ -48,6 +50,10 @@ const MapZoneDemo = ( { path = 'demo.maps.zones' } ) =>
     const t = useI18n( path ) ;
 
     const { zones } = useI18n( 'demo.maps.places' ) ;
+
+    const names = useI18n( 'components.map.draw' ) ;
+
+    const { perimeter } = useI18n( 'components.map.measure' ) ;
 
     const { locale } = useNumberFormat() ;
 
@@ -116,13 +122,24 @@ const MapZoneDemo = ( { path = 'demo.maps.zones' } ) =>
                     zoom      = { 10 }
                     { ...fromSchema( CENTRE ) }
                 >
-                    <MapDraw defaultValue={ SEEDS } onChange={ setDrawn } />
+                    <MapDraw defaultValue={ SEEDS } onChange={ setDrawn } showArea />
                 </Map>
 
                 <div className="flex flex-col gap-1">
                     <p className="text-xs font-semibold uppercase text-base-content/50">
                         { format( drawn.length === 1 ? t.draw.one : t.draw.many , drawn.length ) }
                     </p>
+                    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                        {
+                            drawn.map( ( shape , rank ) => (
+                                // biome-ignore lint/suspicious/noArrayIndexKey: a drawn shape has no key of its own.
+                                <li key={ rank }>
+                                    { shape.circle ? names.circle : shape.box ? names.rectangle : names.polygon } <strong className="tabular-nums">{ formatArea( measureShape( shape ) , locale ) }</strong>
+                                    { ' · ' }{ format( perimeter , formatDistance( measurePerimeter( shape ) , locale ) ) }
+                                </li>
+                            ) )
+                        }
+                    </ul>
                     <CodeBlock className="text-xs!" language="json" style={ oneDark }>
                         { JSON.stringify( drawn , null , 2 ) }
                     </CodeBlock>

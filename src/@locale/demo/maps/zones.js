@@ -14,11 +14,11 @@ const zones =
         draw :
         {
             title : 'Dessiner et modifier' ,
-            text  : 'Les trois modes sont les trois formes de `GeoShape` : polygone, rectangle, cercle. Le moteur de dessin en connaît d’autres, mais l’enregistrement les perdrait.' ,
+            text  : 'Les trois modes sont les trois formes de `GeoShape` : polygone, rectangle, cercle. Le moteur de dessin en connaît d’autres, mais l’enregistrement les perdrait. Avec `showArea`, la surface s’écrit sur chaque forme et suit pendant la modification.' ,
             label : 'Dessin de zones' ,
             one   : 'Ce qui serait enregistré : {0} zone' ,
             many  : 'Ce qui serait enregistré : {0} zones' ,
-            note  : 'Dessinez un cercle et regardez ce qui sort : `circle`, avec un centre et un rayon, pas un polygone de soixante-quatre points. Le mode flèche reprend une forme existante, sommet par sommet ou en entier.' ,
+            note  : 'Dessinez un cercle et regardez ce qui sort : `circle`, avec un centre et un rayon, pas un polygone de soixante-quatre points. Le mode flèche reprend une forme : un polygone se déplace point par point, un cercle et un rectangle changent de taille sans se déformer.' ,
         } ,
 
         measure :
@@ -54,11 +54,11 @@ const zones =
         draw :
         {
             title : 'Drawing and editing' ,
-            text  : 'The three modes are the three shapes of `GeoShape`: polygon, rectangle, circle. The drawing engine knows others, but saving would lose them.' ,
+            text  : 'The three modes are the three shapes of `GeoShape`: polygon, rectangle, circle. The drawing engine knows others, but saving would lose them. With `showArea`, the area is written on each shape and follows while it is edited.' ,
             label : 'Drawing areas' ,
             one   : 'What would be saved: {0} area' ,
             many  : 'What would be saved: {0} areas' ,
-            note  : 'Draw a circle and look at what comes out: `circle`, with a centre and a radius, not a polygon of sixty-four points. The arrow mode takes an existing shape again, point by point or as a whole.' ,
+            note  : 'Draw a circle and look at what comes out: `circle`, with a centre and a radius, not a polygon of sixty-four points. The arrow mode takes a shape again: a polygon moves point by point, a circle and a rectangle change size and keep their form.' ,
         } ,
 
         measure :

@@ -472,6 +472,12 @@ GeoJSON : that is what a back office holds, and `parseGeoShape` converts the oth
 a caller needs it. Emitting GeoJSON instead would put the axis inversion in every application
 rather than in one place.
 
+**`showArea` writes the area of each shape in its middle**, in the unit that suits, and follows while the shape is drawn, moved or resized. `onChange` does not
+change : call `measureShape( shape )` and `measurePerimeter( shape )` to save the figures.
+
+**A circle and a rectangle keep their form when a handle is pulled** : they change size, since a radius or two corners is all that is saved of them. A polygon
+is moved corner by corner.
+
 **A drawn circle goes back as a circle.** Terra Draw records what drew each feature —
 `properties.mode` — and its circle mode keeps `radiusKilometers`, so a four-kilometre radius
 survives as a centre and a radius instead of becoming sixty-four numbers nobody can edit. The

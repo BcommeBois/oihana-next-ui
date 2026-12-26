@@ -19,6 +19,8 @@
  * @module helpers/geo/fromDrawing
  */
 
+import measureDistance from './measureDistance' ;
+
 import parseGeoShape , { BOX , CIRCLE , POLYGON , toGeoShape } from './parseGeoShape' ;
 
 /** The Terra Draw modes this library exposes, and the member each one writes. */
@@ -42,13 +44,13 @@ const METRES_PER_KILOMETRE = 1000 ;
 /**
  * The centre of a ring, as the mean of its distinct positions.
  *
- * Exact for the regular polygon a circle mode draws, which is the only case
- * this is asked for.
+ * Exact for the regular polygon a circle mode draws and for a rectangle ; near
+ * the middle of any other one.
  *
  * @param {number[][]} ring
  * @returns {number[]|null}
  */
-const centreOf = ( ring ) =>
+export const centreOf = ( ring ) =>
 {
     // The last position repeats the first : counting it would pull the mean.
     const positions = ring?.slice( 0 , -1 ) ?? [] ;
@@ -65,6 +67,43 @@ const centreOf = ( ring ) =>
     ) ;
 
     return [ sum[ 0 ] / positions.length , sum[ 1 ] / positions.length ] ;
+} ;
+
+/** Terra Draw refuses a shape with more decimals than this, and says nothing on the page. */
+const DECIMALS = 9 ;
+
+const round = ( { coordinates , type } ) =>
+(
+    { coordinates : coordinates.map( ( ring ) => ring.map( ( position ) => position.map( ( value ) => Number( value.toFixed( DECIMALS ) ) ) ) ) , type }
+) ;
+
+/** How far the ring may be from the radius written beside it : more than any approximation of a circle. */
+const TOLERANCE = 0.01 ;
+
+/**
+ * The radius of a drawn circle, in metres.
+ *
+ * Terra Draw writes it as the circle is drawn, and leaves it as it was when a handle
+ * resizes the circle : the ring then says the radius. Otherwise the written one is kept,
+ * so that a circle nobody touched comes back with the very figure it came in with.
+ *
+ * @param {Object} feature
+ * @param {number[]} centre
+ * @returns {number|null}
+ */
+const radiusOf = ( feature , [ longitude , latitude ] ) =>
+{
+    const [ east , north ] = feature.geometry.coordinates[ 0 ][ 0 ] ;
+
+    const written  = Number( feature.properties?.radiusKilometers ) * METRES_PER_KILOMETRE ;
+    const measured = measureDistance( [ { latitude , longitude } , { latitude : north , longitude : east } ] ) ;
+
+    if ( !Number.isFinite( written ) )
+    {
+        return null ;
+    }
+
+    return Math.abs( measured / written - 1 ) < TOLERANCE ? written : Math.round( measured ) ;
 } ;
 
 /**
@@ -93,10 +132,10 @@ export const fromDrawFeature = ( feature ) =>
         return toGeoShape( feature , { shape } ) ;
     }
 
-    const kilometres = Number( feature?.properties?.radiusKilometers ) ;
-    const centre     = centreOf( feature?.geometry?.coordinates?.[ 0 ] ) ;
+    const centre = centreOf( feature?.geometry?.coordinates?.[ 0 ] ) ;
+    const radius = centre && radiusOf( feature , centre ) ;
 
-    if ( !centre || !Number.isFinite( kilometres ) )
+    if ( !radius )
     {
         return null ;
     }
@@ -106,7 +145,7 @@ export const fromDrawFeature = ( feature ) =>
     return toGeoShape
     (
         { type : 'Feature' , geometry : { type : 'Point' , coordinates : centre } , properties : {} } ,
-        { radius : kilometres * METRES_PER_KILOMETRE , shape : CIRCLE } ,
+        { radius , shape : CIRCLE } ,
     ) ;
 } ;
 
@@ -149,7 +188,7 @@ export const toDrawFeature = ( shape , { circleToPolygon , id } = {} ) =>
 
     if ( member !== CIRCLE )
     {
-        return drawn ;
+        return { ...drawn , geometry : round( feature.geometry ) } ;
     }
 
     const [ longitude , latitude ] = feature.geometry?.coordinates ?? [] ;
@@ -163,7 +202,7 @@ export const toDrawFeature = ( shape , { circleToPolygon , id } = {} ) =>
 
     return {
         ...drawn ,
-        geometry   : polygon ,
+        geometry   : round( polygon ) ,
         properties : { ...drawn.properties , radiusKilometers : radius / METRES_PER_KILOMETRE } ,
     } ;
 } ;

@@ -19,10 +19,22 @@ import toCirclePolygon from '../../helpers/geo/toCirclePolygon' ;
 import Button from '../Button' ;
 
 import { useMapInstance } from './context' ;
-import MapControl from './MapControl' ;
+import MapControl   from './MapControl' ;
+import MapDrawAreas from './MapDrawAreas' ;
 
 /** Terra Draw marks a shape still being drawn ; those are not results yet. */
 const DRAWING = 'currentlyDrawing' ;
+
+/**
+ * What a handle does. A polygon is moved corner by corner ; a circle and a rectangle
+ * change size and stay what they are, since that is all a `GeoShape` keeps of them.
+ */
+export const EDITING =
+{
+    circle    : { feature : { coordinates : { resizable : 'center-fixed' }              , draggable : true } } ,
+    polygon   : { feature : { coordinates : { deletable : true , draggable : true }     , draggable : true } } ,
+    rectangle : { feature : { coordinates : { resizable : 'opposite' }                  , draggable : true } } ,
+} ;
 
 /** The mode that edits rather than draws. */
 export const SELECT = 'select' ;
@@ -67,6 +79,7 @@ export const DRAW_MODES =
  * @param {Function} [props.onChange] - `( shapes ) => void`, the whole set after every completed change.
  * @param {string} [props.path='components.map.draw'] - i18n path the button labels are read from.
  * @param {import('../../themes/components/map').MapControlPosition} [props.position='top-left'] - Corner of the toolbar.
+ * @param {boolean} [props.showArea=false] - Write the area of each shape in its middle, in the unit that suits. It follows while the shape is drawn, moved or resized, and is not shown when the sides cross.
  * @param {boolean} [props.showToolbar=true] - Draw the toolbar. `false` leaves the surface under external control.
  *
  * @example
@@ -83,6 +96,7 @@ const MapDraw =
     onChange ,
     path = 'components.map.draw' ,
     position = 'top-left' ,
+    showArea = false ,
     showToolbar = true ,
 }) =>
 {
@@ -102,7 +116,9 @@ const MapDraw =
     // rather than a dependency the linter has to be argued out of.
     const seeded  = useRef( defaultValue ) ;
     const [ mode , setMode ] = useState( SELECT ) ;
-    const [ ready , setReady ] = useState( false ) ;
+    const [ started , setStarted ] = useState( null ) ;
+
+    const ready = started !== null ;
 
     // The handler is read at event time rather than closed over, so a parent
     // re-rendering does not mean tearing the drawing surface down.
@@ -143,7 +159,6 @@ const MapDraw =
                 TerraDrawSelectMode ,
             } = terra ;
 
-            const editable = { feature : { draggable : true , coordinates : { draggable : true , deletable : true } } } ;
 
             instance = new TerraDraw({
                 adapter : new adapterModule.TerraDrawMapLibreGLAdapter( { map } ) ,
@@ -152,7 +167,7 @@ const MapDraw =
                     new TerraDrawPolygonMode() ,
                     new TerraDrawRectangleMode() ,
                     new TerraDrawCircleMode() ,
-                    new TerraDrawSelectMode({ flags : { circle : editable , polygon : editable , rectangle : editable } }) ,
+                    new TerraDrawSelectMode({ flags : EDITING }) ,
                 ] ,
             }) ;
 
@@ -184,7 +199,7 @@ const MapDraw =
             instance.on( 'change' , ( _ , type ) => { if ( type !== 'styling' ) { publish() ; } } ) ;
 
             draw.current = instance ;
-            setReady( true ) ;
+            setStarted( instance ) ;
         } ;
 
         void load() ;
@@ -192,7 +207,7 @@ const MapDraw =
         return () =>
         {
             cancelled = true ;
-            setReady( false ) ;
+            setStarted( null ) ;
             draw.current = null ;
 
             // 🚨 Torn down on the next frame, not now. The adapter renders
@@ -235,40 +250,41 @@ const MapDraw =
     }
     , [] ) ;
 
-    if ( !showToolbar )
-    {
-        return null ;
-    }
-
     return (
-        <MapControl position={ position }>
-            <Button
-                className = "shadow-md"
-                color     = { mode === SELECT ? 'primary' : undefined }
-                disabled  = { !ready }
-                icon      = { MdHighlightAlt }
-                onClick   = { () => choose( SELECT ) }
-                shape     = "square"
-                size      = "sm"
-                title     = { nameOf( SELECT , 'Select and edit' ) }
-            />
+        <>
+            { showArea && started && <MapDrawAreas draw={ started } /> }
 
-            {
-                offered.map( ( entry ) => (
+            { showToolbar && (
+                <MapControl position={ position }>
                     <Button
                         className = "shadow-md"
-                        color     = { mode === entry.mode ? 'primary' : undefined }
+                        color     = { mode === SELECT ? 'primary' : undefined }
                         disabled  = { !ready }
-                        icon      = { entry.icon }
-                        key       = { entry.mode }
-                        onClick   = { () => choose( entry.mode ) }
+                        icon      = { MdHighlightAlt }
+                        onClick   = { () => choose( SELECT ) }
                         shape     = "square"
                         size      = "sm"
-                        title     = { nameOf( entry.mode , entry.mode ) }
+                        title     = { nameOf( SELECT , 'Select and edit' ) }
                     />
-                ) )
-            }
-        </MapControl>
+
+                    {
+                        offered.map( ( entry ) => (
+                            <Button
+                                className = "shadow-md"
+                                color     = { mode === entry.mode ? 'primary' : undefined }
+                                disabled  = { !ready }
+                                icon      = { entry.icon }
+                                key       = { entry.mode }
+                                onClick   = { () => choose( entry.mode ) }
+                                shape     = "square"
+                                size      = "sm"
+                                title     = { nameOf( entry.mode , entry.mode ) }
+                            />
+                        ) )
+                    }
+                </MapControl>
+            ) }
+        </>
     ) ;
 } ;
 
