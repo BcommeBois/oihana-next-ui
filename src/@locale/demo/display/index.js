@@ -5,6 +5,7 @@ import badge          from './badge' ;
 import card           from './card' ;
 import copyBadge      from './copyBadge' ;
 import emptyState     from './emptyState' ;
+import iconTile       from './iconTile' ;
 import indicator      from './indicator' ;
 import labelBadge     from './labelBadge' ;
 import loading        from './loading' ;
@@ -30,6 +31,7 @@ const display =
     card ,
     copyBadge ,
     emptyState ,
+    iconTile ,
     indicator ,
     labelBadge ,
     loading ,

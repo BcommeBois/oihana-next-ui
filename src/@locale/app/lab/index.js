@@ -31,6 +31,7 @@ import grids          from './grids'
 import grid           from './grid'
 import i18n           from './i18n'
 import headers        from './headers'
+import icons          from './icons'
 import images         from './images'
 import infiniteScroll from './infiniteScroll'
 import inputs         from './inputs'
@@ -132,6 +133,7 @@ const lab =
     grid           ,
     i18n           ,
     headers        ,
+    icons          ,
     images         ,
     infiniteScroll ,
     inputs         ,

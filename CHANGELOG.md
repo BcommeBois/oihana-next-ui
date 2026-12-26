@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - icons that come from the data (2026-12-26)
+
+- New component `components/icons/IconTile` : an icon given by its address (SVG, PNG or WebP), in black or white on a shape of a colour. Seven shapes, five
+  sizes. Without an icon, a dot of the colour takes the same space, and the names of a list stay aligned ; `plain` keeps the drawing alone.
+- New component `components/icons/IconDrawing` : the drawing alone, painted in the colour of the text. An SVG is never inserted in the page : it runs no code.
+  A file of another origin has to allow the reading (CORS).
+- New helper `helpers/colors/iconInkOn` : black or white for a drawing on a colour, where `readableOn` answers for a text.
+- `MapMarker` and `MapMarkerList` : `iconSrc`, the address of the icon to draw in place of `Icon`.
+- The showcase has a page about icons.
+
 ## [0.65.0] — 2026-12-25
 
 **Maps with less to install.** The markers are grouped without `supercluster`, and Next serves the worker of MapLibre : nothing to copy any more. `Stats` can go

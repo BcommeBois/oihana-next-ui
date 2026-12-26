@@ -1,5 +1,6 @@
 import common     from './common' ;
 import geolocate  from './geolocate' ;
+import icons      from './icons' ;
 import markerList from './markerList' ;
 import markers    from './markers' ;
 import picker     from './picker' ;
@@ -13,6 +14,7 @@ const maps =
 {
     common ,
     geolocate ,
+    icons ,
     markerList ,
     markers ,
     picker ,

@@ -67,6 +67,7 @@ import { MdArticle              as TextsIcon          } from "react-icons/md" ;
 import { MdSearch               as SearchIcon         } from "react-icons/md" ;
 import { MdPhotoLibrary         as MediaGalleryIcon   } from "react-icons/md" ;
 import { MdPreview              as MediaViewerIcon    } from "react-icons/md" ;
+import { MdInterests            as IconsIcon          } from "react-icons/md" ;
 import { MdCrop                 as ImageCropperIcon   } from "react-icons/md" ;
 import { RiInputField           as InputIcon          } from "react-icons/ri" ;
 import { MdPermMedia            as MediaIcon          } from "react-icons/md" ;
@@ -183,6 +184,7 @@ const navigation =
                     { id : 'card'       , type : LINK  , Icon : CardIcon       , path  : '/components/card'       } ,
                     { id : 'effects'    , type : LINK  , Icon : EffectIcon     , path  : '/components/effects'    } ,
                     { id : 'emptyState' , type : LINK  , Icon : EmptyStateIcon , path  : '/components/emptyState' } ,
+                    { id : 'icons'      , type : LINK  , Icon : IconsIcon      , path  : '/components/icons'      } ,
                     { id : 'indicator'  , type : LINK  , Icon : IndicatorIcon  , path  : '/components/indicator'  } ,
                     { id : 'lists'      , type : LINK  , Icon : ListIcon       , path  : '/components/lists'      } ,
                     { id : 'masks'      , type : LINK  , Icon : MaskIcon       , path  : '/components/masks'      } ,

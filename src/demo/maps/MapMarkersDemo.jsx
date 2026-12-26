@@ -21,6 +21,7 @@ import useI18n from '@/contexts/locale/useI18n' ;
 import Note    from '@/demo/charts/Note' ;
 import Section from '@/demo/charts/Section' ;
 
+import MapIconsDemo      from './MapIconsDemo' ;
 import MapMarkerListDemo from './MapMarkerListDemo' ;
 import MissingStyle      from './MissingStyle' ;
 
@@ -163,6 +164,8 @@ const MapMarkersDemo = ( { path = 'demo.maps.markers' } ) =>
             </Section>
 
             <MapMarkerListDemo mapStyle={ mapStyle } />
+
+            <MapIconsDemo mapStyle={ mapStyle } />
 
             <Section
                 title       = { t.plain.title }

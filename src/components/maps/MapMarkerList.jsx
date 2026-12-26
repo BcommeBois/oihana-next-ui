@@ -15,6 +15,7 @@ import format from 'vegas-js-core/src/strings/fastformat' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
+import iconInkOn  from '../../helpers/colors/iconInkOn' ;
 import readableOn from '../../helpers/colors/readableOn' ;
 import placeItems from '../../helpers/geo/placeItems' ;
 import nextIndex  from '../../helpers/keyboard/nextIndex' ;
@@ -22,6 +23,8 @@ import nextIndex  from '../../helpers/keyboard/nextIndex' ;
 import cn from '../../themes/helpers/cn' ;
 
 import { getMapMarkerClassNames } from '../../themes/components/map' ;
+
+import IconDrawing from '../icons/IconDrawing' ;
 
 import { useMapInstance } from './context' ;
 
@@ -53,7 +56,7 @@ const CHOOSE = [ 'Enter' , ' ' ] ;
  * @param {string} [props.emptyLabel] - What is said when no item can be placed. Defaults to the i18n `empty` key.
  * @param {Array} props.items - Places, `GeoCoordinates`, or anything `fromSchema` reads.
  * @param {React.RefObject} [props.mapRef] - The `ref` of the `Map` to move to the point chosen.
- * @param {Function} [props.markerProps] - `( item , point ) => Object` : `background`, `children`, `color`, `Icon` and `title` are read. The title falls back to the `name` of the item.
+ * @param {Function} [props.markerProps] - `( item , point ) => Object` : `background`, `children`, `color`, `Icon`, `iconSrc` and `title` are read. The title falls back to the `name` of the item.
  * @param {Function} [props.onSelect] - `( item , point ) => void`, called when a row is chosen.
  * @param {string} [props.path='components.map.list'] - i18n path of the texts.
  * @param {'geo'|'flat'} [props.prefer] - Forwarded to `fromSchema`.
@@ -193,9 +196,13 @@ const MapMarkerList =
             >
                 { places.map( ( { id , item , point } , index ) =>
                 {
-                    const { background , children , color , Icon = MdPlace , title } = markerProps?.( item , point ) ?? {} ;
+                    const { background , children , color , Icon = MdPlace , iconSrc , title } = markerProps?.( item , point ) ?? {} ;
 
                     const chosen = index === selectedIndex ;
+
+                    const icon = iconSrc
+                        ? <IconDrawing className="size-3/5" src={ iconSrc } style={ background ? { color : iconInkOn( background ) } : undefined } />
+                        : Icon && <Icon className="size-2/3" /> ;
 
                     const rowProps = active &&
                     {
@@ -222,7 +229,7 @@ const MapMarkerList =
                                 className   = { getMapMarkerClassNames( { className : 'shrink-0 text-xs font-semibold' , color : background ? null : color , size : 'sm' } ) }
                                 style       = { background ? { background , color : readableOn( background ) } : undefined }
                             >
-                                { children ?? ( Icon && <Icon className="size-2/3" /> ) }
+                                { children ?? icon }
                             </span>
                             <span className="flex min-w-0 flex-col">
                                 <span className="truncate text-sm">

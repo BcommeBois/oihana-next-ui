@@ -10,6 +10,7 @@ import { MdPlace } from 'react-icons/md' ;
 
 import useNativeClick from '../../hooks/useNativeClick' ;
 
+import iconInkOn  from '../../helpers/colors/iconInkOn' ;
 import readableOn from '../../helpers/colors/readableOn' ;
 
 import { withoutPointFields } from '../../helpers/geo/pointFields' ;
@@ -17,6 +18,8 @@ import { withoutPointFields } from '../../helpers/geo/pointFields' ;
 import cn from '../../themes/helpers/cn' ;
 
 import { getMapMarkerClassNames } from '../../themes/components/map' ;
+
+import IconDrawing from '../icons/IconDrawing' ;
 
 import { Marker } from './engine' ;
 
@@ -51,6 +54,10 @@ import { Marker } from './engine' ;
  * text is then computed against it by contrast, a hex having no `-content` pair
  * to lean on, exactly as a cluster bubble does.
  *
+ * **An `iconSrc` replaces `Icon`**, for a drawing that comes from the data too.
+ * It is painted in the colour of the marker's text, or on a `background` in the
+ * one `iconInkOn` gives, made for a drawing.
+ *
  * @param {Object} props
  * @param {string} [props.background] - Fill as a colour value. Wins over `color`.
  * @param {React.ReactNode} [props.children] - Replaces the default pin entirely. Position and events still apply.
@@ -58,6 +65,7 @@ import { Marker } from './engine' ;
  * @param {import('../../themes/components/map').MapMarkerColor} [props.color='primary'] - Pin color.
  * @param {React.ElementType} [props.Icon=MdPlace] - Icon drawn inside the pin.
  * @param {string} [props.iconClassName] - Additional classes on the icon.
+ * @param {string} [props.iconSrc] - The address of a drawing (SVG, PNG or WebP), shown instead of `Icon`. See `IconDrawing`.
  * @param {number} props.latitude - Latitude in WGS 84.
  * @param {number} props.longitude - Longitude in WGS 84.
  * @param {Function} [props.onClick] - Makes the marker a button.
@@ -78,6 +86,7 @@ const MapMarker =
     color ,
     Icon = MdPlace ,
     iconClassName ,
+    iconSrc ,
     latitude ,
     longitude ,
     onClick ,
@@ -104,9 +113,11 @@ const MapMarker =
 
     const pinStyle = painted ? { background , color : readableOn( background ) } : undefined ;
 
-    const inner = children ?? ( showIcon && Icon && (
-        <Icon aria-hidden="true" className={ cn( 'size-2/3' , iconClassName ) } />
-    ) ) ;
+    const icon = iconSrc
+        ? <IconDrawing className={ cn( 'size-3/5' , iconClassName ) } src={ iconSrc } style={ painted ? { color : iconInkOn( background ) } : undefined } />
+        : Icon && <Icon aria-hidden="true" className={ cn( 'size-2/3' , iconClassName ) } /> ;
+
+    const inner = children ?? ( showIcon && icon ) ;
 
     const pin = onClick
         ? (

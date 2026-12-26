@@ -113,6 +113,16 @@ map.
 merged into the `MapMarker`. The mapping from a business type to a colour stays in the
 application, where it belongs ; the component stays data-driven.
 
+When the type carries its own colour and its own icon, `background` takes the colour and `iconSrc`
+the address of the icon (SVG, PNG or WebP) :
+
+```jsx
+markerProps = { ( site ) => ( { background : site.type.color , iconSrc : site.type.icon , title : site.name } ) }
+```
+
+The icon is drawn in black or white after that colour, whatever its own ones : only its transparency
+counts. A file of another origin has to allow the reading (CORS), or the marker stays empty.
+
 **Clustering is off by default**, because it changes where the points appear and that is not a
 component's decision to make. Turned on, it groups through `helpers/geo/clusterPoints`, in plain
 JavaScript rather than read back from rendered tiles, which is what lets the bubbles stay DOM
