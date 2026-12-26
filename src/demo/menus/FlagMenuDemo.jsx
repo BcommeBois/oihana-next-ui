@@ -6,11 +6,15 @@
 
 import { useState } from 'react' ;
 
+import Flag     from '@/components/icons/Flag' ;
 import FlagMenu from '@/components/menus/FlagMenu' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
 import ExampleCard from '@/demo/ExampleCard' ;
+
+/** Languages whose code is not the one of their country, and one that has no flag. @type {string[]} */
+const OTHERS = [ 'sv' , 'da' , 'ja' , 'ar' , 'ca' , 'pt-BR' , 'eo' ] ;
 
 /**
  * @param {Object} props
@@ -60,6 +64,17 @@ const FlagMenuDemo = ( { path = 'demo.menus.flagMenu' } ) =>
                     showLabel
                     showTooltip
                 />
+            </ExampleCard>
+
+            <ExampleCard title={ t.countries }>
+                <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                    { OTHERS.map( code => (
+                        <li className="flex items-center gap-2" key={ code }>
+                            <Flag lang={ code } />
+                            { t.names?.[ code ] }
+                        </li>
+                    ) ) }
+                </ul>
             </ExampleCard>
 
             <ExampleCard title={ t.disabled }>

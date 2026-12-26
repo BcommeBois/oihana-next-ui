@@ -13,8 +13,9 @@ import FlagItem from './FlagItem' ;
 
 import getMenuClasses from '../../themes/navigation/menu' ;
 
-import { XS }         from '../../themes/sizing/sizes' ;
-import { HORIZONTAL } from '../../themes/enums/orientations' ;
+import { XS } from '../../themes/sizing/sizes' ;
+
+import { HORIZONTAL , VERTICAL } from '../../themes/enums/orientations' ;
 
 /**
  * @param {Object} props
@@ -27,7 +28,7 @@ import { HORIZONTAL } from '../../themes/enums/orientations' ;
  * @param {string[]} [props.languages] - Override the language list (defaults to the `useLang` context languages).
  * @param {string} [props.menuClassName] - Items container classes.
  * @param {Function} [props.onChange] - Language change handler.
- * @param {string} [props.orientation] - Menu orientation.
+ * @param {'horizontal'|'vertical'} [props.orientation='horizontal'] - The flags in a row, the label after them ; or in a column, under the label.
  * @param {boolean} [props.showIndicator=true] - Show indicators.
  * @param {boolean} [props.showLabel=true] - Show language label.
  * @param {boolean} [props.showTooltip=true] - Show tooltips.
@@ -68,8 +69,13 @@ const FlagMenu =
 
     const [ lang , setLang ] = useValue( defaultLang , langFromProps , onChangeFromProps ) ;
 
+    const vertical = orientation === VERTICAL ;
+
     const menuClasses = getMenuClasses({
-        beforeClassName: 'flex flex-row items-center justify-between bg-base-200/40 rounded space-x-1' ,
+        beforeClassName: cn(
+            'flex items-center justify-between bg-base-200/40 rounded' ,
+            vertical ? 'flex-col gap-1' : 'flex-row space-x-1' ,
+        ) ,
         className ,
         orientation ,
         size ,
@@ -81,7 +87,10 @@ const FlagMenu =
         labelClassName ,
     ) ;
 
-    const itemsClasses = cn( 'flex items-start space-x-1' , menuClassName ) ;
+    const itemsClasses = cn( 'flex' , vertical ? 'flex-col items-center gap-1' : 'items-start space-x-1' , menuClassName ) ;
+
+    // After the flags in a row, above them in a column.
+    const label = showLabel && lang ? <div className={ labelClasses }>{ lang }</div> : null ;
 
     if ( !languages || languages.length === 0 )
     {
@@ -90,6 +99,9 @@ const FlagMenu =
 
     return (
         <ul className={ menuClasses }>
+
+            { vertical && label }
+
             <div className={ itemsClasses }>
                 {
                     languages.map( current =>
@@ -119,11 +131,7 @@ const FlagMenu =
                 }
             </div>
 
-            { showLabel && lang && (
-                <div className={ labelClasses }>
-                    { lang }
-                </div>
-            ) }
+            { !vertical && label }
         </ul>
     ) ;
 } ;

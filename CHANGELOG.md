@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - the flag of a language (2026-12-26)
+
+- `Flag` : a language is shown under the flag of its country. `sv` gave El Salvador and `ar` Argentina ; `da`, `ja` or `zh` gave nothing. `LangDropDown` and
+  `FlagMenu` follow. A language without a flag gets a globe.
+- `Flag` takes `country`, for the flag of a country. **`lang` no longer takes one** : `lang="br"` is Breton, `country="br"` is Brazil.
+- New helper `helpers/i18n/languageFlag` : the flag of a language, or `null`.
+- `FlagMenu` : `orientation="vertical"` sets the flags in a column, under the label. They stayed in a row.
+
 ### Fixed - the state of a file with a long path (2026-12-26)
 
 - `UploadQueue` : the path of a folder no longer pushes the state of the file out of sight. What does not fit goes to the next line, the reason of a refusal
