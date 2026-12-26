@@ -22,6 +22,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `MapDraw` : `showArea`, off by default, writes the area of each shape in its middle. It follows while the shape is drawn, moved or resized.
 
+### Added - « Undo » and « Redo » on a map (2026-12-26)
+
+- `MapDraw` : `undoable`, off by default, adds two buttons to the toolbar. They take back, and put back, a corner, a shape, a move or a deletion ; `onChange`
+  follows.
+- `MapMeasure` : the same two buttons, for a point added, moved or removed.
+- Keys, once the map was clicked : ⌘Z and ⇧⌘Z on a Mac, Ctrl+Z and Ctrl+Y (or Ctrl+Shift+Z) elsewhere. A text field keeps its own.
+- Labels to add for an application that writes its own : `undo` and `redo`, in `components.map.draw` and in `components.map.measure`. They are in English otherwise.
+
 ### Fixed - Circles and rectangles in `MapDraw` (2026-12-26)
 
 - A circle given in `defaultValue`, or any shape written with more than nine decimals, did not appear : the drawing engine refused it without a word.

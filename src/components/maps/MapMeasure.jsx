@@ -10,7 +10,7 @@ import { useEffect , useRef , useState } from 'react' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
-import { MdDeleteOutline , MdStraighten , MdUndo } from 'react-icons/md' ;
+import { MdDeleteOutline , MdStraighten } from 'react-icons/md' ;
 
 import useI18n         from '../../contexts/locale/useI18n' ;
 import NO_LOCALE       from '../../contexts/locale/noLocale' ;
@@ -28,6 +28,7 @@ import SegmentedControl from '../SegmentedControl' ;
 import MapControl from './MapControl' ;
 import MapGeoJSON from './MapGeoJSON' ;
 import MapMarker  from './MapMarker' ;
+import MapUndo    from './MapUndo' ;
 
 import { useMapInstance } from './context' ;
 
@@ -50,9 +51,10 @@ const FALLBACK =
     more      : { area : 'Three points at least' , distance : 'Click a second point' } ,
     perimeter : 'Perimeter {0}' ,
     point     : 'Point {0}' ,
+    redo      : 'Redo' ,
     start     : 'Click the map to add a point' ,
     stop      : 'Stop measuring' ,
-    undo      : 'Remove the last point' ,
+    undo      : 'Undo' ,
 } ;
 
 const positionOf = ( { lngLat } ) => ( { latitude : lngLat.lat , longitude : lngLat.lng } ) ;
@@ -78,7 +80,8 @@ const toLine = ( points , closed ) =>
  *
  * **There is nothing to finish.** No double click, no closing gesture : the measure is
  * right after each point, and an area closes itself from the third one. A point is
- * dragged to move it.
+ * dragged to move it, and every step is taken back or put back : ⌘Z and ⇧⌘Z on a Mac,
+ * Ctrl+Z and Ctrl+Y elsewhere, once the map was clicked.
  *
  * **A distance is measured as the crow flies**, and the panel says so : the road
  * belongs to a routing service.
@@ -122,7 +125,12 @@ const MapMeasure =
 
     const [ active , setActive ] = useState( defaultActive ) ;
     const [ mode   , setMode   ] = useState( modes[ 0 ] ) ;
-    const [ points , setPoints ] = useState( defaultValue ?? [] ) ;
+    const [ steps  , setSteps  ] = useState( () => ( { future : [] , past : [] , points : defaultValue ?? [] } ) ) ;
+
+    // The points while one of them is being dragged : a single step once it is let go.
+    const [ dragged , setDragged ] = useState( null ) ;
+
+    const points = dragged ?? steps.points ;
 
     const isArea = mode === AREA ;
     const closed = isArea && points.length > 2 ;
@@ -136,11 +144,17 @@ const MapMeasure =
         points    : nextPoints ,
     } ) ;
 
-    const change = next =>
+    const go = next =>
     {
-        setPoints( next ) ;
-        tell( next ) ;
+        setDragged( null ) ;
+        setSteps( next ) ;
+        tell( next.points ) ;
     } ;
+
+    const change = next => go( { future : [] , past : [ ...steps.past , steps.points ] , points : next } ) ;
+
+    const undo = () => go( { future : [ steps.points , ...steps.future ] , past : steps.past.slice( 0 , -1 ) , points : steps.past.at( -1 ) } ) ;
+    const redo = () => go( { future : steps.future.slice( 1 ) , past : [ ...steps.past , steps.points ] , points : steps.future[ 0 ] } ) ;
 
     const moved = ( rank , event ) => points.map( ( point , index ) => ( index === rank ? positionOf( event ) : point ) ) ;
 
@@ -150,7 +164,7 @@ const MapMeasure =
 
         if ( active && points.length )
         {
-            change( [] ) ;
+            go( { future : [] , past : [] , points : [] } ) ;
         }
     } ;
 
@@ -248,12 +262,17 @@ const MapMeasure =
                             { hint && <p className="text-xs text-base-content/70">{ hint }</p> }
                         </div>
 
-                        { points.length > 0 && (
-                            <div className="flex gap-1">
-                                <Button icon={ MdUndo } onClick={ () => change( points.slice( 0 , -1 ) ) } shape="square" size="sm" style="ghost" title={ labels.undo } />
-                                <Button icon={ MdDeleteOutline } onClick={ () => change( [] ) } shape="square" size="sm" style="ghost" title={ labels.clear } />
-                            </div>
-                        ) }
+                        <div className="flex gap-1">
+                            <MapUndo
+                                canRedo = { steps.future.length > 0 }
+                                canUndo = { steps.past.length > 0 }
+                                labels  = { labels }
+                                onRedo  = { redo }
+                                onUndo  = { undo }
+                                style   = "ghost"
+                            />
+                            <Button disabled={ !points.length } icon={ MdDeleteOutline } onClick={ () => change( [] ) } shape="square" size="sm" style="ghost" title={ labels.clear } />
+                        </div>
                     </div>
                 ) }
             </MapControl>
@@ -269,7 +288,7 @@ const MapMeasure =
                     key       = { rank }
                     latitude  = { point.latitude }
                     longitude = { point.longitude }
-                    onDrag    = { event => setPoints( moved( rank , event ) ) }
+                    onDrag    = { event => setDragged( moved( rank , event ) ) }
                     onDragEnd = { event => change( moved( rank , event ) ) }
                     size      = "sm"
                     title     = { format( labels.point , rank + 1 ) }

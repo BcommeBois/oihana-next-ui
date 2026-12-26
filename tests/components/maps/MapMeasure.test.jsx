@@ -8,6 +8,7 @@ import MapInstanceContext from '../../../src/components/maps/context' ;
 import MapGeoJSON         from '../../../src/components/maps/MapGeoJSON' ;
 import MapMarker          from '../../../src/components/maps/MapMarker' ;
 import MapMeasure         from '../../../src/components/maps/MapMeasure' ;
+import MapUndo            from '../../../src/components/maps/MapUndo' ;
 
 import { findElement , runHook } from '../../support/hook' ;
 
@@ -53,6 +54,7 @@ const mount = props =>
         map ,
         marker : rank => find( node => node.type === MapMarker && node.props.children === rank ) ,
         press  : title => button( title ).props.onClick() ,
+        steps  : () => find( node => node.type === MapUndo )?.props ,
         told ,
         unmount : view.unmount ,
     } ;
@@ -107,12 +109,29 @@ describe( 'MapMeasure' , () =>
         ruler.marker( 2 ).props.onDragEnd( { lngLat : { lat : 0 , lng : 3 } } ) ;
         expect( ruler.told.at( -1 ).points[ 1 ] ).toEqual( { latitude : 0 , longitude : 3 } ) ;
 
-        ruler.press( 'Remove the last point' ) ;
-        expect( ruler.told.at( -1 ).points ).toHaveLength( 1 ) ;
-
         ruler.press( 'Remove the points' ) ;
         expect( ruler.told.at( -1 ).points ).toEqual( [] ) ;
-        expect( ruler.button( 'Remove the points' ) ).toBeNull() ;
+        expect( ruler.button( 'Remove the points' ).props.disabled ).toBe( true ) ;
+
+        // The points come back, then the one that was dragged goes where it was, in one step.
+        ruler.steps().onUndo() ;
+        expect( ruler.told.at( -1 ).points[ 1 ] ).toEqual( { latitude : 0 , longitude : 3 } ) ;
+
+        ruler.steps().onUndo() ;
+        expect( ruler.told.at( -1 ).points[ 1 ] ).toEqual( { latitude : 0 , longitude : 1 } ) ;
+        expect( ruler.live()[ 0 ] ).toBe( '111 km' ) ;
+        expect( ruler.steps() ).toMatchObject( { canRedo : true , canUndo : false } ) ;
+
+        ruler.steps().onRedo() ;
+        expect( ruler.told.at( -1 ).points[ 1 ] ).toEqual( { latitude : 0 , longitude : 3 } ) ;
+
+        // Another way was taken : what was undone is gone.
+        ruler.map.click( 5 , 5 ) ;
+        expect( ruler.steps() ).toMatchObject( { canRedo : false , canUndo : true } ) ;
+
+        ruler.press( 'Stop measuring' ) ;
+        ruler.press( 'Measure' ) ;
+        expect( ruler.steps() ).toMatchObject( { canRedo : false , canUndo : false } ) ;
     } ) ;
 
     test( 'an area closes itself from three points, and gives no figure when its sides cross' , () =>

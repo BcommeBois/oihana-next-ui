@@ -3,14 +3,16 @@ import { describe , expect , test } from 'bun:test' ;
 import {
     TerraDraw ,
     TerraDrawCircleMode ,
+    TerraDrawModeUndoRedo ,
     TerraDrawPolygonMode ,
     TerraDrawRectangleMode ,
     TerraDrawSelectMode ,
+    TerraDrawSessionUndoRedo ,
 } from 'terra-draw' ;
 
 import '../../support/react' ;
 
-import { EDITING }                         from '../../../src/components/maps/MapDraw' ;
+import { EDITING , replay }                from '../../../src/components/maps/MapDraw' ;
 import { readAreas }                       from '../../../src/components/maps/MapDrawAreas' ;
 import { fromDrawFeature , toDrawFeature } from '../../../src/helpers/geo/fromDrawing' ;
 import measureShape                        from '../../../src/helpers/geo/measureShape' ;
@@ -43,6 +45,7 @@ const makeDraw = shape =>
     {
         adapter ,
         modes : [ new TerraDrawPolygonMode() , new TerraDrawRectangleMode() , new TerraDrawCircleMode() , new TerraDrawSelectMode( { flags : EDITING } ) ] ,
+        undoRedo : { modeLevel : new TerraDrawModeUndoRedo() , sessionLevel : new TerraDrawSessionUndoRedo() } ,
     } ) ;
 
     draw.start() ;
@@ -51,11 +54,14 @@ const makeDraw = shape =>
     const [ { id , valid } ] = draw.addFeatures( [ toDrawFeature( shape , { circleToPolygon : toCirclePolygon } ) ] ) ;
 
     expect( valid ).toBe( true ) ;
+    draw.clearUndoRedoHistory() ;
     draw.selectFeature( id ) ;
 
     const at = ( [ lng , lat ] ) => ( { button : 'left' , containerX : lng * SCALE , containerY : -lat * SCALE , heldKeys : [] , isContextMenu : false , lat , lng } ) ;
 
     return {
+        click    : point => { hands.onMouseMove( at( point ) ) ; hands.onClick( at( point ) ) ; } ,
+        draw ,
         drag ( from , to )
         {
             hands.onDragStart( at( from ) , () => {} ) ;
@@ -128,5 +134,60 @@ describe( 'a shape edited on the map' , () =>
 
         expect( readAreas( [ eight ] ) ).toEqual( [] ) ;
         expect( readAreas( [ { geometry : { coordinates : [ 0 , 0 ] , type : 'Point' } , id : 'b' , properties : { mode : 'polygon' } , type : 'Feature' } ] ) ).toEqual( [] ) ;
+    } ) ;
+} ) ;
+
+describe( 'a step taken back on the map' , () =>
+{
+    const shapes = ( { snapshot } ) => snapshot().map( fromDrawFeature ).filter( Boolean ) ;
+
+    test( 'the shapes it started from stay' , () =>
+    {
+        expect( makeDraw( { box : '48 2 48.4 2.4' } ).draw.canUndo() ).toBe( false ) ;
+    } ) ;
+
+    test( 'a shape resized goes back, then forth, and can be resized again' , () =>
+    {
+        const { drag , draw , read , snapshot } = makeDraw( { box : '48 2 48.4 2.4' } ) ;
+
+        drag( [ 2.4 , 48.4 ] , [ 2.6 , 48.6 ] ) ;
+        const { box } = read() ;
+        expect( box ).not.toBe( '48 2 48.4 2.4' ) ;
+
+        replay( draw , 'undo' ) ;
+        expect( read().box ).toBe( '48 2 48.4 2.4' ) ;
+        expect( draw.canUndo() ).toBe( false ) ;
+
+        replay( draw , 'redo' ) ;
+        expect( read().box ).toBe( box ) ;
+        expect( draw.canRedo() ).toBe( false ) ;
+
+        // Its handles are there again.
+        expect( snapshot().filter( ( { geometry } ) => geometry.type === 'Point' ) ).toHaveLength( 4 ) ;
+
+        replay( draw , 'undo' ) ;
+        expect( read().box ).toBe( '48 2 48.4 2.4' ) ;
+    } ) ;
+
+    test( 'a corner, then the whole shape' , () =>
+    {
+        const bench = makeDraw( { box : '48 2 48.4 2.4' } ) ;
+
+        bench.draw.setMode( 'polygon' ) ;
+        bench.click( [ 3 , 45 ] ) ;
+        bench.click( [ 3.5 , 45 ] ) ;
+        bench.click( [ 3.5 , 45.5 ] ) ;
+        replay( bench.draw , 'undo' ) ;
+        bench.click( [ 3.5 , 45.7 ] ) ;
+        bench.click( [ 3 , 45.7 ] ) ;
+        bench.click( [ 3 , 45.7 ] ) ;
+        expect( shapes( bench ) ).toHaveLength( 2 ) ;
+        expect( shapes( bench )[ 1 ].polygon ).not.toContain( '45.5' ) ;
+
+        replay( bench.draw , 'undo' ) ;
+        expect( shapes( bench ) ).toHaveLength( 1 ) ;
+
+        replay( bench.draw , 'redo' ) ;
+        expect( shapes( bench ) ).toHaveLength( 2 ) ;
     } ) ;
 } ) ;

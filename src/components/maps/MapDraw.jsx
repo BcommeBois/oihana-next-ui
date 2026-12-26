@@ -21,6 +21,7 @@ import Button from '../Button' ;
 import { useMapInstance } from './context' ;
 import MapControl   from './MapControl' ;
 import MapDrawAreas from './MapDrawAreas' ;
+import MapUndo      from './MapUndo' ;
 
 /** Terra Draw marks a shape still being drawn ; those are not results yet. */
 const DRAWING = 'currentlyDrawing' ;
@@ -38,6 +39,33 @@ export const EDITING =
 
 /** The mode that edits rather than draws. */
 export const SELECT = 'select' ;
+
+/** Nothing to take back, nothing to put back. */
+const NO_HISTORY = Object.freeze( { redo : false , undo : false } ) ;
+
+/**
+ * Takes the last step back, or puts it back.
+ *
+ * A shape put back may say it is selected while its handles are gone : it is then
+ * selected for good.
+ *
+ * @param {Object} draw - The Terra Draw instance.
+ * @param {'undo'|'redo'} step
+ */
+export const replay = ( draw , step ) =>
+{
+    draw[ step ]() ;
+
+    if ( draw.getMode() === SELECT )
+    {
+        const selected = draw.getSnapshot().find( ( { properties } ) => properties?.selected ) ;
+
+        if ( selected )
+        {
+            draw.selectFeature( selected.id ) ;
+        }
+    }
+} ;
 
 /**
  * The modes exposed, and what each one is for.
@@ -81,6 +109,7 @@ export const DRAW_MODES =
  * @param {import('../../themes/components/map').MapControlPosition} [props.position='top-left'] - Corner of the toolbar.
  * @param {boolean} [props.showArea=false] - Write the area of each shape in its middle, in the unit that suits. It follows while the shape is drawn, moved or resized, and is not shown when the sides cross.
  * @param {boolean} [props.showToolbar=true] - Draw the toolbar. `false` leaves the surface under external control.
+ * @param {boolean} [props.undoable=false] - « Undo » and « Redo » in the toolbar, with their keys once the map was clicked : ⌘Z and ⇧⌘Z on a Mac, Ctrl+Z and Ctrl+Y elsewhere. The shapes of `defaultValue` are where it starts from.
  *
  * @example
  * ```jsx
@@ -98,6 +127,7 @@ const MapDraw =
     position = 'top-left' ,
     showArea = false ,
     showToolbar = true ,
+    undoable = false ,
 }) =>
 {
     const map = useMapInstance() ;
@@ -109,6 +139,7 @@ const MapDraw =
     const nameOf = ( key , fallback ) => labels?.[ key ] ?? fallback ;
 
     const draw    = useRef( null ) ;
+    const step    = useRef( null ) ;
     const emit    = useRef( onChange ) ;
 
     // Captured at the first render and never again : re-seeding would erase
@@ -117,6 +148,7 @@ const MapDraw =
     const seeded  = useRef( defaultValue ) ;
     const [ mode , setMode ] = useState( SELECT ) ;
     const [ started , setStarted ] = useState( null ) ;
+    const [ history , setHistory ] = useState( NO_HISTORY ) ;
 
     const ready = started !== null ;
 
@@ -154,11 +186,12 @@ const MapDraw =
             const {
                 TerraDraw ,
                 TerraDrawCircleMode ,
+                TerraDrawModeUndoRedo ,
                 TerraDrawPolygonMode ,
                 TerraDrawRectangleMode ,
                 TerraDrawSelectMode ,
+                TerraDrawSessionUndoRedo ,
             } = terra ;
-
 
             instance = new TerraDraw({
                 adapter : new adapterModule.TerraDrawMapLibreGLAdapter( { map } ) ,
@@ -169,6 +202,7 @@ const MapDraw =
                     new TerraDrawCircleMode() ,
                     new TerraDrawSelectMode({ flags : EDITING }) ,
                 ] ,
+                undoRedo : { modeLevel : new TerraDrawModeUndoRedo() , sessionLevel : new TerraDrawSessionUndoRedo() } ,
             }) ;
 
             instance.start() ;
@@ -181,6 +215,7 @@ const MapDraw =
             if ( seeds.length )
             {
                 instance.addFeatures( seeds ) ;
+                instance.clearUndoRedoHistory() ;
             }
 
             const publish = () =>
@@ -195,8 +230,44 @@ const MapDraw =
                 emit.current?.( shapes ) ;
             } ;
 
+            const remember = () =>
+            {
+                const redo = instance.canRedo() ;
+                const undo = instance.canUndo() ;
+
+                setHistory( before => ( before.redo === redo && before.undo === undo ? before : { redo , undo } ) ) ;
+            } ;
+
+            let replaying = false ;
+
             instance.on( 'finish' , publish ) ;
-            instance.on( 'change' , ( _ , type ) => { if ( type !== 'styling' ) { publish() ; } } ) ;
+            instance.on( 'history' , remember ) ;
+            instance.on( 'change' , ( _ , type ) =>
+            {
+                if ( type !== 'styling' && !replaying )
+                {
+                    publish() ;
+                    remember() ;
+                }
+            } ) ;
+
+            // A step taken back removes shapes and puts them back : only the result is told.
+            step.current = ( name ) =>
+            {
+                replaying = true ;
+
+                try
+                {
+                    replay( instance , name ) ;
+                }
+                finally
+                {
+                    replaying = false ;
+                }
+
+                publish() ;
+                remember() ;
+            } ;
 
             draw.current = instance ;
             setStarted( instance ) ;
@@ -208,7 +279,9 @@ const MapDraw =
         {
             cancelled = true ;
             setStarted( null ) ;
+            setHistory( NO_HISTORY ) ;
             draw.current = null ;
+            step.current = null ;
 
             // 🚨 Torn down on the next frame, not now. The adapter renders
             // through `requestAnimationFrame`, and `stop()` clears the map it
@@ -282,6 +355,17 @@ const MapDraw =
                             />
                         ) )
                     }
+
+                    { undoable && (
+                        <MapUndo
+                            canRedo   = { history.redo }
+                            canUndo   = { history.undo }
+                            className = "shadow-md"
+                            labels    = { labels }
+                            onRedo    = { () => step.current?.( 'redo' ) }
+                            onUndo    = { () => step.current?.( 'undo' ) }
+                        />
+                    ) }
                 </MapControl>
             ) }
         </>

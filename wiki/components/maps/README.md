@@ -475,6 +475,9 @@ rather than in one place.
 **`showArea` writes the area of each shape in its middle**, in the unit that suits, and follows while the shape is drawn, moved or resized. `onChange` does not
 change : call `measureShape( shape )` and `measurePerimeter( shape )` to save the figures.
 
+**`undoable` adds « Undo » and « Redo » to the toolbar** : a corner, a shape, a move, a deletion. `onChange` follows. The keys are ⌘Z and ⇧⌘Z on a Mac, Ctrl+Z and
+Ctrl+Y (or Ctrl+Shift+Z) elsewhere, and are heard once the map was clicked : the rest of the page keeps its own, a text field first.
+
 **A circle and a rectangle keep their form when a handle is pulled** : they change size, since a radius or two corners is all that is saved of them. A polygon
 is moved corner by corner.
 
@@ -502,7 +505,8 @@ that never draws pays for neither.
 ```
 
 A ruler in a corner. Each click adds a point and the measure follows : there is nothing to finish, so the gesture is the same with a finger. A point is dragged
-to move it, and an area closes itself from the third one. `modes` keeps one of `distance` and `area`.
+to move it, and an area closes itself from the third one. Every step can be undone and redone, with the same keys as `MapDraw`. `modes` keeps one of `distance`
+and `area`.
 
 **The distance is as the crow flies**, and the panel says so. An area comes with its perimeter. Where its sides cross, no figure is given : it would mean
 nothing.

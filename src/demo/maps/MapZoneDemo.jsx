@@ -122,7 +122,7 @@ const MapZoneDemo = ( { path = 'demo.maps.zones' } ) =>
                     zoom      = { 10 }
                     { ...fromSchema( CENTRE ) }
                 >
-                    <MapDraw defaultValue={ SEEDS } onChange={ setDrawn } showArea />
+                    <MapDraw defaultValue={ SEEDS } onChange={ setDrawn } showArea undoable />
                 </Map>
 
                 <div className="flex flex-col gap-1">

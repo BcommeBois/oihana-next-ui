@@ -14,7 +14,7 @@ const zones =
         draw :
         {
             title : 'Dessiner et modifier' ,
-            text  : 'Les trois modes sont les trois formes de `GeoShape` : polygone, rectangle, cercle. Le moteur de dessin en connaît d’autres, mais l’enregistrement les perdrait. Avec `showArea`, la surface s’écrit sur chaque forme et suit pendant la modification.' ,
+            text  : 'Les trois modes sont les trois formes de `GeoShape` : polygone, rectangle, cercle. Le moteur de dessin en connaît d’autres, mais l’enregistrement les perdrait. Avec `showArea`, la surface s’écrit sur chaque forme et suit pendant la modification. Avec `undoable`, deux boutons annulent et rétablissent ; leurs raccourcis marchent dès un clic sur la carte.' ,
             label : 'Dessin de zones' ,
             one   : 'Ce qui serait enregistré : {0} zone' ,
             many  : 'Ce qui serait enregistré : {0} zones' ,
@@ -24,7 +24,7 @@ const zones =
         measure :
         {
             title : 'Mesurer (`MapMeasure`)' ,
-            text  : 'Chaque clic pose un point et la mesure suit. Un point se déplace en le tirant. La règle, en haut à gauche, ouvre et ferme la mesure.' ,
+            text  : 'Chaque clic pose un point et la mesure suit. Un point se déplace en le tirant, et tout s’annule et se rétablit. La règle, en haut à gauche, ouvre et ferme la mesure.' ,
             label : 'Mesure d’une distance ou d’une surface' ,
             zones : 'La surface des trois zones, lue dans leurs données par `measureShape` :' ,
             note  : 'La distance est à vol d’oiseau : la route demande un service en ligne. Les unités changent avec la taille : m et km, puis m², ha et km².' ,
@@ -54,7 +54,7 @@ const zones =
         draw :
         {
             title : 'Drawing and editing' ,
-            text  : 'The three modes are the three shapes of `GeoShape`: polygon, rectangle, circle. The drawing engine knows others, but saving would lose them. With `showArea`, the area is written on each shape and follows while it is edited.' ,
+            text  : 'The three modes are the three shapes of `GeoShape`: polygon, rectangle, circle. The drawing engine knows others, but saving would lose them. With `showArea`, the area is written on each shape and follows while it is edited. With `undoable`, two buttons undo and redo; their keys work once the map was clicked.' ,
             label : 'Drawing areas' ,
             one   : 'What would be saved: {0} area' ,
             many  : 'What would be saved: {0} areas' ,
@@ -64,7 +64,7 @@ const zones =
         measure :
         {
             title : 'Measuring (`MapMeasure`)' ,
-            text  : 'Each click adds a point and the measure follows. Drag a point to move it. The ruler, at the top left, opens and closes the measure.' ,
+            text  : 'Each click adds a point and the measure follows. Drag a point to move it; every step can be undone and redone. The ruler, at the top left, opens and closes the measure.' ,
             label : 'Measuring a distance or an area' ,
             zones : 'The area of the three zones, read in their data by `measureShape`:' ,
             note  : 'The distance is as the crow flies: the road needs an online service. The units change with the size: m and km, then m², ha and km².' ,
