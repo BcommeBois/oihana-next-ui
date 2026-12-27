@@ -10,6 +10,9 @@
  * record's footer answers « who touched this, and when », and « when » is
  * rarely a day.
  *
+ * `letters` are those an empty date field writes its expected shape with :
+ * `JJ/MM/AAAA`.
+ *
  * There is deliberately no `empty` : a missing date writes NOTHING by
  * default, rather than a dash nobody asked for. A screen that wants a
  * stand-in passes it.
@@ -19,6 +22,7 @@ const dates =
     fr :
     {
         label   : '{0}' ,
+        letters : { day : 'J' , month : 'M' , year : 'A' } ,
         pattern : 'LL' ,
 
         meta :
@@ -32,6 +36,7 @@ const dates =
     en :
     {
         label   : '{0}' ,
+        letters : { day : 'D' , month : 'M' , year : 'Y' } ,
         pattern : 'LL' ,
 
         meta :

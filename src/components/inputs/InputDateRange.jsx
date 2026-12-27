@@ -5,10 +5,12 @@ import { useMemo, useEffect , useRef } from 'react'
 import { useMaskito } from '@maskito/react'
 import { maskitoDateRangeOptionsGenerator, maskitoParseDate } from '@maskito/kit'
 
-import useMergeRefs from '../../hooks/useMergeRefs'
-import useValue     from '../../hooks/useValue'
+import useDateLetters from '../../hooks/useDateLetters'
+import useMergeRefs   from '../../hooks/useMergeRefs'
+import useValue       from '../../hooks/useValue'
 
-import readInputValue from '../../helpers/react/readInputValue'
+import getDatePlaceholder from '../../helpers/date/getDatePlaceholder'
+import readInputValue     from '../../helpers/react/readInputValue'
 
 import Input from './Input'
 
@@ -48,6 +50,7 @@ import { MdDateRange as DateRangeIcon } from 'react-icons/md'
  * @param {React.ReactNode} [props.icon] - Custom icon
  * @param {string} [props.iconClassName] - Icon container classes
  * @param {boolean} [props.showIcon=true] - Show the calendar icon
+ * @param {string} [props.placeholder] - The text of the empty field. By default, the expected shape in the language of the page (`JJ/MM/AAAA`).
  * @param {boolean} [props.disabled=false] - Disable input
  * @param {boolean} [props.readOnly=false] - Make input read-only
  * @param {string} [props.error] - Error message
@@ -239,19 +242,7 @@ const InputDateRange =
 
     // --------- Build placeholder
 
-    const datePlaceholder = mode
-        .toUpperCase()
-        .replace( /[a-z]/gi , char =>
-        {
-            switch ( char.toLowerCase() )
-            {
-                case 'd' : return 'D' ;
-                case 'm' : return 'M' ;
-                case 'y' : return 'Y' ;
-                default  : return char ;
-            }
-        })
-        .replace( /[\/.\-]/g, dateSeparator ) ;
+    const datePlaceholder = getDatePlaceholder( { letters : useDateLetters() , mode , separator : dateSeparator } ) ;
 
     const placeholder = `${datePlaceholder}${rangeSeparator}${datePlaceholder}` ;
 

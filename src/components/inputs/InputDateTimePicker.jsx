@@ -10,6 +10,7 @@ import cn from '../../themes/helpers/cn' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import useValue from '../../hooks/useValue' ;
+import useDateLetters from '../../hooks/useDateLetters' ;
 import useDisabledModel from '../../hooks/useDisabledModel' ;
 import useMergeRefs from '../../hooks/useMergeRefs' ;
 import useBreakpoint from '../../themes/hooks/useBreakpoint' ;
@@ -107,6 +108,7 @@ const joinField = ( datePart , timePart ) => joinDateTime( datePart , timePart )
  * @param {(value: string) => void} [props.onChange] - Change handler (combined string).
  * @param {(date: Date|null) => void} [props.onDateTime] - Parsed date-time handler. `null` while the text is half typed ; midnight for a day without its hour.
  * @param {(date: Date) => void} [props.onDisabledDate] - Called instead of `onDateTime` when `strict` refuses the typed date.
+ * @param {string} [props.placeholder] - The text of the empty field. By default, the expected shape in the language of the page (`JJ/MM/AAAA HH:MM`).
  * @param {number} [props.secondStep=1] - Seconds increment in the picker.
  * @param {string} [props.separator='/'] - Date segment separator.
  * @param {boolean} [props.strict=false] - Refuse, rather than emit, a typed date the calendar would not let you click : `onDateTime` stays silent, the text stays in the field and the field goes into error. The blocked days have no hour ; `min` and `max` do.
@@ -149,6 +151,7 @@ const InputDateTimePicker =
     onDateTime ,
     onDisabledDate ,
     path = 'components.picker.dateTime' ,
+    placeholder : placeholderFromProps ,
     secondStep = 1 ,
     separator = '/' ,
     strict = false ,
@@ -215,7 +218,8 @@ const InputDateTimePicker =
     const internalRef = useRef( null ) ;
     const mergedRef   = useMergeRefs( maskedRef , internalRef ) ;
 
-    const placeholder = getDateTimePlaceholder({ mode , separator , useSeconds }) ;
+    const letters     = useDateLetters() ;
+    const placeholder = placeholderFromProps ?? getDateTimePlaceholder({ letters , mode , separator , useSeconds }) ;
 
     // ---- Parsed Date (date part only) + emit the full Date-time on change.
     const dateObj = useMemo( () => readDay( datePart , { mode , min , max } ) , [ datePart , mode , min , max ] ) ;

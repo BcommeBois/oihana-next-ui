@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The shape an empty date field waits for, in the language of the page (2026-12-27)
+
+- `InputDate`, `InputDateRange`, `InputDateTimePicker`, `InputDateTimeRange`, and the fields built on them : an empty field says `JJ/MM/AAAA` in French. It was
+  `DD/MM/YYYY` in every language. The letters are read at `components.dates.letters` (`day`, `month`, `year`) ; without them, the English ones are used.
+- `InputDateTimePicker` : a `placeholder` given by the host is used. It was ignored.
+- `helpers/date/getDatePlaceholder` and `hooks/useDateLetters` are new ; `getDateTimePlaceholder` takes `letters`.
+
 ### Fixed - The title of a short group, hidden under the bar of the page (2026-12-27)
 
 - `GroupBrowser` : from the bottom of a long group, choosing a short one brings the top of the new one back under `stickyTop`. The page stayed where it was, with the

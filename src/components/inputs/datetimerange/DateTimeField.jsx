@@ -14,7 +14,8 @@ import readInputValue         from '../../../helpers/react/readInputValue' ;
 
 import { AM , PM } from '../../../helpers/time/meridies' ;
 
-import useMergeRefs from '../../../hooks/useMergeRefs' ;
+import useDateLetters from '../../../hooks/useDateLetters' ;
+import useMergeRefs   from '../../../hooks/useMergeRefs' ;
 
 import SwapButton from '../../buttons/SwapButton' ;
 import Input      from '../Input' ;
@@ -92,6 +93,8 @@ const DateTimeField =
 {
     const { clear , commit , field , incomplete , meridiem , setField , toggleMeridiem } =
         useDateTimeText( { ampm , mode , onCommit , separator , useSeconds , value } ) ;
+
+    const letters = useDateLetters() ;
 
     const options   = useMemo( () => buildDateTimeMask( { ampm , mode , separator , useSeconds } ) , [ ampm , mode , separator , useSeconds ] ) ;
     const maskedRef = useMaskito( { options } ) ;
@@ -181,7 +184,7 @@ const DateTimeField =
         // biome-ignore lint/a11y/noStaticElementInteractions: it listens to its own text and buttons, and offers nothing to press.
         <div onBlur={ handleBlur } onKeyDown={ handleKeyDown } onMouseDown={ keepFocus } ref={ fieldRef }>
             <Input
-                placeholder = { getDateTimePlaceholder( { mode , separator , useSeconds } ) }
+                placeholder = { getDateTimePlaceholder( { letters , mode , separator , useSeconds } ) }
                 { ...rest }
                 actions      = { [ meridiemButton , clearButton , ...actions , openButton ] }
                 autoComplete = "off"
