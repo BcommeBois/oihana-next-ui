@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.71.0] — 2026-12-27
+
+**A row that reads well on a phone.** The row of `LinkCard` takes a second shape under 640 px, with its title, its image and its actions still written once.
+
+**To check when upgrading :**
+
+- `narrow` is off by default : a `LinkCard` without it renders exactly as before.
+- With `narrow`, an amount that `right` already shows and that you also give as `end` needs `max-sm:hidden` in `right`, or it shows twice.
+- `thumbClassName` takes a size (`size-14`). Anything else is written with `max-sm:`, or it reaches the wide row too.
+- A `Logo`, or a `ThemedImage` with `preload`, is now fetched as soon as the page starts when it has no `dark` image. `preload={ false }` puts it back.
+- No dependency to add, no new text to translate.
+
 ### Added - A second shape for the row of `LinkCard` (2026-12-27)
 
 - `LinkCard` : `narrow` gives a row (`display="flex"`) a second shape under `sm`, off by default. A small square `thumb` beside the title and its `subtitle`,
