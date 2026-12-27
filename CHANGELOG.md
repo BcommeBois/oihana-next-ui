@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - A loader that never stopped on a missing photo (2026-12-27)
+
+- `Picture` : the loader goes away when the file cannot be read. It used to turn forever.
+- `hooks/useImageArrival` is new : it tells where the loading of an image stands.
+
 ## [0.72.0] — 2026-12-27
 
 **A map that follows the theme.** With a style for each theme, the map changes with the page, and keeps its position and what is drawn on it. The empty date fields and the counts
