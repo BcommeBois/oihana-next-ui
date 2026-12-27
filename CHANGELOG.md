@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A map that follows the theme (2026-12-27)
+
+- `Map` : with `mapStyle={{ light , dark }}`, the map takes the style of the theme, and changes it in place. The centre and the zoom stay, and so do the markers, the
+  zones, the routes, the measures and the shapes of `MapDraw`. The pair was accepted before, but its light half was always the one drawn. With a single style,
+  or outside a `ThemesProvider`, nothing changes.
+- The source credit written by the engine takes the colours of the theme : it was black on white.
+- `Map` with a pair starts once the page is hydrated, so that a dark page does not load the light style first.
+
 ### Fixed - The source credit missing from the maps (2026-12-27)
 
 - `Map` : without `attribution`, the credit of the engine is shown, as documented. It was not drawn at all, and the licence of OpenStreetMap asks for it.

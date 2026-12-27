@@ -55,7 +55,7 @@ import MapPicker from './MapPicker' ;
  * @param {Object} [props.searchProps] - Spread onto the `InputAddressSearch`.
  * @param {number} [props.searchZoom=15] - Zoom the map flies to when a point arrives from outside a drag. Only with a `geocode`.
  * @param {Object} [props.mapProps] - Spread onto the `MapPicker` — `latitude` and `longitude` say where it opens before a point exists.
- * @param {string} props.mapStyle - Style URL, required by the map.
+ * @param {string|{ light : string , dark : string }} props.mapStyle - Style URL, or one for each theme. Required by the map.
  * @param {Function} [props.onChange] - `( { latitude , longitude } ) => void`.
  * @param {Function} [props.onSelectAddress] - `( place ) => void`, the whole `Place` a search returned — the address, not only the point.
  * @param {string} [props.path='components.input.geoPoint'] - i18n path the labels are read from.

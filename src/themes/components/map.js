@@ -23,6 +23,10 @@
  * ## Control corners
  * - top-2 start-2 | top-2 end-2 | bottom-2 start-2 | bottom-8 end-2
  *
+ * ## Source credit — same `!`, for the same reason
+ * - [&_.maplibregl-ctrl-attrib]:bg-base-100/75! | [&_.maplibregl-ctrl-attrib]:text-base-content!
+ * - [&_.maplibregl-ctrl-attrib_a]:text-base-content/80! | [&_.maplibregl-ctrl-attrib-button]:bg-white/70!
+ *
  * ## Popup — every one of these needs its `!`, see `getMapPopupClassNames`
  * - [&_.maplibregl-popup-content]:bg-base-100! | [&_.maplibregl-popup-content]:text-base-content!
  * - [&_.maplibregl-popup-content]:rounded-box! | [&_.maplibregl-popup-content]:p-0!
@@ -107,6 +111,10 @@ const markerSizeMap =
  * and without a stacking context of its own a marker's ring bleeds over a
  * sticky header two components away.
  *
+ * The engine writes its credit in black on white : it takes the colours of the
+ * theme, to be read over a dark map. The icon of its button stays black, so the
+ * button stays light.
+ *
  * @param {Object} [props={}]
  * @param {string} [props.beforeClassName] - ClassName to prepend.
  * @param {string} [props.className] - ClassName to append.
@@ -116,6 +124,10 @@ export const getMapClassNames = ({ beforeClassName , className } = {}) => cn
 (
     beforeClassName ,
     'relative isolate w-full overflow-hidden rounded-box' ,
+    '[&_.maplibregl-ctrl-attrib]:bg-base-100/75!' ,
+    '[&_.maplibregl-ctrl-attrib]:text-base-content!' ,
+    '[&_.maplibregl-ctrl-attrib_a]:text-base-content/80!' ,
+    '[&_.maplibregl-ctrl-attrib-button]:bg-white/70!' ,
     className ,
 ) ;
 

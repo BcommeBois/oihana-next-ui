@@ -8,6 +8,15 @@ const view =
             text  : 'Le point sort de l’adaptateur et se pose tel quel : `<Map { ...fromSchema( place ) } />`.' ,
         } ,
 
+        theme :
+        {
+            title   : 'Suivre le thème, ou non' ,
+            text    : 'Avec deux fonds de carte, la carte suit le thème, et garde sa position et son zoom. Avec un seul, elle ne change jamais.' ,
+            follows : 'Carte qui suit le thème' ,
+            same    : 'Carte qui garde son fond' ,
+            note    : 'À gauche, `mapStyle={{ light , dark }}` ; à droite, `mapStyle={ light }`. Déplacez les cartes, puis changez de thème en haut de la page.' ,
+        } ,
+
         controls :
         {
             title : 'Les contrôles' ,
@@ -62,6 +71,15 @@ const view =
         {
             title : 'One map, one place' ,
             text  : 'The point comes out of the adapter and is spread as it is: `<Map { ...fromSchema( place ) } />`.' ,
+        } ,
+
+        theme :
+        {
+            title   : 'Follow the theme, or not' ,
+            text    : 'With two styles, the map follows the theme, and keeps its centre and its zoom. With one, it never changes.' ,
+            follows : 'Map that follows the theme' ,
+            same    : 'Map that keeps its style' ,
+            note    : 'On the left, `mapStyle={{ light , dark }}` ; on the right, `mapStyle={ light }`. Move the maps, then change the theme at the top of the page.' ,
         } ,
 
         controls :

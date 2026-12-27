@@ -1,7 +1,10 @@
 /**
  * @typedef {Object} MapConfig
- * @property {string} style - Style URL passed to the map components.
+ * @property {string|{ light : string , dark : string }} style - What the map components take : one style URL, or one for each theme.
  */
+
+const light = process.env.NEXT_PUBLIC_MAP_STYLE ;
+const dark  = process.env.NEXT_PUBLIC_MAP_STYLE_DARK ;
 
 /**
  * Map settings for the application, read once from the environment.
@@ -19,7 +22,7 @@
  */
 const map =
 {
-    style : process.env.NEXT_PUBLIC_MAP_STYLE ,
+    style : light && dark ? { dark , light } : light ,
 } ;
 
 export default map ;

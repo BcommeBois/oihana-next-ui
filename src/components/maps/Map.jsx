@@ -6,10 +6,14 @@
  * @module components/maps/Map
  */
 
-import { useCallback , useState } from 'react' ;
+import { use , useCallback , useState } from 'react' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
+import ThemesContext from '../../contexts/themes/context' ;
+
+import useIsHydrated from '../../hooks/useIsHydrated' ;
 
 import { withoutPointFields } from '../../helpers/geo/pointFields' ;
 
@@ -68,25 +72,27 @@ export const resolveAttribution = ( attribution ) =>
     return { control : false , label : attribution } ;
 } ;
 
+/** Whether a `mapStyle` is a pair, one style for each theme, rather than a style. */
+const isPair = ( mapStyle ) => Boolean( mapStyle && typeof mapStyle === 'object' && ( mapStyle.light || mapStyle.dark ) ) ;
+
 /**
- * Reads the `mapStyle` prop.
- *
- * It accepts a plain URL today, and `{ light , dark }` is already allowed
- * through so the shape does not have to change the day the map follows the
- * theme. Until that lot lands the light half is what gets used — the object
- * form is a promise about the API, not a working feature yet.
+ * Reads the `mapStyle` prop : a style, or `{ light , dark }`, one for each theme.
+ * The one that is missing is replaced by the other.
  *
  * @param {string|Object} mapStyle
+ * @param {boolean} [isDark=false]
  * @returns {string|Object|undefined}
  */
-export const resolveMapStyle = ( mapStyle ) =>
+export const resolveMapStyle = ( mapStyle , isDark = false ) =>
 {
-    if ( mapStyle && typeof mapStyle === 'object' && ( mapStyle.light || mapStyle.dark ) )
+    if ( !isPair( mapStyle ) )
     {
-        return mapStyle.light ?? mapStyle.dark ;
+        return mapStyle ;
     }
 
-    return mapStyle ;
+    const { dark , light } = mapStyle ;
+
+    return isDark ? dark ?? light : light ?? dark ;
 } ;
 
 /**
@@ -132,6 +138,10 @@ const toCorners = ( bounds ) =>
  * **Anything not exposed goes through `mapProps`**, spread last onto the
  * engine's `Map` — the same escape hatch the charts keep with `nivoProps`.
  *
+ * **It follows the theme when it has two styles**, `mapStyle={{ light , dark }}`. The
+ * style changes in place : the centre, the zoom and what is drawn on the map stay. With
+ * one style, or outside a `ThemesProvider`, nothing changes.
+ *
  * **A map that cannot start says so.** Without WebGL2 the engine throws
  * instead of drawing. The engine's wrapper catches that, so nothing crashes —
  * but the frame would stay blank, with nothing telling the reader why. `Map`
@@ -165,7 +175,7 @@ const toCorners = ( bounds ) =>
  * @param {Function} [props.onError] - Called with the engine's event for every error, the failure to start included (its `target` is then `null`).
  * @param {Function} [props.onLoad] - Called once the map has loaded, with the engine's event.
  * @param {string} [props.path='components.map'] - i18n path these titles are read from ; in English otherwise.
- * @param {string|{ light : string , dark : string }} props.mapStyle - Style URL. Required — a map without one has nothing to draw.
+ * @param {string|{ light : string , dark : string }} props.mapStyle - Style URL, or one for each theme. Required — a map without one has nothing to draw.
  * @param {number|string} [props.maxHeight] - Ceiling on the frame's height.
  * @param {Object} [props.ref] - Ref on the map instance (`flyTo`, `fitBounds`, …), not on the frame.
  * @param {string} [props.workerUrl] - Where the engine's worker is served from. Defaults to the file Next emits, `basePath` included.
@@ -176,6 +186,12 @@ const toCorners = ( bounds ) =>
  * <Map { ...fromSchema( place ) } mapStyle={ style } ariaLabel="Where the warehouse is">
  *     <MapMarker { ...fromSchema( place ) } title={ place.name } />
  * </Map>
+ * ```
+ *
+ * @example
+ * ```jsx
+ * // A style for each theme.
+ * <Map { ...point } mapStyle={{ light : 'https://…/liberty' , dark : 'https://…/dark' }} />
  * ```
  *
  * @example
@@ -227,7 +243,15 @@ const Map =
     // its coordinates arrives here and must not reach the DOM.
     const domProps = withoutPointFields( rest ) ;
 
-    const style   = resolveMapStyle( mapStyle ) ;
+    // Not `useThemes`, which asks for its provider : a map draws without one.
+    const isDark   = use( ThemesContext )?.isDark ?? false ;
+    const hydrated = useIsHydrated() ;
+
+    // The first render of a hydration says light, whatever the page shows : a map started
+    // then would load the light style for nothing, and show it.
+    const waiting = isPair( mapStyle ) && !hydrated ;
+
+    const style   = resolveMapStyle( mapStyle , isDark ) ;
     const corners = toCorners( bounds ) ;
     const credit  = resolveAttribution( attribution ) ;
 
@@ -300,7 +324,7 @@ const Map =
             { ...domProps }
         >
             {
-                !isEmpty && !loading && (
+                !isEmpty && !loading && !waiting && (
                     <MapGL
                         // Left out rather than `undefined` : the engine reads that as « no credit ».
                         { ...( credit.control === undefined ? null : { attributionControl : credit.control } ) }

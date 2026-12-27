@@ -69,6 +69,27 @@ const MapDemo = ( { path = 'demo.maps.view' } ) =>
             </Section>
 
             <Section
+                title       = { t.theme.title }
+                description = { t.theme.text }
+            >
+                <div className="grid gap-4 lg:grid-cols-2">
+                    <Map
+                        { ...paris }
+                        ariaLabel = { t.theme.follows }
+                        height    = { 320 }
+                        mapStyle  = { mapStyle }
+                    />
+                    <Map
+                        { ...paris }
+                        ariaLabel = { t.theme.same }
+                        height    = { 320 }
+                        mapStyle  = { mapStyle.light ?? mapStyle }
+                    />
+                </div>
+                <Note>{ t.theme.note }</Note>
+            </Section>
+
+            <Section
                 title       = { t.controls.title }
                 description = { t.controls.text }
             >

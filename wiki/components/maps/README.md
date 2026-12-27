@@ -45,6 +45,23 @@ where it comes from is your application's business, not the library's.
 <Map { ...point } mapStyle={ process.env.NEXT_PUBLIC_MAP_STYLE } />
 ```
 
+### A style for each theme
+
+Give two styles, and the map follows the theme :
+
+```jsx
+<Map { ...point } mapStyle={{ light : process.env.NEXT_PUBLIC_MAP_STYLE , dark : process.env.NEXT_PUBLIC_MAP_STYLE_DARK }} />
+```
+
+- The style changes in place : the centre and the zoom stay, and so do the markers, the zones, the
+  routes, the measures and the shapes of `MapDraw`.
+- One style alone, a plain URL, is used in both themes : that is how a map stays light on a dark page,
+  `mapStyle={ styles.light }`. In a pair, the missing one is replaced by the
+  other.
+- With OpenFreeMap, `https://tiles.openfreemap.org/styles/dark` goes with `liberty`.
+- A layer you add to the engine yourself, without `Source` and `Layer`, goes with the style it was
+  added to : put it back on the engine's `style.load` event.
+
 ### Do you need an account ?
 
 **No.** [OpenFreeMap](https://openfreemap.org) serves OpenStreetMap data with no registration,

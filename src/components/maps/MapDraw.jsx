@@ -22,6 +22,10 @@ import { useMapInstance } from './context' ;
 import MapControl   from './MapControl' ;
 import MapDrawAreas from './MapDrawAreas' ;
 import MapUndo      from './MapUndo' ;
+import keepLayers   from './keepLayers' ;
+
+/** How the ids of the layers Terra Draw adds to the map start. */
+const LAYERS = 'td-' ;
 
 /** Terra Draw marks a shape still being drawn ; those are not results yet. */
 const DRAWING = 'currentlyDrawing' ;
@@ -167,6 +171,7 @@ const MapDraw =
 
         let instance = null ;
         let cancelled = false ;
+        let release   = null ;
 
         // Imported here rather than at the top : both packages are optional
         // peers, and a page that never draws should not pay for them.
@@ -207,6 +212,10 @@ const MapDraw =
 
             instance.start() ;
             instance.setMode( SELECT ) ;
+
+            // The map changes style with the theme, and the layers of Terra Draw go with the
+            // former one. Styles « changed » to nothing new make it draw every shape again.
+            release = keepLayers( map , { prefix : LAYERS , redraw : () => instance.updateModeOptions( 'polygon' , { styles : {} } ) } ) ;
 
             const seeds = ( seeded.current ?? [] )
                 .map( ( shape ) => toDrawFeature( shape , { circleToPolygon : toCirclePolygon } ) )
@@ -278,6 +287,7 @@ const MapDraw =
         return () =>
         {
             cancelled = true ;
+            release?.() ;
             setStarted( null ) ;
             setHistory( NO_HISTORY ) ;
             draw.current = null ;
