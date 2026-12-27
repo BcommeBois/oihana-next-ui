@@ -30,6 +30,10 @@ import { useCallback , useEffect , useRef , useState } from 'react' ;
  * last did rather than from `:focus-visible`, whose match on a programmatic
  * focus is a browser heuristic and not a rule.
  *
+ * The keys that act — Enter, Space, Escape — are not a move : they open and
+ * close a dialog, and the focus that follows is the dialog's doing. Closed with
+ * Escape, it hands the focus back to its button, whose bubble used to stay.
+ *
  * @module hooks/useHoverIntent
  *
  * @param {Object} [props]
@@ -49,7 +53,13 @@ import { useCallback , useEffect , useRef , useState } from 'react' ;
  * ```
  */
 /**
- * Whether the last thing the reader did was press a key.
+ * The keys that act on what has the focus, and do not move it themselves.
+ * @type {string[]}
+ */
+const ACTING_KEYS = [ 'Enter' , 'Escape' , ' ' ] ;
+
+/**
+ * Whether the last thing the reader did was move with the keyboard.
  *
  * Module-level on purpose : it describes the reader, not a trigger, and every
  * trigger on the page asks the same question. One pair of listeners answers it
@@ -81,7 +91,7 @@ const watchModality = () =>
 
     watching = true ;
 
-    document.addEventListener( 'keydown'     , () => { keyboardLast = true  ; } , { capture : true , passive : true } ) ;
+    document.addEventListener( 'keydown'     , event => { keyboardLast = !ACTING_KEYS.includes( event.key ) ; } , { capture : true , passive : true } ) ;
     document.addEventListener( 'pointerdown' , () => { keyboardLast = false ; } , { capture : true , passive : true } ) ;
 } ;
 

@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - A floating tooltip left open by a dialog (2026-12-27)
+
+- `useHoverIntent`, thus every `Tooltip` with `float` : Enter, Space and Escape no longer count as a move with the keyboard. A dialog closed with one of them gives
+  the focus back to its button, whose tooltip stayed open. A Tab and the arrows open it as before.
+
 ## [0.71.0] — 2026-12-27
 
 **A row that reads well on a phone.** The row of `LinkCard` takes a second shape under 640 px, with its title, its image and its actions still written once.
