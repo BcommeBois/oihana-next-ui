@@ -20,12 +20,13 @@ import { TOGGLE } from '../../helpers/filters/filterTypes' ;
 /**
  * @param {Object}   props
  * @param {import('./FilterBar').FilterBarFilter} props.filter - The criterion.
+ * @param {Object}   [props.iconProps] - Passed to the icons of the options.
  * @param {boolean}  props.isOpen   - Its panel is open.
  * @param {Function} props.onChange - Called with the new value ; `null` clears.
  * @param {Function} props.onClose  - Closes the panel.
  * @param {Function} props.onToggle - Opens or closes the panel.
  */
-const FilterBarItem = ( { filter , isOpen , onChange , onClose , onToggle } ) =>
+const FilterBarItem = ( { filter , iconProps , isOpen , onChange , onClose , onToggle } ) =>
 {
     const ref = useRef( null ) ;
 
@@ -64,6 +65,7 @@ const FilterBarItem = ( { filter , isOpen , onChange , onClose , onToggle } ) =>
             <FilterBarPanel
                 anchorRef = { ref }
                 filter    = { filter }
+                iconProps = { iconProps }
                 isOpen    = { isOpen }
                 onChange  = { onChange }
                 onClose   = { onClose }

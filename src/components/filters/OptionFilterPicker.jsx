@@ -73,6 +73,7 @@ const SingleOptionFilter =
     countCaption ,
     error    = false ,
     fold     = foldText ,
+    iconProps ,
     isOpen ,
     loading  = false ,
     onClose ,
@@ -191,6 +192,7 @@ const SingleOptionFilter =
                                 checked   = { option.id === selectedId }
                                 color     = { option.color }
                                 count     = { option.count }
+                                iconProps = { iconProps }
                                 iconSpace = { illustrated }
                                 iconSrc   = { option.iconSrc }
                                 label     = { option.name ?? format( labels.unknown , option.id ) }
@@ -229,6 +231,7 @@ SingleOptionFilter.displayName = 'SingleOptionFilter' ;
  * @param {string}              [props.countCaption]     - What the numbers count ; omitted, no caption.
  * @param {boolean}             [props.error=false]      - The options failed to load.
  * @param {Function}            [props.fold]             - `( text ) => string`, applied to the query and to each option's name and id. Defaults to `helpers/strings/foldText`.
+ * @param {Object}              [props.iconProps]        - How the icons of the data are drawn : `fade`, `fallback`, `plain`, `shape`… See `IconTile`.
  * @param {boolean}             props.isOpen             - Whether the panel is open ; owned by the caller.
  * @param {boolean}             [props.loading=false]    - The options are loading.
  * @param {boolean}             [props.multiple=false]   - Draft several options and commit them through the footer (`ChecklistPanel`).

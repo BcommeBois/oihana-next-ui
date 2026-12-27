@@ -82,6 +82,7 @@ const comparable = ( filter , value ) => ( filter.type === REMOTE ? value?.id ??
  * @param {string}            [props.clearLabel]     - The text of « clear all ».
  * @param {FilterBarFilter[]} props.filters          - The criteria, in display order.
  * @param {string[]}          [props.hidden=[]]      - The ids the reader chose to hide. Ignored without `onHiddenChange`.
+ * @param {Object}            [props.iconProps]      - How the icons of the data are drawn, in the panels and the chips : `fade`, `fallback`… See `IconTile`.
  * @param {string}            [props.label]          - The accessible name of the bar.
  * @param {Function}          props.onChange         - `( changes ) => void` : only what changed, `{ [id] : value }`, `null` for a criterion cleared.
  * @param {Function}          [props.onHiddenChange] - `( hidden , changes ) => void` : shows the button that chooses the criteria, from four on. `changes` clears the applied ones just hidden : `onChange` is not called for them.
@@ -105,6 +106,7 @@ const FilterBar =
     clearLabel ,
     filters = [] ,
     hidden  = [] ,
+    iconProps ,
     label ,
     onChange ,
     onHiddenChange ,
@@ -168,12 +170,13 @@ const FilterBar =
 
                 { offered.filter( filter => visible.includes( filter.id ) ).map( filter => (
                     <FilterBarItem
-                        key      = { filter.id }
-                        filter   = { filter }
-                        isOpen   = { openId === filter.id }
-                        onChange = { value => change( filter , value ) }
-                        onClose  = { close }
-                        onToggle = { () => setOpenId( openId === filter.id ? null : filter.id ) }
+                        key       = { filter.id }
+                        filter    = { filter }
+                        iconProps = { iconProps }
+                        isOpen    = { openId === filter.id }
+                        onChange  = { value => change( filter , value ) }
+                        onClose   = { close }
+                        onToggle  = { () => setOpenId( openId === filter.id ? null : filter.id ) }
                     />
                 ) ) }
             </div>
@@ -182,10 +185,11 @@ const FilterBar =
                 <div className="flex flex-wrap items-center gap-1.5">
                     { applied.map( filter => (
                         <FilterBarChips
-                            key      = { filter.id }
-                            filter   = { filter }
-                            onChange = { value => change( filter , value ) }
-                            onOpen   = { () => setOpenId( filter.id ) }
+                            key       = { filter.id }
+                            filter    = { filter }
+                            iconProps = { iconProps }
+                            onChange  = { value => change( filter , value ) }
+                            onOpen    = { () => setOpenId( filter.id ) }
                         />
                     ) ) }
                     <ClearFiltersChip

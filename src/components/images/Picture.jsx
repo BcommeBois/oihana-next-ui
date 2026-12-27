@@ -13,6 +13,8 @@ import Image   from 'next/image' ;
 
 import buildImageProps from './helpers/buildImageProps' ;
 
+import { getImageFadeClassNames } from '../../themes/components/imageFade' ;
+
 import withAlpha  from '../../helpers/colors/withAlpha' ;
 import { FAILED } from '../../helpers/images/watchImage' ;
 
@@ -35,6 +37,7 @@ import { FAILED } from '../../helpers/images/watchImage' ;
  * @param {React.ReactNode} [props.fallback] - Shown INSTEAD of the image when there is no source : initials, an icon, a word. Without it, a source-less Picture renders its empty container.
  * @param {string} [props.fallbackClassName] - Classes for the fallback block — a tint from the theme's tokens, a radius, a text size.
  * @param {string} [props.fallbackColor] - Any CSS colour : the fallback gets a wash of it behind (through `withAlpha`) and the colour itself on its content.
+ * @param {boolean} [props.fade=false] - Fade the image in when it arrives, without any loader : 200 ms, or the CSS variable `--image-fade` (see `themes/helpers/imageFade`). No fade for an image the browser already has, nor for a reader who asked for less motion.
  * @param {boolean} [props.fill=false] - Fill parent container (responsive mode)
  * @param {number} [props.height] - Image height (required if not using fill)
  * @param {string} [props.imageClassName] - Image element classes
@@ -49,7 +52,7 @@ import { FAILED } from '../../helpers/images/watchImage' ;
  * @param {Function} [props.onLoad] - Callback when image loads (receives React SyntheticEvent — use e.target for img element)
  * @param {boolean} [props.priority=false] - Priority loading (disables lazy)
  * @param {boolean} [props.showDimensions=false] - Show natural dimensions badge
- * @param {boolean} [props.showLoading=true] - Show loading spinner, until the image is there or cannot be read
+ * @param {boolean} [props.showLoading=true] - Show loading spinner, until the image is there or cannot be read. Never with `fade`
  * @param {string|import('next/image').StaticImageData} props.src - Image source URL (light mode)
  * @param {React.ReactNode} [props.topLeft] - Content in top-left corner
  * @param {React.ReactNode} [props.topRight] - Content in top-right corner
@@ -67,6 +70,7 @@ const Picture =
     fallback ,
     fallbackClassName ,
     fallbackColor ,
+    fade = false ,
     fill = false ,
     height ,
     imageClassName ,
@@ -133,7 +137,7 @@ const Picture =
 
     const imageRef = useRef( null ) ;
 
-    const status = useImageArrival( activeSrc , { enabled : hasSource && shouldRender && showLoading , imageRef } ) ;
+    const status = useImageArrival( activeSrc , { enabled : hasSource && shouldRender && ( fade || showLoading ) , imageRef } ) ;
 
     /**
      * @param {React.SyntheticEvent<HTMLImageElement>} e
@@ -216,11 +220,11 @@ const Picture =
                 </div>
             ) : shouldRender ? (
                 <>
-                    <div className={ cn( 'relative' , !fill && 'inline-block' , fill && 'w-full h-full' ) }>
+                    <div className={ cn( 'relative' , !fill && 'inline-block' , fill && 'w-full h-full' , fade && getImageFadeClassNames( status ) ) }>
                         <Image { ...imageProps } ref={ imageRef } />
                     </div>
 
-                    { showLoading && isLoading && status !== FAILED && (
+                    { showLoading && !fade && isLoading && status !== FAILED && (
                         <div className="absolute inset-0 flex items-center justify-center">
                             <Loading
                                 animation = { loadingAnimation }

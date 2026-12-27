@@ -90,6 +90,7 @@ export const orderSelection = ( draft , ordered ) =>
  * @param {ChecklistOption[]} [props.extraOptions=[]]      - Pinned under the list, hidden while searching.
  * @param {Function}          [props.fold]                 - `( text ) => string`, applied to the query and to each option's name and id. Defaults to `helpers/strings/foldText`.
  * @param {React.ReactNode}   [props.header]               - A control of the caller's above the search.
+ * @param {Object}            [props.iconProps]            - How the icons of the data are drawn : `fade`, `fallback`, `plain`, `shape`… See `IconTile`.
  * @param {boolean}           props.isOpen                 - Whether the panel is open ; owned by the caller.
  * @param {string}            [props.listClassName='md:max-h-72'] - Height cap of the list on the dropdown.
  * @param {boolean}           [props.loading=false]        - The options are loading.
@@ -133,6 +134,7 @@ const ChecklistPanel =
     extraOptions = [] ,
     fold         = foldText ,
     header ,
+    iconProps ,
     isOpen ,
     listClassName = 'md:max-h-72' ,
     loading      = false ,
@@ -234,6 +236,7 @@ const ChecklistPanel =
             checked   = { draft.has( option.id ) }
             color     = { option.color }
             count     = { option.count }
+            iconProps = { iconProps }
             iconSpace = { illustrated && !muted }
             iconSrc   = { option.iconSrc }
             label     = { option.name ?? format( labels.unknown , option.id ) }

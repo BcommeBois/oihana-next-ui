@@ -48,6 +48,7 @@ export const MULTIPLE = 'multiple' ;
  * @param {string}          [props.className]     - Additional class names for the row.
  * @param {string}          [props.color]         - A CSS colour : a dot before the label.
  * @param {number}          [props.count]         - The number shown on the right ; omitted, nothing is shown.
+ * @param {Object}          [props.iconProps]     - How the icons of the data are drawn : `fade`, `fallback`, `plain`, `shape`… See `IconTile`.
  * @param {boolean}         [props.iconSpace=false] - Keep the space of an icon when the row has none, for the labels to stay aligned.
  * @param {string}          [props.iconSrc]       - The address of an icon (SVG, PNG or WebP), drawn on `color` in place of the dot.
  * @param {React.ReactNode} props.label           - What the row is.
@@ -61,7 +62,7 @@ export const MULTIPLE = 'multiple' ;
  * <FilterOption checked={ value === 'red' } count={ 42 } label="Red" onClick={ () => pick( 'red' ) } />
  * ```
  */
-const FilterOption = ( { checked = false , className , color , count , iconSpace = false , iconSrc , label , mode = SINGLE , muted = false , onClick } ) =>
+const FilterOption = ( { checked = false , className , color , count , iconProps , iconSpace = false , iconSrc , label , mode = SINGLE , muted = false , onClick } ) =>
 {
     const { formatNumber } = useNumberFormat() ;
 
@@ -87,7 +88,7 @@ const FilterOption = ( { checked = false , className , color , count , iconSpace
                 }
             </span>
 
-            <FilterMark color={ color } iconSpace={ iconSpace } iconSrc={ iconSrc } />
+            <FilterMark color={ color } iconProps={ iconProps } iconSpace={ iconSpace } iconSrc={ iconSrc } />
 
             <span className={ cn( 'min-w-0 flex-1 truncate text-sm' , muted && 'italic text-base-content/70' ) }>
                 { label }

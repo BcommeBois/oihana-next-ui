@@ -21,10 +21,11 @@ import { TOGGLE } from '../../helpers/filters/filterTypes' ;
 /**
  * @param {Object}   props
  * @param {import('./FilterBar').FilterBarFilter} props.filter - The criterion.
+ * @param {Object}   [props.iconProps] - Passed to the icons of the chips.
  * @param {Function} props.onChange - Called with the value left once a chip is removed.
  * @param {Function} props.onOpen   - Opens the panel of the criterion.
  */
-const FilterBarChips = ( { filter , onChange , onOpen } ) =>
+const FilterBarChips = ( { filter , iconProps , onChange , onOpen } ) =>
 {
     const labels = useFilterLabels( filter.path ) ;
     const texts  = useFilterFormat( filter.path ) ;
@@ -36,6 +37,7 @@ const FilterBarChips = ( { filter , onChange , onOpen } ) =>
             color      = { chip.color }
             count      = { chip.count }
             icon       = { chip.icon ?? ( chip.color || chip.iconSrc ? undefined : filter.icon ) }
+            iconProps  = { iconProps }
             iconSrc    = { chip.iconSrc }
             onClear    = { () => onChange( chip.next ?? null ) }
             onOpen     = { filter.type === TOGGLE ? undefined : onOpen }

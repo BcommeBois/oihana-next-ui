@@ -144,6 +144,7 @@ const NARROW_ICON_EDGE = 'max-sm:[--icon-inset:0.5rem] max-sm:has-[.btn-sm]:[--i
  * @param {string}            [props.imageAlt]              - Alternative text ; the title by default.
  * @param {React.ReactNode}   [props.imageBottomLeft]       - Overlaid in the image's bottom-left corner.
  * @param {React.ReactNode}   [props.imageBottomRight]      - Overlaid in the image's bottom-right corner.
+ * @param {boolean}           [props.imageFade=false]       - Fade the image in when it arrives, without any loader. See `Picture`.
  * @param {string}            [props.imageSizes]            - `sizes` of the image ; a default per shape.
  * @param {React.ReactNode}   [props.imageTopLeft]          - Overlaid in the image's top-left corner.
  * @param {React.ReactNode}   [props.imageTopRight]         - Overlaid in the image's top-right corner.
@@ -184,6 +185,7 @@ const LinkCard =
     imageAlt ,
     imageBottomLeft ,
     imageBottomRight ,
+    imageFade = false ,
     imageSizes ,
     imageTopLeft ,
     imageTopRight ,
@@ -254,6 +256,7 @@ const LinkCard =
                     alt            = { resolvedImageAlt }
                     bottomLeft     = { wideOnly( imageBottomLeft ) }
                     bottomRight    = { wideOnly( imageBottomRight ) }
+                    fade           = { imageFade }
                     fill           = { true }
                     imageClassName = "object-cover"
                     lazyMount      = { resolvedLazyMount }
@@ -393,6 +396,7 @@ const LinkCard =
                 alt            = { resolvedImageAlt }
                 bottomLeft     = { imageBottomLeft }
                 bottomRight    = { imageBottomRight }
+                fade           = { imageFade }
                 fill           = { true }
                 imageClassName = "object-cover"
                 lazyMount      = { resolvedLazyMount }

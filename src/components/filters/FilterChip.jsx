@@ -54,6 +54,7 @@ export const FILTER_CHIP_LABEL = 'inline-flex flex-wrap items-center gap-x-1.5 g
  * @param {string}            [props.color]        - A CSS colour : a dot before the label.
  * @param {number}            [props.count]        - A number after the label.
  * @param {React.ElementType} [props.icon]         - An icon before the label.
+ * @param {Object}            [props.iconProps]    - How the icons of the data are drawn : `fade`, `fallback`, `plain`, `shape`… See `IconTile`.
  * @param {string}            [props.iconSrc]      - The address of an icon (SVG, PNG or WebP), drawn on `color` in place of the dot.
  * @param {Function}          props.onClear        - Clears the filter.
  * @param {Function}          [props.onOpen]       - Reopens the criterion ; without it the label is plain text.
@@ -76,6 +77,7 @@ const FilterChip =
     color ,
     count ,
     icon : Icon ,
+    iconProps ,
     iconSrc ,
     onClear ,
     onOpen ,
@@ -102,7 +104,7 @@ const FilterChip =
     const chip = (
         <span className={ cn( FILTER_CHIP , className ) }>
 
-            <FilterMark color={ color } iconSrc={ iconSrc } size="xs" />
+            <FilterMark color={ color } iconProps={ iconProps } iconSrc={ iconSrc } size="xs" />
 
             { onOpen
                 ? (

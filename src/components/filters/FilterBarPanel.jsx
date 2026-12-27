@@ -23,11 +23,12 @@ import { CHOICE , CHOICES , CUSTOM , MENU , PERIOD , RANGE , REMOTE } from '../.
  * @param {Object}          props
  * @param {React.RefObject} props.anchorRef - The button of the criterion.
  * @param {import('./FilterBar').FilterBarFilter} props.filter - The criterion.
+ * @param {Object}          [props.iconProps] - Passed to the icons of the options.
  * @param {boolean}         props.isOpen    - The panel is open.
  * @param {Function}        props.onChange  - Called with the new value ; `null` clears.
  * @param {Function}        props.onClose   - Closes the panel.
  */
-const FilterBarPanel = ( { anchorRef , filter , isOpen , onChange , onClose } ) =>
+const FilterBarPanel = ( { anchorRef , filter , iconProps , isOpen , onChange , onClose } ) =>
 {
     const { defaultValue , fields , label , loader , options , panelProps , path , renderPanel , type } = filter ;
 
@@ -40,12 +41,12 @@ const FilterBarPanel = ( { anchorRef , filter , isOpen , onChange , onClose } ) 
     {
         case CHOICE :
         {
-            return <OptionFilterPicker { ...shared } onSelect={ onChange } options={ options } selectedId={ value ?? '' } /> ;
+            return <OptionFilterPicker iconProps={ iconProps } { ...shared } onSelect={ onChange } options={ options } selectedId={ value ?? '' } /> ;
         }
 
         case CHOICES :
         {
-            return <ChecklistPanel { ...shared } onApply={ onChange } options={ options } selectedIds={ value ?? [] } /> ;
+            return <ChecklistPanel iconProps={ iconProps } { ...shared } onApply={ onChange } options={ options } selectedIds={ value ?? [] } /> ;
         }
 
         case CUSTOM :
@@ -55,7 +56,7 @@ const FilterBarPanel = ( { anchorRef , filter , isOpen , onChange , onClose } ) 
 
         case MENU :
         {
-            return <MenuFilterPanel { ...shared } onSelect={ onChange } options={ options } selectedId={ value ?? '' } /> ;
+            return <MenuFilterPanel iconProps={ iconProps } { ...shared } onSelect={ onChange } options={ options } selectedId={ value ?? '' } /> ;
         }
 
         case PERIOD :

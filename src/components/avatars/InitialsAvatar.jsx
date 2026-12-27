@@ -37,6 +37,7 @@
  * @param {Object} props
  * @param {string} [props.alt] - Alternative text for the picture. Defaults to the name.
  * @param {string} [props.className] - Classes for the avatar wrapper.
+ * @param {boolean} [props.fade=false] - Fade the picture in when it arrives. See `Picture`.
  * @param {import('../../themes/components/avatar').AvatarIndicator} [props.indicator] - Online/offline mark.
  * @param {string} [props.initialsClassName] - Classes for the initials themselves.
  * @param {number} [props.max=2] - How many initials at most.
@@ -68,6 +69,7 @@ const InitialsAvatar =
 ({
     alt ,
     className ,
+    fade = false ,
     indicator ,
     initialsClassName ,
     max = 2 ,
@@ -95,6 +97,7 @@ const InitialsAvatar =
             <Picture
                 alt               = { alt ?? name }
                 className         = "w-full h-full bg-transparent"
+                fade              = { fade }
                 fallback          = { <span className={ cn( 'font-semibold select-none' , initialsClassName ) }>{ getInitials( name , { max } ) }</span> }
                 fallbackClassName = { fill }
                 height            = { src ? px : undefined }

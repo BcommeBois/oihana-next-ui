@@ -19,7 +19,8 @@
  * 🔑 **`plain` drops the shape**, for a menu, a button or a tight list : the
  * drawing takes the colour of the TEXT around it, and the box keeps its size.
  *
- * A file that cannot be read leaves the shape empty, or nothing when `plain`.
+ * A file that cannot be read leaves the shape empty, or nothing when `plain` :
+ * `fallback` takes its place there. `fade` shows the drawing softly when it arrives.
  *
  * Decorative (`aria-hidden`) : the name stands beside it.
  *
@@ -28,6 +29,8 @@
  * @param {Object} props
  * @param {string} [props.className] - Extra classes of the box.
  * @param {?string} [props.color] - The colour of the shape : any CSS colour.
+ * @param {boolean} [props.fade=false] - Fade the drawing in when its file arrives. See `IconDrawing`.
+ * @param {React.ReactNode} [props.fallback] - Shown in place of the drawing when its file cannot be read.
  * @param {string} [props.ink] - The colour of the drawing, instead of the one `iconInkOn` gives, or of the text when `plain`. A `var( --… )` colour needs it : its contrast cannot be computed.
  * @param {boolean} [props.plain=false] - The drawing alone, without its shape.
  * @param {import('../../themes/components/iconTile').IconTileShape} [props.shape='circle'] - The shape behind the drawing.
@@ -61,6 +64,8 @@ const IconTile =
 ({
     className ,
     color ,
+    fade ,
+    fallback ,
     ink ,
     plain = false ,
     shape ,
@@ -85,7 +90,7 @@ const IconTile =
             { ...rest }
         >
             { src
-                ? <IconDrawing className={ plain ? alone : drawing } src={ src } />
+                ? <IconDrawing className={ plain ? alone : drawing } fade={ fade } fallback={ fallback } src={ src } />
                 : <ColorIndicator bordered={ false } color={ color || undefined } empty="dashed" shape="circle" size={ dot } />
             }
         </span>

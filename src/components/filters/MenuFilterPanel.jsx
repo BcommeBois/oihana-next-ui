@@ -60,6 +60,7 @@ const PANEL_WIDTH = 256 ;
  * @param {Object}             props
  * @param {React.RefObject}    props.anchorRef       - The trigger : the anchor of the menu.
  * @param {string}             [props.className]     - Additional class names for the list.
+ * @param {Object}             [props.iconProps]     - How the icons of the data are drawn : `fade`, `fallback`, `plain`, `shape`… See `IconTile`.
  * @param {boolean}            props.isOpen          - Whether the menu is open ; owned by the caller.
  * @param {Function}           props.onClose         - Dismiss the menu.
  * @param {Function}           props.onSelect        - Called with the id, or `null` for « no choice ». Not called for the option already applied.
@@ -85,6 +86,7 @@ const MenuFilterPanel =
 ({
     anchorRef ,
     className ,
+    iconProps ,
     isOpen ,
     onClose ,
     onSelect ,
@@ -141,7 +143,7 @@ const MenuFilterPanel =
                             onClick      = { () => select( id ) }
                         >
                             { Icon && <Icon size={ 16 } aria-hidden="true" className="shrink-0" /> }
-                            <FilterMark color={ color } iconSpace={ illustrated } iconSrc={ iconSrc } />
+                            <FilterMark color={ color } iconProps={ iconProps } iconSpace={ illustrated } iconSrc={ iconSrc } />
                             <span className="min-w-0 flex-1 truncate">{ name ?? format( labels.unknown , id ) }</span>
                             { typeof count === 'number' && (
                                 <span className="shrink-0 text-xs opacity-60 tabular-nums">

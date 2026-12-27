@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A fade when an icon or a photo arrives (2026-12-27)
+
+- `IconDrawing`, `IconTile`, `Picture` : `fade` shows the image softly once its file is there, in 200 ms, without a loader and without moving anything. Off by default. An
+  image the browser already has shows at once, and so does every image for a reader who asked for less motion. `InitialsAvatar` takes `fade` too, and `LinkCard` `imageFade`.
+- `IconDrawing`, `IconTile` : `fallback` is shown in the same box when the file cannot be read, never while it is awaited. It works without `fade`.
+- The CSS variable `--image-fade` sets the duration, for an application or a part of a page : `:root { --image-fade : 0ms ; }` turns every fade off.
+  `themes/helpers/imageFade` writes it as a style : `<html style={ imageFade( 0 ) }>`.
+- `FilterBar`, `FilterOption`, `FilterChip`, `OptionFilterPicker`, `ChecklistPanel`, `MenuFilterPanel` : `iconProps` is passed to the icons of the data, with `fade` and `fallback`.
+- `IconDrawing` still runs without `'use client'` when neither option is given.
+
 ### Fixed - A loader that never stopped on a missing photo (2026-12-27)
 
 - `Picture` : the loader goes away when the file cannot be read. It used to turn forever.
