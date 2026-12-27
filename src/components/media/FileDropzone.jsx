@@ -20,6 +20,8 @@ import useFilePaste    from '../../hooks/useFilePaste' ;
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 import useValue        from '../../hooks/useValue' ;
 
+import pluralForm from '../../core/i18n/pluralForm' ;
+
 import checkFiles , { FILE_REFUSALS , needsDimensions } from '../../helpers/files/checkFiles' ;
 import droppedItems   from '../../helpers/files/droppedItems' ;
 import folderOf       from '../../helpers/files/folderOf' ;
@@ -366,7 +368,7 @@ const FileDropzone =
             case FILE_REFUSALS.FOLDER_LIMIT :
                 return format( template ?? '{0}' , file.name , folderFiles ) ;
             case FILE_REFUSALS.MAX_FILES :
-                return format( template ?? '{0}' , file.name , maxFiles ) ;
+                return format( pluralForm( template , maxFiles , { lang : locale , fallback : '{0}' } ) , file.name , maxFiles ) ;
             case FILE_REFUSALS.MIN_DIMENSIONS :
             case FILE_REFUSALS.MAX_DIMENSIONS :
             {

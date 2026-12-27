@@ -71,9 +71,14 @@ import format from 'vegas-js-core/src/strings/fastformat' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
+import useNumberFormat  from '../../hooks/useNumberFormat' ;
 import useSelectionDiff from '../../hooks/useSelectionDiff' ;
 
+import pluralForm from '../../core/i18n/pluralForm' ;
+
 import FormModal from '../modals/FormModal' ;
+
+const UNSAVED = Object.freeze( { one : 'You have {0} unsaved change.' , other : 'You have {0} unsaved changes.' } ) ;
 
 const AssignmentEditorModal =
 ({
@@ -92,6 +97,8 @@ const AssignmentEditorModal =
     const t = useI18n( path , NO_LOCALE , false ) ?? {} ;
 
     const editor = t.editor ?? {} ;
+
+    const { locale } = useNumberFormat() ;
 
     const [ saving , setSaving ] = useState( false ) ;
 
@@ -143,7 +150,7 @@ const AssignmentEditorModal =
                     ...( editor.exit ?? {} ) ,
                     description : format
                     (
-                        editor.exit?.description ?? 'You have {0} unsaved change(s).' ,
+                        pluralForm( editor.exit?.description ?? UNSAVED , pending , { lang : locale } ) ,
                         pending ,
                     ) ,
                 }

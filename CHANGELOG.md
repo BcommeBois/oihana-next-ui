@@ -15,6 +15,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `InputDateTimePicker` : a `placeholder` given by the host is used. It was ignored.
 - `helpers/date/getDatePlaceholder` and `hooks/useDateLetters` are new ; `getDateTimePlaceholder` takes `letters`.
 
+### Fixed - Real plurals in the labels of the components (2026-12-27)
+
+- `AssignmentList`, `AssignmentEditorModal`, `OutboxList`, `ScanList` and the `maxFiles` refusal of `FileDropzone` say « 1 code » or « 2 codes », no longer « 2 code(s) ».
+  Their labels are now `{ one , other }`, and a plain text still works.
+- `ScanList` : `components.scanList.total` is replaced by `codes` and `readings`, one for each count. A `total` given by the host is used as before.
+- `core/i18n/pluralForm` : a plain text is accepted as the form of every count. It used to give the `fallback`.
+
 ### Fixed - The title of a short group, hidden under the bar of the page (2026-12-27)
 
 - `GroupBrowser` : from the bottom of a long group, choosing a short one brings the top of the new one back under `stickyTop`. The page stayed where it was, with the

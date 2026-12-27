@@ -14,7 +14,7 @@ const assignment =
     {
         list :
         {
-            count       : '{0} assigné(s)' ,
+            count       : { one : '{0} assigné' , other : '{0} assignés' } ,
             empty       : 'Rien n’est attaché.' ,
             manage      : 'Gérer' ,
             search      : 'Filtrer…' ,
@@ -29,7 +29,7 @@ const assignment =
             exit :
             {
                 agree       : 'Abandonner' ,
-                description : 'Vous avez {0} modification(s) non enregistrée(s).' ,
+                description : { one : 'Vous avez {0} modification non enregistrée.' , other : 'Vous avez {0} modifications non enregistrées.' } ,
                 disagree    : 'Continuer' ,
                 title       : 'Abandonner les modifications ?' ,
             } ,
@@ -55,7 +55,7 @@ const assignment =
             exit :
             {
                 agree       : 'Discard' ,
-                description : 'You have {0} unsaved change(s).' ,
+                description : { one : 'You have {0} unsaved change.' , other : 'You have {0} unsaved changes.' } ,
                 disagree    : 'Keep editing' ,
                 title       : 'Discard the changes?' ,
             } ,

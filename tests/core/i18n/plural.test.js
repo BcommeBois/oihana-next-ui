@@ -78,6 +78,12 @@ describe( 'pluralForm' , () =>
             .toEqual( [ 'plik' , 'pliki' , 'plików' , 'pliku' ] ) ;
     } ) ;
 
+    test( 'a plain text is the form of every count' , () =>
+    {
+        expect( pluralForm( '{0} file(s)' , 1 , { lang : 'fr' , fallback : 'y' } ) ).toBe( '{0} file(s)' ) ;
+        expect( pluralForm( '{0} file(s)' , 5 ) ).toBe( '{0} file(s)' ) ;
+    } ) ;
+
     test( 'the fallback when nothing fits' , () =>
     {
         expect( pluralForm( { one : 'x' } , 2 , { lang : 'fr' , fallback : 'y' } ) ).toBe( 'y' ) ;

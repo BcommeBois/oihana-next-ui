@@ -5,13 +5,14 @@ import pluralCategory from './pluralCategory' ;
  * The form of a word or a sentence that suits a count, from a table of plural
  * forms `{ one , other , … }` keyed by the categories of `Intl.PluralRules`.
  *
- * The form of the count's category first, then `other`, then `fallback`.
+ * The form of the count's category first, then `other`, then `fallback`. A
+ * plain text has one form for every count : it is given back as it is.
  * Nothing is formatted : the form keeps its placeholders, for the caller to
  * fill.
  *
  * @module core/i18n/pluralForm
  *
- * @param {Object<string,string>} forms - `{ zero? , one? , two? , few? , many? , other }`.
+ * @param {Object<string,string>|string} forms - `{ zero? , one? , two? , few? , many? , other }`, or one text for every count.
  * @param {number} count
  * @param {Object} [options]
  * @param {string} [options.lang]        - The language that decides the category (see {@link module:core/i18n/pluralCategory}).
@@ -32,6 +33,11 @@ import pluralCategory from './pluralCategory' ;
  */
 const pluralForm = ( forms , count , { lang , fallback = '' } = {} ) =>
 {
+    if ( typeof forms === 'string' )
+    {
+        return forms ;
+    }
+
     if ( !isLocaleMap( forms ) )
     {
         return fallback ;

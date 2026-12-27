@@ -43,7 +43,12 @@ import Button from '../components/Button' ;
 
 import NO_LOCALE from '../contexts/locale/noLocale' ;
 import useI18n   from '../contexts/locale/useI18n' ;
+
+import useNumberFormat from '../hooks/useNumberFormat' ;
+
 import useOutbox from '../contexts/outbox/useOutbox' ;
+
+import pluralForm from '../core/i18n/pluralForm' ;
 
 import outboxErrorText from '../helpers/outbox/outboxErrorText' ;
 
@@ -133,6 +138,8 @@ const OutboxList =
     const labels = useI18n( path , NO_LOCALE , false ) ?? {} ;
     const words  = labels.list ?? {} ;
 
+    const { locale } = useNumberFormat() ;
+
     const outbox = useOutbox() ;
 
     const scope = outbox?.scope ?? null ;
@@ -162,7 +169,7 @@ const OutboxList =
                     { item.status === 'pending' && seconds > 0 && (
                         <span className="text-xs text-base-content/60 tabular-nums">
                             { format( words.next ?? '{0}' , seconds ) }
-                            { item.attempts > 0 && ` · ${ format( words.attempts ?? '{0}' , item.attempts ) }` }
+                            { item.attempts > 0 && ` · ${ format( pluralForm( words.attempts , item.attempts , { lang : locale , fallback : '{0}' } ) , item.attempts ) }` }
                         </span>
                     ) }
                 </div>

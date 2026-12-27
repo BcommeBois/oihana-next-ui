@@ -57,6 +57,10 @@ import format from 'vegas-js-core/src/strings/fastformat' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
+import useNumberFormat from '../../hooks/useNumberFormat' ;
+
+import pluralForm from '../../core/i18n/pluralForm' ;
+
 import EmptyState  from '../EmptyState' ;
 import InputSearch from '../inputs/InputSearch' ;
 
@@ -105,6 +109,8 @@ const AssignmentList =
 
     const list = t.list ?? {} ;
 
+    const { locale } = useNumberFormat() ;
+
     const [ query   , setQuery   ] = useState( '' ) ;
     const [ editing , setEditing ] = useState( false ) ;
 
@@ -131,7 +137,7 @@ const AssignmentList =
                             { title }
                         </h2>
                         <p className="text-xs text-base-content/50">
-                            { format( list.count ?? '{0} assigned' , total ) }
+                            { format( pluralForm( list.count , total , { lang : locale , fallback : '{0} assigned' } ) , total ) }
                         </p>
                     </div>
 

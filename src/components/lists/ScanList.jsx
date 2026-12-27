@@ -55,7 +55,10 @@ import List              from './List' ;
 import ListRow           from './ListRow' ;
 import SwipeableListItem from './SwipeableListItem' ;
 
-import useValue from '../../hooks/useValue' ;
+import useNumberFormat from '../../hooks/useNumberFormat' ;
+import useValue        from '../../hooks/useValue' ;
+
+import pluralForm from '../../core/i18n/pluralForm' ;
 
 import addScan , { decrementScan , removeScan } from '../../helpers/scan/addScan' ;
 
@@ -63,6 +66,9 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 
 import cn from '../../themes/helpers/cn' ;
+
+const CODES    = Object.freeze( { one : '{0} code' , other : '{0} codes' } ) ;
+const READINGS = Object.freeze( { one : '{0} reading' , other : '{0} readings' } ) ;
 
 const ScanList =
 ({
@@ -82,6 +88,8 @@ const ScanList =
 }) =>
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? {} ;
+
+    const { locale } = useNumberFormat() ;
 
     const [ lines , setLines ] = useValue( defaultValue , valueFromProps , onChange ) ;
 
@@ -143,10 +151,17 @@ const ScanList =
 
     const total = ( lines ?? [] ).reduce( ( sum , line ) => sum + line.count , 0 ) ;
 
+    const counted = ( forms , count ) => format( pluralForm( forms , count , { lang : locale , fallback : '{0}' } ) , count ) ;
+
+    // A host that wrote the whole sentence keeps it.
+    const summary = () => ( labels.total
+        ? format( labels.total , lines.length , total )
+        : `${ counted( labels.codes ?? CODES , lines.length ) }, ${ counted( labels.readings ?? READINGS , total ) }` ) ;
+
     return (
         <div className={ cn( 'flex flex-col gap-2' , className ) }>
             { lines?.length > 0 && (
-                <p className="text-xs text-base-content/60">{ format( labels.total ?? '{0} / {1}' , lines.length , total ) }</p>
+                <p className="text-xs text-base-content/60">{ summary() }</p>
             ) }
 
             { lines?.length > 0
