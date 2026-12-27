@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.73.0] — 2026-12-27
+
+**Images that arrive softly.** An icon or a photo can fade in once its file is there, without a loader on every row of a list, and one line turns every fade off.
+
+**To check when upgrading :**
+
+- `fade` is off by default : without it, an icon or a photo is drawn as before.
+- For a list of photos, `fade` on `Picture`, or `imageFade` on `LinkCard`, takes the place of the loader : no need for `showLoading={ false }` beside it.
+- To turn the fades off in a whole application : `:root { --image-fade : 0ms ; }`, or `<html style={ imageFade( 0 ) }>`. The other animations keep their own setting, `reducedMotion` on
+  `ApplicationProviders`.
+- A `fallback` of `IconDrawing` or `IconTile` stands in the box of the drawing : give an icon `size-full` to fill it. The one of `Picture` is unchanged : shown when there is no
+  address, not when the file is missing.
+- The loader of a `Picture` stops when its file is missing : the browser then shows the alternative text, or its broken image.
+- No dependency to add, no new text to translate.
+
 ### Added - A fade when an icon or a photo arrives (2026-12-27)
 
 - `IconDrawing`, `IconTile`, `Picture` : `fade` shows the image softly once its file is there, in 200 ms, without a loader and without moving anything. Off by default. An
