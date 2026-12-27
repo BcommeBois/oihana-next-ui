@@ -302,15 +302,16 @@ const Map =
             {
                 !isEmpty && !loading && (
                     <MapGL
-                        attributionControl = { credit.control }
-                        initialViewState   = { initialViewState }
-                        interactive        = { interactive }
-                        mapStyle           = { style }
-                        onLoad             = { handleLoad }
-                        ref                = { ref }
-                        workerUrl          = { workerUrl }
+                        // Left out rather than `undefined` : the engine reads that as « no credit ».
+                        { ...( credit.control === undefined ? null : { attributionControl : credit.control } ) }
+                        initialViewState = { initialViewState }
+                        interactive      = { interactive }
+                        mapStyle         = { style }
+                        onLoad           = { handleLoad }
+                        ref              = { ref }
+                        workerUrl        = { workerUrl }
                         { ...mapProps }
-                        onError            = { handleError }
+                        onError          = { handleError }
                     >
                         <MapInstanceContext value={ instance }>
                             <MapControls controls={ controls } />

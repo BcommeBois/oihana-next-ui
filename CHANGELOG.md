@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The source credit missing from the maps (2026-12-27)
+
+- `Map` : without `attribution`, the credit of the engine is shown, as documented. It was not drawn at all, and the licence of OpenStreetMap asks for it.
+
 ### Fixed - The shape an empty date field waits for, in the language of the page (2026-12-27)
 
 - `InputDate`, `InputDateRange`, `InputDateTimePicker`, `InputDateTimeRange`, and the fields built on them : an empty field says `JJ/MM/AAAA` in French. It was
