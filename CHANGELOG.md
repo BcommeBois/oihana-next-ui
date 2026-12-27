@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.72.0] — 2026-12-27
+
+**A map that follows the theme.** With a style for each theme, the map changes with the page, and keeps its position and what is drawn on it. The empty date fields and the counts
+now speak the language of the page.
+
+**To check when upgrading :**
+
+- A `Map` that already receives `{ light , dark }` now draws the dark one in the dark theme. To keep it light, give it the light one alone.
+- A `Map` without `attribution` shows the source credit again. If your page already carries it elsewhere, pass `attribution={ false }`.
+- A layer you add to the engine yourself, without `Source` and `Layer`, goes away when the style changes : put it back on `style.load`.
+- An empty date field reads `JJ/MM/AAAA` in French : a test that looks for `DD/MM/YYYY` has to change, and a `placeholder` you gave only to translate it can go.
+- If you replace the texts of `components.dates`, add `letters` (`day`, `month`, `year`), or the English letters are used.
+- The texts with a count you replaced still work. For real plurals, give them `{ one , other }`, and give `codes` and `readings` instead of `total` for `ScanList`.
+- No dependency to add.
+
 ### Added - A map that follows the theme (2026-12-27)
 
 - `Map` : with `mapStyle={{ light , dark }}`, the map takes the style of the theme, and changes it in place. The centre and the zoom stay, and so do the markers, the
