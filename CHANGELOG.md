@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.71.1] — 2026-12-27
+
+**A tooltip read in full.** The one of the filter settings is no longer cut by a folding bar, and a dialog that closes no longer leaves a tooltip behind it.
+
+**To check when upgrading :**
+
+- Nothing to change in your code, no dependency to add, no new text to translate.
+- A `Button` of your own with a `tooltip`, in a `ToolbarDisclosure`, is still cut by the fold : give it `tooltipFloat`.
+- A folded `ToolbarDisclosure` is `inert` : a test, or a script, that reaches its controls has to open it first.
+
 ### Fixed - The tooltip of the filter settings, cut by a folding bar (2026-12-27)
 
 - `FilterSettingsButton` : its tooltip floats, and starts at the edge of the button. In a `ToolbarDisclosure`, it was cut on the left, and at the bottom when the
