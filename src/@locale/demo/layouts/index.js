@@ -9,6 +9,7 @@ import gridItem        from './gridItem' ;
 import infiniteScroll  from './infiniteScroll' ;
 import itemsLayout     from './itemsLayout' ;
 import layout          from './layout' ;
+import linkCardNarrow  from './linkCardNarrow' ;
 import masonry         from './masonry' ;
 import navbar          from './navbar' ;
 import pagedSearch     from './pagedSearch' ;
@@ -33,6 +34,7 @@ const layouts =
     infiniteScroll ,
     itemsLayout ,
     layout ,
+    linkCardNarrow ,
     masonry ,
     navbar ,
     pagedSearch ,

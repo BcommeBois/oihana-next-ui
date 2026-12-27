@@ -28,6 +28,19 @@
  * `right` for the actions, `cornerTopRight` pinned to the card's own corner —
  * scoped to the card, so it never floats over the page's own furniture.
  *
+ * **`narrow` gives the row a second shape, under `sm`.** A small square
+ * thumbnail beside the title and its `subtitle`, then `middle` across the whole
+ * width, then a last line : `start` on the left, `end` and the actions on the
+ * right. The choice is made in CSS, so the server and the browser agree.
+ *
+ *  - The title, the link, the image and `right` are in the page once, and CSS
+ *    moves them. An action is therefore never written twice.
+ *  - `left`, `before`, `after` and what is laid over the image are hidden there.
+ *  - A part of `right` that has no place on a narrow screen carries
+ *    `max-sm:hidden` ; `rightClassName="max-sm:hidden"` hides all of it.
+ *  - An image hidden in one shape, because of `thumb` or `left`, is fetched
+ *    there all the same with `priority`, and only then.
+ *
  * @module components/links/LinkCard
  *
  * @example
@@ -38,6 +51,16 @@
  *     imageUrl = { article.image }
  *     title    = { article.title }
  *     after    = { <span className="text-xs opacity-60">{ article.date }</span> }
+ * />
+ *
+ * // A second shape under `sm` : the menu moves down, beside the amount
+ * <LinkCard
+ *     display = "flex"
+ *     after   = { <Period value={ booking } /> }
+ *     href    = "/bookings/42"
+ *     narrow  = { { end : booking.price , middle : <Tags /> , start : <Period value={ booking } /> , subtitle : booking.room } }
+ *     right   = { <BookingMenu /> }
+ *     title   = { booking.name }
  * />
  *
  * // Visible, but not to be opened
@@ -72,6 +95,37 @@ export const FLEX_IMAGE_SIZES = '(max-width: 768px) 80px, (max-width: 1280px) 10
 export const GRID_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, (max-width: 1536px) 33vw, 25vw' ;
 
 /**
+ * The second shape of a row, under `sm`.
+ *
+ * @typedef {Object} LinkCardNarrow
+ * @property {React.ReactNode} [end]            - Last line, on the right, before the actions of `right`.
+ * @property {React.ReactNode} [middle]         - Between the title and the last line, across the whole width.
+ * @property {React.ReactNode} [start]          - Last line, on the left.
+ * @property {React.ReactNode} [subtitle]       - Under the title.
+ * @property {React.ReactNode} [thumb]          - The thumbnail ; the card's image by default.
+ * @property {string}          [thumbClassName] - The size of the thumbnail, `size-10` by default. Anything but a size is written with `max-sm:`.
+ */
+
+/**
+ * Keeps a node out of the narrow shape, without a box of its own in the row.
+ * @type {string}
+ */
+const WIDE_ONLY = 'max-sm:hidden sm:contents' ;
+
+/**
+ * Buttons of 40 px fit in a line of 32 : the negative margins take the rest.
+ * @type {string}
+ */
+const NARROW_ACTIONS = 'max-sm:row-start-3 max-sm:ml-2 max-sm:-mb-1 max-sm:min-h-10 max-sm:self-center max-sm:empty:hidden' ;
+
+/**
+ * Brings the icon of a last square button to the edge of the text : its inset
+ * depends on the size of the button. A menu keeps its panel after its trigger.
+ * @type {string}
+ */
+const NARROW_ICON_EDGE = 'max-sm:[--icon-inset:0.5rem] max-sm:has-[.btn-sm]:[--icon-inset:0.375rem] max-sm:has-[>:is(.btn-square,.btn-circle):last-child,>:last-child_:is(.btn-square,.btn-circle):last-child,>.dropdown:last-child>:is(.btn-square,.btn-circle)]:-mr-(--icon-inset)' ;
+
+/**
  * @param {Object}            [props]
  * @param {string}            [props.accentColor]           - A thin band in an arbitrary colour : under the cover, or between the thumbnail and the body. Applied as an inline style — never a class built at runtime.
  * @param {React.ReactNode}   [props.after]                 - Inside the body, after the title.
@@ -99,6 +153,7 @@ export const GRID_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 5
  * @param {string}            [props.leftClassName]         - Class names for the thumbnail's container.
  * @param {React.ElementType} [props.MotionComponent]       - The motion wrapper ; `SlideDown` by default.
  * @param {Object}            [props.motionOptions]         - Props forwarded to the motion wrapper.
+ * @param {LinkCardNarrow}    [props.narrow=null]           - A second shape for a row, under `sm`. Without effect on a card.
  * @param {boolean}           [props.navigable=true]        - `false` renders the card without its link, `href` or not.
  * @param {boolean}           [props.priority]              - Loads the image eagerly, for the largest paint.
  * @param {React.ReactNode}   [props.right]                 - The actions.
@@ -138,6 +193,7 @@ const LinkCard =
     leftClassName ,
     MotionComponent   = SlideDown ,
     motionOptions ,
+    narrow            = null ,
     navigable         = true ,
     priority ,
     right ,
@@ -175,16 +231,29 @@ const LinkCard =
 
     if ( display === FLEX )
     {
+        const { end , middle , start , subtitle , thumb , thumbClassName } = narrow ?? {} ;
+
+        // The image takes the place of the narrow thumbnail, unless one is given
+        const hasSquare = !!narrow && !thumb && hasImage ;
+        const hasThumb  = !!narrow && ( !!thumb || hasImage ) ;
+
+        const wideOnly = node => narrow && node ? <div className={ WIDE_ONLY }>{ node }</div> : node ;
+
         // Rectangular and stretched to the row's height, narrow on a phone so
         // the body keeps room for the title, wider on a desktop. Skipped when
         // the caller fills the `left` slot itself.
-        const thumbnail = !left && hasImage &&
+        //
+        // With `narrow`, the same image is a small square under `sm`, `left` or not.
+        const image = ( hasSquare || ( !left && hasImage ) ) &&
         (
-            <div className="relative h-full w-16 shrink-0 overflow-hidden sm:w-24">
+            <div className={ hasSquare
+                ? cn( 'relative shrink-0 overflow-hidden size-10 max-sm:rounded-lg' , thumbClassName , 'sm:h-full sm:w-24' )
+                : 'relative h-full w-16 shrink-0 overflow-hidden sm:w-24' }
+            >
                 <Picture
                     alt            = { resolvedImageAlt }
-                    bottomLeft     = { imageBottomLeft }
-                    bottomRight    = { imageBottomRight }
+                    bottomLeft     = { wideOnly( imageBottomLeft ) }
+                    bottomRight    = { wideOnly( imageBottomRight ) }
                     fill           = { true }
                     imageClassName = "object-cover"
                     lazyMount      = { resolvedLazyMount }
@@ -192,8 +261,8 @@ const LinkCard =
                     priority       = { priority }
                     sizes          = { imageSizes ?? FLEX_IMAGE_SIZES }
                     src            = { imageUrl ?? defaultImageUrl }
-                    topLeft        = { imageTopLeft }
-                    topRight       = { imageTopRight }
+                    topLeft        = { wideOnly( imageTopLeft ) }
+                    topRight       = { wideOnly( imageTopRight ) }
                 />
             </div>
         ) ;
@@ -201,41 +270,101 @@ const LinkCard =
         const cardClassNames = cn
         (
             'group card card-side relative bg-base-200 shadow-sm overflow-hidden' ,
+            // Nothing touches the edges any more : the tooltips of the last line may leave the card
+            narrow && 'max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-sm:p-3 max-sm:overflow-visible' ,
             uri && 'cursor-pointer transition-[transform,box-shadow] duration-300 ease-out hover:bg-base-300 hover:shadow-md' ,
             disabledClassNames ,
             className ,
         ) ;
 
+        // Top margins of the last line : less without a middle, and 4 px less beside `min-h-10`
+        const startGap   = middle ? 'mt-3' : 'mt-1.5' ;
+        const actionsGap = middle ? 'max-sm:mt-2' : 'max-sm:mt-0.5' ;
+
         const cardContent =
         (
             <>
-                {/* Stretched, so the image fills the row's height without a gap */}
-                { ( left || thumbnail ) &&
-                    <div className={ cn( 'flex-none self-stretch' , leftClassName ) }>
-                        { left ?? thumbnail }
+                { thumb &&
+                    <div className={ cn( 'col-start-1 row-start-1 flex size-10 shrink-0 items-center justify-center self-start overflow-hidden rounded-lg' , thumbClassName , 'sm:hidden' ) }>
+                        { thumb }
                     </div>
                 }
 
-                { accentColor && ( left || thumbnail ) &&
+                {/* Beside `left`, the image is there for the narrow shape alone */}
+                { left && image &&
+                    <div className="col-start-1 row-start-1 self-start sm:hidden">
+                        { image }
+                    </div>
+                }
+
+                {/* Stretched, so the image fills the row's height without a gap */}
+                { ( left || image ) &&
+                    <div className={ cn
+                    (
+                        'flex-none self-stretch' ,
+                        narrow && ( left || thumb ? 'max-sm:hidden' : 'max-sm:col-start-1 max-sm:row-start-1 max-sm:m-0 max-sm:w-auto max-sm:self-start max-sm:p-0' ) ,
+                        leftClassName ,
+                    ) }>
+                        { left ?? image }
+                    </div>
+                }
+
+                { accentColor && ( left || image ) &&
                     <div
                         aria-hidden = "true"
-                        className   = "w-1 shrink-0 self-stretch"
+                        className   = { cn( 'w-1 shrink-0 self-stretch' , narrow && 'max-sm:hidden' ) }
                         style       = { { backgroundColor : accentColor } }
                     />
                 }
 
-                <div className={ cn( 'card-body min-w-0 gap-0.5 p-3!' , bodyClassName ) }>
+                {/* Under `sm`, the band runs along the card's own edge and follows its corners */}
+                { accentColor && narrow && ( left || hasThumb ) &&
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] sm:hidden">
+                        <div className="h-full w-1" style={ { backgroundColor : accentColor } } />
+                    </div>
+                }
 
-                    { before }
+                <div className={ cn
+                (
+                    'card-body min-w-0 gap-0.5 p-3!' ,
+                    narrow && 'max-sm:row-start-1 max-sm:self-center max-sm:p-0! max-sm:wrap-anywhere' ,
+                    narrow && ( hasThumb ? 'max-sm:col-[2/-1] max-sm:ml-3' : 'max-sm:col-span-full' ) ,
+                    bodyClassName ,
+                ) }>
+
+                    { wideOnly( before ) }
 
                     <span className={ titleClassNames }>{ title }</span>
 
-                    { after }
+                    { subtitle && <div className="text-sm text-base-content/60 sm:hidden">{ subtitle }</div> }
+
+                    { wideOnly( after ) }
 
                 </div>
 
+                { middle &&
+                    <div className="col-span-full row-start-2 mt-3 min-w-0 text-sm wrap-anywhere empty:hidden sm:hidden">{ middle }</div>
+                }
+
+                { start &&
+                    <div className={ cn( 'col-[1/3] row-start-3 flex min-h-8 min-w-0 items-center self-center text-sm wrap-anywhere empty:hidden sm:hidden' , startGap ) }>
+                        { start }
+                    </div>
+                }
+
+                { end &&
+                    <div className={ cn( 'col-start-3 flex items-center text-sm sm:hidden' , NARROW_ACTIONS , actionsGap , !right && NARROW_ICON_EDGE ) }>
+                        { end }
+                    </div>
+                }
+
                 { right &&
-                    <div className={ cn( 'flex shrink-0 items-center pr-3' , rightClassName ) }>
+                    <div className={ cn
+                    (
+                        'flex shrink-0 items-center pr-3' ,
+                        narrow && [ NARROW_ACTIONS , NARROW_ICON_EDGE , actionsGap , 'max-sm:col-start-4 max-sm:flex-row max-sm:items-center max-sm:pr-0' ] ,
+                        rightClassName ,
+                    ) }>
                         { right }
                     </div>
                 }

@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A second shape for the row of `LinkCard` (2026-12-27)
+
+- `LinkCard` : `narrow` gives a row (`display="flex"`) a second shape under `sm`, off by default. A small square `thumb` beside the title and its `subtitle`,
+  then `middle` across the whole width, then a last line with `start` on the left and `end` on the right. `thumbClassName` sets the size of the thumbnail.
+- The title, the link, the image and `right` stay in the page once, and CSS moves them : `right` comes down after `end`, and no action is written twice.
+  `left`, `before`, `after` and what is laid over the image are hidden there, and `accentColor` runs along the left edge of the card.
+- From `sm`, on the cards and without `narrow`, nothing changes.
+
 ### Fixed - `preload` on `ThemedImage` (2026-12-26)
 
 - `ThemedImage` : `preload` reached no image. It now does, and a `Logo` alone is asked for as soon as the page starts. Beside `dark`, it stays without effect :

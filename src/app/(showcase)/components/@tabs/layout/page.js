@@ -9,6 +9,7 @@ import DisplayDropdownDemo from '@/demo/layouts/DisplayDropdownDemo' ;
 import FormZoneDemo        from '@/demo/layouts/FormZoneDemo' ;
 import ItemsLayoutDemo     from '@/demo/layouts/ItemsLayoutDemo' ;
 import LayoutDemo          from '@/demo/layouts/LayoutDemo' ;
+import LinkCardNarrowDemo  from '@/demo/layouts/LinkCardNarrowDemo' ;
 import NavbarDemo          from '@/demo/layouts/NavbarDemo' ;
 import ScrollDemo          from '@/demo/layouts/ScrollDemo' ;
 
@@ -33,6 +34,8 @@ const LayoutPage = ( { path = 'app.lab.layout' } ) =>
         <ScrollDemo />
 
         <ItemsLayoutDemo />
+
+        <LinkCardNarrowDemo />
 
         <Suspense>
             <DisplayDropdownDemo />
