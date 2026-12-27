@@ -149,6 +149,7 @@ const GroupBrowserDemo = ( { path = 'demo.panels.groupBrowser' } ) =>
                     onChange  = { id => { setGroup( id ) ; setQuery( '' ) ; } }
                     searching = { searching }
                     sections  = { aisles( id => found( id ).length ) }
+                    stickyTop = "5rem" // Under the bar of the page.
                     value     = { group }
                 >
                     { id => ( id ? showGroup( id ) : showFound() ) }

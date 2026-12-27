@@ -132,6 +132,23 @@ const TO_LIST    = 'list' ;
 /** Whether an element is on screen : the way back is hidden beside the list, the list is hidden on a phone. */
 const isDrawn = node => !!node && node.getClientRects().length > 0 ;
 
+/** Where what scrolls around an element starts on screen : the closest parent that has something to scroll, or the page. */
+const getScrollTop = node =>
+{
+    for ( let parent = node.parentElement ; parent && parent !== document.body ; parent = parent.parentElement )
+    {
+        if ( parent.scrollHeight > parent.clientHeight && /auto|scroll/.test( getComputedStyle( parent ).overflowY ) )
+        {
+            return parent.getBoundingClientRect().top + parent.clientTop ;
+        }
+    }
+
+    return 0 ;
+} ;
+
+/** Whether the top of an element is above the place its scroll margin keeps for it. */
+const isAbove = node => node.getBoundingClientRect().top < getScrollTop( node ) + ( Number.parseFloat( getComputedStyle( node ).scrollMarginTop ) || 0 ) ;
+
 /**
  * @typedef {Object} BrowsedGroup
  * @property {string}            id
@@ -240,10 +257,11 @@ const GroupBrowser =
             return ;
         }
 
-        // The list is held in sight while the content goes up : back to the top of the new one.
+        // The page went down with the group before : back to the top of the new one. Not compared to
+        // the list : a short group leaves it no room to stay in sight.
         const root = rootRef.current ;
 
-        if ( root && listRef.current && root.getBoundingClientRect().top < listRef.current.getBoundingClientRect().top )
+        if ( root && !fill && isAbove( root ) )
         {
             root.scrollIntoView( { block : 'start' } ) ;
         }

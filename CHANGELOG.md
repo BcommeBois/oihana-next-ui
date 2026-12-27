@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The title of a short group, hidden under the bar of the page (2026-12-27)
+
+- `GroupBrowser` : from the bottom of a long group, choosing a short one brings the top of the new one back under `stickyTop`. The page stayed where it was, with the
+  title behind the bar.
+
 ## [0.71.1] — 2026-12-27
 
 **A tooltip read in full.** The one of the filter settings is no longer cut by a folding bar, and a dialog that closes no longer leaves a tooltip behind it.

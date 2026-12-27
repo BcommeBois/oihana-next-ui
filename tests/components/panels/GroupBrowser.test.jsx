@@ -1,6 +1,6 @@
 import '../../support/react' ;
 
-import { describe , expect , test } from 'bun:test' ;
+import { afterEach , describe , expect , test } from 'bun:test' ;
 
 import { renderToStaticMarkup } from 'react-dom/server' ;
 
@@ -111,4 +111,60 @@ describe( 'GroupBrowser' , () =>
 
         expect( told ).toEqual( [ 'c' , 'a' , null ] ) ;
     } ) ;
+} ) ;
+
+describe( 'GroupBrowser, the top of the group chosen' , () =>
+{
+    const { document : page , getComputedStyle : read } = globalThis ;
+
+    afterEach( () => Object.assign( globalThis , { document : page , getComputedStyle : read } ) ) ;
+
+    const box = top => ( { getBoundingClientRect : () => ( { top } ) , scrollTo : () => {} } ) ;
+
+    /** Whether choosing another group brings the top back, with the top of the browser at `top`. */
+    const goesUp = ( { fill = false , parent = null , top } ) =>
+    {
+        let up = false ;
+
+        const body = {} ;
+
+        globalThis.document         = { body } ;
+        globalThis.getComputedStyle = node => ( { overflowY : node.overflowY ?? 'visible' , scrollMarginTop : '80px' } ) ;
+
+        const drawn = runHook( () => GroupBrowser( { children : null , fill , sections : SECTIONS , stickyTop : '80px' } ) ) ;
+
+        const root = drawn.current ;
+
+        root.props.ref.current = { ...box( top ) , parentElement : parent && { ...parent , parentElement : body } , scrollIntoView : () => { up = true ; } } ;
+
+        // The list, no longer held by a short group, is at the same height as the browser.
+        findElement( root , node => node?.type === 'nav' ).props.ref.current = { ...box( top ) , addEventListener : () => {} , querySelectorAll : () => [] , removeEventListener : () => {} , style : {} } ;
+
+        findElement( root , node => node?.props?.[ 'data-group' ] === 'c' ).props.onClick() ;
+
+        return up ;
+    } ;
+
+    test( 'comes back under the bar of the page, even when the list went up with it' , () =>
+    {
+        expect( goesUp( { top : 48 } ) ).toBe( true ) ;
+        expect( goesUp( { top : -900 } ) ).toBe( true ) ;
+    } ) ;
+
+    test( 'moves nothing when it is in sight' , () =>
+    {
+        expect( goesUp( { top : 80 } ) ).toBe( false ) ;
+        expect( goesUp( { top : 240 } ) ).toBe( false ) ;
+    } ) ;
+
+    test( 'is measured from the top of what scrolls' , () =>
+    {
+        const scroller = { clientHeight : 500 , clientTop : 0 , getBoundingClientRect : () => ( { top : 100 } ) , overflowY : 'auto' , scrollHeight : 900 } ;
+
+        expect( goesUp( { parent : scroller , top : 150 } ) ).toBe( true ) ;
+        expect( goesUp( { parent : scroller , top : 180 } ) ).toBe( false ) ;
+        expect( goesUp( { parent : { ...scroller , scrollHeight : 500 } , top : 150 } ) ).toBe( false ) ;
+    } ) ;
+
+    test( 'with `fill`, each column scrolls by itself : the page does not move' , () => expect( goesUp( { fill : true , top : 0 } ) ).toBe( false ) ) ;
 } ) ;
