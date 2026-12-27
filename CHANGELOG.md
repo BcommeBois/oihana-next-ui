@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The tooltip of the filter settings, cut by a folding bar (2026-12-27)
+
+- `FilterSettingsButton` : its tooltip floats, and starts at the edge of the button. In a `ToolbarDisclosure`, it was cut on the left, and at the bottom when the
+  filters held on one line. It now waits a moment under the pointer, and does not open under a finger.
+- `ToolbarDisclosure` : a folded bar is `inert`. A Tab used to stop on its hidden controls.
+
 ### Fixed - A floating tooltip left open by a dialog (2026-12-27)
 
 - `useHoverIntent`, thus every `Tooltip` with `float` : Enter, Space and Escape no longer count as a move with the keyboard. A dialog closed with one of them gives

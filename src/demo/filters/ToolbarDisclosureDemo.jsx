@@ -9,6 +9,9 @@
  * Apply a criterion and the toggle lights up with a count — a folded bar must
  * still say that it is filtering something.
  *
+ * The button at the head of the bar chooses the shapes on offer. It touches the
+ * edge of the fold, which must not cut its tooltip.
+ *
  * @module demo/filters/ToolbarDisclosureDemo
  */
 
@@ -16,9 +19,10 @@ import { useEffect , useState } from 'react' ;
 
 import { useSearchParams } from 'next/navigation' ;
 
-import Button            from '@/components/Button' ;
-import UrlSearch         from '@/components/inputs/UrlSearch' ;
-import ToolbarDisclosure from '@/components/panels/ToolbarDisclosure' ;
+import Button               from '@/components/Button' ;
+import FilterSettingsButton from '@/components/filters/FilterSettingsButton' ;
+import UrlSearch            from '@/components/inputs/UrlSearch' ;
+import ToolbarDisclosure    from '@/components/panels/ToolbarDisclosure' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
@@ -46,7 +50,7 @@ const SHAPE = { name : 'labShape' , cookieKey : createStorageKey( 'labShape__' )
  * The values it offers.
  * @type {string[]}
  */
-const SHAPES = [ 'circle' , 'square' , 'triangle' ] ;
+const SHAPES = [ 'circle' , 'square' , 'triangle' , 'diamond' , 'hexagon' , 'star' ] ;
 
 /**
  * Reads a cookie of this page, for display.
@@ -62,7 +66,7 @@ const showCookie = key => readCookie( key ) ?? '—' ;
  */
 const ToolbarDisclosureDemo = ( { path = 'demo.filters.toolbar' } ) =>
 {
-    const { text } = useI18n( path ) ;
+    const { shapes , text } = useI18n( path ) ;
 
     const searchParams = useSearchParams() ;
 
@@ -72,6 +76,20 @@ const ToolbarDisclosureDemo = ( { path = 'demo.filters.toolbar' } ) =>
     const shape  = searchParams.get( SHAPE.name ) ;
 
     const activeCount = shape ? 1 : 0 ;
+
+    const [ hidden , setHidden ] = useState( [] ) ;
+
+    const choose = value => pushParam( { ...SHAPE , value } ) ;
+
+    const applySettings = ( hiddenIds , clearedIds ) =>
+    {
+        setHidden( hiddenIds ) ;
+
+        if ( clearedIds.length > 0 )
+        {
+            choose( null ) ;
+        }
+    } ;
 
     // The cookies are read after the render : `document` does not exist on the server.
     const [ cookies , setCookies ] = useState( {} ) ;
@@ -111,17 +129,23 @@ const ToolbarDisclosureDemo = ( { path = 'demo.filters.toolbar' } ) =>
                         />
                     }
                 >
-                    <div className="flex flex-wrap items-center gap-2 rounded-box bg-base-100 p-3">
-                        { SHAPES.map( value =>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <FilterSettingsButton
+                            active  = { shape ? [ shape ] : [] }
+                            hidden  = { hidden }
+                            onApply = { applySettings }
+                            options = { SHAPES.map( id => ( { id , label : shapes?.[ id ] ?? id } ) ) }
+                        />
+                        { SHAPES.filter( value => !hidden.includes( value ) ).map( value =>
                             <Button
                                 active      = { shape === value }
                                 activeColor = "primary"
                                 key         = { value }
-                                onClick     = { () => pushParam( { ...SHAPE , value : shape === value ? null : value } ) }
+                                onClick     = { () => choose( shape === value ? null : value ) }
                                 size        = "sm"
                                 style       = { shape === value ? undefined : 'ghost' }
                             >
-                                { value }
+                                { shapes?.[ value ] ?? value }
                             </Button>
                         ) }
                     </div>

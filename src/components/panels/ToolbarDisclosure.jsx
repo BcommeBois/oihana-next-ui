@@ -21,6 +21,9 @@
  * ({@link module:helpers/storage/filtersStorageKey}) — and this component only
  * remembers what the reader does next.
  *
+ * Folded, the bar is `inert` : it is still in the page, and a Tab would
+ * otherwise stop on controls nobody sees.
+ *
  * ⚠️ **It writes its cookie directly**, and never touches the URL : which
  * criteria are SHOWN is not what the list is filtered on. Running it through
  * `useFilterParams` would drag a `Suspense` requirement in for a cookie write.
@@ -146,7 +149,7 @@ const ToolbarDisclosure =
                     open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]' ,
                 ) }
             >
-                <div className="overflow-hidden">
+                <div className="overflow-hidden" inert={ !open }>
                     <div className={ cn( 'pt-4 transition-opacity duration-200' , open ? 'opacity-100' : 'opacity-0' , toolbarClassName ) }>
                         { children }
                     </div>

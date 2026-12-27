@@ -23,7 +23,8 @@
  * right, clearing silently is not.
  *
  * The trigger carries an `aria-label` **and** a `<Tooltip>` : a tooltip
- * degrades on touch, an accessible name does not.
+ * degrades on touch, an accessible name does not. The tooltip floats : the
+ * trigger is the first of a bar that may fold, and a fold cuts what leaves it.
  *
  * Labels : the `settings` block of the i18n bundle at `path`
  * (`components.filter` by default), over the English last resort.
@@ -146,7 +147,7 @@ const FilterSettingsButton =
 
     return (
         <>
-            <Tooltip position="bottom" tip={ labels.trigger }>
+            <Tooltip align="start" float position="bottom" tip={ labels.trigger }>
                 <button
                     type       = "button"
                     className  = { cn( 'btn btn-sm btn-square' , hidden.length > 0 && 'btn-primary btn-soft' ) }
