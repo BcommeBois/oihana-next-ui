@@ -1,7 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-import { useDrag } from '@use-gesture/react' ;
-
 import { usePathname } from 'next/navigation';
 
 import Logo       from './Logo';
@@ -11,6 +9,8 @@ import Version    from './Version';
 import NavigationSearch from './navigation/NavigationSearch' ;
 
 import useConfig  from '../../contexts/config/useConfig' ;
+
+import useSwipeToClose from '../../hooks/useSwipeToClose' ;
 
 import cn from '../../themes/helpers/cn' ;
 
@@ -87,13 +87,6 @@ const Sidebar =
     const pathname   = usePathname() ;
     const sidebarRef = useRef( null ) ;
 
-    const
-    {
-        threshold         = 80 ,
-        velocityThreshold = 0.5 ,
-    }
-    = swipe ?? {} ;
-
     // Close the drawer on every route change (mobile)
     useEffect( () =>
     {
@@ -101,35 +94,7 @@ const Sidebar =
     }
     , [ pathname , onAction ] ) ;
 
-    /**
-     * Swipe gesture handler to close drawer on left swipe.
-     */
-    useDrag
-    (
-        ( { movement: [ mx ] , velocity: [ vx ] , direction: [ dx ] , last } = {} ) =>
-        {
-            // Check if it's a left swipe (negative direction)
-            const isLeftSwipe = dx < 0 ;
-
-            // Check if swipe meets threshold or velocity requirements
-            const meetsDistance = Math.abs( mx ) > threshold ;
-            const meetsVelocity = Math.abs( vx ) > velocityThreshold ;
-
-            // Close drawer on left swipe with sufficient distance or velocity
-            if ( last && isLeftSwipe && ( meetsDistance || meetsVelocity ) )
-            {
-                onAction?.() ;
-            }
-        } ,
-        {
-            target        : sidebarRef ,
-            filterTaps    : true ,
-            axis          : 'x' ,
-            preventScroll : false ,
-            pointer       : { touch : true , mouse : false } ,
-            eventOptions  : { passive : false } ,
-        }
-    ) ;
+    useSwipeToClose( sidebarRef , onAction , { ...swipe , direction : 'left' } ) ;
 
     const classNames = cn
     (

@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The mouse on a device that also has a touch screen (2026-12-28)
+
+- `BottomSheet`, `Sidebar` : a click of the mouse on a link or a button was cancelled when the browser supports touch, the close button included. The mouse, the finger and the
+  keyboard now all work, and a drag that starts on a link still does not open it. The swipe that closes keeps its thresholds.
+- `Sidebar` : only the travel to the left counts for the swipe that closes. A drag far to the right that came back a little at the end could close it.
+- `BottomSheet` : a sheet taller than the screen scrolls. Its end was cut, on a phone held sideways for instance. Pulled down while it is scrolled, it goes back up instead of closing.
+- `hooks/useSwipeToClose` is new : the swipe the two share. `helpers/gestures/ignoreDragClick` cancels the click that ends a drag, and no other.
+
 ## [0.73.0] — 2026-12-27
 
 **Images that arrive softly.** An icon or a photo can fade in once its file is there, without a loader on every row of a list, and one line turns every fade off.

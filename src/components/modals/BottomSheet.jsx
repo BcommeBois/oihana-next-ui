@@ -80,25 +80,21 @@ import { useCallback , useEffect , useRef , useState } from 'react' ;
 
 import { motion } from 'motion/react' ;
 
-import { useDrag } from '@use-gesture/react' ;
-
 import Modal from './Modal' ;
+
+import useSwipeToClose , { SWIPE_DISTANCE , SWIPE_VELOCITY } from '../../hooks/useSwipeToClose' ;
 
 import cn from '../../themes/helpers/cn' ;
 
 /**
  * Downward travel, in pixels, past which the sheet closes.
  *
- * ⚠️ The same pair as {@link module:display/ui/Sidebar}'s swipe-to-close, on
- * purpose : two surfaces dismissed by the same gesture must answer to the same
- * hand. (They are spelled twice for now — `Sidebar` carries its own defaults.)
- *
  * @type {number}
  */
-export const SHEET_SWIPE_DISTANCE = 80 ;
+export const SHEET_SWIPE_DISTANCE = SWIPE_DISTANCE ;
 
 /** Downward velocity that closes it whatever the distance — a flick. @type {number} */
-export const SHEET_SWIPE_VELOCITY = 0.5 ;
+export const SHEET_SWIPE_VELOCITY = SWIPE_VELOCITY ;
 
 /**
  * Short and eased-out : a surface that lingers reads as lag. The curve
@@ -190,35 +186,16 @@ const BottomSheet =
         onClose?.() ;
     } ;
 
-    useDrag
-    (
-        ( { movement : [ , my ] , velocity : [ , vy ] , direction : [ , dy ] , last } = {} ) =>
-        {
-            const isDownSwipe = dy > 0 ;
-
-            if ( last && isDownSwipe && ( my > threshold || Math.abs( vy ) > velocityThreshold ) )
-            {
-                requestClose() ;
-            }
-        } ,
-        {
-            target        : panelRef ,
-            axis          : 'y' ,
-            filterTaps    : true ,
-            preventScroll : false ,
-            pointer       : { touch : true , mouse : false } ,
-            eventOptions  : { passive : false } ,
-        }
-    ) ;
+    useSwipeToClose( panelRef , requestClose , { threshold , velocityThreshold } ) ;
 
     return (
         <Modal
             ariaLabel            = { ariaLabel }
-            contentClassName     = "p-0"
+            contentClassName     = "min-h-0 p-0"
             disableBackdropClick
             disableEscapeKeyDown
             maxWidth             = { maxWidth }
-            modalBoxClassName    = "bg-transparent p-0 shadow-none overflow-hidden"
+            modalBoxClassName    = "flex flex-col bg-transparent p-0 shadow-none overflow-hidden"
             onClose              = { onClose }
             placement            = "bottom"
             ref                  = { attachDialog }
