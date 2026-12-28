@@ -1,0 +1,86 @@
+const railSidebar =
+{
+    fr :
+    {
+        title     : 'Un menu qui se réduit en icônes (`rail` du `Dashboard`)' ,
+        text      : 'Ouvert sur un ordinateur, en icônes sur une tablette, derrière un bouton sur un téléphone. Réduit, un groupe ouvre ses pages à côté de son icône.' ,
+        width     : 'Largeur' ,
+        exclusive : 'Un seul groupe ouvert à la fois (`exclusive` de `NavigationProvider`)' ,
+        version   : 'La version est un bouton (`onVersion`)' ,
+        reload    : 'Recharger le cadre' ,
+        frame     : 'Une petite application' ,
+        hint      : 'Réduisez le menu puis rechargez le cadre : il revient tel que vous l’avez laissé. Une tablette et un ordinateur ont chacun leur choix.' ,
+        about     : 'Studio, version 1.2.0' ,
+        row       : 'Une ligne assez longue pour changer de place quand le menu change de largeur' ,
+
+        items :
+        {
+            home      : 'Accueil' ,
+            favorites : 'Favoris' ,
+            reports   : 'Rapports' ,
+            day       : 'Jour' ,
+            week      : 'Semaine' ,
+            media     : 'Médias' ,
+            help      : 'Aide' ,
+            documents : 'Documents' ,
+            notes     : 'Notes' ,
+            minutes   : 'Comptes rendus des réunions du comité' ,
+            invoices  : 'Factures' ,
+            team      : 'Équipe' ,
+            members   : 'Membres' ,
+            groups    : 'Groupes' ,
+            settings  : 'Réglages' ,
+            admin     : 'Administration' ,
+            roles     : 'Rôles' ,
+            storage   : 'Stockage' ,
+            disks     : 'Disques' ,
+            trash     : 'Corbeille' ,
+            quotas    : 'Quotas' ,
+            logs      : 'Journaux' ,
+            badges    : { favorites : '128' } ,
+        } ,
+    } ,
+
+    en :
+    {
+        title     : 'A menu that folds into icons (`rail` of the `Dashboard`)' ,
+        text      : 'Open on a computer, in icons on a tablet, behind a button on a phone. Folded, a group opens its pages beside its icon.' ,
+        width     : 'Width' ,
+        exclusive : 'One group open at a time (`exclusive` of `NavigationProvider`)' ,
+        version   : 'The version is a button (`onVersion`)' ,
+        reload    : 'Reload the frame' ,
+        frame     : 'A small application' ,
+        hint      : 'Fold the menu, then reload the frame: it comes back as you left it. A tablet and a computer each have their own choice.' ,
+        about     : 'Studio, version 1.2.0' ,
+        row       : 'A row long enough to move when the menu changes width' ,
+
+        items :
+        {
+            home      : 'Home' ,
+            favorites : 'Favorites' ,
+            reports   : 'Reports' ,
+            day       : 'Day' ,
+            week      : 'Week' ,
+            media     : 'Media' ,
+            help      : 'Help' ,
+            documents : 'Documents' ,
+            notes     : 'Notes' ,
+            minutes   : 'Minutes of the committee meetings' ,
+            invoices  : 'Invoices' ,
+            team      : 'Team' ,
+            members   : 'Members' ,
+            groups    : 'Groups' ,
+            settings  : 'Settings' ,
+            admin     : 'Administration' ,
+            roles     : 'Roles' ,
+            storage   : 'Storage' ,
+            disks     : 'Disks' ,
+            trash     : 'Trash' ,
+            quotas    : 'Quotas' ,
+            logs      : 'Logs' ,
+            badges    : { favorites : '128' } ,
+        } ,
+    } ,
+} ;
+
+export default railSidebar ;

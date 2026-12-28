@@ -20,6 +20,8 @@
  * @returns {React.ReactElement}
  */
 
+import { usePathname } from 'next/navigation' ;
+
 import ApplicationProviders from '../display/ApplicationProviders' ;
 
 import Dashboard from '../display/ui/Dashboard' ;
@@ -84,7 +86,14 @@ const NAVIGATION_PENDING_INDICATOR = true ;
  */
 const FULLSCREEN_LOCK_ESCAPE = true ;
 
-const Application = ( { children , initialLang } ) => (
+/** Pages shown in a frame, with a chrome of their own. */
+const PREVIEW = '/preview/' ;
+
+const Application = ( { children , initialLang } ) =>
+{
+    const bare = usePathname().startsWith( PREVIEW ) ;
+
+    return (
     <ApplicationProviders
         config                     = { config }
         feedbackStorageKey         = { FEEDBACK_STORAGE_KEY }
@@ -96,13 +105,18 @@ const Application = ( { children , initialLang } ) => (
         navigation                 = { navigation }
         navigationPendingIndicator = { NAVIGATION_PENDING_INDICATOR }
         navigationStorageKey       = { NAVIGATION_STORAGE_KEY }
-        splashScreen               = { splashScreen }
+        splashScreen               = { bare ? undefined : splashScreen }
     >
-        <Dashboard navbarProps={ NAVBAR_PROPS } recentPages={ RECENT_PAGES }>
-            { children }
-        </Dashboard>
+        { bare
+            ? children
+            : (
+                <Dashboard navbarProps={ NAVBAR_PROPS } recentPages={ RECENT_PAGES }>
+                    { children }
+                </Dashboard>
+            ) }
     </ApplicationProviders>
-) ;
+    ) ;
+} ;
 
 Application.displayName = 'Application' ;
 

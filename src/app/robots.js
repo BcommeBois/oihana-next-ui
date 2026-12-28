@@ -1,6 +1,6 @@
 /**
- * The demonstration endpoints answer the lab's own pages : nothing in them is
- * worth a crawler's visit.
+ * The demonstration endpoints and the pages shown in a frame serve the lab's own
+ * pages : nothing in them is worth a crawler's visit.
  */
 export default function robots()
 {
@@ -9,7 +9,7 @@ export default function robots()
         {
             userAgent : '*' ,
             allow     : '/' ,
-            disallow  : '/api/' ,
+            disallow  : [ '/api/' , '/preview/' ] ,
         } ,
     } ;
 }

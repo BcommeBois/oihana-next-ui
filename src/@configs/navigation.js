@@ -108,6 +108,7 @@ import { MdCloudOff             as OfflineIcon        } from "react-icons/md";
 import { MdOutbox               as OutboxIcon         } from "react-icons/md";
 import { MdOutlineInventory2    as OfflineStoreIcon   } from "react-icons/md";
 import { TfiLayoutMenu          as PaginationIcon     } from "react-icons/tfi";
+import { TbLayoutSidebar        as SidebarIcon        } from "react-icons/tb";
 import { TbLayoutSidebarRightExpand as PanelIcon      } from "react-icons/tb";
 import { TbLayoutNavbar             as TabsIcon       } from "react-icons/tb";
 import { TbBadgeFilled              as IndicatorIcon  } from "react-icons/tb";
@@ -215,6 +216,7 @@ const navigation =
                     { id : 'menus'       , type : LINK  , Icon : MenuIcon        , path  : '/components/menus'       } ,
                     { id : 'megamenu'    , type : LINK  , Icon : MegamenuIcon    , path  : '/components/megamenu'    } ,
                     { id : 'search'      , type : LINK  , Icon : SearchIcon      , path  : '/components/search'      } ,
+                    { id : 'sidebar'     , type : LINK  , Icon : SidebarIcon     , path  : '/components/sidebar'     } ,
                     { id : 'tabs'        , type : LINK  , Icon : TabsIcon        , path  : '/components/tabs'        } ,
                 ]
             } ,

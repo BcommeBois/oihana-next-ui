@@ -86,6 +86,7 @@ import stat           from './stat'
 import status         from './status'
 import steps          from './steps'
 import table          from './table'
+import sidebar        from './sidebar'
 import tabs           from './tabs'
 import textareas      from './textareas'
 import tree           from './tree'
@@ -180,6 +181,7 @@ const lab =
     status         ,
     steps          ,
     table          ,
+    sidebar        ,
     tabs           ,
     rating         ,
     ranges         ,
