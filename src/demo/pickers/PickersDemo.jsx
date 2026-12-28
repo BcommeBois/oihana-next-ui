@@ -106,7 +106,7 @@ const PickersDemo = ( { path = 'demo.forms.pickers' } ) =>
 
     const [ picking  , setPicking  ] = useState( null ) ;
     const [ city     , setCity     ] = useState( NONE ) ;
-    const [ member   , setMember   ] = useState( null ) ;
+    const [ member   , setMember   ] = useState( MEMBERS[ 0 ] ) ;
     const [ fail     , setFail     ] = useState( false ) ;
     const [ checked  , setChecked  ] = useState( 'radio' ) ;
     const [ ticked   , setTicked   ] = useState( true ) ;
@@ -259,7 +259,7 @@ const PickersDemo = ( { path = 'demo.forms.pickers' } ) =>
 
             { picking === 'member' && (
                 <PagedPickerModal
-                    clearLabel     = { person.nobody }
+                    clearLabel     = { person.clear }
                     loader         = { loader }
                     placeholder    = { person.search }
                     renderAvatar   = { ( _row , title ) => (

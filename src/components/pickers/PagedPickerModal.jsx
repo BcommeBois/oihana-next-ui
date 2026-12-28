@@ -16,16 +16,17 @@
  * front, `renderRight` at the end.
  *
  * 🔑 **A choice is undoable only where the caller says so.** `clearLabel` adds
- * a pinned row that answers with `null` : an optional party picked by mistake
- * must be reversible, and re-picking the chosen row does not unpick it. A
- * mandatory party is given no such row.
+ * a button to the footer that answers with `null` : an optional party picked by
+ * mistake must be reversible, and re-picking the chosen row does not unpick it.
+ * A mandatory party is given no such button. It shows only while `value` holds
+ * a row : with nothing chosen, there is nothing to undo.
  *
  * **A new search opens on its first results** : the list is handed the hook's
  * `generation` as `resetKey`, so it scrolls back to the top whenever it starts
  * over.
  *
- * The search and the « none » row stay OUT of the scroller : only the list
- * scrolls, and a way back to nothing is never scrolled away. The scroller has
+ * The search and the footer stay OUT of the scroller : only the list scrolls,
+ * and a way back to nothing is never scrolled away. The scroller has
  * the rest of the modal's height, so the modal does not change size as the
  * results arrive.
  *
@@ -47,6 +48,8 @@
  */
 
 import { useState } from 'react' ;
+
+import { MdRemoveCircleOutline } from 'react-icons/md' ;
 
 import notEmpty from 'vegas-js-core/src/strings/notEmpty' ;
 
@@ -81,7 +84,8 @@ const defaultGetKey = item => item?._key ?? item?.id ;
 
 /**
  * @param {Object}   props
- * @param {string}   [props.clearLabel]               - When set, a pinned row that selects `null` — the way an optional choice is unset.
+ * @param {React.ElementType} [props.clearIcon=MdRemoveCircleOutline] - The icon of the `clearLabel` button, decorative : `MdUndo` for a way back to an original value.
+ * @param {string}   [props.clearLabel]               - When set, and while `value` holds a row, a button in the footer that selects `null` — the way an optional choice is unset.
  * @param {string}   [props.closeLabel]               - The footer button, and the close button's title.
  * @param {string}   [props.emptyLabel]               - No result for the typed search.
  * @param {string}   [props.errorLabel]               - A page failed to load.
@@ -89,7 +93,7 @@ const defaultGetKey = item => item?._key ?? item?.id ;
  * @param {number}   [props.limit=30]                 - Rows per page.
  * @param {Function} props.loader                     - `( { search , limit , offset } ) => Promise<{ result , total }>`. Wrap it in `useCallback` : a new identity starts over.
  * @param {Function} props.onClose                    - Called once the modal is closed : unmount it here.
- * @param {Function} props.onSelect                   - Called with the picked row, or `null` from the `clearLabel` row.
+ * @param {Function} props.onSelect                   - Called with the picked row, or `null` from the `clearLabel` button.
  * @param {string}   [props.path='components.picker'] - i18n path of the labels.
  * @param {string}   [props.placeholder]              - The search placeholder, also shown in the empty list before anything is typed.
  * @param {Function} [props.renderAvatar]             - `( row , title ) => node` in front of the row.
@@ -98,7 +102,7 @@ const defaultGetKey = item => item?._key ?? item?.id ;
  * @param {Function} [props.renderTitle]              - `( row ) => node` first line ; defaults to `row.name`.
  * @param {string}   [props.retryLabel]               - The button that asks for the failed page again.
  * @param {React.ReactNode} [props.title]             - Modal title.
- * @param {?Object}  [props.value]                    - The currently picked row.
+ * @param {?Object}  [props.value]                    - The currently picked row. Without it, no row is marked and the `clearLabel` button does not show.
  *
  * @example
  * ```jsx
@@ -119,6 +123,7 @@ const defaultGetKey = item => item?._key ?? item?.id ;
  */
 const PagedPickerModal =
 ({
+    clearIcon : ClearIcon = MdRemoveCircleOutline ,
     clearLabel ,
     closeLabel ,
     emptyLabel ,
@@ -174,6 +179,20 @@ const PagedPickerModal =
 
     const pickedKey = value ? getKey( value ) : undefined ;
 
+    // The negative margin puts the icon, not the invisible edge of the button, in line with the rows.
+    const clearButton = notEmpty( clearLabel ) && value ? (
+        <Button
+            className = "-ml-5 h-auto min-h-10 min-w-0 shrink justify-start rounded-full px-3 py-1 text-left sm:-ml-3"
+            size      = "md"
+            style     = "ghost"
+            type      = "button"
+            onClick   = { () => pick( null ) }
+        >
+            { ClearIcon ? <ClearIcon aria-hidden="true" className="size-5 shrink-0" /> : null }
+            <span className="min-w-0 wrap-break-word">{ clearLabel }</span>
+        </Button>
+    ) : null ;
+
     return (
         <Modal
             ref                  = { modalRef }
@@ -190,6 +209,7 @@ const PagedPickerModal =
                     agree      = { closeText }
                     agreeColor = "neutral"
                     size       = "md"
+                    start      = { clearButton }
                     onAgree    = { closeNow }
                 />
             }
@@ -211,18 +231,6 @@ const PagedPickerModal =
                         </span>
                     ) }
                 </div>
-
-                { notEmpty( clearLabel ) && (
-                    <button
-                        type      = "button"
-                        className = { getChoiceCardClasses( { checked : !value , className : 'flex items-center p-2 text-left' } ) }
-                        onClick   = { () => pick( null ) }
-                    >
-                        <span className="min-w-0 flex-1 truncate text-sm italic text-base-content/70">
-                            { clearLabel }
-                        </span>
-                    </button>
-                ) }
 
                 <InfiniteScroll
                     scrollable

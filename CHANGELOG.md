@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - The way back to no choice, in the footer of the window (2026-12-28)
+
+- `PagedPickerModal` : `clearLabel` is now a button in the footer, beside the one that closes. It was a row above the list, drawn as the chosen one while nothing was chosen : with a red
+  `primary`, it read as an error.
+- The button shows only while `value` holds a row. If you give `clearLabel` without `value`, it no longer shows : give both.
+- `clearIcon` is new : the icon of that button, a component. `MdRemoveCircleOutline` by default.
+
 ## [0.75.0] — 2026-12-28
 
 **A main menu that folds into icons.** For an application with many pages : open on a computer, in icons on a tablet, a drawer on a phone. And the menu of a phone now works with the keyboard
