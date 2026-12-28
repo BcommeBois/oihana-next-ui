@@ -8,13 +8,30 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.75.0] — 2026-12-28
+
+**A main menu that folds into icons.** For an application with many pages : open on a computer, in icons on a tablet, a drawer on a phone. And the menu of a phone now works with the keyboard
+and a screen reader, in every application.
+
+**To check when upgrading :**
+
+- Nothing to do to keep your menu : `rail` is off by default. The fix of the `Drawer` comes to every application : while the menu of a phone is open, the page behind it cannot be reached.
+- For the new menu, `rail` on `Dashboard`, or `ui.dashboard.rail` in the configuration. Beside the page, it starts at `md`, and no more at `lg`, unless you give `breakpoint`.
+- Put `getSidebarScript` in the `<head>`, with the same `storageKey`, `breakpoint` and `wide` as `rail`. Without it, the menu may change width while the page loads.
+- Add the `storageKey` to `versionCheck.keepLocal`. Without it, the choice of the reader is lost at every new version.
+- `Dashboard` goes in a layout, not in a page : drawn again at every page, the menu cannot slide its mark.
+- With `rail`, the widths of `ui.sidebar.className` count in the drawer only : use `--sidebar-width` and `--rail-width`. `ui.version.className` is not read.
+- A `Logo` of your own is drawn twice in the page : the `id`s of its SVG come from `useId`, or its gradients may be lost.
+- If you replace the texts of `components`, `railSidebar` is new : `collapse`, `expand`, `home`, `label`, `version`. Without it, the English words are used.
+- No dependency to add.
+
 ### Added - A side menu that folds into icons (2026-12-28)
 
 - `Dashboard` : `rail` draws a new side menu, `RailSidebar`, in place of the `Sidebar`. Open on a wide screen, in icons on a tablet, a drawer on a phone, and as the reader last left it with
   `storageKey`. Without `rail`, nothing changes.
 - Folded, a group opens its pages in a panel beside its icon, with the mouse, a tap or the keyboard. A page shows its name, a count stays on its icon, an entry with no icon has its first letter.
 - `active` marks the open page : `notch`, joined to the page, `pill` or `line`. The mark slides to the page chosen, unless the reader asked for less motion.
-- A screen reader hears every name in the folded menu, and which group holds the open page. The marks stay in the high contrast mode of the system.
+- A screen reader hears every name in the folded menu, and which group holds the open page. The marks have an outline for the high contrast mode of the system.
 - `toggle` puts the button that folds in the `footer` or on the `edge`, `wide` sets the width where the menu is open by default, `onVersion` makes a button of the version.
 - Two logos : `ui.logo.compact` holds the small images, or `Logo` is your own component, given `compact`.
 - `getSidebarScript` is new : in the `<head>`, it gives the menu its width before the first paint.
