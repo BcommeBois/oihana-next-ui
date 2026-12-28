@@ -6,6 +6,7 @@
  * @typedef {Object} DashboardConfig
  * @property {string} [breakpoint='lg'] - Responsive breakpoint for permanent sidebar.
  * @property {DashboardLayout} [layout='aside'] - Navbar layout mode.
+ * @property {boolean|import('../../display/ui/Dashboard').DashboardRail} [rail=false] - A side menu that folds into icons.
  * @property {Object|boolean} [scrollReset] - How the shell scrolls back to the top on a route change — `{ behavior , disabled , ignore }`, or `false`.
  * @property {boolean|{ menu ?: boolean , palette ?: boolean }} [search=false] - Finding a page of the menu : a field above it, a dialog opened by `⌘K`.
  * @property {SwipeConfig} [swipe] - Swipe gesture configuration for mobile drawer.

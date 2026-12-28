@@ -54,6 +54,7 @@ const paint = ( node , axis ) =>
  * @param {React.RefObject<HTMLElement>} ref - The element that scrolls.
  * @param {Object}  [options]
  * @param {'x'|'y'} [options.axis='x'] - The way it scrolls.
+ * @param {boolean} [options.content=false] - Also follows the size of its first child, for a content that grows with no render : a group that opens little by little.
  *
  * @example
  * ```jsx
@@ -64,7 +65,7 @@ const paint = ( node , axis ) =>
  * return <div className="flex overflow-x-auto" ref={ strip }>…</div> ;
  * ```
  */
-const useScrollFade = ( ref , { axis = X } = {} ) =>
+const useScrollFade = ( ref , { axis = X , content = false } = {} ) =>
 {
     // After every render : its content may have changed.
     useLayoutEffect( () => paint( ref.current , axis ) ) ;
@@ -86,13 +87,18 @@ const useScrollFade = ( ref , { axis = X } = {} ) =>
 
         observer?.observe( node ) ;
 
+        if ( content && node.firstElementChild )
+        {
+            observer?.observe( node.firstElementChild ) ;
+        }
+
         return () =>
         {
             node.removeEventListener( 'scroll' , repaint ) ;
             observer?.disconnect() ;
         } ;
     }
-    , [ axis , ref ] ) ;
+    , [ axis , content , ref ] ) ;
 } ;
 
 export default useScrollFade ;

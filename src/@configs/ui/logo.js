@@ -3,6 +3,7 @@
  * @property {boolean} [show=true] - Whether to display the logo.
  * @property {string} light - Light mode logo source.
  * @property {string} [dark] - Dark mode logo source.
+ * @property {{ light ?: string , dark ?: string , containerClassName ?: string }} [compact] - The small images, for a menu folded into icons (`rail` of the `Dashboard`).
  * @property {string} [className] - CSS classes for logo container (default: 'size-24').
  */
 

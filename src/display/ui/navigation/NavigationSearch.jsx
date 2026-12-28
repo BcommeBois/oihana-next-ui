@@ -33,8 +33,14 @@ import isModifiedClick from '../../../helpers/events/isModifiedClick' ;
  * @param {Object}          props
  * @param {React.ReactNode} props.children    - The menu.
  * @param {string}          [props.className] - Classes of the part that scrolls.
+ * @param {React.Ref}       [props.fieldRef]  - The field, to put the cursor in it.
+ * @param {boolean}         [props.idle=false] - The field is out of sight : what was typed is dropped, and the menu is back.
+ * @param {React.ReactNode} [props.leading]   - Drawn beside the field.
+ * @param {React.Ref}       [props.listRef]   - The part that scrolls.
  * @param {Function}        [props.onAction]  - A page is opened : closes the drawer of a phone.
+ * @param {Function}        [props.onLeave]   - `Escape` on an empty field.
  * @param {string}          [props.path='components.navigationSearch'] - The locale path of the labels.
+ * @param {string}          [props.searchClassName] - Classes of the bar that holds the field.
  *
  * @example
  * ```jsx
@@ -47,8 +53,14 @@ const NavigationSearch =
 ({
     children ,
     className ,
+    fieldRef ,
+    idle = false ,
+    leading ,
+    listRef ,
     onAction ,
+    onLeave ,
     path = 'components.navigationSearch' ,
+    searchClassName ,
 }) =>
 {
     const {
@@ -75,6 +87,11 @@ const NavigationSearch =
         setQuery( '' ) ;
     }
 
+    if ( idle && query !== '' )
+    {
+        setQuery( '' ) ;
+    }
+
     const items = searching ? results : [] ;
 
     const { activeIndex , fieldProps , listId , onKeyDown , setActive } = useResultKeys
@@ -87,6 +104,10 @@ const NavigationSearch =
                 event.preventDefault() ;
                 event.stopPropagation() ;
                 setQuery( '' ) ;
+            }
+            else
+            {
+                onLeave?.( event ) ;
             }
         } ,
         resetKey : query ,
@@ -110,27 +131,33 @@ const NavigationSearch =
         onAction?.( event ) ;
     } ;
 
+    const field =
+    (
+        <InputSearch
+            { ...fieldProps }
+            aria-label       = { label }
+            clearLabel       = { clear }
+            onChange         = { setQuery }
+            onKeyDown        = { onKeyDown }
+            placeholder      = { placeholder }
+            ref              = { fieldRef }
+            showClearButton
+            showSearchButton = { false }
+            value            = { query }
+        />
+    ) ;
+
     const status = searchStatus( { count , countOne , empty } , query , items.length ) ;
 
     return (
         <>
-            <search className="w-full flex-none px-2 py-2">
-                <InputSearch
-                    { ...fieldProps }
-                    aria-label       = { label }
-                    clearLabel       = { clear }
-                    onChange         = { setQuery }
-                    onKeyDown        = { onKeyDown }
-                    placeholder      = { placeholder }
-                    showClearButton
-                    showSearchButton = { false }
-                    value            = { query }
-                />
+            <search className={ cn( 'w-full flex-none px-2 py-2' , searchClassName ) }>
+                { leading ? <>{ leading }{ field }</> : field }
             </search>
 
             <p className="sr-only" role="status">{ status }</p>
 
-            <div className={ className }>
+            <div className={ className } ref={ listRef }>
 
                 { searching && (
                     items.length > 0

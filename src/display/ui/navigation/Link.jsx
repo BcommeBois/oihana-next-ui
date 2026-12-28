@@ -27,7 +27,7 @@ import isPathMatch       from '../../../contexts/navigation/helpers/isPathMatch'
  * @param {string|BadgeProps} badge - Badge label or props object.
  * @returns {React.ReactElement|null} The Badge element or null.
  */
-const getBadge = ( badge ) =>
+export const getBadge = ( badge ) =>
 {
     if ( notEmpty( badge ) )
     {

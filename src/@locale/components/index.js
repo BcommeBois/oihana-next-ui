@@ -43,6 +43,7 @@ import picker     from './picker'
 import player     from './player'
 import pwa        from './pwa'
 import radio      from './radio'
+import railSidebar from './railSidebar'
 import range      from './range'
 import rating     from './rating'
 import recent     from './recent'
@@ -106,6 +107,7 @@ const components =
     player ,
     pwa ,
     radio ,
+    railSidebar ,
     range ,
     rating ,
     recent ,

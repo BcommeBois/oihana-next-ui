@@ -142,6 +142,7 @@ through on its way out : a veil must not swallow the click of someone already re
 | `lang` | `LangProvider` (and its cookie) | — |
 | `theme` | the theme script and `ThemeProvider` | — |
 | `<navigationStorageKey>` | the menu's open groups | **per application** |
+| `rail.storageKey` | the side menu that folds, open or in icons | **per application** |
 | `<feedbackStorageKey>:sound`, `:vibration`, `:volume` | `FeedbackProvider` | **per application** |
 | `versionCheck.storageKey` | the version check | **per application** |
 
@@ -190,6 +191,57 @@ export default Layout ;
   keeps the last pages opened : [finding a page](../../contexts/navigation/README.md#finding-a-page).
 - `ui.dashboard`, `ui.sidebar`, `ui.navbar`, `ui.logo` in the configuration dress the shell — the
   sidebar's width and pattern, the navbar's look — so a page never has to.
+
+## A side menu that folds into icons
+
+An application with many pages may take `rail` : the menu folds into a column of icons and gives
+its width to the page. **Opt-in** — without it, the shell is the one above, unchanged.
+
+```jsx
+<Dashboard
+    navbarProps = { { hideTitleFrom : 'md' } }
+    rail        = { { storageKey : 'my-app:sidebar:v1' , onVersion : openAbout } }
+    search      = { { menu : true } }
+>
+    { children }
+</Dashboard>
+```
+
+| Screen | By default |
+|---|---|
+| under `breakpoint` (`md` with `rail`) | the drawer of a phone, never folded |
+| from `breakpoint` to `wide` (`lg`) | icons |
+| from `wide` up | open |
+
+- What the reader chooses is kept under `storageKey`, **once for each of the last two** : a menu
+  opened on a tablet is not open on the desk for all that. Without a key, nothing is kept.
+- Folded, a group opens its pages in a panel beside its icon : with the mouse, a tap or the
+  keyboard. A page shows its name. The search opens the menu for the time it takes.
+- `active` marks the open page : `notch` (joined to the page), `pill` or `line`. The mark slides
+  to the new page, unless the reader asked for less motion. `toggle` puts the button that folds
+  in the `footer`, or astride the `edge`.
+- `onVersion` makes a button of the version. Without it, the version is a text.
+- **Two logos.** `ui.logo.compact` holds the small images — `{ light , dark }` — or `Logo` is your
+  own component, given `compact`. Both drawings are in the page at once : an SVG that has `id`s
+  takes them from `useId`, or one of the two loses its gradients.
+- **The widths are CSS variables**, `--sidebar-width` (17rem) and `--rail-width` (4.75rem). They
+  replace the ones of `ui.sidebar.className`, which apply in the drawer only. `--rail-page` is the
+  colour the notch joins (`base-100`), `--rail-active` the one of the open page : by default
+  `primary`, drawn towards the text for it to be read. Check the contrast of your own, 4.5 at least.
+- `navigationExclusive` on `ApplicationProviders` keeps [one group open at a
+  time](../../contexts/navigation/README.md#which-groups-are-open).
+
+**Before the first frame.** The server knows neither the screen nor the choice kept on the device.
+`getSidebarScript` writes the state on `<html>` before the first paint, as `getThemeScript` does for
+the theme. Give it the same `storageKey`, `breakpoint` and `wide` as `rail` :
+
+```jsx
+import getSidebarScript from 'oihana-next-ui/display/ui/getSidebarScript'
+
+<script dangerouslySetInnerHTML={ { __html : getSidebarScript( { storageKey : 'my-app:sidebar:v1' } ) } } />
+```
+
+🚨 Add the key to `versionCheck.keepLocal`, or the menu forgets its state on every release.
 
 ## Offline and updates
 
