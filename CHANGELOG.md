@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.74.0] — 2026-12-28
+
+**Tabs that fit a phone.** Below a chosen width, link tabs fold into one button and a list, from the bottom of the screen or from a side. And the mouse works again in the sheets and the
+sidebar of a device that also has a touch screen.
+
+**To check when upgrading :**
+
+- `LinkTabs` never folds by itself. For a bar that does, use `ResponsiveLinkTabs` in its place : the props are the same, and it folds below `sm` by default.
+- `ResponsiveLinkTabs` with `paramName` asks for a `Suspense` above it, as `LinkTabs` does.
+- `BottomSheet` : nothing to change in your code. If you worked around the clicks of the mouse it cancelled, the workaround can go.
+- `BottomSheet` : a sheet taller than the screen now scrolls as a whole. If yours holds a list with its own height and its own scroll, check that you do not get two scrollbars.
+- `LinkTabs` with `paramName` no longer sends the page back to the top. If you listed its parameter in `scrollReset.ignore` for that, you can take it out.
+- If you replace the texts of `components`, `linkTabs` is new : `title`, `change`, `close`. Without it, the English words are used.
+- No dependency to add.
+
 ### Fixed - Tabs by parameter keep the page where it is (2026-12-28)
 
 - `LinkTabs` with `paramName` : in a `Dashboard`, a click on a tab sent the page back to the top. The page stays now, as the documentation says, and so it does for the tabs of a group.
@@ -17,7 +32,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Added - Tabs that fold into a button on a narrow screen (2026-12-28)
 
 - `ResponsiveLinkTabs` is new, beside `LinkTabs` and with the same props. Below `compactBelow` (`sm` by default, `false` for never), a button names the open page, with its icon
-  and its figure, and opens the list of them all, each group under its title. `LinkTabs` is unchanged.
+  and its figure, and opens the list of them all, each group under its title.
 - `placement` is the side the list comes from : `bottom` (by default, on two columns), `start` or `end` (on one), or one by width : `{ xs : 'bottom' , md : 'end' }`.
 - The list closes once the page has changed. With `pendingIndicator`, the chosen row shows that it is waiting. It closes too when the screen widens and the tabs are back.
   By parameter, choosing a row does not move the page.
