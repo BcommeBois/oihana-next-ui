@@ -86,11 +86,12 @@ import LinkPending , { pendingOptions } from '../links/LinkPending' ;
 
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 
-import isPathActive from '../../helpers/routes/isPathActive' ;
-
 import cn from '../../themes/helpers/cn' ;
 
-import pruneTabs from './helpers/pruneTabs' ;
+import dressTabs  from './helpers/dressTabs' ;
+import isTabGroup from './helpers/isTabGroup' ;
+
+import { readTabsByParam , readTabsByPath } from './helpers/readTabs' ;
 
 /**
  * The menu panel of a group.
@@ -110,14 +111,6 @@ export const LINK_TABS_MENU_CLASS = 'z-50 w-56 bg-base-100 p-2 shadow border bor
  * @property {string}            [color]     - A CSS color for the underline while the tab is active ; the theme's `primary` without it.
  * @property {LinkTab[]}         [children]  - A group : a menu of these ; a child with children is a section.
  */
-
-/**
- * Whether a tab carries children.
- *
- * @param {LinkTab} tab
- * @returns {boolean}
- */
-const isGroup = tab => Array.isArray( tab?.children ) && tab.children.length > 0 ;
 
 /**
  * The small count badge.
@@ -176,7 +169,7 @@ const TabGroup = ( { tab , activeOf , hrefOf , indicatorId , routeKey } ) =>
 
     const active = activeOf( tab ) ;
 
-    const toItem = child => isGroup( child )
+    const toItem = child => isTabGroup( child )
         ? { id : child.id , type : 'section' , label : child.label , items : child.children.map( toItem ) }
         : {
             id        : child.id ,
@@ -235,7 +228,7 @@ const TabRow = ( { activeOf , className , hrefOf , indicatorId , pendingIndicato
     <div role="tablist" className={ cn( 'tabs tabs-border' , className ) }>
         { tabs.map( tab =>
         {
-            if ( isGroup( tab ) )
+            if ( isTabGroup( tab ) )
             {
                 return (
                     <TabGroup
@@ -277,27 +270,11 @@ const TabRow = ( { activeOf , className , hrefOf , indicatorId , pendingIndicato
  *
  * @param {Object} props - See `LinkTabs`.
  */
-const PathTabs = ( { className , indicatorId , isActive , pendingIndicator , tabs } ) =>
+const PathTabs = ( { isActive , ...props } ) =>
 {
     const pathname = usePathname() ;
 
-    const activeOf = tab => isGroup( tab )
-        ? tab.children.some( activeOf )
-        : isActive
-            ? !!isActive( tab , { pathname } )
-            : isPathActive( pathname , tab.href , { exact : tab.exact === true } ) ;
-
-    return (
-        <TabRow
-            activeOf    = { activeOf }
-            className   = { className }
-            hrefOf           = { tab => tab.href }
-            indicatorId      = { indicatorId }
-            pendingIndicator = { pendingIndicator }
-            routeKey         = { pathname ?? '' }
-            tabs        = { tabs }
-        />
-    ) ;
+    return <TabRow { ...props } { ...readTabsByPath( { isActive , pathname } ) } /> ;
 } ;
 
 /**
@@ -306,75 +283,12 @@ const PathTabs = ( { className , indicatorId , isActive , pendingIndicator , tab
  *
  * @param {Object} props - See `LinkTabs`.
  */
-const QueryTabs = ( { className , indicatorId , isActive , paramName , pendingIndicator , resetParams , tabs } ) =>
+const QueryTabs = ( { isActive , paramName , resetParams , ...props } ) =>
 {
     const pathname     = usePathname() ;
     const searchParams = useSearchParams() ;
 
-    const current = searchParams.get( paramName ) ;
-
-    const hrefOf = tab =>
-    {
-        const next = new URLSearchParams( searchParams.toString() ) ;
-
-        if ( tab.value === null || tab.value === undefined ) { next.delete( paramName ) ; }
-        else                                                 { next.set( paramName , tab.value ) ; }
-
-        for ( const key of resetParams ?? [] ) { next.delete( key ) ; }
-
-        const query = next.toString() ;
-        return query ? `${ pathname }?${ query }` : pathname ;
-    } ;
-
-    const activeOf = tab => isGroup( tab )
-        ? tab.children.some( activeOf )
-        : isActive
-            ? !!isActive( tab , { pathname , value : current } )
-            : ( tab.value === null || tab.value === undefined ) ? current === null : current === tab.value ;
-
-    return (
-        <TabRow
-            activeOf    = { activeOf }
-            className   = { className }
-            hrefOf           = { hrefOf }
-            indicatorId      = { indicatorId }
-            pendingIndicator = { pendingIndicator }
-            routeKey         = { `${ pathname }?${ searchParams.toString() }` }
-            scroll           = { false }
-            tabs        = { tabs }
-        />
-    ) ;
-} ;
-
-/**
- * The tabs with the words and figures of the bar : `labels[ id ]` before the
- * tab's own `label`, then its `id` ; `counts[ id ]` as its `count` when given.
- * Groups and their children alike.
- *
- * @param {LinkTab[]} tabs
- * @param {Object}    [labels]
- * @param {Object}    [counts]
- * @returns {LinkTab[]}
- */
-const dressTabs = ( tabs , labels , counts ) =>
-{
-    if ( !labels && !counts )
-    {
-        return tabs ;
-    }
-
-    return tabs.map( tab =>
-    {
-        const label = labels?.[ tab.id ] ?? tab.label ?? tab.id ;
-        const count = counts?.[ tab.id ] ;
-
-        return {
-            ...tab ,
-            label ,
-            ...( count === undefined || count === null ? {} : { count } ) ,
-            ...( Array.isArray( tab.children ) ? { children : dressTabs( tab.children , labels , counts ) } : {} ) ,
-        } ;
-    } ) ;
+    return <TabRow { ...props } { ...readTabsByParam( { isActive , paramName , pathname , resetParams , searchParams } ) } /> ;
 } ;
 
 /**
@@ -410,7 +324,7 @@ const LinkTabs =
     const generatedId = useId() ;
     const layoutId    = indicatorId ?? `link-tabs-${ generatedId }` ;
 
-    const shown = dressTabs( typeof allow === 'function' ? pruneTabs( tabs , allow ) : ( Array.isArray( tabs ) ? tabs : [] ) , labels , counts ) ;
+    const shown = dressTabs( tabs , { allow , counts , labels } ) ;
 
     if ( hideSingle && shown.length <= 1 )
     {

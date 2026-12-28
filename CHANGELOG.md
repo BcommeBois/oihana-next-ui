@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Tabs that fold into a button on a narrow screen (2026-12-28)
+
+- `ResponsiveLinkTabs` is new, beside `LinkTabs` and with the same props. Below `compactBelow` (`sm` by default, `false` for never), a button names the open page, with its icon
+  and its figure, and opens the list of them all, each group under its title. `LinkTabs` is unchanged.
+- `placement` is the side the list comes from : `bottom` (by default, on two columns), `start` or `end` (on one), or one by width : `{ xs : 'bottom' , md : 'end' }`.
+- The list closes once the page has changed. With `pendingIndicator`, the chosen row shows that it is waiting. It closes too when the screen widens and the tabs are back.
+  By parameter, choosing a row does not move the page.
+- `title` and `buttonClassName` set the title of the list and the looks of the button. The words are read at `components.linkTabs`, in French and in English.
+
 ### Fixed - The mouse on a device that also has a touch screen (2026-12-28)
 
 - `BottomSheet`, `Sidebar` : a click of the mouse on a link or a button was cancelled when the browser supports touch, the close button included. The mouse, the finger and the

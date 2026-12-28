@@ -31,6 +31,7 @@ import imageCropper from './imageCropper'
 import imageViewer from './imageViewer'
 import filter     from './filter'
 import input      from './input'
+import linkTabs   from './linkTabs' ;
 import map        from './map'
 import media      from './media'
 import mediaGallery from './mediaGallery'
@@ -93,6 +94,7 @@ const components =
     imageViewer ,
     filter ,
     input ,
+    linkTabs ,
     map ,
     media ,
     mediaGallery ,

@@ -133,6 +133,7 @@ well. The groups that hold it open in `auto` mode.
   `aria-current`, and a click on the page you are on does nothing.
 - `LinkButton` and `LinkCard` — a link dressed as a button or a card.
 - `LinkTabs` — tabs that are links, one route per tab.
+- `ResponsiveLinkTabs` — the same tabs, folded into a button and a list on a narrow screen.
 
 ## A navigation that takes time
 
