@@ -56,6 +56,9 @@ starts : `open`, `closed`, or `auto` — open when it holds the current page. An
 `navigationStorageKey` — name it per application, and version it (`'my-app:nav:v1'`) so a new
 shape of menu can start afresh.
 
+`navigationExclusive` (`exclusive` on the provider) keeps one group open at a time on each level :
+opening one closes its neighbours, never the group it is in. Off by default.
+
 ### Finding a page
 
 A menu of a hundred pages is read slowly. `ui.dashboard.search = { menu : true }` in the

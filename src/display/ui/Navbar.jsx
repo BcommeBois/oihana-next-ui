@@ -18,6 +18,8 @@ import ThemeButton      from '../../components/buttons/ThemeButton';
 
 import NavigationSearchButton from './navigation/NavigationSearchButton' ;
 
+import hiddenFrom from './hiddenFrom' ;
+
 import useConfig from '../../contexts/config/useConfig' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 
@@ -38,6 +40,7 @@ from '../../themes/components/navbar' ;
  * @param {string} [props.className] - Additional class names.
  * @param {string} [props.configPath='navbar'] - Config context path.
  * @param {Object} [props.controls] - Visibility of the end-section controls, keyed `fullscreen`, `lang`, `search`, `sound` and `theme`. Each value is `true` (shown), `false` (not rendered), or a class name applied to a wrapper — `'hidden lg:inline-flex'` keeps a control off a hand-held screen without this component knowing the application's breakpoint. `fullscreen`, `lang` and `theme` are shown by default ; `sound` — the master switch of every signal, a `SoundButton` — is opt-in, and draws nothing without a `FeedbackProvider` ; `search` is shown when there is an `onSearch`. Ignored when `children` replaces the layout.
+ * @param {'md'|'lg'|'xl'} [props.hideTitleFrom] - Width from which the title, link included, leaves the bar : the logo of a side menu that stays on screen says it already. Shown everywhere by default.
  * @param {React.ReactNode} [props.left] - Extra content in the start section.
  * @param {Function} [props.onSearch] - Opens the search of the menu : a magnifying glass comes first among the controls. `Dashboard` gives it from `search.palette`.
  * @param {import('../layout/position').PositionValue} [props.position] - CSS position.
@@ -55,6 +58,7 @@ const Navbar =
      className : classNameProp ,
      configPath = 'ui.navbar' ,
      controls ,
+     hideTitleFrom : hideTitleFromProp ,
      left ,
      onSearch ,
      position : positionProp ,
@@ -68,6 +72,7 @@ const Navbar =
     const {
         backgroundColor = backgroundColorProp ,
         className       = classNameProp ,
+        hideTitleFrom   = hideTitleFromProp ,
         position        = positionProp ,
         shadow          = shadowProp ,
         titleClassName  = titleClassNameProp ,
@@ -135,7 +140,7 @@ const Navbar =
             <div className={ cn( NAVBAR_START , 'gap-2 mx-1 min-w-0' , !center && 'w-auto flex-1' ) }>
                 { left }
                 <Link
-                    className = "text-md font-heading min-w-0 truncate"
+                    className = { cn( 'text-md font-heading min-w-0 truncate' , hiddenFrom[ hideTitleFrom ] ) }
                     href      = "/"
                 >
                     <span className={ titleClassName }>

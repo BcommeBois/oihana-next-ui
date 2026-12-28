@@ -45,6 +45,7 @@
  * @param {Array}           [props.languages]                   - Available languages.
  * @param {Object}          [props.locale]                      - The i18n dictionary, handed to the `LocaleProvider`.
  * @param {Array}           [props.navigation]                  - Navigation tree, handed to the `NavigationProvider`.
+ * @param {boolean}         [props.navigationExclusive=false]   - One group of the menu open at a time on each level (`NavigationProvider`'s `exclusive`). Off by default.
  * @param {boolean|Object}  [props.navigationPendingIndicator=false] - Every link of the menu trades its icon for an indicator while its navigation is pending : `true`, or `LinkPending`'s props. Off by default.
  * @param {string}          [props.navigationMode='auto']       - Navigation display mode.
  * @param {string}          [props.navigationStorageKey]        - Where the navigation state is persisted. Name it per application : two applications served from one origin would otherwise share it.
@@ -100,6 +101,7 @@ const ApplicationProviders = (
     languages ,
     locale ,
     navigation ,
+    navigationExclusive = false ,
     navigationPendingIndicator = false ,
     navigationMode = 'auto' ,
     navigationStorageKey ,
@@ -147,6 +149,7 @@ const ApplicationProviders = (
                             <FullScreenProvider lockEscape={ fullscreenLockEscape } storageKey={ fullscreenStorageKey }>
                                 <NavigationProvider
                                     defaultNavigation = { navigation }
+                                    exclusive         = { navigationExclusive }
                                     pendingIndicator  = { navigationPendingIndicator }
                                     defaultMode       = { navigationMode }
                                     storageKey        = { navigationStorageKey }

@@ -20,12 +20,36 @@ import {
 }
 from './helpers/constants' ;
 
+import closeSiblings         from './helpers/closeSiblings' ;
 import findActiveAncestorIds from './helpers/findActiveAncestorIds' ;
 import findActiveLinkPath    from './helpers/findActiveLinkPath' ;
+import isOpenInLevel         from './helpers/isOpenInLevel' ;
 import mapI18nItem           from './helpers/mapI18nItem' ;
 import resolveCollapseOpen   from './helpers/resolveCollapseOpen' ;
 
 import NavigationContext from './context' ;
+
+/**
+ * Opens and closes groups, and keeps the result on the device. The same object when nothing changes.
+ *
+ * @param {Object<string, boolean>} previous
+ * @param {Object<string, boolean>} wanted - The groups to change.
+ * @param {string} [storageKey]
+ * @returns {Object<string, boolean>}
+ */
+const applyChoices = ( previous , wanted , storageKey ) =>
+{
+    if ( Object.entries( wanted ).every( ( [ id , open ] ) => previous[ id ] === open ) )
+    {
+        return previous ;
+    }
+
+    const next = { ...previous , ...wanted } ;
+
+    persistCollapseState( storageKey , next ) ;
+
+    return next ;
+} ;
 
 /**
  * Provides navigation context with i18n support and optional collapse
@@ -39,6 +63,9 @@ import NavigationContext from './context' ;
  * @param {'open' | 'closed' | 'auto'} [props.defaultMode='open'] - Open/closed
  *   default applied to collapse items. `'auto'` opens collapses whose
  *   subtree contains the current pathname.
+ * @param {boolean} [props.exclusive=false] - One group open at a time on each
+ *   level : opening one closes its neighbours, not what it is in. Off by
+ *   default, the groups stay as they are left.
  * @param {string} [props.storageKey] - Opt-in localStorage key. When
  *   omitted, collapse state lives only in memory and resets on reload.
  *   Choose a namespaced, versioned key in your app (e.g. `'my-app:nav:v1'`)
@@ -64,6 +91,7 @@ const NavigationProvider =
     i18nPath = 'navigation' ,
     pendingIndicator = false ,
     defaultMode : defaultModeProp = DEFAULT_COLLAPSE_MODE ,
+    exclusive = false ,
     storageKey ,
 } ) =>
 {
@@ -143,31 +171,16 @@ const NavigationProvider =
             return ;
         }
 
-        setCollapses( ( previous ) =>
+        const wanted = exclusive ? closeSiblings( _navigation , ancestorIds ) : {} ;
+
+        for ( const id of ancestorIds )
         {
-            let changed = false ;
-            const next = { ...previous } ;
+            wanted[ id ] = true ;
+        }
 
-            for ( const id of ancestorIds )
-            {
-                if ( next[ id ] !== true )
-                {
-                    next[ id ] = true ;
-                    changed    = true ;
-                }
-            }
-
-            if ( !changed )
-            {
-                return previous ;
-            }
-
-            persistCollapseState( storageKey , next ) ;
-
-            return next ;
-        } ) ;
+        setCollapses( previous => applyChoices( previous , wanted , storageKey ) ) ;
     }
-    , [ pathname , defaultMode , storageKey , _navigation ] ) ;
+    , [ pathname , defaultMode , exclusive , storageKey , _navigation ] ) ;
 
     const setCollapse = useCallback( ( id , open ) =>
     {
@@ -176,32 +189,19 @@ const NavigationProvider =
             return ;
         }
 
-        setCollapses( ( previous ) =>
-        {
-            if ( previous[ id ] === open )
-            {
-                return previous ;
-            }
+        const wanted = { ...( exclusive && open && closeSiblings( _navigation , [ id ] ) ) , [ id ] : open } ;
 
-            const next = { ...previous , [ id ] : open } ;
-
-            persistCollapseState( storageKey , next ) ;
-
-            return next ;
-        } ) ;
+        setCollapses( previous => applyChoices( previous , wanted , storageKey ) ) ;
     }
-    , [ storageKey ] ) ;
+    , [ exclusive , storageKey , _navigation ] ) ;
 
     const getCollapseOpen = useCallback( ( id , item ) =>
-        resolveCollapseOpen
-        ({
-            id ,
-            item ,
-            persisted : collapses ,
-            pathname ,
-            defaultMode ,
-        })
-    , [ collapses , pathname , defaultMode ] ) ;
+    {
+        const state = { persisted : collapses , pathname , defaultMode } ;
+
+        return resolveCollapseOpen( { id , item , ...state } ) && ( !exclusive || isOpenInLevel( _navigation , id , state ) ) ;
+    }
+    , [ collapses , pathname , defaultMode , exclusive , _navigation ] ) ;
 
     const value = useMemo( () =>
     ({

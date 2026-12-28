@@ -27,4 +27,10 @@ describe( 'Navbar' , () =>
     {
         expect( render( { center : <b /> } ) ).not.toContain( 'w-auto' ) ;
     } ) ;
+
+    test( 'the title leaves from a width, link included' , () =>
+    {
+        expect( render() ).not.toContain( ':hidden' ) ;
+        expect( render( { hideTitleFrom : 'md' } ) ).toMatch( /<a class="[^"]*md:hidden" href="\/">/ ) ;
+    } ) ;
 } ) ;
