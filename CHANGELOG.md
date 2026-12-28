@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.76.0] — 2026-12-28
+
+**A clearer way back to no choice.** In the window that picks a row of a long collection, « nobody » is no longer a row that looks like an error : it is a button at the bottom, there only when
+there is a choice to undo.
+
+**To check when upgrading :**
+
+- `PagedPickerModal` with `clearLabel` : give `value` too. Without it, the button does not show, and the choice cannot be undone from the window.
+- The text of `clearLabel` now names a button. « Nobody » still reads well, « Remove the member » says more.
+- `clearIcon` takes a component, `clearIcon={ MdUndo }`, not an element.
+- Without `clearLabel`, nothing changes. `OptionPickerModal` does not change.
+- No dependency to add.
+
 ### Changed - The way back to no choice, in the footer of the window (2026-12-28)
 
 - `PagedPickerModal` : `clearLabel` is now a button in the footer, beside the one that closes. It was a row above the list, drawn as the chosen one while nothing was chosen : with a red
