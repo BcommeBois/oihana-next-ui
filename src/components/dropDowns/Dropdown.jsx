@@ -93,6 +93,7 @@ const DIRECTION_OFFSET =
  * @property {React.ReactNode} [icon] - Leading icon element.
  * @property {string} [href] - When set, the row is a `next/link`.
  * @property {boolean} [native=false] - With `href`, render a native `<a>` instead of a `next/link` : no prefetch, and a full page load. For a route that ACTS rather than shows — a sign-out, which a prefetch would trigger on its own.
+ * @property {boolean} [scroll] - With `href`, `false` keeps the page where it is, as on a `next/link`.
  * @property {Function} [onClick] - Click handler (also fired for links).
  * @property {boolean} [active] - Applies `menu-active`.
  * @property {boolean} [disabled] - Applies `menu-disabled` and disables the control.
@@ -274,7 +275,7 @@ const Dropdown =
 
     const renderItem = ( item , index ) =>
     {
-        const { id , type = 'item' , label : itemLabel , icon , href , native = false , onClick , active , disabled , count , items : sectionItems , className : itemClassName } = item ;
+        const { id , type = 'item' , label : itemLabel , icon , href , native = false , onClick , scroll , active , disabled , count , items : sectionItems , className : itemClassName } = item ;
 
         const key = id ?? `item-${ index }` ;
 
@@ -364,6 +365,7 @@ const Dropdown =
                             href        = { href }
                             className   = { rowClasses }
                             onClick     = { handleClick }
+                            scroll      = { scroll }
                             aria-current = { active ? 'page' : undefined }
                         >
                             { content }

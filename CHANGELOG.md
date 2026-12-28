@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - Tabs by parameter keep the page where it is (2026-12-28)
+
+- `LinkTabs` with `paramName` : in a `Dashboard`, a click on a tab sent the page back to the top. The page stays now, as the documentation says, and so it does for the tabs of a group.
+- `Dropdown` : an item with an `href` takes `scroll={ false }`, as a `next/link` does.
+- `helpers/routes/inPlaceNavigation` : `markLinkInPlace` is new. Given to the `onClick` of a link, it keeps the page where it is.
+
 ### Added - Tabs that fold into a button on a narrow screen (2026-12-28)
 
 - `ResponsiveLinkTabs` is new, beside `LinkTabs` and with the same props. Below `compactBelow` (`sm` by default, `false` for never), a button names the open page, with its icon

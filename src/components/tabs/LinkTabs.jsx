@@ -86,6 +86,8 @@ import LinkPending , { pendingOptions } from '../links/LinkPending' ;
 
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 
+import { markLinkInPlace } from '../../helpers/routes/inPlaceNavigation' ;
+
 import cn from '../../themes/helpers/cn' ;
 
 import dressTabs  from './helpers/dressTabs' ;
@@ -158,8 +160,9 @@ const Indicator = ( { indicatorId , color } ) =>
  * @param {Function} props.hrefOf      - `( tab ) => string`.
  * @param {string}   props.indicatorId
  * @param {string}   props.routeKey    - Changes with the route : the menu folds back.
+ * @param {boolean}  [props.scroll]    - `false` : the links keep the scroll position.
  */
-const TabGroup = ( { tab , activeOf , hrefOf , indicatorId , routeKey } ) =>
+const TabGroup = ( { tab , activeOf , hrefOf , indicatorId , routeKey , scroll } ) =>
 {
     const [ open , setOpen ] = useState( false ) ;
 
@@ -178,6 +181,8 @@ const TabGroup = ( { tab , activeOf , hrefOf , indicatorId , routeKey } ) =>
             icon      : child.Icon ? <child.Icon className="size-4" aria-hidden="true" /> : undefined ,
             count     : child.count ,
             active    : activeOf( child ) ,
+            onClick   : scroll === false ? markLinkInPlace : undefined ,
+            scroll ,
             className : activeOf( child ) ? 'font-medium' : undefined ,
         } ;
 
@@ -237,6 +242,7 @@ const TabRow = ( { activeOf , className , hrefOf , indicatorId , pendingIndicato
                         hrefOf      = { hrefOf }
                         indicatorId = { indicatorId }
                         routeKey    = { routeKey }
+                        scroll      = { scroll }
                         tab         = { tab }
                     />
                 ) ;
@@ -250,6 +256,7 @@ const TabRow = ( { activeOf , className , hrefOf , indicatorId , pendingIndicato
                     aria-selected = { active ? 'true' : 'false' }
                     className     = { cn( 'tab gap-2' , active && 'tab-active' ) }
                     href          = { hrefOf( tab ) }
+                    onClick       = { scroll === false ? markLinkInPlace : undefined }
                     role          = "tab"
                     scroll        = { scroll }
                 >

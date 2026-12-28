@@ -18,6 +18,8 @@
  * @module helpers/routes/inPlaceNavigation
  */
 
+import isModifiedClick from '../events/isModifiedClick' ;
+
 /**
  * The address last written in place, normalised, or `null`.
  * @type {?string}
@@ -55,6 +57,21 @@ export const markInPlace = ( href ) =>
     const url = new URL( String( href ) , window.location.href ) ;
 
     pending = keyOf( url.pathname , url.search ) ;
+} ;
+
+/**
+ * The click of a link that swaps something where it stands : marks its address.
+ * A click that opens another tab or window marks nothing.
+ *
+ * @param {MouseEvent} event - Its `currentTarget` is the `<a>`.
+ * @returns {void}
+ */
+export const markLinkInPlace = ( event ) =>
+{
+    if ( !isModifiedClick( event ) )
+    {
+        markInPlace( event.currentTarget.href ) ;
+    }
 } ;
 
 /**
