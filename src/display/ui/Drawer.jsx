@@ -12,6 +12,9 @@
  * `drawer-content` `relative` re-anchors those descendants on it, restoring the clip.
  * Do not remove `relative` in a refactor.
  *
+ * Open under its breakpoint, it takes the focus, keeps the page behind out of reach, and closes
+ * with `Escape`.
+ *
  * @module display/Drawer
  * @see https://daisyui.com/components/drawer
  */
@@ -26,6 +29,8 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import cn from '../../themes/helpers/cn' ;
 
 import useResetScroll from '../../hooks/useResetScroll' ;
+
+import useDrawerFocus from './useDrawerFocus' ;
 
 import { breakpoints } from '../../themes/enums/breakpoints' ;
 
@@ -140,6 +145,12 @@ const Drawer =
     }
     , [ breakpoint , onClose ] ) ;
 
+    useDrawerFocus( { breakpoint , contentRef , onClose , open , sideRef } ) ;
+
+    const close = () => onClose?.() ;
+
+    const closeLabel = closeAriaLabel ?? labels.close ?? 'Close sidebar' ;
+
     const breakpointClass =
     {
         md : 'md:drawer-open' ,
@@ -175,7 +186,9 @@ const Drawer =
                 className = "drawer-toggle"
                 type      = "checkbox"
                 checked   = { open }
-                onChange   = { () => onClose?.() }
+                onChange  = { close }
+                tabIndex  = { -1 }
+                aria-hidden
             />
 
             <div className={ contentClassNames } ref={ contentRef }>
@@ -186,11 +199,10 @@ const Drawer =
             </div>
 
             <div className={ sideBarClassNames } ref={ sideRef }>
-                <label
-                    htmlFor    = { drawerId }
-                    className  = "drawer-overlay"
-                    aria-label = { closeAriaLabel ?? labels.close ?? 'Close sidebar' }
-                />
+                { /* A label cannot be reached nor pressed by the keyboard. A button would be, even with the menu beside the page. */ }
+                { open
+                    ? <button aria-label={ closeLabel } className="drawer-overlay" onClick={ close } type="button" />
+                    : <label htmlFor={ drawerId } className="drawer-overlay" aria-label={ closeLabel } /> }
                 { sideBar }
             </div>
 

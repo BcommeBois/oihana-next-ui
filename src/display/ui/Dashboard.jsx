@@ -120,7 +120,10 @@ const Dashboard =
         </button>
     ) ;
 
-    const navbar  = showNavbar  && <Navbar left={ openButton } onSearch={ withPalette ? openPalette : undefined } titleClassName={ titleClassName } { ...navbarProps } /> ;
+    // Above the drawer, the bar is part of the page behind it. Inside, it already is.
+    const behind = layout === TOP && drawerOpen ;
+
+    const navbar  = showNavbar  && <Navbar inert={ behind } left={ openButton } onSearch={ withPalette ? openPalette : undefined } titleClassName={ titleClassName } { ...navbarProps } /> ;
     const sidebar = showSidebar && <Sidebar onAction={ closeDrawer } search={ withMenuSearch } /> ;
 
     const palette = withPalette && <NavigationPalette onOpenChange={ setPaletteOpen } open={ paletteOpen } recentPages={ recentPages } /> ;

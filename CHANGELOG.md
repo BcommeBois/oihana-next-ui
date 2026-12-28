@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The side menu of a phone, with the keyboard and a screen reader (2026-12-28)
+
+- `Drawer`, and so `Dashboard` : opening the menu left the focus in the page behind it, and `Escape` did nothing. The focus now goes into the menu, the page behind is out of reach, `Escape`
+  closes, and the focus goes back to the button. A magnified page on a computer has the same menu.
+- What closes it, beside the menu, is a real button while it is open. The hidden checkbox behind it is no longer reached by the keyboard.
+
 ## [0.74.0] — 2026-12-28
 
 **Tabs that fit a phone.** Below a chosen width, link tabs fold into one button and a list, from the bottom of the screen or from a side. And the mouse works again in the sheets and the
