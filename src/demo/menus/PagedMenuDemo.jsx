@@ -60,6 +60,8 @@ const ITEMS =
     { id : 'support' , type : LINK , path : '/support' , Icon : SupportIcon } ,
 ] ;
 
+const LOOK = 'w-64 bg-base-100 rounded-box border border-base-300' ;
+
 /**
  * @param {Object} props
  * @param {string} [props.path='demo.menus.pagedMenu'] - Dot notation path to the demo locale.
@@ -68,15 +70,18 @@ const PagedMenuDemo = ( { path = 'demo.menus.pagedMenu' } ) =>
 {
     const t = useI18n( path ) ;
 
+    const items = ITEMS.map( item => mapI18nItem( item , t.items ) ) ;
+
     return (
-        <ExampleCard text={ t.text } title={ t.title }>
-            <PagedMenu
-                className  = "w-64 bg-base-100 rounded-box border border-base-300"
-                items      = { ITEMS.map( item => mapI18nItem( item , t.items ) ) }
-                size       = "md"
-                storageKey = "oihana-next-ui:demo:paged-menu"
-            />
-        </ExampleCard>
+        <>
+            <ExampleCard text={ t.text } title={ t.title }>
+                <PagedMenu className={ LOOK } items={ items } storageKey="oihana-next-ui:demo:paged-menu" />
+            </ExampleCard>
+
+            <ExampleCard text={ t.sameHeight.text } title={ t.sameHeight.title }>
+                <PagedMenu className={ LOOK } items={ items } sameHeight />
+            </ExampleCard>
+        </>
     ) ;
 } ;
 

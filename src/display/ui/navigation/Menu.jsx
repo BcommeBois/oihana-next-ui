@@ -13,6 +13,7 @@ import components from './Items' ;
  * @param {string} [props.className] - Additional class names.
  * @param {Object[]} [props.items] - Navigation item definitions.
  * @param {Function} [props.onAction] - Callback propagated to child items.
+ * @param {React.Ref} [props.ref] - Forwarded to the list.
  *
  * @returns {React.ReactElement}
  */
@@ -21,6 +22,7 @@ const Menu =
      className ,
      items ,
      onAction ,
+     ref ,
  }) =>
 {
     const content = Array.isArray( items ) && items.length > 0
@@ -47,7 +49,7 @@ const Menu =
         : null ;
 
     return (
-        <ul className={ className }>
+        <ul className={ className } ref={ ref }>
             { content }
         </ul>
     ) ;

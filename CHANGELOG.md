@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `storageKey` keeps the open level on the device, and brings it back after a reload. Off by default ; every group needs an `id`.
 - The menu starts at its first level and no longer shares its groups with the menus of a `NavigationProvider` : a group of the same `id` in the sidebar opened and closed with it, and the group of the current page opened by itself. **To check when upgrading :** under a provider with a `storageKey`, the level was kept without asking ; give the menu a `storageKey` of its own.
 - The button that goes back is in the language of the page and names the level it leaves, « Back: Electronics » ; it said « Back » in every language. `backLabel` writes another text. New texts in `components.pagedMenu`, in French and in English.
+- `sameHeight` keeps the height of the tallest level on all of them, so that what is under the menu does not move. Off by default.
 - Fixed : a divider of a level stayed in sight under the next ones.
 
 ### Added - The names of the markers, on the map (2026-12-29)

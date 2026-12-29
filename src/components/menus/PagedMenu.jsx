@@ -59,6 +59,8 @@ import getMenuClasses from '../../themes/navigation/menu' ;
 import Menu         from '../../display/ui/navigation/Menu' ;
 import PagedContext from '../../display/ui/navigation/PagedContext' ;
 
+import useSameHeight from './useSameHeight' ;
+
 /** daisyUI hides the entries of the levels left behind, and forgets the dividers between them. */
 const NO_DIVIDER = '[&:has(>li>details[open])>.divider]:hidden [&_ul:has(>li>details[open])>.divider]:hidden' ;
 
@@ -69,6 +71,7 @@ const PagedMenuLevels =
     items ,
     onAction ,
     path ,
+    sameHeight = false ,
     size ,
     storageKey ,
 }) =>
@@ -92,13 +95,11 @@ const PagedMenuLevels =
 
     const { back = 'Back' , backFrom = 'Back: {0}' } = labels ;
 
-    const paged = useMemo( () =>
-    ({
-        getBackLabel : label => typeof label === 'string' ? format( backLabel ?? backFrom , label ) : back ,
-        opened ,
-        setOpen ,
-    })
-    , [ back , backFrom , backLabel , opened , setOpen ] ) ;
+    const getBackLabel = useCallback( label => typeof label === 'string' ? format( backLabel ?? backFrom , label ) : back , [ back , backFrom , backLabel ] ) ;
+
+    const paged = useMemo( () => ( { getBackLabel , opened , setOpen } ) , [ getBackLabel , opened , setOpen ] ) ;
+
+    const menu = useSameHeight( sameHeight , getBackLabel ) ;
 
     const menuClasses = getMenuClasses({
         beforeClassName : `gap-1 ${ NO_DIVIDER }` ,
@@ -113,6 +114,7 @@ const PagedMenuLevels =
                 className = { menuClasses }
                 items     = { items }
                 onAction  = { onAction }
+                ref       = { menu }
             />
         </PagedContext>
     ) ;
@@ -125,6 +127,7 @@ const PagedMenuLevels =
  * @param {Object[]} props.items - Navigation items ({ id, type, label, path, Icon, items }).
  * @param {Function} [props.onAction] - Callback propagated to child items on click.
  * @param {string} [props.path='components.pagedMenu'] - i18n path of the texts.
+ * @param {boolean} [props.sameHeight=false] - Keep the height of the tallest level on all of them : what is under the menu does not move.
  * @param {import('../../themes/navigation/menu').MenuSize} [props.size] - Menu size (xs, sm, md, lg).
  * @param {string} [props.storageKey] - Keeps the open level on the device under this key. It has to differ from the one of the `NavigationProvider`.
  *
