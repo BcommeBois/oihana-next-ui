@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `FlagMenu`, and the fields in several languages that use it (`I18nInput`, `I18nTextArea`, `I18nTextAreaMarkdown`) : the flags could not be reached with the keyboard, so the text in another language could not be either. Each one is now a button, reached with Tab.
 - A screen reader hears the name of the language, « English » rather than « en », and which one is chosen. New helper `helpers/i18n/languageName`.
+- **To check when upgrading :** a flag is a `<button>` instead of an `<a>`, and one more stop of the Tab key. Do not wrap the menu, nor one of these fields, in a `<label>` : a click on its text would press the first flag.
+- `FlagMenu` can be imported from a server component.
 
 ### Fixed - The place of the keyboard, once a menu closes (2026-12-29)
 

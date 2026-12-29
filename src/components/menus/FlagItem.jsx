@@ -65,6 +65,8 @@ const FlagItem =
                 className    = { itemClasses }
                 disabled     = { disabled }
                 onClick      = { onClick }
+                // A browser knows fewer names of languages than a server.
+                suppressHydrationWarning
                 type         = "button"
             >
                 <Flag lang={ lang } />

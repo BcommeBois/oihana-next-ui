@@ -1,5 +1,10 @@
+'use client' ;
+
 /**
  * Language flag menu component.
+ *
+ * Each flag is a button. Do not wrap the menu, nor a field that shows it, in a
+ * `<label>` : a click on its text would press the first flag.
  *
  * @module components/menus/FlagMenu
  */
