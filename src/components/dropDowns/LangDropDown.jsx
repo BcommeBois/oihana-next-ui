@@ -63,6 +63,7 @@ const LangDropDown =
     const { lang , languages , setLang } = useLang() ;
     const [ open , setOpen ] = useState( false ) ;
     const dropdownRef = useRef( null ) ;
+    const triggerRef  = useRef( null ) ;
 
     const hasMultiple = languages?.length > 1 ;
 
@@ -70,10 +71,17 @@ const LangDropDown =
 
     const close = () => setOpen( false ) ;
 
+    // The list goes away with the button that had the focus : without this, the keyboard starts the page again.
+    const closeToTrigger = () =>
+    {
+        close() ;
+        triggerRef.current?.focus() ;
+    } ;
+
     const select = ( code ) => () =>
     {
         setLang( code ) ;
-        close() ;
+        closeToTrigger() ;
     } ;
 
     // Close on click outside
@@ -101,7 +109,16 @@ const LangDropDown =
 
         const handleEscape = ( e ) =>
         {
-            if ( e.key === 'Escape' ) close() ;
+            if ( e.key !== 'Escape' ) return ;
+
+            if ( dropdownRef.current?.contains( document.activeElement ) )
+            {
+                closeToTrigger() ;
+            }
+            else
+            {
+                close() ;
+            }
         } ;
 
         document.addEventListener( 'keydown' , handleEscape ) ;
@@ -118,18 +135,22 @@ const LangDropDown =
                 align     = { tooltipAlign }
                 className = { cn( 'capitalize' , tooltipClassName ) }
                 color     = { tooltipColor }
-                tip       = { getDisplayName( lang , style ) }
+                // Without a tip when open, rather than hidden : `show` would draw the button again, which takes its focus away.
+                tip       = { open ? undefined : getDisplayName( lang , style ) }
                 position  = { tooltipPosition }
-                show      = { showTooltip && !open && hasMultiple }
+                show      = { showTooltip && hasMultiple }
             >
-                <div
-                    role      = "button"
-                    className = { cn( 'btn btn-ghost btn-square' , { 'btn-disabled' : !hasMultiple } ) }
-                    tabIndex  = { 0 }
-                    onClick   = { toggle }
+                <button
+                    aria-expanded = { hasMultiple ? open : undefined }
+                    aria-label    = { getDisplayName( lang , style ) }
+                    className     = "btn btn-ghost btn-square"
+                    disabled      = { !hasMultiple }
+                    onClick       = { toggle }
+                    ref           = { triggerRef }
+                    type          = "button"
                 >
                     <Flag lang={ lang } />
-                </div>
+                </button>
             </Tooltip>
             {
                 hasMultiple && open &&
@@ -140,16 +161,18 @@ const LangDropDown =
                             {
                                 const isCurrent = code === lang;
                                 return <button
-                                    key       = { code }
-                                    disabled  = { isCurrent }
-                                    className = { cn(
+                                    key          = { code }
+                                    aria-current = { isCurrent ? 'true' : undefined }
+                                    disabled     = { isCurrent }
+                                    className    = { cn(
                                         'btn btn-block capitalize font-medium justify-start gap-3 transition-all' ,
                                         isCurrent ? 'btn-neutral text-neutral-content pointer-events-none' : 'btn-ghost hover:bg-base-200 active:scale-95'
                                     ) }
-                                    onClick   = { select( code ) }
-                                    type      = "button"
+                                    lang         = { code }
+                                    onClick      = { select( code ) }
+                                    type         = "button"
                                 >
-                                    <Flag lang={ code } />
+                                    <span aria-hidden="true" className="contents"><Flag lang={ code } /></span>
                                     { getDisplayName( code , style ) }
                                 </button> ;
                             })
