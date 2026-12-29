@@ -6,6 +6,7 @@ import raw from 'rehype-raw' ;
 
 import { renderToStaticMarkup } from 'react-dom/server' ;
 
+import markdown from '../../../src/@locale/components/markdown' ;
 import Markdown from '../../../src/components/typography/Markdown' ;
 
 import { withLocale } from '../../support/locale' ;
@@ -64,6 +65,113 @@ describe( 'Markdown' , () =>
             [ '#top'                  , false , false ] ,
             [ 'mailto:e@example.com'  , false , false ] ,
         ] ) ;
+    } ) ;
+
+    test( 'leads from a footnote to its text, and back' , () =>
+    {
+        const notes = 'A[^1] and b[^été] and a again[^1].\n\n[^1]: One.\n[^été]: Two.' ;
+
+        for ( const props of [ {} , { rehypePlugins : [ raw ] } ] )
+        {
+            // Two texts of a page, with the same notes.
+            const html  = renderToStaticMarkup( withLocale( {} , <><Markdown { ...props }>{ notes }</Markdown><Markdown { ...props }>{ notes }</Markdown></> ) ) ;
+            const links = [ ...html.matchAll( /href="#([^"]*)"/g ) ].map( ( [ , place ] ) => place ) ;
+
+            expect( links ).toHaveLength( 12 ) ;
+            expect( links.map( place => html.split( ` id="${ place }"` ).length - 1 ) ).toEqual( links.map( () => 1 ) ) ;
+        }
+
+        expect( render( notes , { remarkRehypeOptions : { footnoteLabel : 'Notes' } } ) ).toContain( '>Notes</h2>' ) ;
+    } ) ;
+
+    test( 'reads the texts of the footnotes in the locale' , () =>
+    {
+        const notes = 'A[^1] and again[^1].\n\n[^1]: One.' ;
+        const html  = renderToStaticMarkup( withLocale( { components : { markdown : markdown.fr } } , <Markdown>{ notes }</Markdown> ) ) ;
+
+        expect( html ).toContain( '>Notes</h2>' ) ;
+        expect( html ).toContain( 'aria-label="Retour au renvoi 1"' ) ;
+        expect( html ).toContain( 'aria-label="Retour au renvoi 1-2"' ) ;
+
+        // Without a locale, in English.
+        expect( renderToStaticMarkup( <Markdown>{ notes }</Markdown> ) ).toContain( '>Footnotes</h2>' ) ;
+    } ) ;
+
+    test( 'keeps the first number of a list, and one marker for a task' , () =>
+    {
+        expect( render( '3. c\n4. d' ) ).toContain( '<ol start="3"' ) ;
+        expect( render( '1. a' ) ).not.toContain( 'start=' ) ;
+
+        const items = render( '- [x] a\n- b' ).match( /<li [^>]*>/g ) ;
+
+        expect( items.map( item => item.includes( 'list-none' ) ) ).toEqual( [ true , false ] ) ;
+    } ) ;
+
+    test( 'keeps the title and the size of an image' , () =>
+    {
+        const image = text => render( text ).match( /<img [^>]*>/ )[ 0 ] ;
+
+        expect( image( '![A](https://example.com/a.png "Title")' ) ).toContain( 'title="Title"' ) ;
+        expect( image( '![A](/a.png "Title")' ) ).toContain( 'title="Title"' ) ;
+        expect( image( '<img src="https://example.com/a.png" width="40" height="20">' ) ).toContain( 'style="width:40px"' ) ;
+        expect( image( '<img src="/a.png" width="50%">' ) ).toContain( 'width:50%' ) ;
+        expect( image( '<img src="https://example.com/a.png" height="20">' ) ).toContain( 'style="height:20px;width:auto"' ) ;
+        expect( image( '<img src="https://example.com/a.png" width="calc(1px)">' ) ).not.toContain( 'calc' ) ;
+    } ) ;
+
+    test( 'leaves nothing of a field, and keeps the tasks' , () =>
+    {
+        expect( render( '<form><input name="a"><input type="password"></form>' ) ).not.toContain( '<input' ) ;
+        expect( render( '- [ ] a' ) ).toContain( 'type="checkbox"' ) ;
+    } ) ;
+
+    test( 'gives the code the colour asked for' , () =>
+    {
+        const html = render( '```js\na\n```' , { codeBgColor : 'bg-primary text-primary-content' , mockup : true } ) ;
+
+        expect( html ).toContain( 'text-primary-content' ) ;
+        expect( html ).not.toContain( 'text-base-content' ) ;
+    } ) ;
+
+    test( 'leads to a place of the text, and only there' , () =>
+    {
+        const html = render( '[a](#part) [b](#elsewhere)\n\n<h2 id="part">Part</h2>' ) ;
+
+        expect( html ).toContain( 'href="#user-content-part"' ) ;
+        expect( html ).toContain( '<h2 id="user-content-part"' ) ;
+        expect( html ).toContain( 'href="#elsewhere"' ) ;
+    } ) ;
+
+    test( 'leads to a heading by its name' , () =>
+    {
+        const ids   = html => [ ...html.matchAll( /<h\d id="([^"]*)"/g ) ].map( ( [ , id ] ) => id ) ;
+        const hrefs = html => [ ...html.matchAll( /href="#([^"]*)"/g ) ].map( ( [ , place ] ) => place ) ;
+
+        const text = '[a](#été-2026) [b](#usage-1) [c](#own)\n\n# Été **2026**\n\n## Usage\n\n## Usage\n\n<h2 id="own">Usage</h2>' ;
+        const html = render( text ) ;
+
+        expect( ids( html ) ).toEqual( [ 'user-content-été-2026' , 'user-content-usage' , 'user-content-usage-1' , 'user-content-own' ] ) ;
+        expect( hrefs( html ) ).toEqual( [ 'user-content-été-2026' , 'user-content-usage-1' , 'user-content-own' ] ) ;
+
+        const other = render( text , { headingPrefix : 'b-' } ) ;
+
+        expect( ids( other )[ 1 ] ).toBe( 'user-content-b-usage' ) ;
+        expect( hrefs( other )[ 1 ] ).toBe( 'user-content-b-usage-1' ) ;
+    } ) ;
+
+    test( 'underlines a link that has the colour of the text' , () =>
+    {
+        const link = props => render( '[a](/home)' , props ).match( /<a [^>]*>/ )[ 0 ] ;
+
+        expect( link() ).not.toContain( 'link-hover' ) ;
+        expect( link( { linkColor : 'info' } ) ).toContain( 'link-hover' ) ;
+        expect( link( { linkHover : true } ) ).toContain( 'link-hover' ) ;
+        expect( link( { linkColor : 'info' , linkHover : false } ) ).not.toContain( 'link-hover' ) ;
+    } ) ;
+
+    test( 'keeps the title of a link' , () =>
+    {
+        expect( render( '[a](/home "The first page")' ) ).toContain( 'title="The first page"' ) ;
     } ) ;
 
     test( 'gives `next/image` only the addresses it takes' , () =>

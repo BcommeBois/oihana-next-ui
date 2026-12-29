@@ -6,17 +6,15 @@
 
 import MarkdownLink from '../MarkdownLink' ;
 
-const link = ( linkClassName , linkColor , linkHover ) => props =>
+const link = ( linkClassName , linkColor , linkHover ) => ( { children , node , ...props } ) =>
 (
     <MarkdownLink
-        href      = { props.href }
+        { ...props }
         className = { linkClassName }
         color     = { linkColor }
         hover     = { linkHover }
-        rel       = { props.rel }
-        target    = { props.target }
     >
-        { props.children }
+        { children }
     </MarkdownLink>
 ) ;
 

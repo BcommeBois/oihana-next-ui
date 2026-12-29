@@ -3,3 +3,15 @@
     margin-block : 0 !important ;
     line-height  : 1.5 !important ;
 }
+
+/* The marker is inside the item : a block would go under it. */
+.markdown :global(li > p:first-child)
+{
+    display : inline ;
+}
+
+/* A link to a place of the text stops below a bar fixed at the top. */
+.markdown :global([id])
+{
+    scroll-margin-top : var( --markdown-scroll-margin , 6rem ) ;
+}

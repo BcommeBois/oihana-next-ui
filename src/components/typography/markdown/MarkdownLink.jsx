@@ -9,7 +9,7 @@ import getLinkClassName from '../../../themes/navigation/link' ;
 /**
  * @param {Object} props
  * @param {string} [props.className] - Additional classes.
- * @param {string} [props.color='primary'] - Link color.
+ * @param {string} [props.color] - Link color.
  * @param {boolean} [props.hover=true] - Link hover effect.
  * @param {string} props.href - Link URL.
  * @param {React.ReactNode} props.children - Link content.

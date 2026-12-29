@@ -4,9 +4,11 @@
  * @module components/typography/markdown/renderers/text
  */
 
+import cn from '../../../../themes/helpers/cn' ;
+
 export const p = props =>
 (
-    <p className="my-4 leading-relaxed">
+    <p id={ props.id } className="my-4 leading-relaxed">
         { props.children }
     </p>
 ) ;
@@ -20,14 +22,15 @@ export const ul = props =>
 
 export const ol = props =>
 (
-    <ol className="list-decimal list-inside my-2! space-y-1! [&::marker]:text-base-content">
+    <ol start={ props.start } className="list-decimal list-inside my-2! space-y-1! [&::marker]:text-base-content">
         { props.children }
     </ol>
 ) ;
 
+// The box of a task is its marker.
 export const li = props =>
 (
-    <li className="ml-4! leading-normal!">
+    <li id={ props.id } className={ cn( 'ml-4! leading-normal!' , props.className?.includes( 'task-list-item' ) && 'list-none' ) }>
         { props.children }
     </li>
 ) ;

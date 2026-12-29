@@ -5,6 +5,9 @@
  *
  * A link with a domain opens in a new tab, a link without one (`/home`, `#top`) in the same tab.
  *
+ * Each heading has the `id` GitHub gives it, after `user-content-` : `[text](#a-heading)` leads there.
+ * A link to a place of the text stops `--markdown-scroll-margin` (6rem) below the top.
+ *
  * The HTML of the text is cleaned : headings, lists, links, images, tables stay ; scripts, frames,
  * forms, `class` and `style` go. For a text of your own that needs them, give your own
  * `rehypePlugins`, `[ rehypeRaw ]` for example : never for a text somebody else wrote.
@@ -12,9 +15,14 @@
  * @module components/typography/markdown/Markdown
  */
 
+import { useId } from 'react' ;
+
 import styles from './styles/Markdown.module.css' ;
 
 import cn from '../../themes/helpers/cn'
+
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import ReactMarkdown from 'react-markdown'
 
@@ -40,6 +48,9 @@ import {
 }
 from './markdown/renderers' ;
 
+import dropFields    from './markdown/dropFields' ;
+import fragmentLinks from './markdown/fragmentLinks' ;
+
 import breaks        from 'remark-breaks' ;
 import gfm           from 'remark-gfm' ;
 import externalLinks from 'rehype-external-links' ;
@@ -52,7 +63,7 @@ const defaultRemarkPlugins = [ gfm , breaks ] ;
 const SCHEMA = { ...defaultSchema , strip : [ ...defaultSchema.strip , 'style' ] } ;
 
 // `sanitize` after `raw`, which makes the elements, and before the plugins we trust.
-const defaultRehypePlugins = [ raw , [ sanitize , SCHEMA ] , [ externalLinks , { rel : [ 'noopener' , 'noreferrer' ] , target : '_blank' } ] ] ;
+const getRehypePlugins = headingPrefix => [ raw , dropFields , [ sanitize , SCHEMA ] , [ fragmentLinks , { headingPrefix } ] , [ externalLinks , { rel : [ 'noopener' , 'noreferrer' ] , target : '_blank' } ] ] ;
 
 /**
  * Markdown component with syntax highlighting, copy functionality, and customizable rendering.
@@ -63,7 +74,7 @@ const defaultRehypePlugins = [ raw , [ sanitize , SCHEMA ] , [ externalLinks , {
  *
  * @param {Object} [props.codeTheme=oneDark] - Syntax highlighting theme from react-syntax-highlighter.
  * @param {string} [props.codeClassName] - Additional CSS classes for code blocks.
- * @param {string} [props.codeBgColor] - Background color for code blocks (CSS class or hex).
+ * @param {string} [props.codeBgColor] - Classes of the background of the code blocks. With `mockup`, give the colour of the text too : `bg-primary text-primary-content`. Without it, the colours of the code are those of `codeTheme`.
  * @param {boolean} [props.showCopyButton=true] - Show copy button on code blocks.
  * @param {Object} [props.copyButtonProps] - Additional props for the copy button.
  * @param {boolean} [props.showLineNumbers=false] - Show line numbers in code blocks.
@@ -76,12 +87,15 @@ const defaultRehypePlugins = [ raw , [ sanitize , SCHEMA ] , [ externalLinks , {
  * @param {boolean} [props.blockquoteShowIcon] - Show icon in blockquotes.
  * @param {string} [props.blockquoteSpacing='my-4'] - Vertical spacing for blockquotes.
  *
+ * @param {string} [props.headingPrefix] - Put before the `id` of the headings. For several texts in a page that have the same headings, and links to them.
  * @param {string} [props.linkClassName] - Additional CSS classes for links.
- * @param {string} [props.linkColor='primary'] - Link color (primary, secondary, accent, etc.).
- * @param {boolean} [props.linkHover=true] - Enable hover effect on links.
+ * @param {string} [props.linkColor] - Link color (primary, info, accent, etc.). Without it, a link has the colour of the text, and is underlined.
+ * @param {boolean} [props.linkHover] - Underline the links under the mouse only. By default, when they have a `linkColor`.
  *
+ * @param {string} [props.path='components.markdown'] - i18n path the texts of the footnotes are read from ; in English otherwise.
  * @param {Array} [props.rehypePlugins] - Rehype plugins, in place of the default ones. With `rehype-raw` and without `rehype-sanitize`, the HTML of the text runs in the page.
  * @param {Array} [props.remarkPlugins] - Remark plugins for Markdown processing.
+ * @param {Object} [props.remarkRehypeOptions] - Options of `remark-rehype`.
  *
  * @returns {React.JSX.Element} Rendered Markdown content.
  *
@@ -180,12 +194,15 @@ const Markdown =
     codeClassName ,
     codeTheme = oneDark ,
     copyButtonProps ,
+    headingPrefix ,
     linkClassName ,
     linkColor ,
-    linkHover = true ,
+    linkHover = !!linkColor ,
     mockup ,
-    rehypePlugins = defaultRehypePlugins ,
+    path = 'components.markdown' ,
+    rehypePlugins = getRehypePlugins( headingPrefix ) ,
     remarkPlugins = defaultRemarkPlugins ,
+    remarkRehypeOptions ,
     showCopyButton = true ,
     showLineNumbers = false ,
     showToast = false ,
@@ -193,6 +210,19 @@ const Markdown =
     ...rest
 }) =>
 {
+    // Two texts of a page may both have a note 1.
+    const notes = `${ useId() }-` ;
+
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+
+    const footnotes =
+    {
+        clobberPrefix     : notes ,
+        footnoteBackLabel : ( note , again ) => ( labels.backToReference ?? 'Back to reference {0}' ).replace( '{0}' , again > 1 ? `${ note + 1 }-${ again }` : note + 1 ) ,
+        footnoteLabel     : labels.footnotes ?? 'Footnotes' ,
+        ...remarkRehypeOptions ,
+    } ;
+
     const components =
     {
         a          : link( linkClassName , linkColor , linkHover ) ,
@@ -230,6 +260,7 @@ const Markdown =
                 components    = { components    }
                 rehypePlugins = { rehypePlugins }
                 remarkPlugins = { remarkPlugins }
+                remarkRehypeOptions = { footnotes }
                 { ...rest }
             >
                 { children }

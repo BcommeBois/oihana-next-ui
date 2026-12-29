@@ -16,6 +16,8 @@ import codeFr       from './examples/code.md' ;
 import complexFr    from './examples/complex.md' ;
 import linksFr      from './examples/links.md' ;
 import simpleFr     from './examples/simple.md' ;
+import listsFr      from './examples/lists.md' ;
+import notesFr      from './examples/notes.md' ;
 import tableFr      from './examples/table.md' ;
 import unsafeFr     from './examples/unsafe.md' ;
 
@@ -24,14 +26,16 @@ import codeEn       from './examples/en/code.md' ;
 import complexEn    from './examples/en/complex.md' ;
 import linksEn      from './examples/en/links.md' ;
 import simpleEn     from './examples/en/simple.md' ;
+import listsEn      from './examples/en/lists.md' ;
+import notesEn      from './examples/en/notes.md' ;
 import tableEn      from './examples/en/table.md' ;
 import unsafeEn     from './examples/en/unsafe.md' ;
 
 /** The texts shown, in each language. */
 const TEXTS =
 {
-    en : { blockquote : blockquoteEn , code : codeEn , complex : complexEn , links : linksEn , simple : simpleEn , table : tableEn , unsafe : unsafeEn } ,
-    fr : { blockquote : blockquoteFr , code : codeFr , complex : complexFr , links : linksFr , simple : simpleFr , table : tableFr , unsafe : unsafeFr } ,
+    en : { blockquote : blockquoteEn , code : codeEn , complex : complexEn , links : linksEn , simple : simpleEn , lists : listsEn , notes : notesEn , table : tableEn , unsafe : unsafeEn } ,
+    fr : { blockquote : blockquoteFr , code : codeFr , complex : complexFr , links : linksFr , simple : simpleFr , lists : listsFr , notes : notesFr , table : tableFr , unsafe : unsafeFr } ,
 } ;
 
 /**
@@ -66,7 +70,7 @@ const MarkdownPage = ( { demo = 'demo.display.markdown' , path = 'app.lab.markdo
                 </ExampleCard>
 
                 <ExampleCard title={ t.links }>
-                    <Markdown linkColor="secondary">{ texts.links }</Markdown>
+                    <Markdown linkColor="info">{ texts.links }</Markdown>
                 </ExampleCard>
 
                 <ExampleCard title={ t.table }>
@@ -78,7 +82,15 @@ const MarkdownPage = ( { demo = 'demo.display.markdown' , path = 'app.lab.markdo
                 </ExampleCard>
 
                 <ExampleCard title={ t.complex }>
-                    <Markdown blockquoteShowIcon linkColor="secondary" showCopyButton showLineNumbers>{ texts.complex }</Markdown>
+                    <Markdown blockquoteShowIcon linkColor="info" showCopyButton showLineNumbers>{ texts.complex }</Markdown>
+                </ExampleCard>
+
+                <ExampleCard title={ t.notes }>
+                    <Markdown>{ texts.notes }</Markdown>
+                </ExampleCard>
+
+                <ExampleCard title={ t.lists }>
+                    <Markdown>{ texts.lists }</Markdown>
                 </ExampleCard>
 
                 <ExampleCard title={ t.unsafe }>
@@ -99,7 +111,12 @@ const MarkdownPage = ( { demo = 'demo.display.markdown' , path = 'app.lab.markdo
                 </ExampleCard>
 
                 <ExampleCard title={ t.background }>
-                    <Markdown codeBgColor="bg-primary text-primary-content" mockup>{ texts.code }</Markdown>
+                    <Sample title={ t.framed }>
+                        <Markdown codeBgColor="bg-primary text-primary-content" mockup>{ texts.code }</Markdown>
+                    </Sample>
+                    <Sample title={ t.coloured }>
+                        <Markdown codeBgColor="bg-black">{ texts.code }</Markdown>
+                    </Sample>
                 </ExampleCard>
 
             </Container>
