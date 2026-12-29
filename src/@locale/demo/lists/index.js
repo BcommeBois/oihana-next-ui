@@ -40,7 +40,7 @@ const lists =
             {
                 title    : 'Tirer pour actualiser' ,
                 text     : 'En haut de la liste, tirez vers le bas : la flèche se retourne au seuil, relâchez, la liste se recharge (1,5 s simulée). En bas, le défilement infini charge la suite : les deux gestes sur la même liste.' ,
-                count    : '{0} lignes · {1} actualisation(s)' ,
+                count    : 'Lignes : {0} · actualisations : {1}' ,
                 item     : 'Mission {0}' ,
                 subtitle : 'actualisation {0}' ,
                 end      : 'Fin de la liste' ,
@@ -77,7 +77,7 @@ const lists =
             {
                 title    : 'Pull to refresh' ,
                 text     : 'At the top of the list, pull down: the arrow turns at the threshold, let go, the list loads again (1.5 s simulated). At the bottom, infinite scrolling loads more: both gestures on one list.' ,
-                count    : '{0} rows · {1} refresh(es)' ,
+                count    : 'Rows: {0} · refreshes: {1}' ,
                 item     : 'Mission {0}' ,
                 subtitle : 'refresh {0}' ,
                 end      : 'End of the list' ,
@@ -94,8 +94,8 @@ const lists =
             open     : '« {0} » ouvert.' ,
             archive  : 'Archiver' ,
             flag     : 'Marquer' ,
-            archived : '{0} archivé(s).' ,
-            flagged  : '{0} marqué(s).' ,
+            archived : 'Archivés : {0}.' ,
+            flagged  : 'Marqués : {0}.' ,
             sortAsc  : 'A → Z' ,
             sortDesc : 'Z → A' ,
             select   : 'Sélectionner' ,

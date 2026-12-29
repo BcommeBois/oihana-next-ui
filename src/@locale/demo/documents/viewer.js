@@ -57,7 +57,7 @@ const viewer =
         {
             title    : 'Quarante pages' ,
             text     : 'Faites défiler : les pages se dessinent à l’approche et se libèrent en s’éloignant. Le compteur dit combien sont dessinées à cet instant. Essayez les vignettes et la recherche (« line 12 », par exemple).' ,
-            rendered : '{0} page(s) dessinée(s) sur {1}' ,
+            rendered : 'Pages dessinées : {0} sur {1}' ,
         } ,
 
         panel :
@@ -139,7 +139,7 @@ const viewer =
         {
             title    : 'Forty pages' ,
             text     : 'Scroll: pages are drawn as they come near and freed as they go. The counter says how many are drawn right now. Try the thumbnails and the search (« line 12 », say).' ,
-            rendered : '{0} page(s) drawn out of {1}' ,
+            rendered : 'Pages drawn: {0} out of {1}' ,
         } ,
 
         panel :

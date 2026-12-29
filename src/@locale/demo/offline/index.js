@@ -96,13 +96,13 @@ const offline =
             {
                 title   : 'Ce que la réserve garde' ,
                 text    : 'Chaque fiche ouverte en ligne est gardée 7 jours ; la journée préparée, épinglée, sans limite. Le ménage retire les fiches périmées, jamais les épinglées, jamais celles dont un envoi en attente a besoin.' ,
-                count   : '{0} fiche(s), dont {1} épinglée(s)' ,
+                count   : 'Fiches : {0}, épinglées : {1}' ,
                 seenAt  : 'Vue le' ,
                 expires : 'Expire le' ,
                 pinned  : 'épinglée' ,
                 forget  : 'Oublier' ,
                 sweep   : 'Faire le ménage' ,
-                swept   : '{0} fiche(s) retirée(s).' ,
+                swept   : 'Fiches retirées : {0}.' ,
                 clear   : 'Vider la réserve' ,
             } ,
         } ,
@@ -159,13 +159,13 @@ const offline =
             {
                 title   : 'What the reserve keeps' ,
                 text    : 'Every record opened online is kept 7 days ; the prepared day, pinned, without limit. The sweep removes the expired records, never the pinned ones, never the ones a waiting send needs.' ,
-                count   : '{0} record(s), {1} pinned' ,
+                count   : 'Records: {0}, pinned: {1}' ,
                 seenAt  : 'Seen on' ,
                 expires : 'Expires on' ,
                 pinned  : 'pinned' ,
                 forget  : 'Forget' ,
                 sweep   : 'Sweep' ,
-                swept   : '{0} record(s) removed.' ,
+                swept   : 'Records removed: {0}.' ,
                 clear   : 'Empty the reserve' ,
             } ,
         } ,
@@ -221,12 +221,12 @@ const offline =
                 replayNone  : 'Aucun envoi livré à rejouer.' ,
                 replayed    : 'Réponse {0}, Idempotent-Replayed : {1}, {2} — rien n’a été créé deux fois.' ,
                 created     : 'Réponse {0} : le serveur ne connaissait pas cette clé (il a redémarré ?), il a créé {1}.' ,
-                counts      : '{0} en attente · {1} refusé(s) · {2} en conflit · {3} bloqué(s) · {4} livré(s) · {5} d’un autre compte' ,
+                counts      : 'En attente : {0} · refusés : {1} · en conflit : {2} · bloqués : {3} · livrés : {4} · d’un autre compte : {5}' ,
             } ,
 
             indicator :
             {
-                label : '{0} action(s) à suivre' ,
+                label : 'Actions à suivre : {0}' ,
                 text  : 'Le compteur sur l’icône de la barre : useOutbox().counts dans un Indicator.' ,
             } ,
 
@@ -322,7 +322,7 @@ const offline =
 
             indicator :
             {
-                label : '{0} action(s) to follow' ,
+                label : 'Actions to follow: {0}' ,
                 text  : 'The counter on the bar icon : useOutbox().counts in an Indicator.' ,
             } ,
 

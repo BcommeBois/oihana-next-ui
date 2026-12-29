@@ -39,7 +39,7 @@ const textAreaCode =
         } ,
 
         noTab      : { label : 'Zone normale' , helper : 'La touche Tab reprend son rôle : elle change de champ.' } ,
-        controlled : { label : 'Éditeur contrôlé' , chars : '{0} caractère(s)' , lines : '{0} ligne(s)' } ,
+        controlled : { label : 'Éditeur contrôlé' , chars : 'Caractères : {0}' , lines : 'Lignes : {0}' } ,
         autosize   : { label : 'Éditeur qui pousse' , helper : 'Il pousse tout seul jusqu’à 20 lignes.' } ,
         fieldset   : { legend : 'Configuration de l’API' } ,
         readOnly   : { label : 'Extrait en lecture seule' } ,
@@ -101,7 +101,7 @@ const textAreaCode =
         } ,
 
         noTab      : { label : 'Plain area' , helper : 'The Tab key takes its role back : it moves to the next field.' } ,
-        controlled : { label : 'Controlled editor' , chars : '{0} character(s)' , lines : '{0} line(s)' } ,
+        controlled : { label : 'Controlled editor' , chars : 'Characters: {0}' , lines : 'Lines: {0}' } ,
         autosize   : { label : 'Growing editor' , helper : 'It grows on its own up to 20 rows.' } ,
         fieldset   : { legend : 'API configuration' } ,
         readOnly   : { label : 'Read-only snippet' } ,

@@ -16,7 +16,7 @@ const textareas =
         title       : 'Les zones de texte' ,
         description : 'La zone de texte et ses variantes : ce qu’elle transforme à la frappe, un éditeur Markdown avec son aperçu, un éditeur de code, et une valeur par langue.' ,
         tip         : '💡 Les onglets isolent une variante.' ,
-        count       : '{0} composant(s)' ,
+        count       : 'Composants : {0}' ,
         filterBar   : 'Filtrer les démos' ,
 
         items :
@@ -64,7 +64,7 @@ const textareas =
         title       : 'Text areas' ,
         description : 'The text area and its variants : what it transforms as you type, a Markdown editor with its preview, a code editor, and one value per language.' ,
         tip         : '💡 The tabs isolate one variant.' ,
-        count       : '{0} component(s)' ,
+        count       : 'Components: {0}' ,
         filterBar   : 'Filter the demos' ,
 
         items :

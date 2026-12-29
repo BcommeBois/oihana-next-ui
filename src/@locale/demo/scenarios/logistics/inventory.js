@@ -42,21 +42,21 @@ const inventory =
         {
             label       : 'Scanner l’article compté' ,
             placeholder : 'EAN de l’article' ,
-            progress    : '{0} ligne(s) comptée(s) sur {1}' ,
+            progress    : 'Lignes comptées : {0} sur {1}' ,
             found       : '{0} : article non attendu ici, ajouté à l’inventaire.' ,
             closed      : 'Le comptage est terminé.' ,
             finish      : 'Terminer le comptage' ,
             sheet       : 'Quantité comptée' ,
             enter       : 'Saisir' ,
             enterOf     : 'Saisir la quantité de « {0} »' ,
-            counted     : '{0} : {1} compté(s).' ,
+            counted     : '{0} : quantité comptée {1}.' ,
         } ,
 
         recount :
         {
             label       : 'Scanner l’article à recompter' ,
             placeholder : 'EAN de l’article' ,
-            todo        : '{0} ligne(s) à recompter.' ,
+            todo        : 'Lignes à recompter : {0}.' ,
             none        : 'Aucun écart : rien à recompter.' ,
             settled     : '{0} : déjà confirmé.' ,
             confirmed   : '{0} : second comptage, {1}.' ,
@@ -161,7 +161,7 @@ const inventory =
         {
             label       : 'Scan the product counted' ,
             placeholder : 'Product EAN' ,
-            progress    : '{0} line(s) counted of {1}' ,
+            progress    : 'Lines counted: {0} of {1}' ,
             found       : '{0} : not expected here, added to the count.' ,
             closed      : 'The count is over.' ,
             finish      : 'Finish the count' ,
@@ -175,7 +175,7 @@ const inventory =
         {
             label       : 'Scan the product to count again' ,
             placeholder : 'Product EAN' ,
-            todo        : '{0} line(s) to count again.' ,
+            todo        : 'Lines to count again: {0}.' ,
             none        : 'No discrepancy : nothing to count again.' ,
             settled     : '{0} : already confirmed.' ,
             confirmed   : '{0} : second count, {1}.' ,

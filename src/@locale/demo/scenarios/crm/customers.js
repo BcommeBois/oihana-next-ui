@@ -5,7 +5,7 @@ const customers =
         intro   : 'La base des clients : la chercher, la filtrer, ouvrir une fiche, en créer une. Ce que vous changez ici se retrouve dans les autres pages du CRM, jusqu’au rechargement de la page.' ,
         search  : 'Rechercher un client, un contact, une ville…' ,
         add     : 'Nouveau client' ,
-        count   : '{0} client(s)' ,
+        count   : 'Clients : {0}' ,
         empty   : 'Aucun client ne correspond.' ,
         sort    : 'Trier' ,
 
@@ -79,7 +79,7 @@ const customers =
         intro   : 'The customer base : search it, filter it, open a sheet, create one. What you change here shows in the CRM’s other pages, until the page is reloaded.' ,
         search  : 'Search a customer, a contact, a town…' ,
         add     : 'New customer' ,
-        count   : '{0} customer(s)' ,
+        count   : 'Customers: {0}' ,
         empty   : 'No customer matches.' ,
         sort    : 'Sort' ,
 

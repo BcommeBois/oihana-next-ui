@@ -174,8 +174,8 @@ const calendar =
             text       : '`onDate` et `onDateRange` sont appelés une fois au départ, puis une fois par changement, même si la fonction est recréée à chaque rendu.' ,
             date       : { label : 'onDate' } ,
             range      : { label : 'onDateRange' } ,
-            dateCount  : 'onDate : {0} appel(s), dernier :' ,
-            rangeCount : 'onDateRange : {0} appel(s), dernier :' ,
+            dateCount  : 'Appels de onDate : {0}, dernier :' ,
+            rangeCount : 'Appels de onDateRange : {0}, dernier :' ,
         } ,
 
         dateTimePicker :
@@ -376,8 +376,8 @@ const calendar =
             text       : '`onDate` and `onDateRange` are called once at the start, then once per change, even when the function is made again on every render.' ,
             date       : { label : 'onDate' } ,
             range      : { label : 'onDateRange' } ,
-            dateCount  : 'onDate : {0} call(s), last :' ,
-            rangeCount : 'onDateRange : {0} call(s), last :' ,
+            dateCount  : 'Calls of onDate : {0}, last :' ,
+            rangeCount : 'Calls of onDateRange : {0}, last :' ,
         } ,
 
         dateTimePicker :

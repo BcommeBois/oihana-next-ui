@@ -72,7 +72,7 @@ const textArea =
         {
             label       : 'Votre message' ,
             placeholder : 'Tapez quelque chose…' ,
-            chars       : '{0} caractère(s)' ,
+            chars       : 'Caractères : {0}' ,
         } ,
 
         fieldset :
@@ -171,7 +171,7 @@ const textArea =
         {
             label       : 'Your message' ,
             placeholder : 'Type something…' ,
-            chars       : '{0} character(s)' ,
+            chars       : 'Characters: {0}' ,
         } ,
 
         fieldset :

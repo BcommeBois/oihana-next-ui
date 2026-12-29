@@ -39,7 +39,7 @@ const grids =
                 title  : 'Une salle' ,
                 text   : 'Une scène sur toute la largeur (span, désactivée), une allée centrale, des sièges pris (disabled : visibles, mais ni sélectionnables ni atteignables aux flèches) et libres : choisissez les vôtres — deux sont déjà choisis par la page (value). renderCell dessine le contenu, l’état « choisi » vient de la page.' ,
                 pick   : 'Touchez des sièges libres.' ,
-                chosen : '{0} siège(s) choisi(s).' ,
+                chosen : 'Sièges choisis : {0}.' ,
                 states : { chosen : 'Choisi' , free : 'Libre' , stage : 'Scène' , taken : 'Pris' } ,
             } ,
 
@@ -84,7 +84,7 @@ const grids =
                 title  : 'A hall' ,
                 text   : 'A stage across the top (span, disabled), a central aisle, seats taken (disabled: visible, but neither selectable nor reached by the arrows) and free: choose yours — two are already chosen by the page (value). renderCell draws the content, the « chosen » state comes from the page.' ,
                 pick   : 'Touch free seats.' ,
-                chosen : '{0} seat(s) chosen.' ,
+                chosen : 'Seats chosen: {0}.' ,
                 states : { chosen : 'Chosen' , free : 'Free' , stage : 'Stage' , taken : 'Taken' } ,
             } ,
 

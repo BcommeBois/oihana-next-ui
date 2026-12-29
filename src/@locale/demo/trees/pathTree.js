@@ -21,7 +21,7 @@ const pathTree =
         {
             title    : 'En sélection' ,
             subtitle : 'Chaque dossier porte une case tri-état sur tout son sous-arbre. Les deux lignes marquées d’un cadenas sont verrouillées : elles sortent du compte, sinon la case resterait indéterminée pour toujours.' ,
-            selected : '{0} sélectionné(s)' ,
+            selected : 'Sélectionnés : {0}' ,
             locked   : 'verrouillé' ,
             clear    : 'Tout désélectionner' ,
         } ,

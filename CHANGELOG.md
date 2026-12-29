@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - The number of pages of a document (2026-12-29)
+
+- The text `components.document.pages` reads « Pages: 3 » in place of « 3 page(s) », in French too.
+
 ### Fixed - The open page in the menu of the sidebar, for a screen reader (2026-12-29)
 
 - `Sidebar`, `Navigation` and the menus made of them : the entry of the open page carries `aria-current="page"`, so a screen reader says which one it is. Until now only its colour did. An entry the open page is under, `/orders` at `/orders/12`, carries `aria-current="true"`, and so does a closed group that holds the page. The look does not change, with your own `activeClassName` neither.

@@ -7,7 +7,7 @@ const edit =
     {
         title  : 'Retoucher un PDF' ,
         intro  : 'Le troisième moteur, pdf-lib, lit et réécrit la structure d’un PDF reçu sans le redessiner : fusionner, extraire, tourner, numéroter, tamponner, filigraner, remplir un formulaire. Des fonctions, pas des composants : chacune prend ce que la visionneuse prend et rend des octets, que la visionneuse montre et que sa barre télécharge. 600 Ko, chargés au premier usage ; les mêmes fonctions tournent dans une route serveur.' ,
-        result : '{0} — {1} page(s)' ,
+        result : '{0} — pages : {1}' ,
 
         engine :
         {
@@ -93,7 +93,7 @@ const edit =
     {
         title  : 'Editing a PDF' ,
         intro  : 'The third engine, pdf-lib, reads and rewrites the structure of a received PDF without redrawing it: merge, extract, rotate, number, stamp, watermark, fill a form. Functions, not components: each takes what the viewer takes and returns bytes, which the viewer shows and its toolbar downloads. 600 KB, loaded on first use; the same functions run in a server route.' ,
-        result : '{0} — {1} page(s)' ,
+        result : '{0} — pages: {1}' ,
 
         engine :
         {

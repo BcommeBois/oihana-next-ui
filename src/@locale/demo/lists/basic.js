@@ -8,7 +8,7 @@ const basic =
         {
             title : 'Choisir des lignes (`selectable`)' ,
             head  : 'Choisissez des titres pour votre liste' ,
-            count : '{0} choisi(s)' ,
+            count : 'Choisis : {0}' ,
             all   : 'Tout choisir' ,
             none  : 'Tout enlever' ,
         } ,

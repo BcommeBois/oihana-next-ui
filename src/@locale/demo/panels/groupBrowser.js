@@ -25,7 +25,7 @@ const groupBrowser =
             open   : 'Composer un panier' ,
             header : 'Composer un panier' ,
             close  : 'Fermer' ,
-            status : '{0} produit(s) choisi(s)' ,
+            status : 'Produits choisis : {0}' ,
         } ,
 
         sections : { fresh : 'Frais' , grocery : 'Épicerie' , drinks : 'Boissons' } ,
@@ -68,7 +68,7 @@ const groupBrowser =
             open   : 'Fill a basket' ,
             header : 'Fill a basket' ,
             close  : 'Close' ,
-            status : '{0} product(s) chosen' ,
+            status : 'Products chosen: {0}' ,
         } ,
 
         sections : { fresh : 'Fresh' , grocery : 'Grocery' , drinks : 'Drinks' } ,

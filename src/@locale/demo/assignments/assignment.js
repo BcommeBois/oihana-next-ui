@@ -22,7 +22,7 @@ const assignment =
 
         toasts :
         {
-            saved    : '{0} ajout(s) et {1} retrait(s) enregistré(s).' ,
+            saved    : 'Enregistré. Ajouts : {0}, retraits : {1}.' ,
             refused  : 'Le serveur a refusé : la modale reste ouverte avec vos modifications.' ,
         } ,
 

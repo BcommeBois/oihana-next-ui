@@ -34,7 +34,7 @@ const dateRange =
             start    : 'Début :' ,
             end      : 'Fin :' ,
             duration : 'Durée :' ,
-            days     : '{0} jour(s)' ,
+            days     : '{0} j' ,
         } ,
 
         fieldset : { legend : 'Période de location' , helper : 'Du … au …' } ,
@@ -77,7 +77,7 @@ const dateRange =
             start    : 'Start :' ,
             end      : 'End :' ,
             duration : 'Duration :' ,
-            days     : '{0} day(s)' ,
+            days     : '{0} d' ,
         } ,
 
         fieldset : { legend : 'Rental period' , helper : 'From … to …' } ,
