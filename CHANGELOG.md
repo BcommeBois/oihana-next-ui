@@ -10,10 +10,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Changed - `PagedMenu` keeps a level of its own (2026-12-29)
 
-- `storageKey` keeps the open level on the device, and brings it back after a reload. Off by default ; every group needs an `id`.
-- The menu starts at its first level and no longer shares its groups with the menus of a `NavigationProvider` : a group of the same `id` in the sidebar opened and closed with it, and the group of the current page opened by itself. **To check when upgrading :** under a provider with a `storageKey`, the level was kept without asking ; give the menu a `storageKey` of its own.
+- `storageKey` keeps the open level on the device, and brings it back after a reload. Off by default ; every group needs an `id`, that no other group of the menu has.
+- The menu starts at its first level and no longer shares its groups with the menus of a `NavigationProvider` : a group of the same `id` in the sidebar opened and closed with it, and the group of the current page opened by itself. **To check when upgrading :** under a provider, the level was still there when the menu came back to the page, and after a reload when the provider has a `storageKey` ; give the menu a `storageKey` of its own. `defaultOpen` on a group no longer counts there.
 - The button that goes back is in the language of the page and names the level it leaves, « Back: Electronics » ; it said « Back » in every language. `backLabel` writes another text. New texts in `components.pagedMenu`, in French and in English.
-- `sameHeight` keeps the height of the tallest level on all of them, so that what is under the menu does not move. Off by default.
+- `sameHeight` keeps the height of the tallest level on all of them, so that what is under the menu does not move. Off by default ; give the menu a width, `w-56` or `w-full`.
 - Fixed : a divider of a level stayed in sight under the next ones.
 
 ### Fixed - The flags of `FlagMenu`, with the keyboard (2026-12-29)

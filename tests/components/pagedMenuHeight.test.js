@@ -40,12 +40,12 @@ describe( 'the same height at each level of a PagedMenu' , () =>
             style            : {} ,
         } ;
 
-        const menu = { cloneNode : () => copy , offsetWidth : 256 , parentNode : { append : () => { there++ ; } } } ;
+        const menu = { cloneNode : () => copy , parentNode : { append : () => { there++ ; } } } ;
 
-        expect( measureTallest( menu , name => `Back: ${ name }` ) ).toBe( 240 ) ;
+        expect( measureTallest( menu , '256.5px' , name => `Back: ${ name }` ) ).toBe( 240 ) ;
         expect( steps ).toEqual( [ '' , 'Products' , 'Products Phones' , 'About' ] ) ;
         expect( names ).toEqual( [ 'Back: Products' , 'Back: Phones' , 'Back: About' ] ) ;
-        expect( copy.style ).toMatchObject( { minHeight : 0 , visibility : 'hidden' , width : '256px' } ) ;
+        expect( copy.style ).toMatchObject( { height : 'auto' , minHeight : 0 , visibility : 'hidden' , width : '256.5px' } ) ;
         expect( there ).toBe( 0 ) ;
     } ) ;
 } ) ;

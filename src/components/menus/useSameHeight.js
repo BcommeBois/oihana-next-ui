@@ -9,16 +9,17 @@ import { useLayoutEffect , useRef } from 'react' ;
  * nobody sees, taken away before the page is painted.
  *
  * @param {HTMLElement} menu
+ * @param {string} width - The one of the menu, as CSS gives it : rounded, it would cut a name in two lines.
  * @param {Function} getBackLabel - `( label ) => string`, what the Back button says : a long name may take two lines.
  * @returns {number}
  */
-export const measureTallest = ( menu , getBackLabel ) =>
+export const measureTallest = ( menu , width , getBackLabel ) =>
 {
     const copy = menu.cloneNode( true ) ;
 
     copy.inert = true ;
 
-    Object.assign( copy.style , { left : 0 , minHeight : 0 , position : 'absolute' , top : 0 , visibility : 'hidden' , width : `${ menu.offsetWidth }px` } ) ;
+    Object.assign( copy.style , { height : 'auto' , left : 0 , minHeight : 0 , position : 'absolute' , top : 0 , visibility : 'hidden' , width } ) ;
 
     menu.parentNode.append( copy ) ;
 
@@ -49,6 +50,9 @@ export const measureTallest = ( menu , getBackLabel ) =>
 /**
  * Keeps a paged menu as tall as its tallest level, whichever is open.
  *
+ * The menu needs a width of its own : left to its content, each level has another
+ * one, and names that fold at other places.
+ *
  * It measures again when a name, the look or the width of the menu changes.
  *
  * @module components/menus/useSameHeight
@@ -73,24 +77,41 @@ const useSameHeight = ( enabled , getBackLabel ) =>
 
         const measure = () =>
         {
-            const width = node.offsetWidth ;
-            const next  = [ width , node.className , getBackLabel( '' ) , node.textContent ].join( '\n' ) ;
+            const { width } = getComputedStyle( node ) ;
+
+            const next = [ width , node.className , getBackLabel( '' ) , node.textContent ].join( '\n' ) ;
 
             // A menu out of sight, in a closed drawer, has no width yet.
-            if ( width > 0 && seen.current !== next )
+            if ( node.offsetWidth > 0 && seen.current !== next )
             {
                 seen.current = next ;
-                node.style.minHeight = `${ measureTallest( node , getBackLabel ) }px` ;
+                node.style.minHeight = `${ measureTallest( node , width , getBackLabel ) }px` ;
             }
         } ;
 
         measure() ;
 
-        const observer = new ResizeObserver( measure ) ;
+        if ( typeof ResizeObserver === 'undefined' )
+        {
+            return ;
+        }
+
+        let frame = null ;
+
+        // One frame later : the observer complains of a size changed while it tells of another.
+        const observer = new ResizeObserver( () =>
+        {
+            cancelAnimationFrame( frame ) ;
+            frame = requestAnimationFrame( measure ) ;
+        } ) ;
 
         observer.observe( node ) ;
 
-        return () => observer.disconnect() ;
+        return () =>
+        {
+            cancelAnimationFrame( frame ) ;
+            observer.disconnect() ;
+        } ;
     } ) ;
 
     useLayoutEffect( () =>
