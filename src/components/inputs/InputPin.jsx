@@ -2,6 +2,8 @@
 
 import { useEffect , useId , useRef , useState } from 'react'
 
+import { flushSync } from 'react-dom' ;
+
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
@@ -11,9 +13,15 @@ import cn from '../../themes/helpers/cn'
 
 import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
 
+/** The keys that leave the order of the boxes : what comes next corrects the code. */
+const MOVES = [ 'ArrowLeft' , 'ArrowRight' , 'Backspace' , 'Delete' , 'Tab' ] ;
+
 const LETTERS = [ ...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ' ] ;
 
 const takesLetters = pattern => LETTERS.some( letter => new RegExp( pattern ).test( letter ) ) ;
+
+/** After this time in ms, a page that has not given a code back never will. */
+const PATIENCE = 1000 ;
 
 const toBoxes = ( value , length ) => Array.from( { length } , ( _ , index ) => String( value ?? '' )[ index ] ?? '' ) ;
 
@@ -63,6 +71,7 @@ const InputPin =
     length = 6 ,
     type = 'text' ,
 
+    onBlur ,
     onChange ,
     onComplete ,
     onInput ,
@@ -115,44 +124,46 @@ const InputPin =
     /** The boxes were last changed here, and not by the page. */
     const oursRef = useRef( false ) ;
 
-    /** The codes given to `onChange` that the page has not given back yet. */
-    const sentRef = useRef( [] ) ;
+    /** The codes given to `onChange` that the page has not given back yet, and when the last one was. */
+    const sentRef = useRef( { at : 0 , codes : [] } ) ;
 
     const locked = disabled || readOnly ;
 
     // An empty box in the middle stays one : the page has the same code without it.
     useEffect( () =>
     {
-        if ( controlledValue !== undefined )
+        if ( controlledValue === undefined )
         {
-            const known = sentRef.current.indexOf( String( controlledValue ?? '' ) ) ;
+            setValues( last => last.length === length ? last : Array.from( { length } , ( _ , index ) => last[ index ] ?? '' ) ) ;
+            return ;
+        }
 
-            sentRef.current = known < 0 ? [] : sentRef.current.slice( known + 1 ) ;
+        const { at , codes } = sentRef.current ;
 
-            // One of ours, given back late : more has been typed since.
-            if ( sentRef.current.length > 0 )
-            {
-                return ;
-            }
+        const known   = Date.now() - at < PATIENCE ? codes.indexOf( String( controlledValue ?? '' ) ) : -1 ;
+        const pending = known < 0 ? [] : codes.slice( known + 1 ) ;
 
-            const given = toBoxes( controlledValue , length ) ;
-            setValues( last => last.length === length && last.join( '' ) === given.join( '' ) ? last : given ) ;
+        sentRef.current = { at , codes : pending } ;
+
+        // One of ours, given back late : more has been typed since.
+        if ( pending.length > 0 )
+        {
+            return ;
+        }
+
+        const given = toBoxes( controlledValue , length ) ;
+
+        setValues( last =>
+        {
+            return last.length === length && last.join( '' ) === given.join( '' ) ? last : given ;
+        } ) ;
+
+        if ( known < 0 )
+        {
+            typingRef.current.over = false ;
         }
     }
     , [ controlledValue, length ]) ;
-
-    // A page that empties the code in `onComplete` gives the value it had before : it has not changed for the effect above.
-    useEffect( () =>
-    {
-        const late = sentRef.current.length > 1 ;
-
-        if ( onChange && !late && ( controlledValue === '' || controlledValue === null ) && values.join( '' ).length === length )
-        {
-            sentRef.current = [] ;
-            setValues( toBoxes( '' , length ) ) ;
-        }
-    }
-    , [ controlledValue, length, onChange, values ]) ;
 
     // Emptied by the page while someone types : the next code starts at the first box.
     useEffect( () =>
@@ -176,15 +187,30 @@ const InputPin =
 
         typingRef.current = { done : false , over : over && !ended } ;
         oursRef.current   = true ;
-        sentRef.current   = controlledValue === undefined ? [] : [ ...sentRef.current , code ] ;
 
-        setValues( newValues ) ;
-        onChange?.( code ) ;
+        const { codes } = sentRef.current ;
 
-        if ( code.length === length && ( ended || !over ) )
+        // The page has nothing to answer to the code it already has.
+        if ( controlledValue !== undefined && code !== ( codes.at( -1 ) ?? String( controlledValue ?? '' ) ) )
         {
-            onComplete?.( code ) ;
+            sentRef.current = { at : Date.now() , codes : [ ...codes , code ] } ;
         }
+
+        const tell = () =>
+        {
+            setValues( newValues ) ;
+            onChange?.( code ) ;
+        } ;
+
+        if ( !onComplete || code.length !== length || ( over && !ended ) )
+        {
+            tell() ;
+            return ;
+        }
+
+        // The page has the code before it may empty it in `onComplete` : the two together would change nothing.
+        flushSync( tell ) ;
+        onComplete( code ) ;
     } ;
 
     const keepAccepted = text => [ ...text ].filter( char => new RegExp( accepted ).test( char ) ) ;
@@ -249,7 +275,7 @@ const InputPin =
 
         // One key too many, a key held down, or the same code said again as a composition ends.
         const extra = typingRef.current.done && index === length - 1
-            && ( chars.join( '' ) === values.join( '' ) || ( chars.length === 1 && event.target.value.length > 1 ) ) ;
+            && ( chars.length === 1 || chars.join( '' ) === values.join( '' ) ) ;
 
         if ( chars.length > 0 && !extra )
         {
@@ -284,6 +310,16 @@ const InputPin =
         }
     } ;
 
+    const handleBlur = event =>
+    {
+        if ( !event.relatedTarget || !inputsRef.current.includes( event.relatedTarget ) )
+        {
+            typingRef.current.over = false ;
+        }
+
+        onBlur?.( event ) ;
+    } ;
+
     /** What comes next is written in place of the box. */
     const select = event =>
     {
@@ -293,6 +329,11 @@ const InputPin =
 
     const handleKeyDown = ( index, event ) =>
     {
+        if ( MOVES.includes( event.key ) )
+        {
+            typingRef.current.over = false ;
+        }
+
         if ( event.key === 'Backspace' && !locked )
         {
             event.preventDefault() ;
@@ -406,6 +447,7 @@ const InputPin =
                         inputMode        = { inputMode ?? ( letters ? 'text' : 'numeric' ) }
                         key              = { index }
                         // No `maxLength` : it would cut a code filled in by the phone.
+                        onBlur           = { handleBlur }
                         onChange         = { e => handleChange( index, e ) }
                         onClick          = { e => { typingRef.current.over = false ; select( e ) ; } }
                         onFocus          = { select }

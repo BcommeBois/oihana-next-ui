@@ -49,6 +49,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `InputPin` : a code typed over another skipped the digits that were the same, and called `onComplete` at each digit, with a mix of the two codes. Typed from the first box, the new code is now said once, at its end. A single digit corrected further on still calls it at once.
 - `InputPin` : with `value`, a digit erased in the middle moved the next ones by one box. And a page that empties the code in `onComplete` now empties the boxes, and puts the focus back in the first.
 - `InputPin` : a page slow to give `value` back no longer makes a digit typed quickly disappear, and one key too many after the last digit changes nothing.
+- `InputPin` : when only the first digit is corrected, `onComplete` waits for the end of the code, or for another digit corrected after an arrow, a click or the Tab key.
+- `InputPin` : without a `value`, the number of boxes follows `length` when it changes.
 - `InputPin` : `readOnly` lets nothing change the code. The Backspace key and a paste did.
 - `InputPin` : `name` sends the whole code to a form, in one piece, where it sent one digit for each box.
 - `InputPin` : a pasted code with a separator lost its last digits. `123-456` is now read `123456`. A part of a code goes on from the box it is pasted in.

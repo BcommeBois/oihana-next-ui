@@ -1,8 +1,10 @@
 import '../../support/react' ;
 
-import { describe , expect , test } from 'bun:test' ;
+import { afterAll , describe , expect , mock , test } from 'bun:test' ;
 
 import { useState } from 'react' ;
+
+import * as dom from 'react-dom' ;
 
 import { renderToStaticMarkup } from 'react-dom/server' ;
 
@@ -10,25 +12,42 @@ import InputPin from '../../../src/components/inputs/InputPin' ;
 
 import { findElement , runHook } from '../../support/hook' ;
 
+const actual = { ...dom } ;
+
+let flush = null ;
+
+// `runHook` draws, and not React DOM.
+mock.module( 'react-dom' , () => ( { ...actual , flushSync : run => { run() ; flush?.() ; } } ) ) ;
+
+afterAll( () => { mock.module( 'react-dom' , () => actual ) ; } ) ;
+
 /** The field, its boxes in order, and what it called. `led` : a page holds the code, and may change it once whole. */
 const open = ( { led , ...props } = {} ) =>
 {
     const calls = { change : [] , complete : [] , focus : [] } ;
 
+    let resize ;
+
     const draw = () =>
     {
-        const [ code , setCode ] = useState( props.value ) ;
+        const [ code , setCode ]     = useState( props.value ) ;
+        const [ length , setLength ] = useState( props.length ) ;
+
+        resize = setLength ;
 
         return InputPin
         ({
             onChange   : value => { calls.change.push( value ) ; if ( led?.late ) { setTimeout( () => setCode( value ) , led.late ) ; } else if ( led ) { setCode( value ) ; } } ,
             onComplete : value => { calls.complete.push( value ) ; if ( led?.after !== undefined ) { setCode( led.after ) ; } } ,
             ...props ,
+            length ,
             value      : led ? code : props.value ,
         }) ;
     } ;
 
     const hook = runHook( draw , undefined , { batched : Boolean( led ) } ) ;
+
+    flush = hook.flush ;
 
     const boxes = () =>
     {
@@ -62,7 +81,9 @@ const open = ( { led , ...props } = {} ) =>
         boxes ,
         calls ,
         click  : rank => { nodes[ rank ].focus() ; boxes()[ rank ].onClick( { currentTarget : { select : () => {} } } ) ; } ,
+        blur   : ( rank , relatedTarget = null ) => boxes()[ rank ].onBlur( { relatedTarget } ) ,
         erase  : rank => boxes()[ rank ].onKeyDown( { key : 'Backspace' , preventDefault : () => {} } ) ,
+        press  : ( rank , key ) => boxes()[ rank ].onKeyDown( { key , preventDefault : () => {} } ) ,
         paste  : ( text , rank = 0 ) => boxes()[ rank ].onPaste( { clipboardData : { getData : () => text } , preventDefault : () => {} } ) ,
         // As a browser and React do : `onChange` is not called when the text is the same.
         type   : ( rank , value , { caret = value.length , data , isComposing } = {} ) =>
@@ -77,6 +98,7 @@ const open = ( { led , ...props } = {} ) =>
                 box.onChange( event ) ;
             }
         } ,
+        resize : length => resize( length ) ,
         values : () => boxes().map( box => box.value ) ,
     } ;
 } ;
@@ -142,6 +164,24 @@ describe( 'a code typed in InputPin' , () =>
         expect( pin.calls.complete ).toEqual( [ '1934' ] ) ;
     } ) ;
 
+    test.each
+    ( [
+        [ 'an arrow'          , pin => pin.press( 1 , 'ArrowRight' ) ] ,
+        [ 'the Tab key'       , pin => pin.press( 1 , 'Tab' ) ] ,
+        [ 'a leave and a return' , pin => pin.blur( 1 ) ] ,
+    ] )( 'the first character, then %s, then another : the code is said' , ( _ , move ) =>
+    {
+        const pin = open( { defaultValue : '1234' , length : 4 } ) ;
+
+        pin.type( 0 , '9' ) ;
+        expect( pin.calls.complete ).toEqual( [] ) ;
+
+        move( pin ) ;
+        pin.type( 2 , '8' ) ;
+
+        expect( pin.calls.complete ).toEqual( [ '9284' ] ) ;
+    } ) ;
+
     test( 'a key too many, held down or not, changes nothing' , () =>
     {
         const pin = open( { length : 3 } ) ;
@@ -149,6 +189,7 @@ describe( 'a code typed in InputPin' , () =>
         [ '1' , '2' , '3' ].forEach( ( char , rank ) => { pin.type( rank , char ) ; } ) ;
         pin.type( 2 , '33' ) ;
         pin.type( 2 , '34' ) ;
+        pin.type( 2 , '4' ) ;
 
         expect( pin.values().join( '' ) ).toBe( '123' ) ;
         expect( pin.calls.complete ).toEqual( [ '123' ] ) ;
@@ -374,6 +415,52 @@ describe( 'the value of InputPin' , () =>
 
         expect( pin.values().join( '' ) ).toBe( '9876' ) ;
         expect( pin.calls.complete ).toEqual( [ '9876' ] ) ;
+    } ) ;
+
+    test( 'a page that is late to answer keeps a pasted code on screen' , async () =>
+    {
+        const pin = open( { led : { late : 20 } , length : 4 , value : '' } ) ;
+
+        pin.paste( '1234' ) ;
+        await tick() ;
+        expect( pin.values().join( '' ) ).toBe( '1234' ) ;
+
+        await new Promise( resolve => { setTimeout( resolve , 30 ) ; } ) ;
+        expect( pin.values().join( '' ) ).toBe( '1234' ) ;
+        expect( pin.calls.complete ).toEqual( [ '1234' ] ) ;
+    } ) ;
+
+    test( 'a Backspace in empty boxes does not stop the page from emptying the next code' , async () =>
+    {
+        const pin = open( { led : { after : '' } , length : 4 , value : '' } ) ;
+
+        pin.erase( 0 ) ;
+        await tick() ;
+        pin.paste( '1234' ) ;
+        await tick() ;
+
+        expect( pin.values().join( '' ) ).toBe( '' ) ;
+        expect( pin.active() ).toBe( 0 ) ;
+    } ) ;
+
+    test( 'without a `value`, the boxes follow `length`' , () =>
+    {
+        const pin = open( { defaultValue : '1234' , length : 4 } ) ;
+
+        pin.resize( 6 ) ;
+        expect( pin.values() ).toEqual( [ '1' , '2' , '3' , '4' , '' , '' ] ) ;
+
+        pin.resize( 3 ) ;
+        expect( pin.values() ).toEqual( [ '1' , '2' , '3' ] ) ;
+    } ) ;
+
+    test( 'the `onBlur` of the page is called' , () =>
+    {
+        const heard = [] ;
+
+        open( { onBlur : () => heard.push( 'blur' ) } ).blur( 0 ) ;
+
+        expect( heard ).toEqual( [ 'blur' ] ) ;
     } ) ;
 
     test( 'the `onInput` of the page is called' , () =>

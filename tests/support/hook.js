@@ -212,6 +212,8 @@ export const runHook = ( hook , contexts = new Map() , { batched = false } = {} 
 
     return {
         get current() { return current ; } ,
+        // Draws the states that wait, as `flushSync` does.
+        flush   : () => { if ( dirty ) { draw() ; } } ,
         unmount : () => { for ( const slot of cells ) { slot.clean?.() ; } } ,
     } ;
 } ;
