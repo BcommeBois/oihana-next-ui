@@ -21,16 +21,19 @@ const toBoxes = ( value , length ) => Array.from( { length } , ( _ , index ) => 
  * InputPin component - Multi-field input for PIN/OTP codes.
  *
  * A whole code goes in the boxes at once, pasted or filled in by the phone that received it.
- * The characters `pattern` refuses are left out : `123-456` is read `123456`.
+ * The characters `pattern` refuses are left out : `123-456` is read `123456`. In a form, `name`
+ * sends the code in one piece.
  *
  * @param {Object} props
  * @param {number} [props.length=6] - Number of input fields
  * @param {string} [props.type='text'] - Input type: 'text', 'number', or 'password'
  * @param {Function} [props.onChange] - Callback when value changes (receives complete value)
- * @param {Function} [props.onComplete] - Callback when all fields are filled
+ * @param {Function} [props.onComplete] - Callback when the code is whole. Another code typed over it from the first box is said once, at its end
  * @param {string} [props.defaultValue=''] - Default value
  * @param {string} [props.value] - Controlled value
  * @param {boolean} [props.disabled=false] - Disable all inputs
+ * @param {boolean} [props.readOnly=false] - The code is shown, and cannot be changed
+ * @param {string} [props.name] - Name of the whole code in a form
  * @param {boolean} [props.autoFocus=false] - Auto-focus first field on mount
  * @param {string} [props.align='center'] - Alignment: 'start', 'center', 'end', 'stretch'
  * @param {string} [props.className] - Container class name
@@ -62,23 +65,29 @@ const InputPin =
 
     onChange ,
     onComplete ,
+    onInput ,
     defaultValue = '' ,
     value: controlledValue ,
 
     align = 'center' ,
+    'aria-describedby' : ariaDescribedBy ,
+    'aria-invalid' : ariaInvalid = false ,
     'aria-label' : ariaLabel ,
     autoFocus = false ,
     className ,
     disabled = false ,
     error ,
+    form ,
     helper ,
     id ,
     inputClassName ,
     inputMode ,
     label ,
+    name ,
     path = 'components.input.pin' ,
     pattern ,
     legend ,
+    readOnly = false ,
     useFieldset = false ,
 
     ...rest
@@ -100,80 +109,191 @@ const InputPin =
 
     const inputsRef = useRef( [] ) ;
 
-    // Synchronize if the controlled value change (ex: form reset)
+    /** `over` : another code is typed over a whole one, from the first box. `done` : the last box has just been written. */
+    const typingRef = useRef( { done : false , over : false } ) ;
+
+    /** The boxes were last changed here, and not by the page. */
+    const oursRef = useRef( false ) ;
+
+    /** The codes given to `onChange` that the page has not given back yet. */
+    const sentRef = useRef( [] ) ;
+
+    const locked = disabled || readOnly ;
+
+    // An empty box in the middle stays one : the page has the same code without it.
     useEffect( () =>
     {
         if ( controlledValue !== undefined )
         {
-            setValues( toBoxes( controlledValue , length ) ) ;
+            const known = sentRef.current.indexOf( String( controlledValue ?? '' ) ) ;
+
+            sentRef.current = known < 0 ? [] : sentRef.current.slice( known + 1 ) ;
+
+            // One of ours, given back late : more has been typed since.
+            if ( sentRef.current.length > 0 )
+            {
+                return ;
+            }
+
+            const given = toBoxes( controlledValue , length ) ;
+            setValues( last => last.length === length && last.join( '' ) === given.join( '' ) ? last : given ) ;
         }
     }
     , [ controlledValue, length ]) ;
 
-    const triggerChange = newValues =>
+    // A page that empties the code in `onComplete` gives the value it had before : it has not changed for the effect above.
+    useEffect( () =>
     {
-        const completeValue = newValues.join( '' ) ;
+        const late = sentRef.current.length > 1 ;
 
-        onChange?.( completeValue ) ;
-
-        if ( completeValue.length === length )
+        if ( onChange && !late && ( controlledValue === '' || controlledValue === null ) && values.join( '' ).length === length )
         {
-            onComplete?.( completeValue ) ;
+            sentRef.current = [] ;
+            setValues( toBoxes( '' , length ) ) ;
+        }
+    }
+    , [ controlledValue, length, onChange, values ]) ;
+
+    // Emptied by the page while someone types : the next code starts at the first box.
+    useEffect( () =>
+    {
+        const inputs = inputsRef.current ;
+
+        if ( !oursRef.current && !values.join( '' ) && inputs.indexOf( inputs[ 0 ]?.ownerDocument.activeElement ) > 0 )
+        {
+            inputs[ 0 ].focus() ;
+        }
+
+        oursRef.current = false ;
+    }
+    , [ values ]) ;
+
+    const change = ( newValues , ended = false ) =>
+    {
+        const code = newValues.join( '' ) ;
+
+        const { over } = typingRef.current ;
+
+        typingRef.current = { done : false , over : over && !ended } ;
+        oursRef.current   = true ;
+        sentRef.current   = controlledValue === undefined ? [] : [ ...sentRef.current , code ] ;
+
+        setValues( newValues ) ;
+        onChange?.( code ) ;
+
+        if ( code.length === length && ( ended || !over ) )
+        {
+            onComplete?.( code ) ;
         }
     } ;
 
     const keepAccepted = text => [ ...text ].filter( char => new RegExp( accepted ).test( char ) ) ;
 
     /** Writes the characters from the box `index`, then goes to the one after them. */
-    const fill = ( chars , index , boxes ) =>
+    const fill = ( chars , box ) =>
     {
-        const newValues = [ ...boxes ] ;
+        // A whole code starts at the first box, whichever received it.
+        const index = chars.length >= length ? 0 : box ;
+
+        if ( index === 0 && values.join( '' ).length === length )
+        {
+            typingRef.current.over = true ;
+        }
+
+        const newValues = [ ...values ] ;
 
         chars.slice( 0 , length - index ).forEach( ( char , rank ) => { newValues[ index + rank ] = char ; } ) ;
 
-        setValues( newValues ) ;
-        triggerChange( newValues ) ;
+        const ended = index + chars.length >= length ;
+
+        change( newValues , ended ) ;
 
         inputsRef.current[ Math.min( index + chars.length , length - 1 ) ]?.focus() ;
+
+        typingRef.current.done = ended ;
     } ;
 
-    const handleChange = ( index, newValue ) =>
+    /** What was written in a box, without the character that was there. */
+    const writtenIn = ( index , { nativeEvent , target } ) =>
     {
-        if ( disabled )
-        {
-            return ;
-        }
-
-        if ( !newValue )
-        {
-            const newValues = values.map( ( value , rank ) => rank === index ? '' : value ) ;
-
-            setValues( newValues ) ;
-            triggerChange( newValues ) ;
-            return ;
-        }
-
         const previous = values[ index ] ;
+        const chars    = keepAccepted( target.value ) ;
 
-        // One character typed beside the one of the box takes its place.
-        const typed = previous && newValue.length === 2 ? newValue.replace( previous , '' ) : newValue ;
-        const chars = keepAccepted( typed ) ;
+        const replaced = nativeEvent?.data === target.value || ( chars.length > 2 && chars.length === length ) ;
 
-        if ( chars.length > 0 )
+        if ( !previous || target.value.length < 2 || replaced )
         {
-            // A whole code starts at the first box, whichever received it.
-            fill( chars , chars.length >= length ? 0 : index , values ) ;
+            return chars ;
         }
+
+        // The caret is after what was written.
+        const before = chars.at( -1 ) === previous && ( chars[ 0 ] !== previous || target.selectionStart === target.value.length - 1 ) ;
+
+        return before ? chars.slice( 0 , -1 ) : chars[ 0 ] === previous ? chars.slice( 1 ) : chars ;
+    } ;
+
+    const handleChange = ( index, event ) =>
+    {
+        if ( locked )
+        {
+            return ;
+        }
+
+        if ( !event.target.value )
+        {
+            change( values.map( ( value , rank ) => rank === index ? '' : value ) ) ;
+            return ;
+        }
+
+        const chars = writtenIn( index , event ) ;
+
+        // One key too many, a key held down, or the same code said again as a composition ends.
+        const extra = typingRef.current.done && index === length - 1
+            && ( chars.join( '' ) === values.join( '' ) || ( chars.length === 1 && event.target.value.length > 1 ) ) ;
+
+        if ( chars.length > 0 && !extra )
+        {
+            fill( chars , index ) ;
+        }
+    } ;
+
+    /** The character already in the box, typed again : React calls no `onChange`, for nothing changes. */
+    const handleInput = ( index, event ) =>
+    {
+        onInput?.( event ) ;
+
+        // The end of a composition says the same text once more.
+        const same = values[ index ] && event.target.value === values[ index ] && !event.nativeEvent?.isComposing ;
+
+        if ( locked || !same || typingRef.current.done )
+        {
+            return ;
+        }
+
+        const code = values.join( '' ) ;
+
+        if ( index < length - 1 )
+        {
+            typingRef.current.over = typingRef.current.over || ( index === 0 && code.length === length ) ;
+            inputsRef.current[ index + 1 ]?.focus() ;
+        }
+        else if ( code.length === length )
+        {
+            typingRef.current = { done : true , over : false } ;
+            onComplete?.( code ) ;
+        }
+    } ;
+
+    /** What comes next is written in place of the box. */
+    const select = event =>
+    {
+        typingRef.current.done = false ;
+        event.currentTarget.select() ;
     } ;
 
     const handleKeyDown = ( index, event ) =>
     {
-        if ( disabled )
-        {
-            return ;
-        }
-
-        if ( event.key === 'Backspace' )
+        if ( event.key === 'Backspace' && !locked )
         {
             event.preventDefault() ;
 
@@ -191,8 +311,7 @@ const InputPin =
                 inputsRef.current[ index - 1 ]?.focus() ;
             }
 
-            setValues( newValues ) ;
-            triggerChange( newValues ) ;
+            change( newValues ) ;
         }
 
         if ( event.key === 'ArrowLeft' && index > 0 )
@@ -208,9 +327,9 @@ const InputPin =
         }
     } ;
 
-    const handlePaste = event =>
+    const handlePaste = ( index , event ) =>
     {
-        if ( disabled )
+        if ( locked )
         {
             return ;
         }
@@ -221,7 +340,7 @@ const InputPin =
 
         if ( chars.length > 0 )
         {
-            fill( chars , 0 , toBoxes( '' , length ) ) ;
+            fill( chars , index ) ;
         }
     } ;
 
@@ -263,7 +382,7 @@ const InputPin =
         // biome-ignore lint/a11y/useSemanticElements: a `fieldset` takes its name from a legend, this one from the label.
         <div
             aria-label      = { ariaLabel }
-            aria-labelledby = { label && !ariaLabel && !useFieldset ? labelId : undefined }
+            aria-labelledby = { label && !ariaLabel ? labelId : undefined }
             className       = { cn( 'flex gap-2' , alignClass , className ) }
             role            = "group"
         >
@@ -274,30 +393,40 @@ const InputPin =
                         // Spread first, like `TextAreaCode` : placed last it overrode the
                         // handlers below.
                         { ...rest }
-                        aria-describedby = { error || ( helper && index === 0 ) ? messageId : undefined }
-                        aria-invalid     = { !!error }
+                        aria-describedby = { [ ariaDescribedBy , ( error || ( helper && index === 0 ) ) && messageId ].filter( Boolean ).join( ' ' ) || undefined }
+                        aria-invalid     = { error ? true : ariaInvalid }
                         aria-label       = { format( labels.digit ?? 'Digit {0}' , index + 1 ) }
                         // On the first box only : a phone would fill each of them with the code.
                         autoComplete     = { index === 0 ? 'one-time-code' : 'off' }
                         autoFocus        = { autoFocus && index === 0 }
                         className        = { classNames }
                         disabled         = { disabled }
+                        form             = { form }
                         id               = { index === 0 ? firstId : undefined }
                         inputMode        = { inputMode ?? ( letters ? 'text' : 'numeric' ) }
                         key              = { index }
                         // No `maxLength` : it would cut a code filled in by the phone.
-                        onChange         = { e => handleChange( index, e.target.value ) }
-                        onClick          = { e => e.currentTarget.select() }
-                        onFocus          = { e => e.currentTarget.select() }
+                        onChange         = { e => handleChange( index, e ) }
+                        onClick          = { e => { typingRef.current.over = false ; select( e ) ; } }
+                        onFocus          = { select }
+                        onInput          = { e => handleInput( index, e ) }
                         onKeyDown        = { e => handleKeyDown( index, e ) }
-                        onPaste          = { handlePaste }
+                        onPaste          = { e => handlePaste( index, e ) }
+                        readOnly         = { readOnly }
                         ref              = { el => { inputsRef.current[ index ] = el } }
                         type             = { type === 'number' ? 'text' : type } // text, to avoid the number stepper arrows
                         value            = { String( val ?? '' ) }
                     />
                 )
             )}
+            { name && <input disabled={ disabled } form={ form } name={ name } type="hidden" value={ values.join( '' ) } /> }
         </div>
+    ) ;
+
+    const labelElement = label && (
+        <label className={ cn( 'label font-medium', textAlignClass ) } htmlFor={ firstId } id={ labelId }>
+            { label }
+        </label>
     ) ;
 
     const content = (
@@ -329,6 +458,7 @@ const InputPin =
                         { legend }
                     </legend>
                 )}
+                { labelElement }
                 { content }
             </fieldset>
         ) ;
@@ -336,11 +466,7 @@ const InputPin =
 
     return (
         <div className={ cn( 'flex flex-col gap-1 w-full' , itemsAlignClass ) }>
-            { label && (
-                <label className={ cn( 'label font-medium', textAlignClass ) } htmlFor={ firstId } id={ labelId }>
-                    { label }
-                </label>
-            )}
+            { labelElement }
             { content }
         </div>
     ) ;

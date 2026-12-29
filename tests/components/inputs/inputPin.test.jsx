@@ -2,18 +2,33 @@ import '../../support/react' ;
 
 import { describe , expect , test } from 'bun:test' ;
 
+import { useState } from 'react' ;
+
 import { renderToStaticMarkup } from 'react-dom/server' ;
 
 import InputPin from '../../../src/components/inputs/InputPin' ;
 
 import { findElement , runHook } from '../../support/hook' ;
 
-/** The field, its boxes in order, and what it called. */
-const open = props =>
+/** The field, its boxes in order, and what it called. `led` : a page holds the code, and may change it once whole. */
+const open = ( { led , ...props } = {} ) =>
 {
     const calls = { change : [] , complete : [] , focus : [] } ;
 
-    const hook = runHook( () => InputPin( { onChange : value => calls.change.push( value ) , onComplete : value => calls.complete.push( value ) , ...props } ) ) ;
+    const draw = () =>
+    {
+        const [ code , setCode ] = useState( props.value ) ;
+
+        return InputPin
+        ({
+            onChange   : value => { calls.change.push( value ) ; if ( led?.late ) { setTimeout( () => setCode( value ) , led.late ) ; } else if ( led ) { setCode( value ) ; } } ,
+            onComplete : value => { calls.complete.push( value ) ; if ( led?.after !== undefined ) { setCode( led.after ) ; } } ,
+            ...props ,
+            value      : led ? code : props.value ,
+        }) ;
+    } ;
+
+    const hook = runHook( draw , undefined , { batched : Boolean( led ) } ) ;
 
     const boxes = () =>
     {
@@ -22,16 +37,51 @@ const open = props =>
         return found ;
     } ;
 
-    boxes().forEach( ( box , rank ) => { box.ref( { focus : () => calls.focus.push( rank ) } ) ; } ) ;
+    // One of them has the focus, and hears when it takes it.
+    const page = { activeElement : null } ;
+
+    const nodes = boxes().map( ( _box , rank ) =>
+    ({
+        focus : () =>
+        {
+            calls.focus.push( rank ) ;
+
+            if ( page.activeElement !== nodes[ rank ] )
+            {
+                page.activeElement = nodes[ rank ] ;
+                boxes()[ rank ].onFocus( { currentTarget : { select : () => {} } } ) ;
+            }
+        } ,
+        ownerDocument : page ,
+    }) ) ;
+
+    boxes().forEach( ( box , rank ) => { box.ref( nodes[ rank ] ) ; } ) ;
 
     return {
+        active : () => nodes.indexOf( page.activeElement ) ,
         boxes ,
         calls ,
-        paste  : text => boxes()[ 0 ].onPaste( { clipboardData : { getData : () => text } , preventDefault : () => {} } ) ,
-        type   : ( rank , value ) => boxes()[ rank ].onChange( { target : { value } } ) ,
+        click  : rank => { nodes[ rank ].focus() ; boxes()[ rank ].onClick( { currentTarget : { select : () => {} } } ) ; } ,
+        erase  : rank => boxes()[ rank ].onKeyDown( { key : 'Backspace' , preventDefault : () => {} } ) ,
+        paste  : ( text , rank = 0 ) => boxes()[ rank ].onPaste( { clipboardData : { getData : () => text } , preventDefault : () => {} } ) ,
+        // As a browser and React do : `onChange` is not called when the text is the same.
+        type   : ( rank , value , { caret = value.length , data , isComposing } = {} ) =>
+        {
+            const box   = boxes()[ rank ] ;
+            const event = { nativeEvent : { data , isComposing } , target : { selectionStart : caret , value } } ;
+
+            box.onInput( event ) ;
+
+            if ( value !== box.value )
+            {
+                box.onChange( event ) ;
+            }
+        } ,
         values : () => boxes().map( box => box.value ) ,
     } ;
 } ;
+
+const tick = () => new Promise( resolve => { setTimeout( resolve , 5 ) ; } ) ;
 
 const markup = props => renderToStaticMarkup( <InputPin { ...props } /> ) ;
 
@@ -62,6 +112,73 @@ describe( 'a code typed in InputPin' , () =>
         expect( pin.values() ).toEqual( [ '1' , '9' , '8' , '4' ] ) ;
     } ) ;
 
+    test( 'over a whole code : each character goes to the next box, and the code is said once' , () =>
+    {
+        const pin = open( { defaultValue : '112233' } ) ;
+
+        [ ...'123456' ].forEach( ( char , rank ) => { pin.type( rank , char ) ; } ) ;
+
+        expect( pin.values().join( '' ) ).toBe( '123456' ) ;
+        expect( pin.calls.focus ).toEqual( [ 1 , 2 , 3 , 4 , 5 , 5 ] ) ;
+        expect( pin.calls.complete ).toEqual( [ '123456' ] ) ;
+    } ) ;
+
+    test( 'over a whole code that ends the same, the code is said too' , () =>
+    {
+        const pin = open( { defaultValue : '114' , length : 3 } ) ;
+
+        [ ...'124' ].forEach( ( char , rank ) => { pin.type( rank , char ) ; } ) ;
+
+        expect( pin.calls.complete ).toEqual( [ '124' ] ) ;
+    } ) ;
+
+    test( 'one character corrected in a whole code : the code is said' , () =>
+    {
+        const pin = open( { defaultValue : '1234' , length : 4 } ) ;
+
+        pin.click( 1 ) ;
+        pin.type( 1 , '9' ) ;
+
+        expect( pin.calls.complete ).toEqual( [ '1934' ] ) ;
+    } ) ;
+
+    test( 'a key too many, held down or not, changes nothing' , () =>
+    {
+        const pin = open( { length : 3 } ) ;
+
+        [ '1' , '2' , '3' ].forEach( ( char , rank ) => { pin.type( rank , char ) ; } ) ;
+        pin.type( 2 , '33' ) ;
+        pin.type( 2 , '34' ) ;
+
+        expect( pin.values().join( '' ) ).toBe( '123' ) ;
+        expect( pin.calls.complete ).toEqual( [ '123' ] ) ;
+
+        pin.click( 2 ) ;
+        pin.type( 2 , '4' ) ;
+
+        expect( pin.calls.complete ).toEqual( [ '123' , '124' ] ) ;
+    } ) ;
+
+    test( 'the end of a composition is not a second character' , () =>
+    {
+        const pin = open( { defaultValue : '12' , length : 3 } ) ;
+
+        pin.type( 2 , '3' , { isComposing : true } ) ;
+        pin.type( 2 , '3' , { isComposing : true } ) ;
+
+        expect( pin.calls.complete ).toEqual( [ '123' ] ) ;
+    } ) ;
+
+    test( 'a character erased then written again makes a whole code' , () =>
+    {
+        const pin = open( { defaultValue : '1234' , length : 4 } ) ;
+
+        pin.erase( 1 ) ;
+        pin.type( 1 , '9' ) ;
+
+        expect( pin.calls.complete ).toEqual( [ '1934' ] ) ;
+    } ) ;
+
     test( 'a refused character changes nothing, an empty box is emptied' , () =>
     {
         const pin = open( { defaultValue : '12' , length : 4 , pattern : '[0-9]' } ) ;
@@ -90,6 +207,41 @@ describe( 'a whole code in InputPin' , () =>
         }
     } ) ;
 
+    test( 'goes in all the boxes, over a character that was there' , () =>
+    {
+        // Where it was written : after the character, before it, in its place.
+        const cases =
+        [
+            [ 5 , '6654321' , undefined ] ,
+            [ 0 , '1654321' , undefined ] ,
+            [ 0 , '6543211' , 6 ] ,
+            [ 0 , '1543211' , 6 , '154321' ] ,
+            [ 0 , '654321'  , undefined ] ,
+            [ 0 , '1654 321' , undefined ] ,
+        ] ;
+
+        for ( const [ rank , value , caret , code = '654321' ] of cases )
+        {
+            const pin = open( { defaultValue : '123456' , pattern : '[0-9]' } ) ;
+
+            pin.type( rank , value , { caret } ) ;
+
+            expect( pin.values().join( '' ) ).toBe( code ) ;
+            expect( pin.calls.complete ).toEqual( [ code ] ) ;
+        }
+    } ) ;
+
+    test( 'a part of a code written in place of a character keeps all of it' , () =>
+    {
+        const pin = open( { defaultValue : '1' } ) ;
+
+        pin.type( 0 , '123' , { data : '123' } ) ;
+        expect( pin.values().join( '' ) ).toBe( '123' ) ;
+
+        pin.type( 2 , '34' , { data : '34' } ) ;
+        expect( pin.values().join( '' ) ).toBe( '1234' ) ;
+    } ) ;
+
     test( 'a part of a code goes on from its box, and never past the last' , () =>
     {
         const pin = open( { length : 4 } ) ;
@@ -97,6 +249,15 @@ describe( 'a whole code in InputPin' , () =>
         pin.type( 2 , '789' ) ;
 
         expect( pin.values() ).toEqual( [ '' , '' , '7' , '8' ] ) ;
+    } ) ;
+
+    test( 'a part of a code pasted goes on from its box too' , () =>
+    {
+        const pin = open( { defaultValue : '12' } ) ;
+
+        pin.paste( '78' , 2 ) ;
+
+        expect( pin.values() ).toEqual( [ '1' , '2' , '7' , '8' , '' , '' ] ) ;
     } ) ;
 
     test( 'pasted, without its separators nor what is too long' , () =>
@@ -136,6 +297,19 @@ describe( 'a whole code in InputPin' , () =>
 
         expect( pin.values().join( '' ) ).toBe( '' ) ;
     } ) ;
+
+    test( 'a field that is only read keeps its code' , () =>
+    {
+        const pin = open( { defaultValue : '1234' , length : 4 , readOnly : true } ) ;
+
+        pin.erase( 1 ) ;
+        pin.paste( '9876' ) ;
+        pin.type( 0 , '9' ) ;
+
+        expect( pin.values().join( '' ) ).toBe( '1234' ) ;
+        expect( pin.calls ).toEqual( { change : [] , complete : [] , focus : [] } ) ;
+        expect( pin.boxes().every( box => box.readOnly ) ).toBe( true ) ;
+    } ) ;
 } ) ;
 
 describe( 'the value of InputPin' , () =>
@@ -144,6 +318,80 @@ describe( 'the value of InputPin' , () =>
     {
         expect( open( { length : 4 , value : 1234 } ).values() ).toEqual( [ '1' , '2' , '3' , '4' ] ) ;
         expect( open( { length : 4 , value : null } ).values() ).toEqual( [ '' , '' , '' , '' ] ) ;
+    } ) ;
+
+    test( 'led by the page, an empty box in the middle stays there' , async () =>
+    {
+        const pin = open( { led : {} , length : 4 , value : '1234' } ) ;
+
+        pin.erase( 1 ) ;
+        await tick() ;
+        expect( pin.values() ).toEqual( [ '1' , '' , '3' , '4' ] ) ;
+
+        pin.type( 1 , '9' ) ;
+        await tick() ;
+        expect( pin.values() ).toEqual( [ '1' , '9' , '3' , '4' ] ) ;
+        expect( pin.calls.change ).toEqual( [ '134' , '1934' ] ) ;
+    } ) ;
+
+    test( 'a page that empties the code once whole empties the boxes' , async () =>
+    {
+        const pin = open( { led : { after : '' } , length : 4 , value : '' } ) ;
+
+        pin.paste( '1234' ) ;
+        await tick() ;
+
+        expect( pin.calls.complete ).toEqual( [ '1234' ] ) ;
+        expect( pin.values() ).toEqual( [ '' , '' , '' , '' ] ) ;
+        expect( pin.active() ).toBe( 0 ) ;
+    } ) ;
+
+    test( 'a code emptied by its reader leaves the focus where it is' , async () =>
+    {
+        const pin = open( { led : {} , length : 4 , value : '' } ) ;
+
+        pin.type( 0 , '1' ) ;
+        await tick() ;
+        pin.erase( 1 ) ;
+        pin.click( 2 ) ;
+        await tick() ;
+
+        expect( pin.values().join( '' ) ).toBe( '' ) ;
+        expect( pin.active() ).toBe( 2 ) ;
+    } ) ;
+
+    test.each( [ '' , '1234' ] )( 'a page that is late to answer, from "%s", takes nothing back from who types' , async value =>
+    {
+        const pin = open( { led : { late : 12 } , length : 4 , value } ) ;
+
+        for ( const [ rank , char ] of [ ...'9876' ].entries() )
+        {
+            pin.type( rank , char ) ;
+            await tick() ;
+        }
+
+        await new Promise( resolve => { setTimeout( resolve , 30 ) ; } ) ;
+
+        expect( pin.values().join( '' ) ).toBe( '9876' ) ;
+        expect( pin.calls.complete ).toEqual( [ '9876' ] ) ;
+    } ) ;
+
+    test( 'the `onInput` of the page is called' , () =>
+    {
+        const heard = [] ;
+
+        open( { onInput : ( { target } ) => heard.push( target.value ) } ).type( 0 , '1' ) ;
+
+        expect( heard ).toEqual( [ '1' ] ) ;
+    } ) ;
+
+    test( 'a form is sent the code in one piece' , () =>
+    {
+        const html = markup( { defaultValue : '1234' , length : 4 , name : 'code' } ) ;
+
+        expect( count( html , 'name="code"' ) ).toBe( 1 ) ;
+        expect( html ).toContain( '<input type="hidden" name="code" value="1234"/>' ) ;
+        expect( markup( {} ) ).not.toContain( 'hidden' ) ;
     } ) ;
 } ) ;
 
@@ -193,5 +441,23 @@ describe( 'what a screen reader hears of InputPin' , () =>
 
         expect( count( html , 'aria-describedby="code-message"' ) ).toBe( 1 ) ;
         expect( html ).not.toContain( 'aria-invalid="true"' ) ;
+    } ) ;
+
+    test( 'what the page says of the boxes is kept' , () =>
+    {
+        const html = markup( { 'aria-describedby' : 'hint' , 'aria-invalid' : true , helper : 'Four digits' , id : 'code' , length : 4 } ) ;
+
+        expect( count( html , 'aria-describedby="hint code-message"' ) ).toBe( 1 ) ;
+        expect( count( html , 'aria-describedby="hint"' ) ).toBe( 3 ) ;
+        expect( count( html , 'aria-invalid="true"' ) ).toBe( 4 ) ;
+    } ) ;
+
+    test( 'the label is there in a fieldset too' , () =>
+    {
+        const html = markup( { id : 'code' , label : 'Code' , legend : 'Safety' , useFieldset : true } ) ;
+
+        expect( html ).toContain( 'aria-labelledby="code-label"' ) ;
+        expect( html ).toContain( '>Code</label>' ) ;
+        expect( html ).toContain( 'Safety' ) ;
     } ) ;
 } ) ;
