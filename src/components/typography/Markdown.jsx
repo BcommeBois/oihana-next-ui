@@ -3,6 +3,8 @@
 /**
  * Markdown component with syntax highlighting and copy functionality.
  *
+ * A link with a domain opens in a new tab, a link without one (`/home`, `#top`) in the same tab.
+ *
  * The HTML of the text is cleaned : headings, lists, links, images, tables stay ; scripts, frames,
  * forms, `class` and `style` go. For a text of your own that needs them, give your own
  * `rehypePlugins`, `[ rehypeRaw ]` for example : never for a text somebody else wrote.
@@ -50,7 +52,7 @@ const defaultRemarkPlugins = [ gfm , breaks ] ;
 const SCHEMA = { ...defaultSchema , strip : [ ...defaultSchema.strip , 'style' ] } ;
 
 // `sanitize` after `raw`, which makes the elements, and before the plugins we trust.
-const defaultRehypePlugins = [ raw , [ sanitize , SCHEMA ] , [ externalLinks , { target: [ '_blank' ] } ] ] ;
+const defaultRehypePlugins = [ raw , [ sanitize , SCHEMA ] , [ externalLinks , { rel : [ 'noopener' , 'noreferrer' ] , target : '_blank' } ] ] ;
 
 /**
  * Markdown component with syntax highlighting, copy functionality, and customizable rendering.

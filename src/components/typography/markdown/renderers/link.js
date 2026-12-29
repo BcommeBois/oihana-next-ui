@@ -13,6 +13,8 @@ const link = ( linkClassName , linkColor , linkHover ) => props =>
         className = { linkClassName }
         color     = { linkColor }
         hover     = { linkHover }
+        rel       = { props.rel }
+        target    = { props.target }
     >
         { props.children }
     </MarkdownLink>

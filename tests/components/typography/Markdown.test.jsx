@@ -51,6 +51,21 @@ describe( 'Markdown' , () =>
         expect( render( '<p><iframe src="https://example.com"></iframe></p>' , { rehypePlugins : [ raw ] } ) ).toContain( '<iframe src="https://example.com"' ) ;
     } ) ;
 
+    test( 'opens another site in a new tab, and a page of the site in the same one' , () =>
+    {
+        const html  = render( '[a](https://example.com) <a href="https://example.com/b" target="_self">b</a> [c](/home) [d](#top) [e](mailto:e@example.com)' ) ;
+        const links = html.match( /<a [^>]*>/g ).map( link => [ link.match( /href="([^"]*)"/ )[ 1 ] , link.includes( 'target="_blank"' ) && link.includes( 'rel="noopener noreferrer"' ) , link.includes( 'target=' ) ] ) ;
+
+        expect( links ).toEqual(
+        [
+            [ 'https://example.com'   , true  , true  ] ,
+            [ 'https://example.com/b' , true  , true  ] ,
+            [ '/home'                 , false , false ] ,
+            [ '#top'                  , false , false ] ,
+            [ 'mailto:e@example.com'  , false , false ] ,
+        ] ) ;
+    } ) ;
+
     test( 'gives `next/image` only the addresses it takes' , () =>
     {
         expect( render( '![A](photo.png) ![B](//example.com/b.png)' ) ).toContain( 'src="photo.png"' ) ;

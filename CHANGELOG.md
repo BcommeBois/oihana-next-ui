@@ -35,6 +35,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `getThemeScript` and `getLangScript` : an option that holds `</script>` no longer closes the script. `helpers/toScriptLiteral` is new, for a script of your own.
 - `clearCache` : its documentation says that it checks nothing, and that any visitor can call it once a client component does.
 
+### Fixed - The links of a Markdown to another site open in a new tab (2026-12-29)
+
+- `Markdown` asked for it, but the link did not pass it on. A link without a domain (`/home`, `#top`) stays in the same tab.
+
 ### Security - The cookies are `Secure` on an `https` page (2026-12-29)
 
 - `setCookie` and `removeCookie`, and so every cookie of the library : on an `https` page, the browser no longer sends them to an `http` address. On an `http` page, nothing changes.
