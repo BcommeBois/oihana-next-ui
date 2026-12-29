@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The labels cut at the edge of a `PieChart` (2026-12-29)
+
+- `PieChart` : on a narrow chart, the labels on the sides were cut at the edge. The circle now makes room for each label where it stands, and a label still too long is shortened : the circle keeps at least 70 % of the size it had, more in a very narrow box. A label at the top takes no room on the sides.
+- The leader lines are shorter : 10 and 12 px, in place of 16 and 24. `arcLinkLabelsDiagonalLength` and `arcLinkLabelsStraightLength` give the ones you want.
+- Nothing changes with a `margin` that gives `left` or `right`, nor for a pie that is not a whole circle, apart from the lines.
+
 ### Fixed - The errors of `PieChart` and `ChordChart` in the console (2026-12-29)
 
 - The labels around these two charts wrote one error each in the console when the page was opened, and kept the color of the text around the chart. They now take the one of the theme, and follow it when it changes.

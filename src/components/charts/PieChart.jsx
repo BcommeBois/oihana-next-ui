@@ -17,6 +17,7 @@ import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion'
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
 import usePalette from '../../hooks/usePalette' ;
+import usePieLabels    from '../../hooks/usePieLabels' ;
 import useChartTheme   from '../../hooks/useChartTheme' ;
 
 import { RADIAL } from '../../themes/charts/layout' ;
@@ -88,8 +89,8 @@ const defaultArcLinkLabel = ( datum ) => `${ datum.id } (${ datum.formattedValue
  * and the slices are compared by angle either way.
  *
  * Arc link labels (the leader lines pointing outside the circle) are on by
- * default and the margin accounts for them — turning them off reclaims that
- * room automatically and grows the circle.
+ * default. The circle makes room for them, each one where it stands, and the
+ * ones still too long are shortened. Turning them off gives the room back.
  *
  * **Only the labels inside the arcs carry a halo.** The theme cannot say that
  * — nivo styles both kinds of label from a single `labels.text` node — so it
@@ -124,7 +125,7 @@ const defaultArcLinkLabel = ( datum ) => `${ datum.id } (${ datum.formattedValue
  * @param {number} [props.innerRadius=0.5] - Hole size, `0` to `1`. `0` gives a full pie.
  * @param {boolean|string|Object} [props.legend='bottom'] - `false`, a position — `'bottom'`, `'top'`, `'right'`, `'left'` — or `{ position , values , valueFormatter , marker , orientation , size , className , items }`.
  * @param {boolean} [props.loading=false] - Show a skeleton instead of the chart.
- * @param {Object} [props.margin] - Explicit margin overrides, merged over the computed one.
+ * @param {Object} [props.margin] - Explicit margin overrides, merged over the computed one. With `left` or `right`, the circle no longer makes room for the labels.
  * @param {number|string} [props.maxHeight] - Ceiling on the frame's height. Pair it with `aspect` : a circular chart takes its radius from the smaller inner dimension, so a fixed `height` leaves two empty bands on a narrow screen.
  * @param {Object} [props.nivoProps] - Escape hatch — spread last onto the nivo component.
  * @param {number} [props.padAngle=0.7] - Gap between arcs, in degrees.
@@ -231,6 +232,34 @@ const PieChart =
 
     const canvas = renderer === 'canvas' ;
 
+    const pie =
+    {
+        activeOuterRadiusOffset     : 8 ,
+        arcLinkLabelsDiagonalLength : 10 ,
+        arcLinkLabelsSkipAngle      : 10 ,
+        arcLinkLabelsStraightLength : 12 ,
+        arcLinkLabelsTextOffset     : 6 ,
+        padAngle ,
+        valueFormat ,
+        ...rest ,
+        ...nivoProps ,
+    } ;
+
+    const { endAngle = 360 , startAngle = 0 } = pie ;
+
+    // What is given is kept, and so is the margin of a pie that is not a whole circle.
+    const kept = margin?.left !== undefined || margin?.right !== undefined || 'arcLinkLabel' in pie || 'margin' in pie ;
+
+    const labels = usePieLabels
+    ( {
+        data ,
+        disabled  : !arcLinkLabels || kept || endAngle - startAngle !== 360 ,
+        label     : arcLinkLabel ,
+        margin    : resolvedMargin ,
+        pie ,
+        textStyle : theme.labels.text ,
+    } ) ;
+
     const Component = canvas ? ResponsivePieCanvas : ResponsivePie ;
 
     return (
@@ -249,16 +278,14 @@ const PieChart =
             loading         = { loading }
             maxHeight       = { maxHeight }
         >
-            <div className="size-full" style={ { color : theme.labels.text.fill } }>
+            <div className="size-full" ref={ labels.ref } style={ { color : theme.labels.text.fill } }>
                 <Component
-                    activeOuterRadiusOffset = { 8 }
                     animate                 = { animate && !reduceMotion }
                     arcLabelsComponent      = { arcLabelOutline ? HaloedArcLabel : undefined }
                     arcLabelsSkipAngle      = { 10 }
                     arcLabelsTextColor      = {{ from : 'color' , modifiers : [ [ 'darker' , 2 ] ] }}
-                    arcLinkLabel            = { arcLinkLabel }
+                    arcLinkLabel            = { labels.label }
                     arcLinkLabelsColor      = {{ from : 'color' }}
-                    arcLinkLabelsSkipAngle  = { 10 }
                     arcLinkLabelsTextColor  = { canvas ? { theme : 'labels.text.fill' } : 'currentColor' }
                     arcLinkLabelsThickness  = { 2 }
                     borderColor             = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}
@@ -269,13 +296,10 @@ const PieChart =
                     enableArcLabels         = { arcLabels }
                     enableArcLinkLabels     = { arcLinkLabels }
                     innerRadius             = { innerRadius }
-                    margin                  = { resolvedMargin }
-                    padAngle                = { padAngle }
+                    margin                  = { labels.margin }
                     theme                   = { theme }
                     tooltip                 = { tooltip }
-                    valueFormat             = { valueFormat }
-                    { ...rest }
-                    { ...nivoProps }
+                    { ...pie }
                 />
             </div>
         </ChartFrame>
