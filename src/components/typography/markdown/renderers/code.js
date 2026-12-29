@@ -65,7 +65,8 @@ const code =
                     showToast       = { showToast       }
                     toastDelay      = { toastDelay      }
                     copyButtonProps = { copyButtonProps }
-                    className       = { combinedClassName   }
+                    bgColor         = { codeBgColor     }
+                    className       = { codeClassName   }
                 >
                     { props.children }
                 </CodeBlockWithToast>
@@ -78,7 +79,8 @@ const code =
                 style           = { codeTheme       }
                 showLineNumbers = { showLineNumbers }
                 showCopyButton  = { showCopyButton  }
-                className       = { combinedClassName   }
+                bgColor         = { codeBgColor     }
+                className       = { codeClassName   }
             >
                 { props.children }
             </CodeBlock>

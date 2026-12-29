@@ -14,7 +14,7 @@ import cn from '../../../themes/helpers/cn' ;
 /**
  * @param {Object} props
  * @param {string} props.children - Code content.
- * @param {string} [props.className] - Additional classes.
+ * @param {string} [props.className] - Additional classes. A background and its text, `bg-primary text-primary-content` for example.
  * @param {string} [props.path='components.codeBlock'] - i18n path the name of the copy button is read from.
  * @param {boolean} [props.showCopyButton=true] - Show copy button.
  * @param {boolean} [props.showLineNumbers=true] - Show line numbers.
@@ -40,7 +40,8 @@ const MockupCodeBlock =
         setTimeout( () => setCopied( false ) , 2000 ) ;
     } ;
 
-    const lines = String( children ).split( '\n' ).filter( line => line.trim() ) ;
+    // The blank lines around the code go, those inside stay.
+    const lines = String( children ).replace( /^(?:[^\S\n]*\n)+|\s+$/g , '' ).split( '\n' ) ;
 
     return (
         <div className={ cn( 'mockup-code bg-base-100 relative group my-1! sm:my-4 text-base-content' , className ) }>
@@ -60,7 +61,6 @@ const MockupCodeBlock =
             {
                 lines.map( ( line , index ) => (
                     <pre
-                        className   = 'text-base-content'
                         key         ={ index }
                         data-prefix ={ showLineNumbers ? index + 1 : '$' }
                     >

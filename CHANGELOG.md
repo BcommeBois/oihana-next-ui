@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The background and the lines of a code block (2026-12-29)
+
+- `Markdown` and `MockupCodeBlock` : the code kept the colour of the page, whatever the background. It now takes the one you give : `codeBgColor="bg-primary text-primary-content"`.
+- `codeBgColor` of `Markdown` did nothing without `mockup`. It now replaces the background of the code theme, whose colours stay. `CodeBlock` has `bgColor` for the same use.
+- With `mockup`, the blank lines inside the code are kept.
+
 ## [0.77.0] — 2026-12-29
 
 **Safer with what somebody else wrote.** A Markdown text can no longer act in the page of its reader, nor make a server read its own files for a PDF. The cookies stay on `https`, and a browser that

@@ -4,8 +4,11 @@ import { describe , expect , test } from 'bun:test' ;
 
 import { renderToStaticMarkup } from 'react-dom/server' ;
 
+import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism' ;
+
 import codeBlock from '../../src/@locale/components/codeBlock' ;
 
+import Markdown        from '../../src/components/typography/Markdown' ;
 import CodeBlock       from '../../src/components/typography/CodeBlock' ;
 import MockupCodeBlock from '../../src/components/typography/markdown/MockupCodeBlock' ;
 import ToastProvider   from '../../src/contexts/toasts/provider' ;
@@ -18,6 +21,46 @@ const button = ( element , locale = {} ) =>
 
     return html.match( /<button[\s\S]*?<\/button>/ )[ 0 ] ;
 } ;
+
+const render = element => renderToStaticMarkup( withLocale( {} , <ToastProvider>{ element }</ToastProvider> ) ) ;
+
+describe( 'The background of a code block' , () =>
+{
+    test( 'is the one of the theme, or the one asked for' , () =>
+    {
+        const theme = render( <CodeBlock language="js" style={ oneDark }>const x = 1 ;</CodeBlock> ) ;
+        const asked = render( <CodeBlock bgColor="bg-neutral" language="js" style={ oneDark }>const x = 1 ;</CodeBlock> ) ;
+
+        expect( theme.match( /background:/g ) ).toHaveLength( 2 ) ;
+        expect( asked ).not.toContain( 'background:' ) ;
+        expect( asked ).toContain( 'bg-neutral' ) ;
+
+        // The colours of the code stay.
+        expect( asked.match( /color:hsl/g ).length ).toBe( theme.match( /color:hsl/g ).length ) ;
+    } ) ;
+
+    test( 'comes from `codeBgColor` of a Markdown, with a message or not' , () =>
+    {
+        for ( const showToast of [ false , true ] )
+        {
+            const html = render( <Markdown codeBgColor="bg-neutral" codeClassName="border" showToast={ showToast }>{ '```js\na\n```' }</Markdown> ) ;
+
+            expect( html ).not.toContain( 'background:' ) ;
+            expect( html ).toMatch( /class="[^"]*border[^"]*bg-neutral/ ) ;
+        }
+    } ) ;
+} ) ;
+
+describe( 'The lines of a code block in a frame' , () =>
+{
+    test( 'keep the blank ones inside, and the indentation' , () =>
+    {
+        const lines = code => [ ...render( <MockupCodeBlock>{ code }</MockupCodeBlock> ).matchAll( /<code>([^<]*)<\/code>/g ) ].map( ( [ , line ] ) => line ) ;
+
+        expect( lines( '\n  \n  a\n\n    b\n\n' ) ).toEqual( [ '  a' , '' , '    b' ] ) ;
+        expect( lines( 'a' ) ).toEqual( [ 'a' ] ) ;
+    } ) ;
+} ) ;
 
 describe( 'The copy button of a code block' , () =>
 {

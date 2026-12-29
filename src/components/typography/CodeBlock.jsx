@@ -18,8 +18,22 @@ import cn           from '../../themes/helpers/cn' ;
 import useClipboard from '../../hooks/useClipboard' ;
 import useToast , { ERROR, SUCCESS } from '../../contexts/toasts/useToast' ;
 
+/** A theme writes its background in the page itself, on two elements : no class can change it. */
+const withoutBackground = theme => Object.fromEntries( Object.entries( theme ?? {} ).map( ( [ key , rules ] ) =>
+{
+    if ( !/^(?:code|pre)\[class\*="language-"\]$/.test( key ) )
+    {
+        return [ key , rules ] ;
+    }
+
+    const { background , backgroundColor , ...others } = rules ;
+
+    return [ key , others ] ;
+} ) ) ;
+
 /**
  * @param {Object} props
+ * @param {string} [props.bgColor] - Classes of a background, `bg-neutral` for example, in place of the one of the theme. The colours of the code stay those of `style`.
  * @param {string} props.children - Code content.
  * @param {string} [props.className] - Additional classes.
  * @param {string} props.language - Programming language.
@@ -37,6 +51,7 @@ import useToast , { ERROR, SUCCESS } from '../../contexts/toasts/useToast' ;
  */
 const CodeBlock =
 ({
+    bgColor,
     children,
     className,
     language,
@@ -104,9 +119,9 @@ const CodeBlock =
 
             <SyntaxHighlighter
                 language        = { language }
-                style           = { style }
+                style           = { bgColor ? withoutBackground( style ) : style }
                 showLineNumbers = { showLineNumbers }
-                className       = { cn( 'p-4! rounded-xl', showCopyButton && 'pointer-coarse:pt-12!', className ) }
+                className       = { cn( 'p-4! rounded-xl', showCopyButton && 'pointer-coarse:pt-12!', className, bgColor ) }
                 customStyle     = {{
                     margin       : '1rem 0',
                     borderRadius : '0.75rem',
