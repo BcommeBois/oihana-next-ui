@@ -1,5 +1,7 @@
 import { useMemo } from 'react' ;
 
+import useLangContext from '../contexts/lang/useLangContext' ;
+
 import useValue from './useValue' ;
 
 import usePalette from './usePalette' ;
@@ -126,10 +128,13 @@ const useScheduler = ( props = {} ) =>
     const [ view , setView ] = useValue( defaultView , viewFromProps , onViewChange ) ;
     const [ date , setDate ] = useValue( defaultDate ?? new Date() , dateFromProps , onDateChange ) ;
 
+    // Read here, and not in dayjs, for the days to follow their names when the language changes.
+    const lang = useLangContext()?.lang ;
+
     const window = useMemo
     (
-        () => getViewWindow( view , date , { days , timelineDays , weekStartsOn } ) ,
-        [ view , date , days , timelineDays , weekStartsOn ] ,
+        () => getViewWindow( view , date , { days , lang , timelineDays , weekStartsOn } ) ,
+        [ view , date , days , lang , timelineDays , weekStartsOn ] ,
     ) ;
 
     // ---- palette

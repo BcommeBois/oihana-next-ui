@@ -46,6 +46,7 @@ export const views = [ AGENDA , DAY , WEEK , MONTH , TIMELINE ] ;
  * @param {import('dayjs').ConfigType} date - The anchor.
  * @param {Object} [options]
  * @param {number} [options.days=7] - Length of the agenda window ; ignored by every other view.
+ * @param {string} [options.lang] - The language whose first day of week counts ; defaults to the one dayjs is set to.
  * @param {number} [options.timelineDays=1] - Length of the resource timeline : a day of hours, or a week of days.
  * @param {number|string} [options.weekStartsOn] - Force the first day of week ; defaults to the locale.
  * @returns {ViewWindow}
@@ -54,14 +55,16 @@ export const views = [ AGENDA , DAY , WEEK , MONTH , TIMELINE ] ;
  * getViewWindow( 'week' , new Date() )              // the seven days of the current week
  * getViewWindow( 'agenda' , new Date() , { days : 14 } ) // the next fortnight
  */
-export const getViewWindow = ( view , date , { days = 7 , timelineDays = 1 , weekStartsOn } = {} ) =>
+export const getViewWindow = ( view , date , { days = 7 , lang , timelineDays = 1 , weekStartsOn } = {} ) =>
 {
     const anchor = dayjs( date ).startOf( 'day' ) ;
 
     const startOfWeek = ( day ) =>
     {
-        const first = normalizeWeekday( weekStartsOn ) ;
-        return first === null ? day.startOf( 'week' ) : day.subtract( ( day.day() - first + 7 ) % 7 , 'day' ) ;
+        const first = normalizeWeekday( weekStartsOn ) ?? ( lang ? day.locale( lang ) : day ).localeData().firstDayOfWeek() ;
+
+        // Midnight again : it does not exist on some days, where the clocks change.
+        return day.subtract( ( day.day() - first + 7 ) % 7 , 'day' ).startOf( 'day' ) ;
     } ;
 
     const span = ( from , length ) => ({ start : from.valueOf() , end : from.add( length , 'day' ).valueOf() , days : length }) ;

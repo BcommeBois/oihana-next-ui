@@ -18,6 +18,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - The labels around these two charts wrote one error each in the console when the page was opened, and kept the color of the text around the chart. They now take the one of the theme, and follow it when it changes.
 
+### Fixed - The days of a `Scheduler` once the language has changed (2026-12-29)
+
+- `Scheduler` : without `weekStartsOn`, a change of language moved the names of the days in the month, and not the days : from English to French, the Sunday was under « Monday » until another month was opened. The week now starts on the first day of the new language at once, in the month, the week and the timeline.
+- `useScheduler` : the language is the one of the `LangProvider`. `getViewWindow` takes it as `lang`.
+
 ### Fixed - A part of the page that arrives after the language has changed (2026-12-29)
 
 - `useI18n`, `useLocale`, `useLang`, `useDateFormat`, `useNumberFormat` and `Delta` : when a page is sent in several parts, in another language than the one the reader has chosen, a part that came late wrote a hydration error and was drawn again from nothing. It is now read as the server wrote it, then put in the language of the reader at once.
