@@ -93,6 +93,11 @@ const MapRouteDemo = ( { path = 'demo.maps.route' } ) =>
                 <Map
                     ariaLabel = { t.colors.label }
                     aspect    = "16/9"
+                    legend    = {{
+                        items    : ROUTES.map( ( { color , id , stops } ) => ( { color , key : id , name : format( t.colors.stops , routes[ id ] , stops.length ) } ) ) ,
+                        marker   : 'line' ,
+                        position : 'right' ,
+                    }}
                     mapStyle  = { mapStyle }
                     maxHeight = { 560 }
                     zoom      = { 10 }
@@ -101,20 +106,6 @@ const MapRouteDemo = ( { path = 'demo.maps.route' } ) =>
                     <MapRoute color={ NORTH.color } fit stops={ NORTH.stops } />
                     <MapRoute color={ SOUTH.color } fit={ false } stops={ SOUTH.stops } />
                 </Map>
-
-                <div className="flex flex-wrap gap-4">
-                    {
-                        ROUTES.map( ( route ) => (
-                            <span className="flex items-center gap-2 text-sm" key={ route.id }>
-                                <span
-                                    className = "size-3 rounded-full"
-                                    style     = {{ background : route.color }}
-                                />
-                                { format( t.colors.stops , routes[ route.id ] , route.stops.length ) }
-                            </span>
-                        ) )
-                    }
-                </div>
 
                 <Note>{ t.colors.note }</Note>
             </Section>

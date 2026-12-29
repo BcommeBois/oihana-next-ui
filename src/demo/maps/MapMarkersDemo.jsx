@@ -66,6 +66,7 @@ const MapMarkersDemo = ( { path = 'demo.maps.markers' } ) =>
                 <Map
                     ariaLabel = { t.types.label }
                     aspect    = "16/9"
+                    legend    = { Object.entries( BY_TYPE ).map( ( [ type , look ] ) => ( { ...look , key : type , name : types[ type ] } ) ) }
                     mapStyle  = { mapStyle }
                     maxHeight = { 520 }
                     zoom      = { 10.5 }

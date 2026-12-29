@@ -37,7 +37,7 @@ const keyOf = ( item , index ) => item.key ?? item.name ?? `entry-${ index }` ;
  * @param {Object} props
  * @param {string} [props.className] - Additional classes on the list.
  * @param {string} [props.itemClassName] - Additional classes on every entry.
- * @param {Array<{ color : string , key : string , name : React.ReactNode , tooltip : string , value : number|string }>} [props.items] - The entries.
+ * @param {Array<{ color : string , key : string , mark : React.ReactNode , marker : string , name : React.ReactNode , tooltip : string , value : number|string }>} [props.items] - The entries. `marker` is the shape of that one alone, and `mark` a drawing in its place.
  * @param {import('../../themes/components/metricLegend').MetricLegendMarker} [props.marker='dot'] - Mark shape : `'dot'`, `'line'` or `'square'`.
  * @param {import('../../themes/components/metricLegend').MetricLegendOrientation|Object} [props.orientation='horizontal'] - Layout direction, scalar or per breakpoint.
  * @param {React.Ref} [props.ref] - Forwarded to the list.
@@ -89,14 +89,17 @@ const MetricLegend =
 
             { items.map( ( item , index ) =>
             {
-                const { className : markClassName , style } = getMetricLegendMarker({ color : item.color , marker }) ;
+                const { className : markClassName , style } = getMetricLegendMarker({ color : item.color , marker : item.marker ?? marker }) ;
 
                 // `null` and `undefined` mean "no value" ; zero is a value like any other.
                 const hasValue = item.value !== undefined && item.value !== null ;
 
                 const content = (
                     <>
-                        <span aria-hidden="true" className={ markClassName } style={ style } />
+                        { item.mark
+                            ? <span aria-hidden="true" className="contents">{ item.mark }</span>
+                            : <span aria-hidden="true" className={ markClassName } style={ style } />
+                        }
                         <span className={ METRIC_LEGEND_NAME }>{ item.name }</span>
                         { hasValue ? <span className={ METRIC_LEGEND_VALUE }>{ valueFormatter( item.value ) }</span> : null }
                     </>

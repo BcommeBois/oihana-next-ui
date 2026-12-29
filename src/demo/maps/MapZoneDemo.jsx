@@ -84,20 +84,12 @@ const MapZoneDemo = ( { path = 'demo.maps.zones' } ) =>
                         />
                         <span className="label-text">{ t.shapes.fill }</span>
                     </label>
-
-                    {
-                        ZONES.map( ( zone ) => (
-                            <span className="flex items-center gap-2 text-sm" key={ zone.id }>
-                                <span className="size-3 rounded-full bg-warning" style={ zone.color.startsWith( '#' ) ? { background : zone.color } : undefined } />
-                                { zones[ zone.id ] }
-                            </span>
-                        ) )
-                    }
                 </div>
 
                 <Map
                     ariaLabel = { t.shapes.label }
                     aspect    = "16/9"
+                    legend    = {{ items : ZONES.map( ( { color , id } ) => ( { color , key : id , name : zones[ id ] } ) ) , marker : 'square' }}
                     mapStyle  = { mapStyle }
                     maxHeight = { 560 }
                     zoom      = { 10 }

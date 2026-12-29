@@ -140,6 +140,45 @@ export const getMapClassNames = ({ beforeClassName , className } = {}) => cn
 ) ;
 
 /**
+ * @typedef {'bottom' | 'left' | 'right' | 'top'} MapLegendPosition
+ */
+
+/** Valid legend positions. @type {MapLegendPosition[]} */
+export const legendPositions = [ 'bottom' , 'left' , 'right' , 'top' ] ;
+
+/** Beside the map from the `sm` breakpoint up : on a phone, a name would take its width. */
+const BESIDE =
+{
+    frame       : 'flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:gap-4' ,
+    legend      : 'max-sm:justify-center sm:max-w-2/5' ,
+    map         : 'min-w-0 sm:flex-1' ,
+    orientation : { xs : 'horizontal' , sm : 'vertical' } ,
+} ;
+
+/** Above or under the map. */
+const STACKED =
+{
+    frame  : 'flex w-full flex-col gap-3' ,
+    legend : 'justify-center' ,
+} ;
+
+/**
+ * How a map is laid out with its legend.
+ *
+ * `leading` puts the legend first : a screen reader follows the page, not what
+ * is painted.
+ *
+ * @type {Object.<MapLegendPosition, { frame : string , leading : boolean , legend : string , map : string , orientation : Object }>}
+ */
+export const mapLegendLayouts =
+{
+    bottom : STACKED ,
+    left   : { ...BESIDE , leading : true } ,
+    right  : BESIDE ,
+    top    : { ...STACKED , leading : true } ,
+} ;
+
+/**
  * A DOM marker : a round token that reads on any tile background.
  *
  * The ring is what separates it from the map underneath — a flat colour on

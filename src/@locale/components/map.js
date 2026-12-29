@@ -2,7 +2,8 @@
  * Default labels of the map components.
  *
  * `draw` names the buttons of the drawing toolbar : they are icons, and an icon
- * with no name is announced as « button ». `list` is the list of the markers.
+ * with no name is announced as « button ». `list` is the list of the markers, and
+ * `legend` the name of the legend.
  *
  * `empty`, `noStyle` and `failed` are what `Map` shows instead of a map ;
  * `geolocate` and `search` name the buttons of `MapGeolocate` and `MapSearch`,
@@ -25,6 +26,7 @@ const map =
         empty     : 'Aucun lieu' ,
         failed    : 'La carte ne peut pas s’afficher sur cet appareil' ,
         geolocate : 'Ma position' ,
+        legend    : 'Légende' ,
         list :
         {
             empty   : 'Aucun lieu à afficher' ,
@@ -65,6 +67,7 @@ const map =
         empty     : 'No location' ,
         failed    : 'Map unavailable on this device' ,
         geolocate : 'My location' ,
+        legend    : 'Legend' ,
         list :
         {
             empty   : 'No place to show' ,

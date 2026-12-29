@@ -11,10 +11,12 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import cn from '../../themes/helpers/cn' ;
 
-import { getMapClassNames } from '../../themes/components/map' ;
+import { getMapClassNames , mapLegendLayouts } from '../../themes/components/map' ;
 
 import EmptyState from '../EmptyState' ;
 import Skeleton   from '../Skeleton' ;
+
+import MapLegend from './MapLegend' ;
 
 /**
  * The minimum any map built on OpenStreetMap data owes its source.
@@ -48,6 +50,10 @@ export const OSM_ATTRIBUTION = '© OpenStreetMap contributors' ;
  * assistive technology. A `section` with an accessible name is a region, which
  * is what a map is — a named area of the page you can move around in.
  *
+ * **The legend stands outside the box.** Over the map it would hide markers, and
+ * on a phone there is no corner to spare. A frame that shows no map shows no
+ * legend either.
+ *
  * @param {Object} props
  * @param {React.ReactNode} props.children - The map.
  * @param {string} [props.ariaDescribedBy] - Id of a longer description elsewhere on the page.
@@ -61,6 +67,7 @@ export const OSM_ATTRIBUTION = '© OpenStreetMap contributors' ;
  * @param {Object} [props.emptyProps] - Spread onto the default `EmptyState`.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
  * @param {number|string} [props.height=400] - Height in px, or any CSS length. Ignored when `aspect` is set.
+ * @param {Array|Object} [props.legend] - What the colours mean : the entries of `MapLegend`, or `{ items , position , … }` with the other props of `MapLegend`. `position` is `'bottom'`, `'top'`, `'left'` or `'right'`.
  * @param {boolean} [props.loading=false] - Show a skeleton instead of the map.
  * @param {number|string} [props.maxHeight] - Ceiling on the frame's height.
  * @param {string} [props.path='components.map'] - i18n path the title of the empty state is read from.
@@ -86,6 +93,7 @@ const MapFrame =
     emptyProps ,
     emptyState ,
     height = 400 ,
+    legend ,
     loading = false ,
     maxHeight ,
     path = 'components.map' ,
@@ -113,6 +121,12 @@ const MapFrame =
         ) ;
     }
 
+    const { className : legendClassName , items , position , ...legendProps } = ( Array.isArray( legend ) ? { items : legend } : legend ) ?? {} ;
+
+    const layout = mapLegendLayouts[ position ] ?? mapLegendLayouts.bottom ;
+
+    const boxClassName = getMapClassNames({ beforeClassName : legend ? layout.map : undefined , className }) ;
+
     const body = (
         <>
             { content }
@@ -137,32 +151,55 @@ const MapFrame =
     // frame is a `section`, which *is* a region once it has an accessible name,
     // and an unnamed `section` is not — so the element carries the distinction
     // instead of an ARIA attribute describing it.
-    if ( !( ariaLabel || ariaLabelledBy ) )
-    {
-        return (
+    const box = !( ariaLabel || ariaLabelledBy )
+        ? (
             <div
                 aria-busy = { loading || undefined }
-                className = { getMapClassNames({ className }) }
+                className = { boxClassName }
                 style     = { style }
                 { ...rest }
             >
                 { body }
             </div>
+        )
+        : (
+            <section
+                aria-busy        = { loading || undefined }
+                aria-describedby = { ariaDescribedBy }
+                aria-label       = { ariaLabelledBy ? undefined : ariaLabel }
+                aria-labelledby  = { ariaLabelledBy }
+                className        = { boxClassName }
+                style            = { style }
+                { ...rest }
+            >
+                { body }
+            </section>
         ) ;
+
+    if ( !legend )
+    {
+        return box ;
     }
 
+    const list = !empty && items?.length > 0
+        ? (
+            <MapLegend
+                aria-label  = { labels.legend ?? 'Legend' }
+                className   = { cn( layout.legend , legendClassName ) }
+                items       = { items }
+                orientation = { layout.orientation }
+                { ...legendProps }
+            />
+        )
+        : null ;
+
+    // The box keeps its place in the tree without entries : moved, the map would start again.
     return (
-        <section
-            aria-busy        = { loading || undefined }
-            aria-describedby = { ariaDescribedBy }
-            aria-label       = { ariaLabelledBy ? undefined : ariaLabel }
-            aria-labelledby  = { ariaLabelledBy }
-            className        = { getMapClassNames({ className }) }
-            style            = { style }
-            { ...rest }
-        >
-            { body }
-        </section>
+        <div className={ layout.frame }>
+            { layout.leading ? list : null }
+            { box }
+            { layout.leading ? null : list }
+        </div>
     ) ;
 } ;
 

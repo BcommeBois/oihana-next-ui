@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - The legend of a map (2026-12-29)
+
+- `Map` and `MapFrame` : `legend` says what the colours mean, under the map, or above or beside it with `position`. An entry shows the marker with its icon, a line for a route or a square for an area. Beside the map, it goes back under or over it on a phone.
+- New component `maps/MapLegend`, the same legend anywhere in the page. New text `components.map.legend`, in French and in English.
+- `MetricLegend` : an entry takes its own `marker`, or a drawing with `mark`. The legends you have do not change.
+
 ### Added - A row of cards that scrolls (2026-12-29)
 
 - New component `layouts/Carousel` : a row of cards of any kind, wider than its frame. A finger, a trackpad or two buttons scroll it, and it stops at the edge of a card. A button goes on by as many whole cards as are seen.

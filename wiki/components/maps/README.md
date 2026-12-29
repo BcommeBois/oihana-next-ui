@@ -109,6 +109,34 @@ So the frame draws nothing by default. `attribution` on `Map` changes who prints
 | a string or node | The engine's control off, yours drawn instead — `OSM_ATTRIBUTION` is exported for the usual line |
 | `false` | Neither. **ODbL still requires the credit somewhere on the page** — this only says it is not here |
 
+## Saying what the colours mean
+
+A map shows a red marker ; only the page knows that red is a warehouse. `legend` writes it :
+
+```jsx
+<Map
+    legend   = {[
+        { name : 'Warehouse' , color : 'error'   , Icon : MdWarehouse } ,
+        { name : 'North'     , color : '#b45309' , marker : 'line' } ,
+        { name : 'Area A'    , color : '#7c3aed' , marker : 'square' } ,
+    ]}
+    mapStyle = { style }
+    { ...centre }
+/>
+```
+
+- With an `Icon` or an `iconSrc`, the mark is the marker itself. Otherwise `marker` is `'dot'`,
+  `'line'` for a route or `'square'` for an area.
+- It is drawn under the map. `legend={{ items , position : 'right' }}` puts it beside, or `'left'`
+  or `'top'` ; beside, it goes back under or over the map on a phone. The other props of
+  `MetricLegend` go there too.
+- It stands outside the map, so it hides no marker. To have it over the map all the same, put a
+  `MapLegend` in a `MapControl`.
+- A map with nothing to show has no legend.
+
+Give `legend` from the start, `[]` when its entries are not known yet : a legend that comes later
+puts a box around the map, which then starts again.
+
 ## Drawing a collection
 
 `MapMarkers` takes the payloads, not points : it calls `fromSchema` itself and drops what it

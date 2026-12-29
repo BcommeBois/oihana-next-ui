@@ -169,6 +169,7 @@ const toCorners = ( bounds ) =>
  * @param {number|string} [props.height=400] - Height in px or any CSS length.
  * @param {boolean} [props.interactive=true] - Allow pan, zoom and rotation.
  * @param {number} [props.latitude] - Opening latitude.
+ * @param {Array|Object} [props.legend] - What the colours mean : the entries of `MapLegend`, drawn under the map, or `{ items , position , … }` to put them `'top'`, `'left'` or `'right'`.
  * @param {number} [props.longitude] - Opening longitude.
  * @param {boolean} [props.loading=false] - Show a skeleton instead of the map.
  * @param {Object} [props.mapProps] - Spread last onto the engine's `Map`.
@@ -220,6 +221,7 @@ const Map =
     height ,
     interactive = true ,
     latitude ,
+    legend ,
     longitude ,
     loading = false ,
     mapProps ,
@@ -319,6 +321,7 @@ const Map =
             emptyProps      = { emptyProps }
             emptyState      = { emptyState }
             height          = { height }
+            legend          = { legend }
             loading         = { loading }
             maxHeight       = { maxHeight }
             { ...domProps }

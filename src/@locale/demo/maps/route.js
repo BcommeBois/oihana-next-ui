@@ -15,7 +15,7 @@ const route =
         colors :
         {
             title : 'Deux tournées, deux couleurs venues de la donnée' ,
-            text  : 'La couleur est déjà dans la donnée, en hexadécimal. Elle va jusqu’au trait et au fond des pastilles, dont le texte est calculé pour rester lisible.' ,
+            text  : 'La couleur est déjà dans la donnée, en hexadécimal. Elle va jusqu’au trait et au fond des pastilles, dont le texte est calculé pour rester lisible. La légende (`legend`) est à droite de la carte, et passe dessous sur un téléphone.' ,
             label : 'Deux tournées' ,
             stops : '{0} · {1} arrêts' ,
             note  : 'Une seule des deux cadre la carte : deux `fit` sur la même carte se disputeraient la vue, et la dernière gagnerait.' ,
@@ -45,7 +45,7 @@ const route =
         colors :
         {
             title : 'Two routes, two colours read from the data' ,
-            text  : 'The colour is already in the data, as a hexadecimal. It goes to the line and to the background of the badges, whose text is computed to stay readable.' ,
+            text  : 'The colour is already in the data, as a hexadecimal. It goes to the line and to the background of the badges, whose text is computed to stay readable. The legend (`legend`) is on the right of the map, and goes under it on a phone.' ,
             label : 'Two routes' ,
             stops : '{0} · {1} stops' ,
             note  : 'Only one of the two frames the map: two `fit` on the same map would fight for the view, and the last one would win.' ,

@@ -5,7 +5,7 @@ const markers =
         types :
         {
             title : 'Les marqueurs suivent le type du lieu' ,
-            text  : 'La couleur et l’icône viennent du type que porte la donnée (`Warehouse`, `CustomerSite`, `Office`), et non d’un choix fait à la main dans la vue.' ,
+            text  : 'La couleur et l’icône viennent du type que porte la donnée (`Warehouse`, `CustomerSite`, `Office`), et non d’un choix fait à la main dans la vue. La légende (`legend`) dit ce que chacune veut dire.' ,
             label : 'Six sites autour de Paris' ,
         } ,
 
@@ -66,7 +66,7 @@ const markers =
         types :
         {
             title : 'Markers follow the type of the place' ,
-            text  : 'The colour and the icon come from the type the data carries (`Warehouse`, `CustomerSite`, `Office`), not from a choice made by hand in the view.' ,
+            text  : 'The colour and the icon come from the type the data carries (`Warehouse`, `CustomerSite`, `Office`), not from a choice made by hand in the view. The legend (`legend`) says what each one means.' ,
             label : 'Six sites around Paris' ,
         } ,
         sizes : { title : 'The marker sizes' , text : 'The five sizes, on one latitude.' , label : 'Marker sizes' } ,
