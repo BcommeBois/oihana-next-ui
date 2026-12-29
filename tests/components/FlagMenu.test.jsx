@@ -8,6 +8,8 @@ import FlagMenu from '../../src/components/menus/FlagMenu' ;
 
 import LangContext from '../../src/contexts/lang/context' ;
 
+import languageName from '../../src/helpers/i18n/languageName' ;
+
 const lang = { lang : 'fr' , languages : [ 'fr' , 'en' ] , setLang : () => {} } ;
 
 const render = props => renderToStaticMarkup( <LangContext value={ lang }><FlagMenu lang="fr" { ...props } /></LangContext> ) ;
@@ -45,5 +47,30 @@ describe( 'FlagMenu' , () =>
         expect( labelFirst() ).toBe( false ) ;
         expect( labelFirst( { orientation : 'vertical' } ) ).toBe( true ) ;
         expect( render( { orientation : 'vertical' , showLabel : false } ) ).not.toContain( '>fr</div>' ) ;
+    } ) ;
+
+    test( 'its flags are buttons, named in the language of the reader' , () =>
+    {
+        const buttons = render().match( /<button [^>]*>/g ) ;
+
+        expect( buttons ).toHaveLength( 2 ) ;
+        expect( buttons[ 0 ] ).toContain( 'aria-label="français" aria-pressed="true"' ) ;
+        expect( buttons[ 1 ] ).toContain( 'aria-label="anglais" aria-pressed="false"' ) ;
+
+        // In a form, a button without a type sends it.
+        for ( const button of buttons )
+        {
+            expect( button ).toContain( 'type="button"' ) ;
+            expect( button ).not.toContain( 'disabled=""' ) ;
+        }
+
+        expect( render( { disabled : true } ).match( /<button [^>]*disabled=""/g ) ).toHaveLength( 2 ) ;
+    } ) ;
+
+    test( 'a language that has no name keeps its code' , () =>
+    {
+        expect( languageName( 'en' ) ).toBe( 'English' ) ;
+        expect( languageName( 'not a code' , 'fr' ) ).toBe( 'not a code' ) ;
+        expect( render( { languages : [ 'not a code' ] } ) ).toContain( 'aria-label="not a code"' ) ;
     } ) ;
 } ) ;

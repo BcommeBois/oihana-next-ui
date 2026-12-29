@@ -9,6 +9,8 @@ import cn from '../../themes/helpers/cn' ;
 import useLang  from '../../contexts/lang/useLang' ;
 import useValue from '../../hooks/useValue' ;
 
+import languageName from '../../helpers/i18n/languageName' ;
+
 import FlagItem from './FlagItem' ;
 
 import getMenuClasses from '../../themes/navigation/menu' ;
@@ -61,7 +63,7 @@ const FlagMenu =
     size = XS ,
 }) =>
 {
-    const { languages : ctxLanguages } = useLang() ;
+    const { lang : reader , languages : ctxLanguages } = useLang() ;
 
     const languages = ( Array.isArray( languagesFromProps ) && languagesFromProps.length > 0 )
                     ? languagesFromProps
@@ -113,6 +115,7 @@ const FlagMenu =
                                 key={ current }
                                 active={ current === lang }
                                 disabled={ disabled }
+                                label={ languageName( current , reader ) }
                                 lang={ current }
                                 showIndicator={ hasIndicator }
                                 showTooltip={ showTooltip }

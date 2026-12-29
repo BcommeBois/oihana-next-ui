@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `sameHeight` keeps the height of the tallest level on all of them, so that what is under the menu does not move. Off by default.
 - Fixed : a divider of a level stayed in sight under the next ones.
 
+### Fixed - The flags of `FlagMenu`, with the keyboard (2026-12-29)
+
+- `FlagMenu`, and the fields in several languages that use it (`I18nInput`, `I18nTextArea`, `I18nTextAreaMarkdown`) : the flags could not be reached with the keyboard, so the text in another language could not be either. Each one is now a button, reached with Tab.
+- A screen reader hears the name of the language, « English » rather than « en », and which one is chosen. New helper `helpers/i18n/languageName`.
+
 ### Added - The names of the markers, on the map (2026-12-29)
 
 - `MapMarkers` and `MapRoute` : `labels` writes a name beside each marker, off by default. `true` takes the title of the marker, or the `name` of the item ; a function writes another. `MapMarker` takes a `label`, and a `labelOrder` to be served before the others.

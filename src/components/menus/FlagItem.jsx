@@ -12,10 +12,14 @@ import Tooltip from '../../components/Tooltip' ;
 import { BOTTOM } from '../../themes/enums/positions' ;
 
 /**
+ * A flag that chooses a language : a real button, reached with the keyboard, that
+ * says its language aloud and whether it is the one chosen.
+ *
  * @param {Object} props
  * @param {boolean} [props.active] - Active state.
  * @param {string} [props.className] - Additional classes.
  * @param {boolean} [props.disabled] - Disabled state.
+ * @param {string} [props.label] - Accessible name (defaults to lang).
  * @param {string} props.lang - Language code.
  * @param {Function} [props.onClick] - Click handler.
  * @param {boolean} [props.showIndicator] - Show indicator dot.
@@ -32,6 +36,7 @@ const FlagItem =
     active ,
     className ,
     disabled ,
+    label ,
     lang ,
     onClick ,
     showIndicator ,
@@ -45,6 +50,8 @@ const FlagItem =
 {
     const itemClasses = cn
     (
+        // daisyUI takes the outline away inside a menu.
+        'cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-base-content' ,
         className ,
         active && 'active !bg-opacity-60 border-b-2 border-base-content' ,
         disabled && 'pointer-events-none opacity-70 cursor-default' ,
@@ -52,9 +59,16 @@ const FlagItem =
 
     const flag = (
         <li>
-            <a onClick={ onClick } className={ itemClasses }>
+            <button
+                aria-label   = { label ?? lang }
+                aria-pressed = { !!active }
+                className    = { itemClasses }
+                disabled     = { disabled }
+                onClick      = { onClick }
+                type         = "button"
+            >
                 <Flag lang={ lang } />
-            </a>
+            </button>
         </li>
     ) ;
 
