@@ -62,6 +62,9 @@ import nextTrail from '../../helpers/routes/nextTrail' ;
 
 import PreviousPathContext , { EMPTY_TRAIL } from './context' ;
 
+/** The address of the browser, without its hash. */
+const readAddress = () => `${ window.location.pathname }${ window.location.search }` ;
+
 /**
  * Watches the address and tells the provider about each move. Draws nothing.
  *
@@ -69,44 +72,34 @@ import PreviousPathContext , { EMPTY_TRAIL } from './context' ;
  * @param {Function} props.onLeave - `( url ) => void`, the page that was left, query included.
  * @param {Function} props.onTrail - A state setter for the trail.
  * @param {number}   props.trailLimit
+ * @param {Object}   props.visitRef - `{ address , pop }`, the address last seen and whether a return is under way.
  */
-const AddressWatcher = ( { onLeave , onTrail , trailLimit } ) =>
+const AddressWatcher = ( { onLeave , onTrail , trailLimit , visitRef } ) =>
 {
     const pathname = usePathname() ;
 
-    // Only to be drawn again when the query changes alone.
-    useSearchParams() ;
+    const place = `${ pathname }?${ useSearchParams() }` ;
 
+    const placeRef       = useRef( null ) ;
     const currentPathRef = useRef( pathname ) ;
     const currentUrlRef  = useRef( null ) ;
-    const popRef         = useRef( false ) ;
 
-    // The browser's back and forward buttons fire `popstate` before the router
-    // renders the page they lead to : the flag tells the effect below that this
-    // move is a return, which is the only move that cuts the trail.
+    // The URL of the page being LEFT cannot be read here — `window.location` already
+    // shows the new one — so it is carried forward from the previous run.
     useEffect( () =>
     {
-        if ( !( trailLimit > 0 ) )
+        // Drawn again by something else, maybe while a return is loading : the
+        // address is then ahead of the page.
+        if ( placeRef.current === place )
         {
-            return undefined ;
+            return ;
         }
 
-        const onPop = () =>
-        {
-            popRef.current = true ;
-        } ;
+        placeRef.current = place ;
 
-        window.addEventListener( 'popstate' , onPop ) ;
-
-        return () => window.removeEventListener( 'popstate' , onPop ) ;
-    } , [ trailLimit ] ) ;
-
-    // No dependency array : each move is seen. The URL of the page being LEFT
-    // cannot be read here — `window.location` already shows the new one — so it
-    // is carried forward from the previous run.
-    useEffect( () =>
-    {
-        const url = `${ window.location.pathname }${ window.location.search }` ;
+        // The path of the router, which a link takes as it is : the one of the browser
+        // starts with the `basePath` of the application.
+        const url = `${ pathname ?? window.location.pathname }${ window.location.search }` ;
 
         if ( currentPathRef.current !== pathname )
         {
@@ -116,13 +109,14 @@ const AddressWatcher = ( { onLeave , onTrail , trailLimit } ) =>
 
         if ( trailLimit > 0 && url !== currentUrlRef.current )
         {
-            const pop = popRef.current ;
+            // The event itself, for a provider that came after the router and hears of
+            // the return once it is drawn. React reads it too, to draw a return at once.
+            const pop = visitRef.current.pop || window.event?.type === 'popstate' ;
             onTrail( current => nextTrail( current , url , trailLimit , { pop } ) ) ;
         }
 
-        popRef.current = false ;
-
         currentUrlRef.current = url ;
+        visitRef.current      = { address : readAddress() , pop : false } ;
     } ) ;
 
     return null ;
@@ -133,13 +127,43 @@ const PreviousPathProvider = ( { children , trailLimit = 0 } ) =>
     const [ previousUrl , setPreviousUrl ] = useState( null ) ;
     const [ trail       , setTrail       ] = useState( EMPTY_TRAIL ) ;
 
+    const visitRef = useRef( { address : null , pop : false } ) ;
+
+    const kept = trailLimit > 0 ;
+
+    // The browser's back and forward buttons fire `popstate` before the router
+    // renders the page they lead to : the flag tells the watcher that this
+    // move is a return, which is the only move that cuts the trail. A link to an
+    // anchor of the page fires it too, and leads nowhere else.
+    //
+    // 🚨 Here, and not in the watcher : the listeners are called in the order they
+    // came, and the router draws the return as soon as its own is. The watcher
+    // arrives after it on a page built ahead of time.
+    useEffect( () =>
+    {
+        if ( !kept )
+        {
+            return undefined ;
+        }
+
+        const onPop = () =>
+        {
+            const { address } = visitRef.current ;
+            visitRef.current = { address , pop : readAddress() !== address } ;
+        } ;
+
+        window.addEventListener( 'popstate' , onPop ) ;
+
+        return () => window.removeEventListener( 'popstate' , onPop ) ;
+    } , [ kept ] ) ;
+
     const value = useMemo( () => ( { previousUrl , trail } ) , [ previousUrl , trail ] ) ;
 
     return (
         <PreviousPathContext value={ value }>
             { children }
             <Suspense fallback={ null }>
-                <AddressWatcher onLeave={ setPreviousUrl } onTrail={ setTrail } trailLimit={ trailLimit } />
+                <AddressWatcher onLeave={ setPreviousUrl } onTrail={ setTrail } trailLimit={ trailLimit } visitRef={ visitRef } />
             </Suspense>
         </PreviousPathContext>
     ) ;

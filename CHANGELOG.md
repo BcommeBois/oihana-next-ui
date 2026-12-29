@@ -31,7 +31,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Fixed - The query of the page that was left, once the application is built (2026-12-29)
 
 - `PreviousPathProvider` : in a built application, a list paged, searched or filtered after it was opened was remembered without its last query. The link of `BackLink smart` and the trail then led to the list as it was opened. It was only seen in production : `next dev` hid it.
-- No `Suspense` to add around the provider or in the pages, and nothing to change in your code.
+- `PreviousPathProvider` : in an application with a `basePath`, the page that was left was remembered with it. `BackLink smart` never found its list, and a link made of the trail had the `basePath` twice. `previousUrl` and `trail` are now written without it, as `Link` takes them. If you take it away yourself, stop doing so.
+- `PreviousPathProvider` : after a link to an anchor of the page, `#details`, the next link was read as a return, and cut the trail.
+- `PreviousPathProvider` : placed in a layout a link leads to, and not in the root one, the first use of the browser's back button did not cut the trail.
+- No `Suspense` to add around the provider or in the pages.
 
 ### Added - Two images compared (2026-12-29)
 

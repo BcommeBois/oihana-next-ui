@@ -18,7 +18,7 @@ const Reader = ( { onRead } ) =>
 } ;
 
 /** A tab on `start`, and what a page of it reads. */
-const open = async ( start , props ) =>
+const open = async ( start , { basePath , late , ...props } = {} ) =>
 {
     const page = { draws : 0 } ;
 
@@ -28,7 +28,7 @@ const open = async ( start , props ) =>
         page.draws += 1 ;
     } ;
 
-    tab = await openNext( <PreviousPathProvider { ...props }><Reader onRead={ onRead } /></PreviousPathProvider> , start ) ;
+    tab = await openNext( <PreviousPathProvider { ...props }><Reader onRead={ onRead } /></PreviousPathProvider> , start , { basePath , late } ) ;
 
     return page ;
 } ;
@@ -84,6 +84,16 @@ describe( 'the page that was left' , () =>
         expect( page.path.previousUrl ).toBe( '/team?tab=all' ) ;
     } ) ;
 
+    test( 'in an application served under a path, it is written as a link takes it' , async () =>
+    {
+        const page = await open( '/articles?offset=48' , { basePath : '/docs' , trailLimit : 20 } ) ;
+
+        await tab.go( '/articles/12' ) ;
+
+        expect( page.path.previousUrl ).toBe( '/articles?offset=48' ) ;
+        expect( page.path.trail ).toEqual( [ '/articles?offset=48' , '/articles/12' ] ) ;
+    } ) ;
+
     test( 'a query that changes draws nothing again, without a trail' , async () =>
     {
         const page = await open( '/articles' ) ;
@@ -110,9 +120,9 @@ describe( 'the trail' , () =>
         expect( page.path.previousUrl ).toBe( '/articles?offset=48' ) ;
     } ) ;
 
-    test( 'the browser’s back button cuts it' , async () =>
+    test.each( [ [ 'before' , false ] , [ 'after' , true ] ] )( 'the browser’s back button cuts it, for a provider that comes %s the router' , async ( _ , late ) =>
     {
-        const page = await open( '/articles?offset=48' , { trailLimit : 20 } ) ;
+        const page = await open( '/articles?offset=48' , { late , trailLimit : 20 } ) ;
 
         await tab.go( '/articles/12' ) ;
         await tab.go( '/articles?offset=48' , { pop : true } ) ;
@@ -128,6 +138,17 @@ describe( 'the trail' , () =>
         await tab.go( '/articles' ) ;
         await tab.go( '/articles?offset=48' ) ;
         await tab.go( '/articles' , { pop : true } ) ;
+        await tab.go( '/home' ) ;
+
+        expect( page.path.trail ).toEqual( [ '/home' , '/articles' , '/home' ] ) ;
+    } ) ;
+
+    test( 'a link to an anchor of the page leaves the next link a step forward' , async () =>
+    {
+        const page = await open( '/home' , { trailLimit : 20 } ) ;
+
+        await tab.go( '/articles' ) ;
+        await tab.anchor() ;
         await tab.go( '/home' ) ;
 
         expect( page.path.trail ).toEqual( [ '/home' , '/articles' , '/home' ] ) ;

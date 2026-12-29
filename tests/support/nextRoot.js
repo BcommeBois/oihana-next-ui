@@ -3,9 +3,12 @@
  * their order are the real ones. It has no DOM : the tree must draw no element of its own.
  *
  * As in a built application, nothing above the tree is drawn again when the address changes : only
- * what reads the pathname or the query is.
+ * what reads the pathname or the query is. And as on a page built ahead of time, what reads the query
+ * comes after the rest, which is already there and listens.
  */
 import React from 'react' ;
+
+import { flushSync } from 'react-dom' ;
 
 import { createRoot } from 'react-dom/client' ;
 
@@ -17,28 +20,54 @@ const fakeNode = ownerDocument => Object.assign( new EventTarget() , { appendChi
 
 const read = url => new URL( url , 'https://example.com' ) ;
 
-const Router = ( { children , onReady , start } ) =>
+/** A query that is not there yet : the one who reads it waits, under its own `Suspense`. */
+const lateQuery = search =>
+{
+    let ready = false ;
+
+    const arrival = Promise.resolve().then( () => { ready = true ; } ) ;
+
+    const query = Object.assign( new URLSearchParams( search ) , { search } ) ;
+
+    query[ Symbol.iterator ] = () =>
+    {
+        if ( !ready ) { throw arrival ; }
+        return query.entries() ;
+    } ;
+
+    return query ;
+} ;
+
+const Router = ( { basePath , children , late , onReady , start } ) =>
 {
     const [ url , setUrl ] = React.useState( () => read( start ) ) ;
 
     const { pathname , search } = url ;
 
     // As the router does : the address is changed once the page is drawn, before the effects.
-    React.useInsertionEffect( () => { globalThis.window.location = { pathname , search } ; } ) ;
+    React.useInsertionEffect( () => { globalThis.window.location = { pathname : basePath + pathname , search } ; } ) ;
 
-    React.useEffect( () => onReady( setUrl ) , [ onReady ] ) ;
+    // It listens once the tree it holds is there, and draws a return at once.
+    const [ there , setThere ] = React.useState( !late ) ;
 
-    const query = React.useMemo( () => new URLSearchParams( search ) , [ search ] ) ;
+    React.useEffect( () => { onReady( setUrl ) ; setThere( true ) ; } , [ onReady ] ) ;
 
-    return React.createElement( PathnameContext , { value : pathname } , React.createElement( SearchParamsContext , { value : query } , children ) ) ;
+    const [ first ] = React.useState( () => lateQuery( search ) ) ;
+
+    const query = React.useMemo( () => ( search === first.search ? first : new URLSearchParams( search ) ) , [ first , search ] ) ;
+
+    return React.createElement( PathnameContext , { value : pathname } , React.createElement( SearchParamsContext , { value : query } , there ? children : null ) ) ;
 } ;
 
 /**
  * @param {React.ReactNode} tree
- * @param {string} start - The address the tab opens on.
- * @returns {Promise<{ close : Function , go : Function }>} `go( url , { pop } )` changes the address, `close` puts the globals back.
+ * @param {string} start - The address the tab opens on, as the application writes it.
+ * @param {Object} [options]
+ * @param {string} [options.basePath=''] - What the browser has before it.
+ * @param {boolean} [options.late=false] - The tree comes after the router, as in a layout a link leads to.
+ * @returns {Promise<{ anchor : Function , close : Function , go : Function }>} `go( url , { pop } )` changes the address, `anchor` follows a link inside the page, `close` puts the globals back.
  */
-export const openNext = async ( tree , start ) =>
+export const openNext = async ( tree , start , { basePath = '' , late = false } = {} ) =>
 {
     const kept = NAMES.map( name => [ name , Object.getOwnPropertyDescriptor( globalThis , name ) ] ) ;
 
@@ -52,16 +81,25 @@ export const openNext = async ( tree , start ) =>
     globalThis.window                   = window ;
 
     let turn ;
+    let back = null ;
 
-    const onReady = setUrl => { turn = setUrl ; } ;
+    const onReady = setUrl =>
+    {
+        turn = setUrl ;
+        window.addEventListener( 'popstate' , () => { if ( back ) { flushSync( () => setUrl( read( back ) ) ) ; } } ) ;
+    } ;
 
-    window.location = read( start ) ;
+    const locate = url => { const { pathname , search } = read( url ) ; window.location = { pathname : basePath + pathname , search } ; } ;
+
+    locate( start ) ;
 
     const root = createRoot( fakeNode( page ) ) ;
 
-    await React.act( async () => root.render( React.createElement( Router , { onReady , start } , tree ) ) ) ;
+    await React.act( async () => root.render( React.createElement( Router , { basePath , late , onReady , start } , tree ) ) ) ;
 
     return {
+        // The browser says it as a return, and the router draws nothing.
+        anchor : () => React.act( async () => { window.dispatchEvent( new Event( 'popstate' ) ) ; } ) ,
         close : async () =>
         {
             await React.act( async () => root.unmount() ) ;
@@ -74,8 +112,19 @@ export const openNext = async ( tree , start ) =>
         } ,
         go : ( url , { pop = false } = {} ) => React.act( async () =>
         {
-            if ( pop ) { window.dispatchEvent( new Event( 'popstate' ) ) ; }
-            turn( read( url ) ) ;
+            if ( !pop )
+            {
+                turn( read( url ) ) ;
+                return ;
+            }
+
+            // On a return, the address has changed before anyone hears of it.
+            locate( url ) ;
+            back = url ;
+            window.event = new Event( 'popstate' ) ;
+            window.dispatchEvent( window.event ) ;
+            window.event = undefined ;
+            back = null ;
         } ) ,
     } ;
 } ;
