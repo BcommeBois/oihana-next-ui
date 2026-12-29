@@ -101,6 +101,9 @@ const defaultArcLinkLabel = ( datum ) => `${ datum.id } (${ datum.formattedValue
  * has no halo. It is the renderer for thousands of arcs, which carry no
  * readable label anyway.
  *
+ * **The leader labels take their color from CSS** in the SVG renderer. nivo animates the color it is
+ * given, and cannot go from the `currentColor` of the first paint to the one of the theme.
+ *
  * @param {Object} props
  * @param {boolean} [props.animate=true] - Animate transitions ; forced off under `prefers-reduced-motion`.
  * @param {boolean} [props.arcLabelOutline=true] - Halo behind the labels inside the arcs. Ignored by the canvas renderer — see above.
@@ -226,7 +229,9 @@ const PieChart =
         [ tooltipFormat , valueFormat ] ,
     ) ;
 
-    const Component = renderer === 'canvas' ? ResponsivePieCanvas : ResponsivePie ;
+    const canvas = renderer === 'canvas' ;
+
+    const Component = canvas ? ResponsivePieCanvas : ResponsivePie ;
 
     return (
         <ChartFrame
@@ -244,33 +249,35 @@ const PieChart =
             loading         = { loading }
             maxHeight       = { maxHeight }
         >
-            <Component
-                activeOuterRadiusOffset = { 8 }
-                animate                 = { animate && !reduceMotion }
-                arcLabelsComponent      = { arcLabelOutline ? HaloedArcLabel : undefined }
-                arcLabelsSkipAngle      = { 10 }
-                arcLabelsTextColor      = {{ from : 'color' , modifiers : [ [ 'darker' , 2 ] ] }}
-                arcLinkLabel            = { arcLinkLabel }
-                arcLinkLabelsColor      = {{ from : 'color' }}
-                arcLinkLabelsSkipAngle  = { 10 }
-                arcLinkLabelsTextColor  = {{ theme : 'labels.text.fill' }}
-                arcLinkLabelsThickness  = { 2 }
-                borderColor             = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}
-                borderWidth             = { borderWidth }
-                colors                  = { colors }
-                cornerRadius            = { cornerRadius }
-                data                    = { data }
-                enableArcLabels         = { arcLabels }
-                enableArcLinkLabels     = { arcLinkLabels }
-                innerRadius             = { innerRadius }
-                margin                  = { resolvedMargin }
-                padAngle                = { padAngle }
-                theme                   = { theme }
-                tooltip                 = { tooltip }
-                valueFormat             = { valueFormat }
-                { ...rest }
-                { ...nivoProps }
-            />
+            <div className="size-full" style={ { color : theme.labels.text.fill } }>
+                <Component
+                    activeOuterRadiusOffset = { 8 }
+                    animate                 = { animate && !reduceMotion }
+                    arcLabelsComponent      = { arcLabelOutline ? HaloedArcLabel : undefined }
+                    arcLabelsSkipAngle      = { 10 }
+                    arcLabelsTextColor      = {{ from : 'color' , modifiers : [ [ 'darker' , 2 ] ] }}
+                    arcLinkLabel            = { arcLinkLabel }
+                    arcLinkLabelsColor      = {{ from : 'color' }}
+                    arcLinkLabelsSkipAngle  = { 10 }
+                    arcLinkLabelsTextColor  = { canvas ? { theme : 'labels.text.fill' } : 'currentColor' }
+                    arcLinkLabelsThickness  = { 2 }
+                    borderColor             = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}
+                    borderWidth             = { borderWidth }
+                    colors                  = { colors }
+                    cornerRadius            = { cornerRadius }
+                    data                    = { data }
+                    enableArcLabels         = { arcLabels }
+                    enableArcLinkLabels     = { arcLinkLabels }
+                    innerRadius             = { innerRadius }
+                    margin                  = { resolvedMargin }
+                    padAngle                = { padAngle }
+                    theme                   = { theme }
+                    tooltip                 = { tooltip }
+                    valueFormat             = { valueFormat }
+                    { ...rest }
+                    { ...nivoProps }
+                />
+            </div>
         </ChartFrame>
     ) ;
 } ;

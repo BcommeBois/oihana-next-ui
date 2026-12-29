@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The errors of `PieChart` and `ChordChart` in the console (2026-12-29)
+
+- The labels around these two charts wrote one error each in the console when the page was opened, and kept the color of the text around the chart. They now take the one of the theme, and follow it when it changes.
+
 ### Fixed - A part of the page that arrives after the language has changed (2026-12-29)
 
 - `useI18n`, `useLocale`, `useLang`, `useDateFormat`, `useNumberFormat` and `Delta` : when a page is sent in several parts, in another language than the one the reader has chosen, a part that came late wrote a hydration error and was drawn again from nothing. It is now read as the server wrote it, then put in the language of the reader at once.

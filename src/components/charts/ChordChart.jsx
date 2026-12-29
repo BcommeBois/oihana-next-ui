@@ -59,6 +59,9 @@ const outgoingTotal = ( data , row ) => ( data?.[ row ] ?? [] ).reduce
  * There are two tooltips because there are two things to hover : an arc
  * (one entity's total) and a ribbon (one flow, in both directions).
  *
+ * **The labels take their color from CSS** in the SVG renderer. nivo animates the color it is given,
+ * and cannot go from the `currentColor` of the first paint to the one of the theme.
+ *
  * @param {Object} props
  * @param {boolean} [props.animate=true] - Animate transitions ; forced off under `prefers-reduced-motion`.
  * @param {number} [props.arcBorderWidth=1] - Arc border width.
@@ -218,7 +221,9 @@ const ChordChart =
         [ tooltipFormat , valueFormat ] ,
     ) ;
 
-    const Component = renderer === 'canvas' ? ResponsiveChordCanvas : ResponsiveChord ;
+    const canvas = renderer === 'canvas' ;
+
+    const Component = canvas ? ResponsiveChordCanvas : ResponsiveChord ;
 
     return (
         <ChartFrame
@@ -237,30 +242,32 @@ const ChordChart =
             loading         = { loading }
             maxHeight       = { maxHeight }
         >
-            <Component
-                animate           = { animate && !reduceMotion }
-                arcBorderColor    = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}
-                arcBorderWidth    = { arcBorderWidth }
-                arcOpacity        = { arcOpacity }
-                arcTooltip        = { arcTooltip }
-                colors            = { colors }
-                data              = { data }
-                innerRadiusRatio  = { innerRadiusRatio }
-                keys              = { keys }
-                labelOffset       = { labelOffset }
-                labelRotation     = { labelRotation }
-                labelTextColor    = {{ theme : 'labels.text.fill' }}
-                margin            = { resolvedMargin }
-                padAngle          = { padAngle }
-                ribbonBorderColor = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}
-                ribbonBorderWidth = { 1 }
-                ribbonOpacity     = { ribbonOpacity }
-                ribbonTooltip     = { ribbonTooltip }
-                theme             = { theme }
-                valueFormat       = { valueFormat }
-                { ...rest }
-                { ...nivoProps }
-            />
+            <div className="size-full" style={ { color : theme.labels.text.fill } }>
+                <Component
+                    animate           = { animate && !reduceMotion }
+                    arcBorderColor    = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}
+                    arcBorderWidth    = { arcBorderWidth }
+                    arcOpacity        = { arcOpacity }
+                    arcTooltip        = { arcTooltip }
+                    colors            = { colors }
+                    data              = { data }
+                    innerRadiusRatio  = { innerRadiusRatio }
+                    keys              = { keys }
+                    labelOffset       = { labelOffset }
+                    labelRotation     = { labelRotation }
+                    labelTextColor    = { canvas ? { theme : 'labels.text.fill' } : 'currentColor' }
+                    margin            = { resolvedMargin }
+                    padAngle          = { padAngle }
+                    ribbonBorderColor = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}
+                    ribbonBorderWidth = { 1 }
+                    ribbonOpacity     = { ribbonOpacity }
+                    ribbonTooltip     = { ribbonTooltip }
+                    theme             = { theme }
+                    valueFormat       = { valueFormat }
+                    { ...rest }
+                    { ...nivoProps }
+                />
+            </div>
         </ChartFrame>
     ) ;
 } ;
