@@ -29,7 +29,7 @@ import mergeTheme from './markdownTheme' ;
  * @param {Object} tree - The mdast `root`.
  * @param {Object} options
  * @param {{ Image : *, Link : *, Text : *, View : * }} options.primitives - The engine's components.
- * @param {string} [options.headingPrefix=''] - Put before the name of a heading, in its `id`.
+ * @param {string} [options.headingPrefix] - Put before the name of a heading, in its `id`.
  * @param {( url : string ) => ?string} [options.resolveImage] - The address to read for an image, or `null` for its alternative text. Not asked for a `data:` image. Without it, a browser reads every address, a server none.
  * @param {?Object} [options.theme] - Over {@link module:components/documents/pdf/markdownTheme}.
  *
@@ -62,7 +62,13 @@ export const textOf = node =>
     return ( node.children ?? [] ).map( textOf ).join( '' ) ;
 } ;
 
-/** Names the headings as GitHub does : what a link says → the `id`, and the `id` of each heading. */
+/** Before the name of a heading, as on a page : an `id` of the template stays its own. */
+const PREFIX = 'user-content-' ;
+
+/**
+ * Names the headings as GitHub does : what a link says → the `id`, and the `id` of each heading.
+ * The `id` is in ASCII : some readers of PDF do not find a name with an accent.
+ */
 const nameHeadings = ( tree , prefix ) =>
 {
     const ids    = new Map() ;
@@ -78,8 +84,10 @@ const nameHeadings = ( tree , prefix ) =>
 
             if ( name )
             {
-                ids.set( node , prefix + name ) ;
-                places.set( name , prefix + name ) ;
+                const id = encodeURIComponent( PREFIX + prefix + name ) ;
+
+                ids.set( node , id ) ;
+                places.set( name , id ) ;
             }
         }
 
@@ -91,7 +99,7 @@ const nameHeadings = ( tree , prefix ) =>
     return { ids , places } ;
 } ;
 
-const renderMarkdown = ( tree , { headingPrefix = '' , primitives , resolveImage = readable , theme } ) =>
+const renderMarkdown = ( tree , { headingPrefix , primitives , resolveImage = readable , theme } ) =>
 {
     const { Image , Link , Text , View } = primitives ;
 
@@ -99,7 +107,7 @@ const renderMarkdown = ( tree , { headingPrefix = '' , primitives , resolveImage
 
     const body = { color : t.color , fontFamily : t.fontFamily , fontSize : t.fontSize , lineHeight : t.lineHeight } ;
 
-    const { ids , places } = nameHeadings( tree , headingPrefix ) ;
+    const { ids , places } = nameHeadings( tree , headingPrefix ?? '' ) ;
 
     /** A place of the text, by its `id` ; any other address as it is, a place of your own included. */
     const leadTo = url =>

@@ -70,7 +70,7 @@ const parsePageRange = ( pages , count ) =>
 
     if ( found.length === 0 )
     {
-        throw new RangeError( `No page in « ${ String( pages ) } » for a document of ${ total } page(s).` ) ;
+        throw new RangeError( `No page in « ${ String( pages ) } » in a document whose pages go to ${ total }.` ) ;
     }
 
     return found ;

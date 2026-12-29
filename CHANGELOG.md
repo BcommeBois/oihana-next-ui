@@ -22,11 +22,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - The links inside a document, in the PDF viewer (2026-12-29)
 
-- `PdfViewer` : a link to another page of the document, those of a table of contents for example, went back to the first page. It now shows the place it leads to in its page, or the top of the page when it gives no place.
+- `PdfViewer` : a link to another page of the document, those of a table of contents for example, went back to the first page. It now shows the place it leads to in its page, or the top of the page when it gives no place or when the page is turned.
 
 ### Fixed - The links to a heading in a PDF (2026-12-29)
 
-- `PdfMarkdown` and `MarkdownDocument` : a link to a heading, `[go](#a-heading)`, leads there. It led nowhere. A place of your own template (`<View id="total">`) still works.
+- `PdfMarkdown` and `MarkdownDocument` : a link to a heading, `[go](#a-heading)`, leads there. It led nowhere. A place of your own template (`<View id="total">`) still works, whatever the headings of the text.
+- Known limit : the page is always the right one, but a heading inside a list or a quote, or a `PdfMarkdown` put low in a page, is reached above its place. `@react-pdf/renderer` counts the height from the block around it.
 - `headingPrefix` of `PdfMarkdown` is for several texts in a document that have the same headings.
 
 ### Fixed - The links and the footnotes of a Markdown (2026-12-29)

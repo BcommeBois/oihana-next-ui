@@ -205,8 +205,8 @@ describe( 'renderMarkdown' , () =>
             } ;
         } ;
 
-        expect( read() ).toEqual( { ids : [ 'été-2026' , 'usage' , 'usage-1' ] , links : [ '#été-2026' , '#usage-1' , '#été-2026' , '#total' ] } ) ;
-        expect( read( 'b-' ) ).toEqual( { ids : [ 'b-été-2026' , 'b-usage' , 'b-usage-1' ] , links : [ '#b-été-2026' , '#b-usage-1' , '#b-été-2026' , '#total' ] } ) ;
+        expect( read() ).toEqual( { ids : [ 'user-content-%C3%A9t%C3%A9-2026' , 'user-content-usage' , 'user-content-usage-1' ] , links : [ '#user-content-%C3%A9t%C3%A9-2026' , '#user-content-usage-1' , '#user-content-%C3%A9t%C3%A9-2026' , '#total' ] } ) ;
+        expect( read( 'b-' ) ).toEqual( { ids : [ 'user-content-b-%C3%A9t%C3%A9-2026' , 'user-content-b-usage' , 'user-content-b-usage-1' ] , links : [ '#user-content-b-%C3%A9t%C3%A9-2026' , '#user-content-b-usage-1' , '#user-content-b-%C3%A9t%C3%A9-2026' , '#total' ] } ) ;
     } ) ;
 
     test( 'raw HTML and footnotes are left out ; a rule and a quote are Views' , () =>

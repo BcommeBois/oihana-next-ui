@@ -339,7 +339,7 @@ const PdfViewer =
 
     const pageNodes = useRef( [] ) ;
 
-    const goTo = useCallback( ( target , part = 0 ) =>
+    const scrollTo = useCallback( ( target , part ) =>
     {
         const number = Math.min( Math.max( 1 , Math.round( target ) ) , pages || 1 ) ;
         const node   = pageNodes.current[ number - 1 ] ;
@@ -354,6 +354,8 @@ const PdfViewer =
     }
     , [ pages ] ) ;
 
+    const goTo = useCallback( target => scrollTo( target , 0 ) , [ scrollTo ] ) ;
+
     // A link inside the document : its page, then the place in it.
     const followLink = async ( { dest , pageNumber } ) =>
     {
@@ -365,12 +367,18 @@ const PdfViewer =
         {
             try
             {
-                const target   = await pdf.getPage( pageNumber ) ;
-                const viewport = target.getViewport( { rotation : ( target.rotate + rotation ) % 360 , scale : 1 } ) ;
+                const target = await pdf.getPage( pageNumber ) ;
+                const angle  = ( target.rotate + rotation ) % 360 ;
 
-                const [ , y ] = viewport.convertToViewportPoint( point.left , point.top ) ;
+                // Turned, the height of the place would be a side of the page : its top is the safe answer.
+                if ( angle === 0 )
+                {
+                    const viewport = target.getViewport( { rotation : angle , scale : 1 } ) ;
 
-                part = Math.min( Math.max( 0 , y / viewport.height ) , 1 ) ;
+                    const [ , y ] = viewport.convertToViewportPoint( point.left , point.top ) ;
+
+                    part = Math.min( Math.max( 0 , y / viewport.height ) , 1 ) ;
+                }
             }
             catch
             {
@@ -378,7 +386,7 @@ const PdfViewer =
             }
         }
 
-        goTo( pageNumber , part ) ;
+        scrollTo( pageNumber , part ) ;
     } ;
 
     // `react-pdf` keeps the first `onItemClick` it is given, from before the document is read.

@@ -361,6 +361,8 @@ the document (`#`) : any other is a text.
 
 **A link to a heading**, `[go](#a-heading)`, leads there : a heading takes the name GitHub gives it as its `id`. An `id` of your
 own template works too. Give `headingPrefix` to `PdfMarkdown` when several texts of a document have the same headings.
+The page is always the right one. A heading inside a list or a quote, or a `PdfMarkdown` put low in a page, is reached above
+its place : the engine counts the height from the block around it.
 
 ### A signature in a document
 
