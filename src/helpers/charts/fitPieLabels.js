@@ -14,27 +14,41 @@ export const MIN_SHARE = 0.7 ;
 /** The part of the box it keeps, for a box so narrow that its margins leave nothing. */
 export const MIN_BOX_SHARE = 0.4 ;
 
+/** Under this share of the way to the side, a smaller circle gives a label next to nothing. */
+const SIDE = 0.5 ;
+
+/** The letters a name keeps at least, for its value to be written after it. */
+const MIN_LETTERS = 3 ;
+
 const ELLIPSIS = '…' ;
 
-const RADIANS = Math.PI / 180 ;
-
-/** The longest start of `text` that holds in `room`, or nothing. */
-const shorten = ( text , room , measure ) =>
+/** The start of a text, without a number cut in the middle nor a bracket left open. */
+const cut = ( letters , count ) =>
 {
-    if ( measure( text ) <= room )
+    const start = letters.slice( 0 , count ).join( '' ) ;
+    const rest  = letters.slice( count ).join( '' ) ;
+
+    const whole = /\d$/.test( start ) && /^[\d.,\s]*\d/.test( rest ) ? start.replace( /[\d.,\s]*\d$/ , '' ) : start ;
+
+    return whole.replace( /[\s([{,.:;–-]+$/ , '' ) ;
+} ;
+
+/** The longest start of `text` that holds in `room` with `tail` after it, or nothing. */
+const shorten = ( text , tail , room , measure , least = 1 ) =>
+{
+    if ( measure( text + tail ) <= room )
     {
-        return text ;
+        return text + tail ;
     }
 
     const letters = Array.from( text ) ;
 
-    while ( letters.length > 1 )
+    for ( let count = letters.length - 1 ; count >= least ; count-- )
     {
-        letters.pop() ;
+        const start = cut( letters , count ) ;
+        const short = start + ELLIPSIS + tail ;
 
-        const short = letters.join( '' ).trimEnd() + ELLIPSIS ;
-
-        if ( measure( short ) <= room )
+        if ( start.length >= least && measure( short ) <= room )
         {
             return short ;
         }
@@ -44,61 +58,53 @@ const shorten = ( text , room , measure ) =>
 } ;
 
 /**
+ * @typedef {Object} PieLabel
+ * @property {number} angle - The middle of its arc, in radians, from the top.
+ * @property {*} key - What finds its text again in the result.
+ * @property {string} [tail] - Written after the text, and never cut : it is whole, or not there.
+ * @property {string} text
+ */
+
+/**
  * @param {Object} options
  * @param {number} options.diagonal - Length of the first part of a leader line, which leaves the circle.
  * @param {number} options.flat - From the end of that part to the text.
  * @param {number} [options.gap=4] - Kept between a text and the edge.
  * @param {number} [options.grow=0] - How much an arc grows under the pointer.
  * @param {number} options.height - Height of the box.
- * @param {Array<{ id : * , text : string , value : number }>} options.items - The arcs, in order.
+ * @param {PieLabel[]} options.labels
  * @param {{ bottom : number , left : number , right : number , top : number }} options.margin - The margin to start from.
  * @param {( text : string ) => number} options.measure - The width of a text.
- * @param {number} [options.padAngle=0] - Between two arcs, in degrees.
- * @param {number} [options.skipAngle=0] - Under this angle, in degrees, an arc has no label.
- * @param {number} [options.startAngle=0] - Where the first arc starts, in degrees.
  * @param {number} options.width - Width of the box.
  *
- * @returns {{ side : number , texts : Map<* , string> }} The margin on each side, and the text of each arc.
+ * @returns {{ side : number , texts : Map<* , string> }} The margin on each side, and the text of each label.
  *
  * @example
  * ```js
- * const { side , texts } = fitPieLabels( { diagonal : 10 , flat : 18 , height : 400 , items , margin , measure , width : 340 } ) ;
+ * const labels = [ { angle : Math.PI / 2 , key : 'north' , tail : ' (30)' , text : 'North' } ] ;
+ *
+ * const { side , texts } = fitPieLabels( { diagonal : 10 , flat : 18 , height : 400 , labels , margin , measure , width : 340 } ) ;
  * ```
  */
-const fitPieLabels = ( { diagonal , flat , gap = 4 , grow = 0 , height , items , margin , measure , padAngle = 0 , skipAngle = 0 , startAngle = 0 , width } ) =>
+const fitPieLabels = ( { diagonal , flat , gap = 4 , grow = 0 , height , labels , margin , measure , width } ) =>
 {
-    const total = items.reduce( ( sum , { value } ) => sum + Math.max( value , 0 ) , 0 ) ;
-    const pad   = Math.min( 360 / items.length , padAngle ) ;
-    const unit  = total ? ( 360 - items.length * pad ) / total : 0 ;
-
-    let angle = startAngle ;
-
-    const labels = [] ;
-
-    for ( const { id , text , value } of items )
-    {
-        const arc = Math.max( value , 0 ) * unit + pad ;
-
-        if ( arc >= skipAngle )
-        {
-            labels.push( { id , sideways : Math.abs( Math.sin( ( angle + arc / 2 ) * RADIANS ) ) , text } ) ;
-        }
-
-        angle += arc ;
-    }
-
     const half  = width / 2 ;
     const tall  = ( height - margin.top - margin.bottom ) / 2 ;
     const least = Math.max( MIN_SHARE * Math.min( half - margin.left , half - margin.right , tall ) , MIN_BOX_SHARE * Math.min( half , tall ) , 0 ) ;
     const reach = diagonal + grow ;
 
+    const placed = labels.map( ( { angle , key , tail = '' , text } ) => ( { key , sideways : Math.abs( Math.sin( angle ) ) , tail , text } ) ) ;
+
     let radius = tall ;
 
-    for ( const { sideways , text } of labels )
+    for ( const { sideways , tail , text } of placed )
     {
-        if ( sideways > 0 )
+        const room = half - flat - gap - measure( text + tail ) ;
+
+        // A label near the top or the bottom that no circle would let in is only shortened.
+        if ( sideways >= SIDE || room >= ( least + reach ) * sideways )
         {
-            radius = Math.min( radius , ( half - flat - gap - measure( text ) ) / sideways - reach ) ;
+            radius = Math.min( radius , sideways ? room / sideways - reach : tall ) ;
         }
     }
 
@@ -106,10 +112,12 @@ const fitPieLabels = ( { diagonal , flat , gap = 4 , grow = 0 , height , items ,
 
     const texts = new Map() ;
 
-    for ( const { id , sideways , text } of labels )
+    for ( const { key , sideways , tail , text } of placed )
     {
         // Half a pixel, for the roundings.
-        texts.set( id , shorten( text , half - flat - gap - ( radius + reach ) * sideways + 0.5 , measure ) ) ;
+        const room = half - flat - gap - ( radius + reach ) * sideways + 0.5 ;
+
+        texts.set( key , ( tail && shorten( text , tail , room , measure , MIN_LETTERS ) ) || shorten( text , '' , room , measure ) ) ;
     }
 
     return { side : half - radius , texts } ;

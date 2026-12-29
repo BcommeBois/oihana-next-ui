@@ -23,6 +23,8 @@ import useChartTheme   from '../../hooks/useChartTheme' ;
 import { RADIAL } from '../../themes/charts/layout' ;
 import { NIVO }   from '../../themes/charts/palettes' ;
 
+import getLabelText from '../../helpers/charts/getLabelText' ;
+
 import { LABEL_OUTLINE_COLOR , LABEL_OUTLINE_WIDTH } from '../../themes/charts/theme' ;
 
 import { tooltipValue } from '../../themes/charts/tooltip' ;
@@ -73,13 +75,12 @@ const HaloedArcLabel = ( props ) => (
     </g>
 ) ;
 
-/**
- * Default arc link label — the slice id followed by its formatted value.
- *
- * @param {Object} datum - The computed datum.
- * @returns {string} The label.
- */
-const defaultArcLinkLabel = ( datum ) => `${ datum.id } (${ datum.formattedValue })` ;
+/** The two parts of the default label : a name too long is shortened, the value after it is whole or left out. */
+const nameOf  = ( datum ) => String( datum.id ) ;
+const endOf = ( datum ) => ` (${ datum.formattedValue })` ;
+
+/** Without the props that are `undefined` : they would erase the ones they are spread over. */
+const defined = props => Object.fromEntries( Object.entries( props ?? {} ).filter( ( [ , value ] ) => value !== undefined ) ) ;
 
 /**
  * Pie chart, drawn as a donut by default.
@@ -90,7 +91,9 @@ const defaultArcLinkLabel = ( datum ) => `${ datum.id } (${ datum.formattedValue
  *
  * Arc link labels (the leader lines pointing outside the circle) are on by
  * default. The circle makes room for them, each one where it stands, and the
- * ones still too long are shortened. Turning them off gives the room back.
+ * ones still too long are shortened : the name first, and the value after it is
+ * whole or left out.
+ * Turning them off gives the room back.
  *
  * **Only the labels inside the arcs carry a halo.** The theme cannot say that
  * — nivo styles both kinds of label from a single `labels.text` node — so it
@@ -153,7 +156,7 @@ const PieChart =
     animate = true ,
     arcLabelOutline = true ,
     arcLabels = true ,
-    arcLinkLabel = defaultArcLinkLabel ,
+    arcLinkLabel ,
     arcLinkLabels = true ,
     ariaDescribedBy ,
     ariaLabel ,
@@ -241,23 +244,29 @@ const PieChart =
         arcLinkLabelsTextOffset     : 6 ,
         padAngle ,
         valueFormat ,
-        ...rest ,
-        ...nivoProps ,
+        ...defined( rest ) ,
+        ...defined( nivoProps ) ,
     } ;
 
-    const { endAngle = 360 , startAngle = 0 } = pie ;
+    const { enableArcLinkLabels = arcLinkLabels , endAngle = 360 , startAngle = 0 } = pie ;
 
     // What is given is kept, and so is the margin of a pie that is not a whole circle.
     const kept = margin?.left !== undefined || margin?.right !== undefined || 'arcLinkLabel' in pie || 'margin' in pie ;
 
-    const labels = usePieLabels
+    const text = getLabelText( theme , pie.theme ) ;
+
+    const named = !arcLinkLabel ;
+
+    const { holder , label , margin : fitted } = usePieLabels
     ( {
-        data ,
-        disabled  : !arcLinkLabels || kept || endAngle - startAngle !== 360 ,
-        label     : arcLinkLabel ,
+        colors    : pie.colors ?? colors ,
+        data      : pie.data ?? data ,
+        disabled  : !enableArcLinkLabels || kept || endAngle - startAngle !== 360 ,
+        label     : named ? nameOf : arcLinkLabel ,
         margin    : resolvedMargin ,
-        pie ,
-        textStyle : theme.labels.text ,
+        pie       : { innerRadius , ...pie } ,
+        tail      : named ? endOf : undefined ,
+        textStyle : text ,
     } ) ;
 
     const Component = canvas ? ResponsivePieCanvas : ResponsivePie ;
@@ -278,13 +287,13 @@ const PieChart =
             loading         = { loading }
             maxHeight       = { maxHeight }
         >
-            <div className="size-full" ref={ labels.ref } style={ { color : theme.labels.text.fill } }>
+            <div className="size-full" ref={ holder } style={ { color : text.fill } }>
                 <Component
                     animate                 = { animate && !reduceMotion }
                     arcLabelsComponent      = { arcLabelOutline ? HaloedArcLabel : undefined }
                     arcLabelsSkipAngle      = { 10 }
                     arcLabelsTextColor      = {{ from : 'color' , modifiers : [ [ 'darker' , 2 ] ] }}
-                    arcLinkLabel            = { labels.label }
+                    arcLinkLabel            = { label }
                     arcLinkLabelsColor      = {{ from : 'color' }}
                     arcLinkLabelsTextColor  = { canvas ? { theme : 'labels.text.fill' } : 'currentColor' }
                     arcLinkLabelsThickness  = { 2 }
@@ -296,7 +305,7 @@ const PieChart =
                     enableArcLabels         = { arcLabels }
                     enableArcLinkLabels     = { arcLinkLabels }
                     innerRadius             = { innerRadius }
-                    margin                  = { labels.margin }
+                    margin                  = { fitted }
                     theme                   = { theme }
                     tooltip                 = { tooltip }
                     { ...pie }

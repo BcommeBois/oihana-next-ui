@@ -43,6 +43,12 @@ describe( 'the color of the labels around a chart' , () =>
             expect( open( { theme : { labels : { text : { fill : '#123456' } } } } ) ).toEqual( { color : '#123456' , nivo : 'currentColor' } ) ;
         } ) ;
 
+        test( 'a theme given to nivo itself has its color too' , () =>
+        {
+            expect( open( { nivoProps : { theme : { labels : { text : { fill : '#ff0000' } } } } } ).color ).toBe( '#ff0000' ) ;
+            expect( open( { nivoProps : { theme : { text : { fontSize : 20 } } } } ).color ).toBe( 'currentColor' ) ;
+        } ) ;
+
         test( 'nivo measures the element around it, which needs a size' , () =>
         {
             const { current } = runHook( () => Chart( given ) ) ;

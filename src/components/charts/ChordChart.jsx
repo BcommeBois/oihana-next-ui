@@ -12,6 +12,7 @@ import { ResponsiveChord , ResponsiveChordCanvas } from '@nivo/chord' ;
 
 import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
 
+import getLabelText     from '../../helpers/charts/getLabelText' ;
 import isChordDataValid from '../../helpers/charts/isChordDataValid' ;
 
 import useChartLayout  from '../../hooks/useChartLayout' ;
@@ -242,7 +243,7 @@ const ChordChart =
             loading         = { loading }
             maxHeight       = { maxHeight }
         >
-            <div className="size-full" style={ { color : theme.labels.text.fill } }>
+            <div className="size-full" style={ { color : getLabelText( theme , nivoProps?.theme ).fill } }>
                 <Component
                     animate           = { animate && !reduceMotion }
                     arcBorderColor    = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}

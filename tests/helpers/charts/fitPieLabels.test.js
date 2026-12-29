@@ -9,36 +9,36 @@ const LINE = { diagonal : 10 , flat : 18 , gap : 4 , grow : 8 } ;
 /** Six pixels a letter. */
 const measure = text => text.length * 6 ;
 
-const fit = ( items , options ) => fitPieLabels( { ...LINE , height : 600 , items , margin , measure , width : 600 , ...options } ) ;
+const fit = ( labels , options ) => fitPieLabels( { ...LINE , height : 600 , labels , margin , measure , width : 600 , ...options } ) ;
 
-const arcs = ( ...given ) => given.map( ( [ text , value ] ) => ( { id : text , text , value } ) ) ;
-
-/** Where each text ends, from the center, once its arc has grown. */
-const reachOf = ( items , { side , texts } , width , startAngle = 0 ) =>
+/** One label in the middle of each arc, from the top. */
+const arcs = ( given , startAngle = 0 ) =>
 {
-    const total = items.reduce( ( sum , { value } ) => sum + value , 0 ) ;
+    const total = given.reduce( ( sum , [ , value ] ) => sum + value , 0 ) ;
 
-    let angle = startAngle ;
+    let turn = startAngle / 360 ;
 
-    return items.map( ( { id , value } ) =>
+    return given.map( ( [ text , value , tail ] ) =>
     {
-        const middle = ( angle + value / total * 180 ) * Math.PI / 180 ;
+        const angle = ( turn + value / total / 2 ) * 2 * Math.PI ;
 
-        angle += value / total * 360 ;
+        turn += value / total ;
 
-        return ( width / 2 - side + LINE.diagonal + LINE.grow ) * Math.abs( Math.sin( middle ) ) + LINE.flat + measure( texts.get( id ) ) ;
+        return { angle , key : text , tail , text } ;
     } ) ;
 } ;
 
+/** Where each text ends, from the center, once its arc has grown. */
+const reachOf = ( labels , { side , texts } , width ) => labels.map( ( { angle , key } ) =>
+    ( width / 2 - side + LINE.diagonal + LINE.grow ) * Math.abs( Math.sin( angle ) ) + LINE.flat + measure( texts.get( key ) ) ) ;
+
 describe( 'fitPieLabels' , () =>
 {
-    const items = arcs( [ 'python (339)' , 339 ] , [ 'css (53)' , 53 ] , [ 'sass (525)' , 525 ] , [ 'php (61)' , 61 ] , [ 'erlang (223)' , 223 ] ) ;
+    const labels = arcs( [ [ 'python (339)' , 339 ] , [ 'css (53)' , 53 ] , [ 'sass (525)' , 525 ] , [ 'php (61)' , 61 ] , [ 'erlang (223)' , 223 ] ] ) ;
 
     test.each( [ 260 , 343 , 592 , 900 ] )( 'no label goes over the edge of a box of %d px' , width =>
     {
-        const result = fit( items , { height : width , width } ) ;
-
-        for ( const reach of reachOf( items , result , width ) )
+        for ( const reach of reachOf( labels , fit( labels , { height : width , width } ) , width ) )
         {
             expect( reach ).toBeLessThanOrEqual( width / 2 ) ;
         }
@@ -47,41 +47,58 @@ describe( 'fitPieLabels' , () =>
     test( 'a label at the top or at the bottom takes no room on the sides' , () =>
     {
         const name = 'a very long name indeed' ;
+        const two  = [ [ name , 1 ] , [ `${ name } too` , 1 ] ] ;
 
-        expect( fit( arcs( [ name , 1 ] , [ `${ name } too` , 1 ] ) , { startAngle : -90 } ).side ).toBeCloseTo( 40 ) ;
-        expect( fit( arcs( [ name , 1 ] , [ `${ name } too` , 1 ] ) ).side ).toBeGreaterThan( 100 ) ;
+        expect( fit( arcs( two , -90 ) ).side ).toBeCloseTo( 40 ) ;
+        expect( fit( arcs( two ) ).side ).toBeGreaterThan( 100 ) ;
+    } ) ;
+
+    test( 'the circle is not made smaller for a label at the bottom that a smaller one would not let in' , () =>
+    {
+        const one = [ { angle : Math.PI , key : 'one' , text : 'a rather long product name (100)' } ] ;
+
+        const { side , texts } = fit( one , { height : 340 , width : 340 } ) ;
+
+        expect( side ).toBeCloseTo( 40 ) ;
+        expect( texts.get( 'one' ) ).toMatch( /…$/ ) ;
     } ) ;
 
     test( 'the circle keeps a part of its size, then the texts are shortened' , () =>
     {
-        const long = arcs( [ 'an endless name that nobody would ever read' , 1 ] , [ 'b' , 1 ] ) ;
+        const { side , texts } = fit( arcs( [ [ 'an endless name that nobody would ever read' , 1 ] , [ 'b' , 1 ] ] ) , { height : 300 , width : 300 } ) ;
 
-        const result = fit( long , { height : 300 , width : 300 } ) ;
+        expect( 150 - side ).toBeCloseTo( MIN_SHARE * 78 ) ;
+        expect( texts.get( 'an endless name that nobody would ever read' ) ).toMatch( /^an end.*…$/ ) ;
+        expect( texts.get( 'b' ) ).toBe( 'b' ) ;
+    } ) ;
 
-        expect( 150 - result.side ).toBeCloseTo( MIN_SHARE * 78 ) ;
-        expect( result.texts.get( long[ 0 ].id ) ).toMatch( /^an end.*…$/ ) ;
-        expect( result.texts.get( 'b' ) ).toBe( 'b' ) ;
+    test( 'the value after a name is whole, or not there' , () =>
+    {
+        const shortened = ( text , tail , width ) => fit( [ { angle : Math.PI / 2 , key : 'a' , tail , text } ] , { height : 300 , width } ).texts.get( 'a' ) ;
+
+        expect( shortened( 'the north of the country' , ' (900000)' , 400 ) ).toMatch( /^the.*… \(900000\)$/ ) ;
+        expect( shortened( 'the north of the country' , ' (900000)' , 270 ) ).toMatch( /^the[^(]*…$/ ) ;
+        expect( shortened( 'north' , ' (900000)' , 600 ) ).toBe( 'north (900000)' ) ;
+    } ) ;
+
+    test( 'a number in a text of your own is never cut in the middle' , () =>
+    {
+        for ( let width = 120 ; width < 400 ; width += 2 )
+        {
+            expect( fit( [ { angle : Math.PI / 2 , key : 'a' , text : 'margin (900,000)' } ] , { height : 300 , width } ).texts.get( 'a' ) ).toMatch( /^(|m[a-z]*…|margin \(900,000\))$/ ) ;
+        }
     } ) ;
 
     test( 'in a very narrow box, the circle keeps a part of the box' , () =>
     {
-        expect( 82 - fit( items , { height : 300 , width : 164 } ).side ).toBeCloseTo( MIN_BOX_SHARE * 82 ) ;
+        expect( 82 - fit( labels , { height : 300 , width : 164 } ).side ).toBeCloseTo( MIN_BOX_SHARE * 82 ) ;
     } ) ;
 
-    test( 'an arc under the angle to skip has no label, and takes no room' , () =>
+    test( 'a box without room gives no wrong number' , () =>
     {
-        const { side , texts } = fit( arcs( [ 'a' , 50 ] , [ 'a tiny arc with a long long long name' , 0.5 ] , [ 'b' , 50 ] ) , { skipAngle : 10 , startAngle : 270 } ) ;
+        const { side } = fit( labels , { height : 60 , width : 60 } ) ;
 
-        expect( texts.size ).toBe( 2 ) ;
-        expect( side ).toBeLessThan( 72 ) ;
-    } ) ;
-
-    test( 'a box without room, or arcs without value, give no wrong number' , () =>
-    {
-        for ( const result of [ fit( items , { height : 60 , width : 60 } ) , fit( arcs( [ 'a' , 0 ] , [ 'b' , 0 ] ) ) ] )
-        {
-            expect( Number.isFinite( result.side ) ).toBe( true ) ;
-            expect( result.side ).toBeGreaterThan( 0 ) ;
-        }
+        expect( Number.isFinite( side ) ).toBe( true ) ;
+        expect( side ).toBeGreaterThan( 0 ) ;
     } ) ;
 } ) ;

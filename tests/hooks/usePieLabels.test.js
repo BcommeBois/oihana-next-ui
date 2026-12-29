@@ -1,0 +1,142 @@
+import '../support/react' ;
+
+import { afterAll , beforeAll , describe , expect , test } from 'bun:test' ;
+
+import { useNormalizedData , usePieArcs } from '@nivo/pie' ;
+
+import PieChart from '../../src/components/charts/PieChart' ;
+
+import { findElement , runHook } from '../support/hook' ;
+
+const DATA = [ { id : 'north' , value : 30 } , { id : 'south' , value : 50 } , { id : 'east' , value : 20 } ] ;
+
+const NAMES = [ 'window' , 'document' , 'getComputedStyle' ] ;
+
+/** An element of a size, as the page gives it to the ref. */
+const makeElement = ( clientWidth , clientHeight ) =>
+({
+    append        : () => {} ,
+    clientHeight ,
+    clientWidth ,
+    ownerDocument : { createElement : () => ( { remove : () => {} , style : {} } ) } ,
+}) ;
+
+describe( 'the labels around a PieChart' , () =>
+{
+    const kept = NAMES.map( name => [ name , Object.getOwnPropertyDescriptor( globalThis , name ) ] ) ;
+
+    beforeAll( () =>
+    {
+        globalThis.window = { matchMedia : () => ( { addEventListener : () => {} , addListener : () => {} , matches : false , removeEventListener : () => {} , removeListener : () => {} } ) } ;
+        globalThis.document = { createElement : () => ( {} ) } ;
+        globalThis.getComputedStyle = () => ( { fontFamily : 'sans-serif' , fontSize : '10px' , fontWeight : '400' } ) ;
+    } ) ;
+
+    afterAll( () =>
+    {
+        for ( const [ name , descriptor ] of kept )
+        {
+            delete globalThis[ name ] ;
+            if ( descriptor ) { Object.defineProperty( globalThis , name , descriptor ) ; }
+        }
+    } ) ;
+
+    /** What nivo is given, in a box of that size. There is no `ResizeObserver` here. */
+    const open = ( props , width = 340 , height = 300 ) =>
+    {
+        const page = runHook( () => PieChart( { data : DATA , ...props } ) ) ;
+
+        findElement( page.current , ( { props : own } ) => own.className === 'size-full' ).props.ref( makeElement( width , height ) ) ;
+
+        const { props : given } = findElement( page.current , ( { props : own } ) => 'arcLinkLabel' in own ) ;
+
+        /** The texts, on the arcs nivo makes. Its legend may hide some. */
+        const texts = ( ...hiddenIds ) =>
+        {
+            const { data , padAngle } = given ;
+
+            const { current } = runHook( () => usePieArcs( { activeId : null , data : useNormalizedData( { data } ) , endAngle : 360 , hiddenIds , innerRadius : 0 , outerRadius : 90 , padAngle , sortByValue : false , startAngle : 0 } ) ) ;
+
+            return current.dataWithArc.map( given.arcLinkLabel ) ;
+        } ;
+
+        return { given , texts } ;
+    } ;
+
+    test( 'the circle makes room, and the label is the name and the value' , () =>
+    {
+        const { given , texts } = open() ;
+
+        expect( given.margin.left ).toBe( given.margin.right ) ;
+        expect( texts() ).toEqual( [ 'north (30)' , 'south (50)' , 'east (20)' ] ) ;
+    } ) ;
+
+    test( 'a label of your own reads the arc and its color' , () =>
+    {
+        const arcLinkLabel = ( { arc , color , id } ) => `${ id } ${ Math.round( arc.angleDeg / 3.6 ) }% ${ typeof color }` ;
+
+        expect( open( { arcLinkLabel } , 700 ).texts() ).toEqual( [ 'north 30% string' , 'south 50% string' , 'east 20% string' ] ) ;
+        expect( open( { arcLinkLabel : 'arc.index' } ).texts() ).toEqual( [ '0' , '1' , '2' ] ) ;
+    } ) ;
+
+    test( 'it is not asked for an arc too small to have one' , () =>
+    {
+        const asked = new Set() ;
+
+        open( { arcLinkLabel : ( { id } ) => { asked.add( id ) ; return id ; } , data : [ ...DATA , { id : 'tiny' , value : 1 } ] } ) ;
+
+        expect( [ ...asked ] ).toEqual( [ 'north' , 'south' , 'east' ] ) ;
+    } ) ;
+
+    test( 'a value that is missing takes nothing from the others' , () =>
+    {
+        for ( const value of [ undefined , null , Number.NaN , 'abc' ] )
+        {
+            const { given , texts } = open( { data : [ ...DATA , { id : 'x' , value } ] } ) ;
+
+            expect( texts().slice( 0 , 3 ) ).toEqual( [ 'north (30)' , 'south (50)' , 'east (20)' ] ) ;
+            expect( Number.isFinite( given.margin.left ) ).toBe( true ) ;
+        }
+    } ) ;
+
+    test( 'a prop that is `undefined` is the same as a prop that is not given' , () =>
+    {
+        const { given } = open( { arcLinkLabelsDiagonalLength : undefined , nivoProps : { arcLinkLabelsStraightLength : undefined , margin : undefined } } ) ;
+
+        expect( given.arcLinkLabelsDiagonalLength ).toBe( 10 ) ;
+        expect( given.margin ).toEqual( open().given.margin ) ;
+    } ) ;
+
+    test( 'two arcs of the same name each keep their value' , () =>
+    {
+        const { texts } = open( { data : [ { id : 'other' , value : 30 } , { id : 'other' , value : 50 } ] } ) ;
+
+        expect( texts() ).toEqual( [ 'other (30)' , 'other (50)' ] ) ;
+    } ) ;
+
+    test( 'once the legend hides an arc, the others say what they are now' , () =>
+    {
+        const arcLinkLabel = ( { arc , id } ) => `${ id } ${ Math.round( arc.angleDeg / 3.6 ) }%` ;
+
+        expect( open( { arcLinkLabel } ).texts( 'south' ) ).toEqual( [ 'north 60%' , 'east 40%' ] ) ;
+
+        const { texts } = open( { data : [ { id : 'b' , value : 30 } , { id : 'other' , value : 50 } , { id : 'other' , value : 20 } ] } ) ;
+
+        expect( texts( 'b' ) ).toEqual( [ 'other (50)' , 'other (20)' ] ) ;
+    } ) ;
+
+    test( 'a label that is not a text is left to nivo' , () =>
+    {
+        const node = { type : 'tspan' } ;
+
+        expect( open( { arcLinkLabel : () => node } ).texts()[ 0 ] ).toBe( node ) ;
+    } ) ;
+
+    test( 'without labels, or with a margin of your own, the margin is left alone' , () =>
+    {
+        const { margin } = open( { margin : { left : 20 , right : 20 } } ).given ;
+
+        expect( [ margin.left , margin.right ] ).toEqual( [ 20 , 20 ] ) ;
+        expect( open( { nivoProps : { enableArcLinkLabels : false } } ).given.margin ).toEqual( open( {} , 0 , 0 ).given.margin ) ;
+    } ) ;
+} ) ;
