@@ -196,7 +196,7 @@ coloured, any other text is shown as it is. The code that draws a Markdown or a 
   of the address tell a Markdown or a CSV. `format` (`csv`, `json`, `markdown`, `text`) when you know better.
 - **Nothing in the file acts on the page.** The HTML of a Markdown is left out, its images are links : a picture on another
   server would tell it who reads the file. The links open in another tab, and those that lead nowhere from here are words.
-  An HTML file shows its code. `typography/Markdown`, for a text of your own, keeps its HTML.
+  An HTML file shows its code. `typography/Markdown` keeps the simple HTML of a text, and its images.
 - **A long file** : `maxBytes` (1 MB) is what is downloaded, `maxRows` (1000) what a table draws. Past them, a sentence says so.
   A file cut short is shown plain.
 - **A CSV saved by Excel** has its accents, whatever the encoding, and its separator is found among `;`, `,`, tab and `|`.

@@ -3,6 +3,10 @@
 /**
  * Markdown component with syntax highlighting and copy functionality.
  *
+ * The HTML of the text is cleaned : headings, lists, links, images, tables stay ; scripts, frames,
+ * forms, `class` and `style` go. For a text of your own that needs them, give your own
+ * `rehypePlugins`, `[ rehypeRaw ]` for example : never for a text somebody else wrote.
+ *
  * @module components/typography/markdown/Markdown
  */
 
@@ -38,9 +42,15 @@ import breaks        from 'remark-breaks' ;
 import gfm           from 'remark-gfm' ;
 import externalLinks from 'rehype-external-links' ;
 import raw           from 'rehype-raw' ;
+import sanitize , { defaultSchema } from 'rehype-sanitize' ;
 
 const defaultRemarkPlugins = [ gfm , breaks ] ;
-const defaultRehypePlugins = [ [ externalLinks , { target: [ '_blank' ] } ] , raw ] ;
+
+// Without `style` here, the rules of a `<style>` would be left as a text.
+const SCHEMA = { ...defaultSchema , strip : [ ...defaultSchema.strip , 'style' ] } ;
+
+// `sanitize` after `raw`, which makes the elements, and before the plugins we trust.
+const defaultRehypePlugins = [ raw , [ sanitize , SCHEMA ] , [ externalLinks , { target: [ '_blank' ] } ] ] ;
 
 /**
  * Markdown component with syntax highlighting, copy functionality, and customizable rendering.
@@ -68,7 +78,7 @@ const defaultRehypePlugins = [ [ externalLinks , { target: [ '_blank' ] } ] , ra
  * @param {string} [props.linkColor='primary'] - Link color (primary, secondary, accent, etc.).
  * @param {boolean} [props.linkHover=true] - Enable hover effect on links.
  *
- * @param {Array} [props.rehypePlugins] - Rehype plugins for HTML processing.
+ * @param {Array} [props.rehypePlugins] - Rehype plugins, in place of the default ones. With `rehype-raw` and without `rehype-sanitize`, the HTML of the text runs in the page.
  * @param {Array} [props.remarkPlugins] - Remark plugins for Markdown processing.
  *
  * @returns {React.JSX.Element} Rendered Markdown content.

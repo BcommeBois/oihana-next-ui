@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Security - The HTML of a Markdown is cleaned (2026-12-29)
+
+- `Markdown`, and the preview of `TextAreaMarkdown` and `I18nTextAreaMarkdown` : the HTML written in a text ran in the page. A text somebody else wrote could act in the name of its reader. Scripts,
+  frames, forms, `class` and `style` are now removed. The simple HTML stays : `<details>`, `<sub>`, `<kbd>`, images, tables.
+- For a text of your own that needs more, give your own `rehypePlugins`, `[ rehypeRaw ]` for example. Never for a text somebody else wrote.
+- An image whose address does not start with `/` no longer stops the page in development.
+- New dependency : `rehype-sanitize`.
+
 ### Security - The cookies are `Secure` on an `https` page (2026-12-29)
 
 - `setCookie` and `removeCookie`, and so every cookie of the library : on an `https` page, the browser no longer sends them to an `http` address. On an `http` page, nothing changes.

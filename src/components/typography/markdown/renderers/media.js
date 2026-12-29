@@ -15,7 +15,8 @@ export const img = props =>
 
     const className = "rounded-lg max-w-full h-auto inline-block align-middle" ;
 
-    if ( props.src?.startsWith( 'http' ) )
+    // `next/image` refuses any address that does not start with one `/`.
+    if ( !/^\/(?!\/)/.test( props.src ) )
     {
         return (
             <img

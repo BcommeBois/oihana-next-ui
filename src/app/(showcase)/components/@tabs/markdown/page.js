@@ -8,6 +8,7 @@ import useI18n from '@/contexts/locale/useI18n' ;
 import Container from '@/display/Container' ;
 
 import ExampleCard  from '@/demo/ExampleCard' ;
+import Sample       from '@/demo/Sample' ;
 import ShowcasePage from '@/demo/ShowcasePage' ;
 
 import blockquoteFr from './examples/blockquote.md' ;
@@ -16,6 +17,7 @@ import complexFr    from './examples/complex.md' ;
 import linksFr      from './examples/links.md' ;
 import simpleFr     from './examples/simple.md' ;
 import tableFr      from './examples/table.md' ;
+import unsafeFr     from './examples/unsafe.md' ;
 
 import blockquoteEn from './examples/en/blockquote.md' ;
 import codeEn       from './examples/en/code.md' ;
@@ -23,12 +25,13 @@ import complexEn    from './examples/en/complex.md' ;
 import linksEn      from './examples/en/links.md' ;
 import simpleEn     from './examples/en/simple.md' ;
 import tableEn      from './examples/en/table.md' ;
+import unsafeEn     from './examples/en/unsafe.md' ;
 
 /** The texts shown, in each language. */
 const TEXTS =
 {
-    en : { blockquote : blockquoteEn , code : codeEn , complex : complexEn , links : linksEn , simple : simpleEn , table : tableEn } ,
-    fr : { blockquote : blockquoteFr , code : codeFr , complex : complexFr , links : linksFr , simple : simpleFr , table : tableFr } ,
+    en : { blockquote : blockquoteEn , code : codeEn , complex : complexEn , links : linksEn , simple : simpleEn , table : tableEn , unsafe : unsafeEn } ,
+    fr : { blockquote : blockquoteFr , code : codeFr , complex : complexFr , links : linksFr , simple : simpleFr , table : tableFr , unsafe : unsafeFr } ,
 } ;
 
 /**
@@ -76,6 +79,15 @@ const MarkdownPage = ( { demo = 'demo.display.markdown' , path = 'app.lab.markdo
 
                 <ExampleCard title={ t.complex }>
                     <Markdown blockquoteShowIcon linkColor="secondary" showCopyButton showLineNumbers>{ texts.complex }</Markdown>
+                </ExampleCard>
+
+                <ExampleCard title={ t.unsafe }>
+                    <Sample title={ t.source }>
+                        <pre className="overflow-x-auto rounded-box bg-base-300 p-4 text-xs">{ texts.unsafe }</pre>
+                    </Sample>
+                    <Sample title={ t.shown }>
+                        <Markdown>{ texts.unsafe }</Markdown>
+                    </Sample>
                 </ExampleCard>
 
                 <ExampleCard title={ t.toast }>
