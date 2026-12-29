@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.76.1] — 2026-12-29
+
+**The names of a `CheckMatrix`, readable on a phone.** In a narrow frame, the name of a row takes the whole line and its boxes go under it.
+
+**To check when upgrading :**
+
+- Nothing to set. A wide `CheckMatrix` does not change.
+- In a narrow frame, a row is taller than before : look at the pages where it counts.
+- `CheckMatrix` needs a parent that has a width of its own. In a flex row, give it `flex-1`. In a parent that fits its content (`w-fit`), give the parent a width.
+- No dependency to add.
+
 ### Fixed - The names of a `CheckMatrix` in a narrow frame (2026-12-29)
 
 - `CheckMatrix` : on a phone, the boxes took the whole line. The name of a row had no width left, and its `adornment` stood over the first boxes. The name now takes the line, and its
