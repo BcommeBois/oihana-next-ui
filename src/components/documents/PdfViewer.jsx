@@ -353,6 +353,11 @@ const PdfViewer =
     }
     , [ pages ] ) ;
 
+    // `react-pdf` keeps the first `onItemClick` it is given, from before the document is read.
+    const latestGoTo = useRef( goTo ) ;
+
+    useEffect( () => { latestGoTo.current = goTo ; } , [ goTo ] ) ;
+
     useEffect( () => { onPageChange?.( page ) ; } , [ onPageChange , page ] ) ;
 
     // The initial page, once the placeholders have their size.
@@ -865,7 +870,7 @@ const PdfViewer =
                                 key                = { attempt }
                                 loading            = { null }
                                 noData             = { null }
-                                onItemClick        = { ( { pageNumber } ) => goTo( pageNumber ) }
+                                onItemClick        = { ( { pageNumber } ) => latestGoTo.current( pageNumber ) }
                                 onLoadError        = { onLoadError }
                                 onLoadSuccess      = { onLoadSuccess }
                                 onPassword         = { onPassword }
