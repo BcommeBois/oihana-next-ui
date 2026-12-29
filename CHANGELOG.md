@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The line of a label left out of a `PieChart` (2026-12-29)
+
+- `PieChart` : in a box so narrow that a label is left out, its leader line was still drawn, and led to nothing. It is left out too.
+
 ## [0.79.0] — 2026-12-29
 
 **Two images compared, and a PIN that takes a whole code.** `ImageCompare` puts two images one over the other, with a handle between them. `InputPin` takes the code a phone fills in, a pasted code and one typed over another. The link back to a list keeps its last query in a built application, the labels around a `PieChart` are no longer cut, the days of a `Scheduler` follow the language, and a calendar opened from a `BottomSheet` no longer closes it.

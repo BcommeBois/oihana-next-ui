@@ -52,17 +52,19 @@ describe( 'the labels around a PieChart' , () =>
 
         const given = redraw() ;
 
-        /** The texts, on the arcs nivo makes. Its legend may hide some. */
-        const texts = ( ...hiddenIds ) =>
+        /** The arcs nivo makes. Its legend may hide some. */
+        const arcs = ( ...hiddenIds ) =>
         {
             const { data , padAngle } = given ;
 
             const { current } = runHook( () => usePieArcs( { activeId : null , data : useNormalizedData( { data } ) , endAngle : 360 , hiddenIds , innerRadius : 0 , outerRadius : 90 , padAngle , sortByValue : false , startAngle : 0 } ) ) ;
 
-            return current.dataWithArc.map( given.arcLinkLabel ) ;
+            return current.dataWithArc ;
         } ;
 
-        return { given , redraw , texts } ;
+        const texts = ( ...hiddenIds ) => arcs( ...hiddenIds ).map( given.arcLinkLabel ) ;
+
+        return { arcs , given , redraw , texts } ;
     } ;
 
     test( 'the circle makes room, and the label is the name and the value' , () =>
@@ -157,6 +159,26 @@ describe( 'the labels around a PieChart' , () =>
             expect( [ given.margin.left , given.margin.right ] ).toEqual( [ 60 , 60 ] ) ;
             expect( texts()[ 0 ] ).toMatch( /^a.*…/ ) ;
         }
+    } ) ;
+
+    test( 'without the room for a few letters, the line goes with the label' , () =>
+    {
+        const data  = [ { id : 'agriculture' , value : 1 } , { id : 'b' , value : 1 } ] ;
+        const props = { data , margin : { left : 60 , right : 10 } } ;
+
+        const { given , texts } = open( props ) ;
+
+        expect( texts() ).toEqual( [ '' , 'b (1)' ] ) ;
+
+        const drawn = label => given.arcLinkLabelComponent( { datum : {} , label , style : {} } ) ;
+
+        expect( drawn( '' ) ).toBeNull() ;
+        expect( drawn( 'b (1)' ) ).not.toBeNull() ;
+
+        // The arcs nivo makes, with the color of each one.
+        const canvas = open( { ...props , renderer : 'canvas' } ) ;
+
+        expect( canvas.arcs().map( canvas.given.arcLinkLabelsColor ) ).toEqual( [ 'transparent' , canvas.arcs()[ 1 ].color ] ) ;
     } ) ;
 
     test( 'a label that is not a text is left to nivo' , () =>

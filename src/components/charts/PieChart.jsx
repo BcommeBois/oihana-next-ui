@@ -8,7 +8,7 @@
 
 import { useCallback , useMemo } from 'react' ;
 
-import { ArcLabelComponent } from '@nivo/arcs' ;
+import { ArcLabelComponent , ArcLinkLabelComponent } from '@nivo/arcs' ;
 
 import { ResponsivePie , ResponsivePieCanvas } from '@nivo/pie' ;
 
@@ -75,6 +75,16 @@ const HaloedArcLabel = ( props ) => (
     </g>
 ) ;
 
+/**
+ * nivo's own label at the end of a leader line, line included : without the room for its text, neither is drawn.
+ *
+ * At module level, as `HaloedArcLabel`.
+ *
+ * @param {Object} props - The `arcLinkLabelComponent` props — `{ datum , label , style }`.
+ * @returns {React.ReactNode}
+ */
+const LinkedArcLabel = ( props ) => props.label === '' ? null : <ArcLinkLabelComponent { ...props } /> ;
+
 /** The two parts of the default label : a name too long is shortened, the value after it is whole or left out. */
 const nameOf  = ( datum ) => String( datum.id ) ;
 const endOf = ( datum ) => ` (${ datum.formattedValue })` ;
@@ -92,7 +102,7 @@ const defined = props => Object.fromEntries( Object.entries( props ?? {} ).filte
  * Arc link labels (the leader lines pointing outside the circle) are on by
  * default. The circle makes room for them, each one where it stands, and the
  * ones still too long are shortened : the name first, and the value after it is
- * whole or left out.
+ * whole or left out. An arc without the room for a few letters has no line either.
  * Turning them off gives the room back.
  *
  * **Only the labels inside the arcs carry a halo.** The theme cannot say that
@@ -270,6 +280,9 @@ const PieChart =
         textStyle : text ,
     } ) ;
 
+    // The canvas takes no component : the line of a label left out is there, and not seen.
+    const lineColor = useCallback( datum => label( datum ) === '' ? 'transparent' : datum.color , [ label ] ) ;
+
     const Component = canvas ? ResponsivePieCanvas : ResponsivePie ;
 
     return (
@@ -295,7 +308,8 @@ const PieChart =
                     arcLabelsSkipAngle      = { 10 }
                     arcLabelsTextColor      = {{ from : 'color' , modifiers : [ [ 'darker' , 2 ] ] }}
                     arcLinkLabel            = { label }
-                    arcLinkLabelsColor      = {{ from : 'color' }}
+                    arcLinkLabelComponent   = { LinkedArcLabel }
+                    arcLinkLabelsColor      = { canvas ? lineColor : { from : 'color' } }
                     arcLinkLabelsTextColor  = { canvas ? { theme : 'labels.text.fill' } : 'currentColor' }
                     arcLinkLabelsThickness  = { 2 }
                     borderColor             = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}
