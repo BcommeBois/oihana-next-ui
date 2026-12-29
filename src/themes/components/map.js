@@ -27,6 +27,10 @@
  * - [&_.maplibregl-ctrl-attrib]:bg-base-100/75! | [&_.maplibregl-ctrl-attrib]:text-base-content!
  * - [&_.maplibregl-ctrl-attrib_a]:text-base-content/80! | [&_.maplibregl-ctrl-attrib-button]:bg-white/70!
  *
+ * ## Zoom, compass and full screen
+ * - [&_.maplibregl-ctrl-group]:bg-base-100! | [&_.maplibregl-ctrl-group_button+button]:border-base-content/20!
+ * - [[data-dark=true]_&_.maplibregl-ctrl-group_.maplibregl-ctrl-icon]:invert
+ *
  * ## Popup — every one of these needs its `!`, see `getMapPopupClassNames`
  * - [&_.maplibregl-popup-content]:bg-base-100! | [&_.maplibregl-popup-content]:text-base-content!
  * - [&_.maplibregl-popup-content]:rounded-box! | [&_.maplibregl-popup-content]:p-0!
@@ -113,7 +117,8 @@ const markerSizeMap =
  *
  * The engine writes its credit in black on white : it takes the colours of the
  * theme, to be read over a dark map. The icon of its button stays black, so the
- * button stays light.
+ * button stays light. The buttons of the zoom take the colours of the theme too :
+ * their icons are dark images, turned light on a dark theme.
  *
  * @param {Object} [props={}]
  * @param {string} [props.beforeClassName] - ClassName to prepend.
@@ -128,6 +133,9 @@ export const getMapClassNames = ({ beforeClassName , className } = {}) => cn
     '[&_.maplibregl-ctrl-attrib]:text-base-content!' ,
     '[&_.maplibregl-ctrl-attrib_a]:text-base-content/80!' ,
     '[&_.maplibregl-ctrl-attrib-button]:bg-white/70!' ,
+    '[&_.maplibregl-ctrl-group]:bg-base-100!' ,
+    '[&_.maplibregl-ctrl-group_button+button]:border-base-content/20!' ,
+    '[[data-dark=true]_&_.maplibregl-ctrl-group_.maplibregl-ctrl-icon]:invert' ,
     className ,
 ) ;
 

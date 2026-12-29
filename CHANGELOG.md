@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `Sidebar`, `Navigation` and the menus made of them : the entry of the open page carries `aria-current="page"`, so a screen reader says which one it is. Until now only its colour did. An entry the open page is under, `/orders` at `/orders/12`, carries `aria-current="true"`, and so does a closed group that holds the page. The look does not change, with your own `activeClassName` neither.
 
+### Fixed - The buttons of a map on a dark theme (2026-12-29)
+
+- `Map` : the buttons of the zoom, the compass and the full screen take the colours of the theme. They stayed white on a dark theme.
+
 ### Fixed - The links inside a document, in the PDF viewer (2026-12-29)
 
 - `PdfViewer` : a link to another page of the document, those of a table of contents for example, went back to the first page. It now shows the place it leads to in its page, or the top of the page when it gives no place.
