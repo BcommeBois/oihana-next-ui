@@ -55,6 +55,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - It never moves by itself, the Tab key brings into view each card that holds a link or a button, and a screen reader hears a list, in a region that has the name of `title` or `label`.
 - New texts in `components.carousel`, in French and in English. New helper `helpers/gestures/pagePlace`, where such a row goes for its next page. `useScrollFade` takes a `tolerance`. Nothing to install.
 
+### Fixed - `wrap` alone did nothing (2026-12-29)
+
+- `Flex`, `Layout`, `ItemsLayout` and `SortableFlex` : `wrap` alone, as their documentation writes it, did nothing ; only `wrap="wrap"` did. **To check when upgrading :** a row that asked for it now wraps.
+
 ### Fixed - The line of a label left out of a `PieChart` (2026-12-29)
 
 - `PieChart` : in a box so narrow that a label is left out, its leader line was still drawn, and led to nothing. It is left out too.

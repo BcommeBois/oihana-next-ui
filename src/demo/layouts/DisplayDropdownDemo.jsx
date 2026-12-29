@@ -169,7 +169,7 @@ const DisplayDropdownDemo = ( { path = 'demo.layouts.displayDropdown' } ) =>
             </ExampleCard>
 
             <ExampleCard title={ t.direction.title }>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                     { DIRECTIONS.map( ( { direction , placement } ) => (
                         <Framed direction={ direction } key={ direction } placement={ placement } title={ direction === 'bottom' ? t.direction.usual : `\`${ direction }\`` } />
                     ) ) }
@@ -185,7 +185,7 @@ const DisplayDropdownDemo = ( { path = 'demo.layouts.displayDropdown' } ) =>
             </ExampleCard>
 
             <ExampleCard title={ t.both.title }>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     { BOTH.map( ( { direction , placement } ) => (
                         <Framed direction={ direction } key={ `${ direction }-${ placement }` } placement={ placement } title={ `\`${ direction }\` + \`${ placement }\`` } />
                     ) ) }
@@ -219,7 +219,7 @@ const DisplayDropdownDemo = ( { path = 'demo.layouts.displayDropdown' } ) =>
                     <span className="badge badge-neutral font-mono text-xs">{ live }</span>
                     <DisplayDropDown autoPosition onChange={ setLive } value={ live } />
                 </div>
-                <Layout className="rounded-box bg-base-300 p-4" cols={ COLUMNS } columns={ COLUMNS } display={ live } gap={ 3 }>
+                <Layout className="rounded-box bg-base-300 p-4" cols={ COLUMNS } columns={ COLUMNS } display={ live } gap={ 3 } wrap={ { lg : 'nowrap' , xs : 'wrap' } }>
                     { ITEMS.map( ( { id , tall } ) => (
                         <div className={ `flex flex-col gap-1 rounded-lg border border-base-content/10 bg-base-100 p-4 ${ tall ? 'pb-12' : '' }` } key={ id }>
                             <div className="mb-2 aspect-video w-full rounded bg-accent/20" />

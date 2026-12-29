@@ -20,7 +20,7 @@ import getLayoutClassNames from './getLayoutClassNames' ;
  *   direction?: import('./flexDirection').FlexDirectionValue,
  *   grow?: number | string | boolean,
  *   shrink?: number | string | boolean,
- *   wrap?: import('./flexWrap').FlexWrapValue,
+ *   wrap?: boolean | import('./flexWrap').FlexWrapValue,
  * }} FlexClassNamesProps
  */
 

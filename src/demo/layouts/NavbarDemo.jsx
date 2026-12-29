@@ -59,7 +59,7 @@ const NavbarDemo = ( { path = 'demo.layouts.navbar' } ) =>
 
     return (
         <div className="card bg-base-200 shadow-xl">
-            <div className="card-body">
+            <div className="card-body max-sm:p-4">
 
                 <h2 className="card-title block mb-4"><RichText>{ t.title }</RichText></h2>
 

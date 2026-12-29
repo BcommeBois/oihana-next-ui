@@ -117,7 +117,7 @@ const MapZoneDemo = ( { path = 'demo.maps.zones' } ) =>
                     <MapDraw defaultValue={ SEEDS } onChange={ setDrawn } showArea undoable />
                 </Map>
 
-                <div className="flex flex-col gap-1">
+                <div className="flex min-w-0 flex-col gap-1">
                     <p className="text-xs font-semibold uppercase text-base-content/50">
                         { format( drawn.length === 1 ? t.draw.one : t.draw.many , drawn.length ) }
                     </p>
@@ -177,13 +177,13 @@ const MapZoneDemo = ( { path = 'demo.maps.zones' } ) =>
                 description = { t.trip.text }
             >
                 <div className="grid gap-3 md:grid-cols-2">
-                    <div className="flex flex-col gap-1">
+                    <div className="flex min-w-0 flex-col gap-1">
                         <p className="text-xs font-semibold uppercase text-base-content/50">{ t.trip.before }</p>
                         <CodeBlock className="text-xs!" language="json" style={ oneDark }>
                             { JSON.stringify( ROUND_TRIP , null , 2 ) }
                         </CodeBlock>
                     </div>
-                    <div className="flex flex-col gap-1">
+                    <div className="flex min-w-0 flex-col gap-1">
                         <p className="text-xs font-semibold uppercase text-base-content/50">{ t.trip.after }</p>
                         <CodeBlock className="text-xs!" language="json" style={ oneDark }>
                             { JSON.stringify( toGeoShape( parseGeoShape( ROUND_TRIP ) ) , null , 2 ) }

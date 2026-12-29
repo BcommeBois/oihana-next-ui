@@ -110,7 +110,7 @@ const defaultGetKey = item => item?._key ?? item?.id ?? null ;
  * @param {boolean}           [props.priorityFirst=true]    - Loads the first item's image eagerly, for the largest paint.
  * @param {number|Object}     [props.rows]                  - Grid rows.
  * @param {boolean}           [props.showTooltip]           - Shows the action's tooltip.
- * @param {string}            [props.wrap]                  - Flex wrapping.
+ * @param {boolean|string|Object} [props.wrap]             - Flex wrapping : `true` is `'wrap'`.
  *
  * @returns {React.ReactElement}
  */

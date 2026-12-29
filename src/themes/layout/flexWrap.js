@@ -20,10 +20,12 @@ export const NOWRAP       = 'nowrap' ;
  */
 export const wraps = [ WRAP , WRAP_REVERSE , NOWRAP ] ;
 
+const define = create( 'flex-' ) ;
+
 /**
  * Generates responsive flex wrap class definitions.
  *
- * @param {FlexWrapValue | import('../sizing/sizes').ResponsiveSize} value - Wrap or responsive object.
+ * @param {boolean | FlexWrapValue | import('../sizing/sizes').ResponsiveSize} value - Wrap or responsive object. `true` is `'wrap'`.
  * @param {Object} [options]
  * @param {boolean} [options.important=false] - Add important modifier.
  *
@@ -40,7 +42,7 @@ export const wraps = [ WRAP , WRAP_REVERSE , NOWRAP ] ;
  * // → { 'flex-wrap': true , 'lg:flex-nowrap': true }
  * ```
  */
-const getFlexWrap = getResponsiveDefinition( create( 'flex-' ) , value => wraps.includes( value ) ) ;
+const getFlexWrap = getResponsiveDefinition( ( value , options ) => define( value === true ? WRAP : value , options ) , value => value === true || wraps.includes( value ) ) ;
 
 export default getFlexWrap ;
 
