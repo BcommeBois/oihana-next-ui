@@ -7,7 +7,8 @@ import useLang    from '../../contexts/lang/useLang' ;
 import useNow     from '../../hooks/useNow' ;
 import useTimeDrag , { CREATE , MOVE , RESIZE_END , RESIZE_START } from '../../hooks/useTimeDrag' ;
 
-import dayjs from '../../helpers/date/configureDayjs' ;
+import addDays from '../../helpers/date/addDays' ;
+import dayjs   from '../../helpers/date/configureDayjs' ;
 
 import { atTimeOfDay }     from '../../helpers/schedule/parseInstant' ;
 import { createTimeScale } from '../../helpers/schedule/timeScale' ;
@@ -200,7 +201,7 @@ const SchedulerTimeGrid =
         while ( cursor.valueOf() < window.end )
         {
             list.push( cursor.valueOf() ) ;
-            cursor = cursor.add( 1 , 'day' ) ;
+            cursor = addDays( cursor ) ;
         }
 
         return list ;

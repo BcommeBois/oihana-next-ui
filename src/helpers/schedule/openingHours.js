@@ -11,7 +11,8 @@
  * @module helpers/schedule/openingHours
  */
 
-import dayjs from '../date/configureDayjs' ;
+import addDays from '../date/addDays' ;
+import dayjs   from '../date/configureDayjs' ;
 
 import { atTimeOfDay , parseInstant } from './parseInstant' ;
 import { normalizeDaysOfWeek } from './dayOfWeek' ;
@@ -108,7 +109,7 @@ export const openRangesOf = ( availability , day ) =>
         // A closing time at or before the opening one is a day that runs past
         // midnight — the range is clipped at the end of its own day, which is as
         // far as a row of this day can draw it.
-        const end = closes === null || closes <= opens ? dayjs( day ).add( 1 , 'day' ).valueOf() : closes ;
+        const end = closes === null || closes <= opens ? addDays( day ).valueOf() : closes ;
 
         ranges.push({ end , start : opens }) ;
     }
@@ -158,7 +159,7 @@ export const closedRangesOf = ( availability , day ) =>
         return [] ;
     }
 
-    const end = dayjs( day ).add( 1 , 'day' ).valueOf() ;
+    const end = addDays( day ).valueOf() ;
 
     const closed = [] ;
     let cursor = day ;

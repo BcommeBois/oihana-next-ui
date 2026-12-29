@@ -7,7 +7,8 @@ import useLang from '../../contexts/lang/useLang' ;
 import useNow  from '../../hooks/useNow' ;
 import useTimeDrag , { CREATE , HORIZONTAL , MOVE , RESIZE_END , RESIZE_START } from '../../hooks/useTimeDrag' ;
 
-import dayjs from '../../helpers/date/configureDayjs' ;
+import addDays from '../../helpers/date/addDays' ;
+import dayjs   from '../../helpers/date/configureDayjs' ;
 
 import { atTimeOfDay }     from '../../helpers/schedule/parseInstant' ;
 import { closedRangesOf }  from '../../helpers/schedule/openingHours' ;
@@ -156,7 +157,7 @@ const SchedulerTimeline =
         while ( cursor.valueOf() < window.end )
         {
             list.push( cursor.valueOf() ) ;
-            cursor = cursor.add( 1 , 'day' ) ;
+            cursor = addDays( cursor ) ;
         }
 
         return list ;
@@ -191,7 +192,7 @@ const SchedulerTimeline =
                 centred : true ,
                 key     : day ,
                 label   : dayjs( day ).locale( lang ).format( 'ddd D' ) ,
-                offset  : scale.offsetOf( day ) + scale.lengthOf( day , dayjs( day ).add( 1 , 'day' ).valueOf() ) / 2 ,
+                offset  : scale.offsetOf( day ) + scale.lengthOf( day , addDays( day ).valueOf() ) / 2 ,
             }) ) ;
         }
 

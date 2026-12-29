@@ -32,7 +32,8 @@
  * @module helpers/schedule/computeFreeSlots
  */
 
-import dayjs from '../date/configureDayjs' ;
+import addDays from '../date/addDays' ;
+import dayjs   from '../date/configureDayjs' ;
 
 import { openRangesOf } from './openingHours' ;
 
@@ -60,7 +61,7 @@ const daysOf = ( window ) =>
     while ( cursor.valueOf() < window.end )
     {
         days.push( cursor.valueOf() ) ;
-        cursor = cursor.add( 1 , 'day' ) ;
+        cursor = addDays( cursor ) ;
     }
 
     return days ;

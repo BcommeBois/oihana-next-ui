@@ -5,7 +5,8 @@ import { useMemo } from 'react' ;
 import useI18n from '../../contexts/locale/useI18n' ;
 import useLang from '../../contexts/lang/useLang' ;
 
-import dayjs from '../../helpers/date/configureDayjs' ;
+import addDays from '../../helpers/date/addDays' ;
+import dayjs   from '../../helpers/date/configureDayjs' ;
 
 import { describeEvent } from '../../helpers/schedule/describeEvent' ;
 import { expandToDays }  from '../../helpers/schedule/expandToDays' ;
@@ -93,7 +94,7 @@ const SchedulerAgenda =
         while ( cursor.valueOf() < window.end )
         {
             byDay.set( cursor.valueOf() , [] ) ;
-            cursor = cursor.add( 1 , 'day' ) ;
+            cursor = addDays( cursor ) ;
         }
 
         for ( const segment of segments )

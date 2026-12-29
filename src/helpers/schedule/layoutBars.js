@@ -27,7 +27,8 @@
  * @module helpers/schedule/layoutBars
  */
 
-import dayjs from '../date/configureDayjs' ;
+import addDays from '../date/addDays' ;
+import dayjs   from '../date/configureDayjs' ;
 
 /** A week, when nothing says otherwise. */
 export const DAYS_PER_WEEK = 7 ;
@@ -93,11 +94,13 @@ export const layoutBars = ( events , window , { maxRails = 3 , columns = DAYS_PE
 
         for ( let index = 0 ; index < columns ; index++ )
         {
-            days.push( cursor.add( index , 'day' ).valueOf() ) ;
+            days.push( addDays( cursor , index ).valueOf() ) ;
         }
 
         const rowStart = days[ 0 ] ;
-        const rowEnd   = cursor.add( columns , 'day' ).valueOf() ;
+        const rowEnd   = addDays( cursor , columns ).valueOf() ;
+
+        const columnOf = instant => days.filter( day => day <= instant ).length - 1 ;
 
         const bars   = [] ;
         const hidden = new Array( columns ).fill( 0 ) ;
@@ -115,11 +118,11 @@ export const layoutBars = ( events , window , { maxRails = 3 , columns = DAYS_PE
             const from = Math.max( event.start , rowStart ) ;
             const to   = Math.min( event.end , rowEnd ) ;
 
-            const first = dayjs( from ).startOf( 'day' ).diff( dayjs( rowStart ) , 'day' ) ;
+            const first = columnOf( from ) ;
 
             // The end is exclusive : an event finishing exactly at midnight belongs
             // to the day before, not to the one it touches.
-            const last = dayjs( to - 1 ).startOf( 'day' ).diff( dayjs( rowStart ) , 'day' ) ;
+            const last = columnOf( to - 1 ) ;
 
             const start = Math.max( 0 , first ) ;
             const span  = Math.min( columns - 1 , last ) - start + 1 ;
@@ -183,7 +186,7 @@ export const layoutBars = ( events , window , { maxRails = 3 , columns = DAYS_PE
             rails : Math.min( rails.length , maxRails ) ,
         }) ;
 
-        cursor = cursor.add( columns , 'day' ) ;
+        cursor = addDays( cursor , columns ) ;
     }
 
     return rows ;
@@ -202,7 +205,7 @@ export const layoutBars = ( events , window , { maxRails = 3 , columns = DAYS_PE
 export const eventsOfDay = ( events , day ) =>
 {
     const from = dayjs( day ).startOf( 'day' ).valueOf() ;
-    const to   = dayjs( from ).add( 1 , 'day' ).valueOf() ;
+    const to   = addDays( from ).valueOf() ;
 
     return ( Array.isArray( events ) ? events : [] )
         .filter( event => event.end > from && event.start < to )

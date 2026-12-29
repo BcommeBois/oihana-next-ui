@@ -13,7 +13,8 @@
  * @module helpers/schedule/expandToDays
  */
 
-import dayjs from '../date/configureDayjs' ;
+import addDays from '../date/addDays' ;
+import dayjs   from '../date/configureDayjs' ;
 
 /**
  * @typedef {Object} DaySegment
@@ -65,7 +66,7 @@ export const expandToDays = ( events , window ) =>
         while ( cursor.valueOf() < to )
         {
             const day     = cursor.valueOf() ;
-            const nextDay = cursor.add( 1 , 'day' ).valueOf() ;
+            const nextDay = addDays( cursor ).valueOf() ;
 
             const start = Math.max( event.start , day ) ;
             const end   = Math.min( event.end , nextDay ) ;
@@ -85,7 +86,7 @@ export const expandToDays = ( events , window ) =>
                 }) ;
             }
 
-            cursor = cursor.add( 1 , 'day' ) ;
+            cursor = addDays( cursor ) ;
         }
     }
 

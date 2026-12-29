@@ -10,7 +10,8 @@
  * @module helpers/schedule/getViewWindow
  */
 
-import dayjs from '../date/configureDayjs' ;
+import addDays from '../date/addDays' ;
+import dayjs   from '../date/configureDayjs' ;
 
 import { normalizeWeekday } from '../date/weekdays' ;
 
@@ -63,11 +64,10 @@ export const getViewWindow = ( view , date , { days = 7 , lang , timelineDays = 
     {
         const first = normalizeWeekday( weekStartsOn ) ?? ( lang ? day.locale( lang ) : day ).localeData().firstDayOfWeek() ;
 
-        // Midnight again : it does not exist on some days, where the clocks change.
-        return day.subtract( ( day.day() - first + 7 ) % 7 , 'day' ).startOf( 'day' ) ;
+        return addDays( day , -( ( day.day() - first + 7 ) % 7 ) ) ;
     } ;
 
-    const span = ( from , length ) => ({ start : from.valueOf() , end : from.add( length , 'day' ).valueOf() , days : length }) ;
+    const span = ( from , length ) => ({ start : from.valueOf() , end : addDays( from , length ).valueOf() , days : length }) ;
 
     switch ( view )
     {

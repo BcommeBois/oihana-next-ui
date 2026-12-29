@@ -23,6 +23,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `Scheduler` : without `weekStartsOn`, a change of language moved the names of the days in the month, and not the days : from English to French, the Sunday was under « Monday » until another month was opened. The week now starts on the first day of the new language at once, in the month, the week and the timeline.
 - `useScheduler` : the language is the one of the `LangProvider`. `getViewWindow` takes it as `lang`.
 
+### Fixed - The week of a `Scheduler` where the clocks change at midnight (2026-12-29)
+
+- `Scheduler` : in Egypt, in Chile or in Lebanon, the clocks change at midnight. In the week and the agenda, the events of the days after the change were not drawn, and an event of the month could be one day too early. Nothing changes in the other countries, Europe and North America among them.
+- New helper `helpers/date/addDays`, the start of the day that comes some days after another.
+
 ### Fixed - A part of the page that arrives after the language has changed (2026-12-29)
 
 - `useI18n`, `useLocale`, `useLang`, `useDateFormat`, `useNumberFormat` and `Delta` : when a page is sent in several parts, in another language than the one the reader has chosen, a part that came late wrote a hydration error and was drawn again from nothing. It is now read as the server wrote it, then put in the language of the reader at once.

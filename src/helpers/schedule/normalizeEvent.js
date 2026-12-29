@@ -18,7 +18,7 @@
  * @module helpers/schedule/normalizeEvent
  */
 
-import dayjs from '../date/configureDayjs' ;
+import addDays from '../date/addDays' ;
 
 import { parseInstant } from './parseInstant' ;
 
@@ -83,7 +83,7 @@ export const resolveEnd = ({ start , end , endDateOnly , duration , allDay , all
         // of the event is the one thing schema.org leaves open : iCal says no, a
         // reader of « from the 10th to the 12th » says yes. `allDayEndInclusive`
         // decides, and defaults to the human reading.
-        resolved = endDateOnly && allDayEndInclusive ? dayjs( end ).add( 1 , 'day' ).valueOf() : end ;
+        resolved = endDateOnly && allDayEndInclusive ? addDays( end ).valueOf() : end ;
     }
     else if ( duration !== null && duration !== undefined )
     {
@@ -91,7 +91,7 @@ export const resolveEnd = ({ start , end , endDateOnly , duration , allDay , all
     }
     else if ( allDay )
     {
-        resolved = dayjs( start ).startOf( 'day' ).add( 1 , 'day' ).valueOf() ;
+        resolved = addDays( start ).valueOf() ;
     }
     else
     {

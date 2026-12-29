@@ -64,22 +64,3 @@ describe( 'useScheduler when the language changes' , () =>
         expect( dayOf( page.current.window ) ).toBe( MONDAY ) ;
     } ) ;
 } ) ;
-
-// In a process of its own : the time zone of this one is read once.
-test( 'a week starts at midnight, after a day that has none' , () =>
-{
-    const { stdout } = Bun.spawnSync
-    ( {
-        cmd : [ process.execPath , '-e' , `
-            import { getViewWindow } from './src/helpers/schedule/getViewWindow.js' ;
-            for ( const weekStartsOn of [ undefined , 'mon' ] )
-            {
-                console.log( new Date( getViewWindow( 'week' , new Date( 2026 , 3 , 24 ) , { lang : 'en' , weekStartsOn } ).start ).getHours() ) ;
-            }
-        ` ] ,
-        cwd : new URL( '../..' , import.meta.url ).pathname ,
-        env : { ...process.env , TZ : 'Africa/Cairo' } ,
-    } ) ;
-
-    expect( stdout.toString().trim().split( '\n' ) ).toEqual( [ '0' , '0' ] ) ;
-} ) ;

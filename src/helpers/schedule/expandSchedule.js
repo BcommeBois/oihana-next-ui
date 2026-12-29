@@ -22,7 +22,8 @@
  * @module helpers/schedule/expandSchedule
  */
 
-import dayjs from '../date/configureDayjs' ;
+import addDays from '../date/addDays' ;
+import dayjs   from '../date/configureDayjs' ;
 
 import { normalizeDaysOfWeek } from './dayOfWeek' ;
 import { atTimeOfDay , parseInstant } from './parseInstant' ;
@@ -350,7 +351,7 @@ export const expandSchedule = ( schedule , { window , defaultDuration = DEFAULT_
             }
         }
 
-        cursor   = cursor.add( 1 , 'day' ) ;
+        cursor   = addDays( cursor ) ;
         scanned += 1 ;
     }
 
