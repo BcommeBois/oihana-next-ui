@@ -12,7 +12,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `PieChart` : on a narrow chart, the labels on the sides were cut at the edge. The circle now makes room for each label where it stands, and a name still too long is shortened, with its value whole after it, or left out without the room for both. The circle keeps at least 70 % of the size it had, more in a very narrow box. A label at the top or at the bottom takes no room on the sides.
 - The leader lines are shorter : 10 and 12 px, in place of 16 and 24. `arcLinkLabelsDiagonalLength` and `arcLinkLabelsStraightLength` give the ones you want.
-- Nothing changes with a `margin` that gives `left` or `right`, nor for a pie that is not a whole circle, apart from the lines.
+- A part of a circle, with `startAngle` and `endAngle`, makes room for its labels too. And once the legend of nivo has hidden an arc, the room is counted again.
+- With a `margin` that gives `left` or `right`, the circle keeps its size : the names too long are shortened, or left out without the room for a few letters. They were cut at the edge.
 
 ### Fixed - The errors of `PieChart` and `ChordChart` in the console (2026-12-29)
 

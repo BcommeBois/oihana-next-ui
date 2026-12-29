@@ -128,7 +128,7 @@ const defined = props => Object.fromEntries( Object.entries( props ?? {} ).filte
  * @param {number} [props.innerRadius=0.5] - Hole size, `0` to `1`. `0` gives a full pie.
  * @param {boolean|string|Object} [props.legend='bottom'] - `false`, a position — `'bottom'`, `'top'`, `'right'`, `'left'` — or `{ position , values , valueFormatter , marker , orientation , size , className , items }`.
  * @param {boolean} [props.loading=false] - Show a skeleton instead of the chart.
- * @param {Object} [props.margin] - Explicit margin overrides, merged over the computed one. With `left` or `right`, the circle no longer makes room for the labels.
+ * @param {Object} [props.margin] - Explicit margin overrides, merged over the computed one. With `left` or `right`, the circle no longer makes room for the labels : the ones too long are shortened.
  * @param {number|string} [props.maxHeight] - Ceiling on the frame's height. Pair it with `aspect` : a circular chart takes its radius from the smaller inner dimension, so a fixed `height` leaves two empty bands on a narrow screen.
  * @param {Object} [props.nivoProps] - Escape hatch — spread last onto the nivo component.
  * @param {number} [props.padAngle=0.7] - Gap between arcs, in degrees.
@@ -248,22 +248,23 @@ const PieChart =
         ...defined( nivoProps ) ,
     } ;
 
-    const { enableArcLinkLabels = arcLinkLabels , endAngle = 360 , startAngle = 0 } = pie ;
+    const { enableArcLinkLabels = arcLinkLabels } = pie ;
 
-    // What is given is kept, and so is the margin of a pie that is not a whole circle.
-    const kept = margin?.left !== undefined || margin?.right !== undefined || 'arcLinkLabel' in pie || 'margin' in pie ;
+    // As nivo reads it : a side that is not given is 0.
+    const givenMargin = useMemo( () => ( pie.margin ? { bottom : 0 , left : 0 , right : 0 , top : 0 , ...pie.margin } : null ) , [ pie.margin ] ) ;
 
     const text = getLabelText( theme , pie.theme ) ;
 
     const named = !arcLinkLabel ;
 
-    const { holder , label , margin : fitted } = usePieLabels
+    const { holder , label , margin : fitted , onLegend } = usePieLabels
     ( {
         colors    : pie.colors ?? colors ,
         data      : pie.data ?? data ,
-        disabled  : !enableArcLinkLabels || kept || endAngle - startAngle !== 360 ,
+        disabled  : !enableArcLinkLabels || 'arcLinkLabel' in pie ,
+        keep      : !!givenMargin || margin?.left !== undefined || margin?.right !== undefined ,
         label     : named ? nameOf : arcLinkLabel ,
-        margin    : resolvedMargin ,
+        margin    : givenMargin ?? resolvedMargin ,
         pie       : { innerRadius , ...pie } ,
         tail      : named ? endOf : undefined ,
         textStyle : text ,
@@ -309,6 +310,7 @@ const PieChart =
                     theme                   = { theme }
                     tooltip                 = { tooltip }
                     { ...pie }
+                    forwardLegendData       = { onLegend }
                 />
             </div>
         </ChartFrame>

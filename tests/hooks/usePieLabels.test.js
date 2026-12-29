@@ -48,7 +48,9 @@ describe( 'the labels around a PieChart' , () =>
 
         findElement( page.current , ( { props : own } ) => own.className === 'size-full' ).props.ref( makeElement( width , height ) ) ;
 
-        const { props : given } = findElement( page.current , ( { props : own } ) => 'arcLinkLabel' in own ) ;
+        const redraw = () => findElement( page.current , ( { props : own } ) => 'arcLinkLabel' in own ).props ;
+
+        const given = redraw() ;
 
         /** The texts, on the arcs nivo makes. Its legend may hide some. */
         const texts = ( ...hiddenIds ) =>
@@ -60,7 +62,7 @@ describe( 'the labels around a PieChart' , () =>
             return current.dataWithArc.map( given.arcLinkLabel ) ;
         } ;
 
-        return { given , texts } ;
+        return { given , redraw , texts } ;
     } ;
 
     test( 'the circle makes room, and the label is the name and the value' , () =>
@@ -123,6 +125,38 @@ describe( 'the labels around a PieChart' , () =>
         const { texts } = open( { data : [ { id : 'b' , value : 30 } , { id : 'other' , value : 50 } , { id : 'other' , value : 20 } ] } ) ;
 
         expect( texts( 'b' ) ).toEqual( [ 'other (50)' , 'other (20)' ] ) ;
+    } ) ;
+
+    test( 'the circle takes back the room of an arc its legend hides, and the caller still hears of it' , () =>
+    {
+        const heard = [] ;
+
+        const { given , redraw } = open( { data : [ ...DATA , { id : 'a very long name for an arc' , value : 40 } ] , nivoProps : { forwardLegendData : legend => heard.push( legend.length ) } } ) ;
+
+        given.forwardLegendData( [ { hidden : false , id : 'north' } , { hidden : true , id : 'a very long name for an arc' } ] ) ;
+
+        expect( redraw().margin.left ).toBeLessThan( given.margin.left ) ;
+        expect( heard ).toEqual( [ 2 ] ) ;
+    } ) ;
+
+    test( 'a part of a circle makes room too' , () =>
+    {
+        const { margin } = open( { data : [ { id : 'a rather long name' , value : 1 } , { id : 'b' , value : 1 } ] , endAngle : 90 , startAngle : -90 } , 500 ).given ;
+
+        expect( margin.left ).toBeGreaterThan( 72 ) ;
+    } ) ;
+
+    test( 'a margin of your own keeps its size, and shortens the labels' , () =>
+    {
+        const data = [ { id : 'a very long name for an arc' , value : 1 } , { id : 'b' , value : 1 } ] ;
+
+        for ( const props of [ { margin : { left : 60 , right : 60 } } , { nivoProps : { margin : { left : 60 , right : 60 } } } ] )
+        {
+            const { given , texts } = open( { data , ...props } ) ;
+
+            expect( [ given.margin.left , given.margin.right ] ).toEqual( [ 60 , 60 ] ) ;
+            expect( texts()[ 0 ] ).toMatch( /^a.*…/ ) ;
+        }
     } ) ;
 
     test( 'a label that is not a text is left to nivo' , () =>

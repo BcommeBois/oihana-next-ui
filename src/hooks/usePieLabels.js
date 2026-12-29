@@ -6,7 +6,7 @@
  * @module hooks/usePieLabels
  */
 
-import { useLayoutEffect , useMemo , useState } from 'react' ;
+import { useCallback , useLayoutEffect , useMemo , useState } from 'react' ;
 
 import { useNormalizedData , usePieArcs } from '@nivo/pie' ;
 
@@ -53,7 +53,7 @@ const createMeasure = font =>
     return text => context.measureText( text ).width ;
 } ;
 
-/** A text is the one of an arc where it stands : a legend of nivo that hides another arc moves it, and two arcs may have the same id. */
+/** A text is the one of an arc where it stands : two arcs may have the same id, and an arc moves when the legend hides another. */
 const keyOf = ( { arc , id } ) => `${ arc?.startAngle } ${ arc?.endAngle } ${ id }` ;
 
 /**
@@ -61,23 +61,36 @@ const keyOf = ( { arc , id } ) => `${ arc?.startAngle } ${ arc?.endAngle } ${ id
  * @param {Function|Array|Object} [options.colors] - The colors of the pie, for a label that reads them.
  * @param {Object[]} [options.data] - The data of the pie.
  * @param {boolean} options.disabled - Leaves the margin and the labels as they are.
+ * @param {boolean} [options.keep=false] - Keeps the margin as it is, and only shortens the labels.
  * @param {Function|string} options.label - The label of an arc, as nivo takes it.
  * @param {Object} options.margin - The margin to start from.
  * @param {Object} options.pie - The other props of the nivo component.
  * @param {( datum : Object ) => string} [options.tail] - The end of the label, never cut. `label` then only gives the start.
  * @param {Object} options.textStyle - The `labels.text` of the theme.
  *
- * @returns {{ holder : Function , label : Function|string , margin : Object }} `holder` is the ref of the element that holds the pie.
+ * @returns {{ holder : Function , label : Function|string , margin : Object , onLegend : Function }} `holder` is the ref of the element that holds the pie, `onLegend` its `forwardLegendData`.
  */
-const usePieLabels = ( { colors , data , disabled , label , margin , pie , tail , textStyle } ) =>
+const usePieLabels = ( { colors , data , disabled , keep = false , label , margin , pie , tail , textStyle } ) =>
 {
-    const { activeOuterRadiusOffset , arcLinkLabelsDiagonalLength , arcLinkLabelsOffset = 0 , arcLinkLabelsSkipAngle , arcLinkLabelsStraightLength , arcLinkLabelsTextOffset , endAngle = 360 , id , innerRadius = 0 , padAngle , sortByValue = false , startAngle = 0 , value , valueFormat } = pie ;
+    const { activeOuterRadiusOffset , arcLinkLabelsDiagonalLength , arcLinkLabelsOffset = 0 , arcLinkLabelsSkipAngle , arcLinkLabelsStraightLength , arcLinkLabelsTextOffset , endAngle = 360 , fit = true , forwardLegendData , id , innerRadius = 0 , padAngle , sortByValue = false , startAngle = 0 , value , valueFormat } = pie ;
 
     const { fontFamily , fontSize , fontWeight } = textStyle ;
 
     const [ element , holder ] = useState( null ) ;
 
     const [ box , setBox ] = useState( null ) ;
+
+    const [ hiddenIds , setHiddenIds ] = useState( NO_IDS ) ;
+
+    // The legend of nivo hides an arc by itself : this is where it tells.
+    const onLegend = useCallback( legend =>
+    {
+        const hidden = legend.filter( item => item.hidden ).map( item => item.id ) ;
+
+        setHiddenIds( last => last.length === hidden.length && last.every( ( name , index ) => name === hidden[ index ] ) ? last : hidden ) ;
+        forwardLegendData?.( legend ) ;
+    }
+    , [ forwardLegendData ] ) ;
 
     const outer = box ? Math.max( Math.min( box.width / 2 - margin.left , ( box.height - margin.top - margin.bottom ) / 2 ) , 0 ) : 0 ;
 
@@ -89,7 +102,7 @@ const usePieLabels = ( { colors , data , disabled , label , margin , pie , tail 
         activeOuterRadiusOffset : 0 ,
         data                    : useNormalizedData( { colors , data : data ?? NO_DATA , id , value , valueFormat } ) ,
         endAngle ,
-        hiddenIds               : NO_IDS ,
+        hiddenIds ,
         innerRadius             : outer * innerRadius ,
         outerRadius             : outer ,
         padAngle ,
@@ -143,7 +156,7 @@ const usePieLabels = ( { colors , data , disabled , label , margin , pie , tail 
 
         if ( disabled || !box?.width || !box.height )
         {
-            return { holder , label : whole , margin } ;
+            return { holder , label : whole , margin , onLegend } ;
         }
 
         const labels = [] ;
@@ -163,24 +176,26 @@ const usePieLabels = ( { colors , data , disabled , label , margin , pie , tail 
 
         if ( !labels.length )
         {
-            return { holder , label : whole , margin } ;
+            return { holder , label : whole , margin , onLegend } ;
         }
 
-        const { side , texts } = fitPieLabels
+        const { left , right , texts } = fitPieLabels
         ( {
             diagonal : arcLinkLabelsOffset + arcLinkLabelsDiagonalLength ,
             flat     : arcLinkLabelsStraightLength + arcLinkLabelsTextOffset ,
             grow     : activeOuterRadiusOffset ,
             height   : box.height ,
+            keep ,
             labels ,
             margin ,
             measure  : createMeasure( box.font ) ,
+            part     : { endAngle , fit , startAngle } ,
             width    : box.width ,
         } ) ;
 
-        return { holder , label : datum => texts.get( keyOf( datum ) ) ?? whole( datum ) , margin : { ...margin , left : side , right : side } } ;
+        return { holder , label : datum => texts.get( keyOf( datum ) ) ?? whole( datum ) , margin : { ...margin , left , right } , onLegend } ;
     }
-    , [ activeOuterRadiusOffset , arcLinkLabelsDiagonalLength , arcLinkLabelsOffset , arcLinkLabelsSkipAngle , arcLinkLabelsStraightLength , arcLinkLabelsTextOffset , arcs , box , disabled , label , margin , tail ] ) ;
+    , [ activeOuterRadiusOffset , arcLinkLabelsDiagonalLength , arcLinkLabelsOffset , arcLinkLabelsSkipAngle , arcLinkLabelsStraightLength , arcLinkLabelsTextOffset , arcs , box , disabled , endAngle , fit , keep , label , margin , onLegend , startAngle , tail ] ) ;
 } ;
 
 export default usePieLabels ;
