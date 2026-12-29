@@ -4,6 +4,7 @@ import useI18n from '@/contexts/locale/useI18n' ;
 
 import Container from '@/display/Container' ;
 
+import ActiveGroupDemo         from '@/demo/menus/ActiveGroupDemo' ;
 import CollapsePersistenceDemo from '@/demo/menus/CollapsePersistenceDemo' ;
 import ContextMenuDemo         from '@/demo/menus/ContextMenuDemo' ;
 import DropdownDemo            from '@/demo/menus/DropdownDemo' ;
@@ -46,6 +47,7 @@ const MenusShowcase = ( { path = 'app.lab.menus' } ) =>
                 <h2 className="text-2xl font-bold"><RichText>{ t.sections }</RichText></h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <MenuTitleDemo />
+                    <ActiveGroupDemo />
                 </div>
             </Container>
 

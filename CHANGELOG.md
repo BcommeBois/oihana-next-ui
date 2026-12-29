@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - One group in bold in the menu of the sidebar (2026-12-29)
+
+- `Sidebar`, `Navigation` and the menus made of them : with `/me` in a group and `/me/customers` in another, both groups were in bold at `/me/customers`. Only the group of the active entry is.
+
 ## [0.78.0] — 2026-12-29
 
 **Links that lead where they say.** The links, the footnotes, the lists and the images of a Markdown text are repaired, on a page and in a PDF, and the PDF viewer follows the links of a document. A

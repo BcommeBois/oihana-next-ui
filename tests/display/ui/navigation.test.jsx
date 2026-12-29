@@ -80,5 +80,7 @@ describe( 'the menu of the sidebar' , () =>
             <NavigationProvider defaultMode="closed" defaultNavigation={ navigation }><Navigation /></NavigationProvider> ) ) ) ;
 
         expect( [ ...html.matchAll( /<summary aria-current="true"[^>]*>([^<]*)/g ) ].map( ( [ , label ] ) => label ) ).toEqual( [ 'B' ] ) ;
+        expect( html.match( /data-active-ancestor/g ) ).toHaveLength( 1 ) ;
+        expect( html.match( /<summary[^>]*font-semibold/g ) ).toHaveLength( 1 ) ;
     } ) ;
 } ) ;

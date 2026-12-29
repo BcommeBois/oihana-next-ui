@@ -1,3 +1,4 @@
+import activeGroup         from './activeGroup' ;
 import breadcrumbs         from './breadcrumbs' ;
 import collapsePersistence from './collapsePersistence' ;
 import contextMenu         from './contextMenu' ;
@@ -13,6 +14,7 @@ import railSidebar         from './railSidebar' ;
 
 const menus =
 {
+    activeGroup ,
     breadcrumbs ,
     collapsePersistence ,
     contextMenu ,

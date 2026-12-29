@@ -34,7 +34,7 @@ const PLAIN_CURRENT_CLASSNAME = cn
     'focus-visible:[--summary-bg:color-mix(in_oklab,var(--color-base-content)_10%,transparent)]' ,
 ) ;
 
-const holds = ( items , path ) => !!path && !!items?.some( item => item.path === path || holds( item.items , path ) ) ;
+const holds = ( items , path ) => !!items?.some( item => item.path === path || holds( item.items , path ) ) ;
 
 /**
  * Renders a collapsible navigation group with nested items.
@@ -126,11 +126,13 @@ const Collapse =
     // Left to the browser, the group tells its state when it changes.
     const [ unfolded , setUnfolded ] = useState( false ) ;
 
-    const pathname = navigation?.pathname ?? null ;
+    const activePath = navigation?.activePath ?? null ;
+    const pathname   = navigation?.pathname   ?? null ;
 
+    // One entry is active, `/me/customers` and not `/me` : its group alone is marked.
     const isActiveAncestor = useMemo( () =>
-        containsActivePath( { items } , pathname )
-    , [ items , pathname ] ) ;
+        activePath ? holds( items , activePath ) : containsActivePath( { items } , pathname )
+    , [ activePath , items , pathname ] ) ;
 
     const handleToggle = useCallback( ( event ) =>
     {
@@ -151,7 +153,7 @@ const Collapse =
     , [ id , isControlled , isProviderManaged , navigation , onToggle ] ) ;
 
     // The entry of the page is in this group, which hides it.
-    const isCurrent = !( open ?? unfolded ) && holds( items , navigation?.activePath ) ;
+    const isCurrent = isActiveAncestor && !( open ?? unfolded ) ;
 
     const summaryClassName = cn
     (
