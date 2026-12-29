@@ -72,7 +72,7 @@ const readAddress = () => `${ window.location.pathname }${ window.location.searc
  * @param {Function} props.onLeave - `( url ) => void`, the page that was left, query included.
  * @param {Function} props.onTrail - A state setter for the trail.
  * @param {number}   props.trailLimit
- * @param {Object}   props.visitRef - `{ address , pop }`, the address last seen and whether a return is under way.
+ * @param {Object}   props.visitRef - `{ address , back }`, the address last seen, and `{ clicked , path }` while a return is under way.
  */
 const AddressWatcher = ( { onLeave , onTrail , trailLimit , visitRef } ) =>
 {
@@ -111,12 +111,17 @@ const AddressWatcher = ( { onLeave , onTrail , trailLimit , visitRef } ) =>
         {
             // The event itself, for a provider that came after the router and hears of
             // the return once it is drawn. React reads it too, to draw a return at once.
-            const pop = visitRef.current.pop || window.event?.type === 'popstate' ;
+            const { back } = visitRef.current ;
+
+            // Once the reader has clicked, only the page of the return is one : a link may lead
+            // elsewhere. Without a click, the page has sent the reader further by itself.
+            const pop = window.event?.type === 'popstate' || ( back !== null && ( !back.clicked || back.path === window.location.pathname ) ) ;
+
             onTrail( current => nextTrail( current , url , trailLimit , { pop } ) ) ;
         }
 
         currentUrlRef.current = url ;
-        visitRef.current      = { address : readAddress() , pop : false } ;
+        visitRef.current      = { address : readAddress() , back : null } ;
     } ) ;
 
     return null ;
@@ -127,14 +132,14 @@ const PreviousPathProvider = ( { children , trailLimit = 0 } ) =>
     const [ previousUrl , setPreviousUrl ] = useState( null ) ;
     const [ trail       , setTrail       ] = useState( EMPTY_TRAIL ) ;
 
-    const visitRef = useRef( { address : null , pop : false } ) ;
+    const visitRef = useRef( { address : null , back : null } ) ;
 
     const kept = trailLimit > 0 ;
 
     // The browser's back and forward buttons fire `popstate` before the router
-    // renders the page they lead to : the flag tells the watcher that this
-    // move is a return, which is the only move that cuts the trail. A link to an
-    // anchor of the page fires it too, and leads nowhere else.
+    // renders the page they lead to : it tells the watcher that this move is a
+    // return, which is the only move that cuts the trail. A link to an anchor of
+    // the page fires it too, and leads nowhere else.
     //
     // 🚨 Here, and not in the watcher : the listeners are called in the order they
     // came, and the router draws the return as soon as its own is. The watcher
@@ -149,12 +154,28 @@ const PreviousPathProvider = ( { children , trailLimit = 0 } ) =>
         const onPop = () =>
         {
             const { address } = visitRef.current ;
-            visitRef.current = { address , pop : readAddress() !== address } ;
+
+            visitRef.current = { address , back : readAddress() === address ? null : { clicked : false , path : window.location.pathname } } ;
         } ;
 
+        const onClick = () =>
+        {
+            const { address , back } = visitRef.current ;
+
+            if ( back )
+            {
+                visitRef.current = { address , back : { ...back , clicked : true } } ;
+            }
+        } ;
+
+        window.addEventListener( 'click'    , onClick , true ) ;
         window.addEventListener( 'popstate' , onPop ) ;
 
-        return () => window.removeEventListener( 'popstate' , onPop ) ;
+        return () =>
+        {
+            window.removeEventListener( 'click'    , onClick , true ) ;
+            window.removeEventListener( 'popstate' , onPop ) ;
+        } ;
     } , [ kept ] ) ;
 
     const value = useMemo( () => ( { previousUrl , trail } ) , [ previousUrl , trail ] ) ;

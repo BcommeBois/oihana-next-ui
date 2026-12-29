@@ -65,7 +65,7 @@ const Router = ( { basePath , children , late , onReady , start } ) =>
  * @param {Object} [options]
  * @param {string} [options.basePath=''] - What the browser has before it.
  * @param {boolean} [options.late=false] - The tree comes after the router, as in a layout a link leads to.
- * @returns {Promise<{ anchor : Function , close : Function , go : Function }>} `go( url , { pop } )` changes the address, `anchor` follows a link inside the page, `close` puts the globals back.
+ * @returns {Promise<{ anchor : Function , close : Function , go : Function }>} `go( url , { pop , lost } )` changes the address, by a link, or by the page itself with `alone`, or by a return with `pop`, whose page never comes with `lost`, `anchor` follows a link inside the page, `close` puts the globals back.
  */
 export const openNext = async ( tree , start , { basePath = '' , late = false } = {} ) =>
 {
@@ -110,17 +110,18 @@ export const openNext = async ( tree , start , { basePath = '' , late = false } 
                 if ( descriptor ) { Object.defineProperty( globalThis , name , descriptor ) ; }
             }
         } ,
-        go : ( url , { pop = false } = {} ) => React.act( async () =>
+        go : ( url , { alone = false , lost = false , pop = false } = {} ) => React.act( async () =>
         {
             if ( !pop )
             {
+                if ( !alone ) { window.dispatchEvent( new Event( 'click' ) ) ; }
                 turn( read( url ) ) ;
                 return ;
             }
 
             // On a return, the address has changed before anyone hears of it.
             locate( url ) ;
-            back = url ;
+            back = lost ? null : url ;
             window.event = new Event( 'popstate' ) ;
             window.dispatchEvent( window.event ) ;
             window.event = undefined ;

@@ -40,6 +40,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `PreviousPathProvider` : in an application with a `basePath`, the page that was left was remembered with it. `BackLink smart` never found its list, and a link made of the trail had the `basePath` twice. `previousUrl` and `trail` are now written without it, as `Link` takes them. If you take it away yourself, stop doing so.
 - `PreviousPathProvider` : after a link to an anchor of the page, `#details`, the next link was read as a return, and cut the trail.
 - `PreviousPathProvider` : placed in a layout a link leads to, and not in the root one, the first use of the browser's back button did not cut the trail.
+- `PreviousPathProvider` : a link followed while the page of a return was still loading was read as this return, and cut the trail.
 - `BackLink` : with the `trailingSlash` of Next, `smart` never found its list, for `/articles` is shown as `/articles/`. The final slash no longer counts.
 - No `Suspense` to add around the provider or in the pages.
 

@@ -143,6 +143,54 @@ describe( 'the trail' , () =>
         expect( page.path.trail ).toEqual( [ '/home' , '/articles' , '/home' ] ) ;
     } ) ;
 
+    test( 'a link followed before the page of a return has come is a step forward' , async () =>
+    {
+        const page = await open( '/home' , { trailLimit : 20 } ) ;
+
+        await tab.go( '/articles' ) ;
+        await tab.go( '/team' ) ;
+        await tab.go( '/articles' , { lost : true , pop : true } ) ;
+        await tab.go( '/home' ) ;
+
+        expect( page.path.trail ).toEqual( [ '/home' , '/articles' , '/team' , '/home' ] ) ;
+    } ) ;
+
+    test.each( [ '/articles?tab=all' , '/home' ] )( 'a page of a return that leads further by itself, to %s, still cuts it' , async address =>
+    {
+        const page = await open( '/home' , { trailLimit : 20 } ) ;
+
+        await tab.go( '/articles' ) ;
+        await tab.go( '/team' ) ;
+        await tab.go( '/articles' , { lost : true , pop : true } ) ;
+        await tab.go( address , { alone : true } ) ;
+
+        expect( page.path.trail ).toEqual( address === '/home' ? [ '/home' ] : [ '/home' , address ] ) ;
+    } ) ;
+
+    test( 'a return whose page comes after a click elsewhere cuts it too' , async () =>
+    {
+        const page = await open( '/home' , { trailLimit : 20 } ) ;
+
+        await tab.go( '/articles' ) ;
+        await tab.go( '/home' , { lost : true , pop : true } ) ;
+        await tab.go( '/home' ) ;
+
+        expect( page.path.trail ).toEqual( [ '/home' ] ) ;
+    } ) ;
+
+    test( 'a return between two ways to write a query leaves the next link a step forward' , async () =>
+    {
+        const page = await open( '/home' , { trailLimit : 20 } ) ;
+
+        await tab.go( '/articles?search=a+b' ) ;
+        await tab.go( '/articles?search=a%20b' ) ;
+        await tab.go( '/articles?search=a+b' , { pop : true } ) ;
+        await tab.go( '/home' ) ;
+
+        expect( page.path.trail.length ).toBe( 3 ) ;
+        expect( page.path.trail.at( -1 ) ).toBe( '/home' ) ;
+    } ) ;
+
     test( 'a link to an anchor of the page leaves the next link a step forward' , async () =>
     {
         const page = await open( '/home' , { trailLimit : 20 } ) ;
