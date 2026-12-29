@@ -12,7 +12,7 @@ import useI18n from '@/contexts/locale/useI18n' ;
 /**
  * InputPin demo component.
  *
- * A code typed one box at a time : the three alignments, fieldsets, a code
+ * A code typed one box at a time, or pasted whole : the three alignments, fieldsets, a code
  * checked on completion, and a locked field.
  *
  * @param {Object} props
@@ -52,6 +52,7 @@ const InputPinDemo = ( { path = 'demo.inputs.pin' } = {} ) =>
             <div className="flex flex-col gap-2">
                 <h3 className="text-xl font-semibold">{ t.sections?.center }</h3>
                 <InputPin
+                    aria-label = { t.sections?.center }
                     length     = { 6 }
                     type       = "number"
                     pattern    = "[0-9]"
@@ -66,6 +67,7 @@ const InputPinDemo = ( { path = 'demo.inputs.pin' } = {} ) =>
             <div className="flex flex-col gap-2">
                 <h3 className="text-xl font-semibold">{ t.sections?.start }</h3>
                 <InputPin
+                    aria-label = { t.sections?.start }
                     length     = { 4 }
                     type       = "password"
                     pattern    = "[0-9]"
@@ -81,6 +83,7 @@ const InputPinDemo = ( { path = 'demo.inputs.pin' } = {} ) =>
             <div className="flex flex-col gap-2">
                 <h3 className="text-xl font-semibold">{ t.sections?.end }</h3>
                 <InputPin
+                    aria-label = { t.sections?.end }
                     length     = { 5 }
                     type       = "text"
                     pattern    = "[0-9A-Z]"

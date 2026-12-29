@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - A whole code in the boxes of a PIN (2026-12-29)
+
+- `InputPin` : a code that arrived whole in a box, as a phone may fill it in from a message, left only its last digit. It now goes in all the boxes, and `onComplete` is called once.
+- `InputPin` : a pasted code with a separator lost its last digits. `123-456` is now read `123456`.
+- `InputPin` : on a phone, a `password` that only takes digits opens the keyboard of the digits, and a `pattern` that takes letters opens the one of the letters. `inputMode` chooses it.
+- `InputPin` : a screen reader hears the `label` with the boxes, and the error as soon as it comes. `aria-label` names the boxes when there is no `label`.
+- `InputPin` : `value={ null }` empties the boxes, where it wrote « null ». An `id` is given to the first box only.
+
 ### Fixed - One group in bold in the menu of the sidebar (2026-12-29)
 
 - `Sidebar`, `Navigation` and the menus made of them : with `/me` in a group and `/me/customers` in another, both groups were in bold at `/me/customers`. Only the group of the active entry is.

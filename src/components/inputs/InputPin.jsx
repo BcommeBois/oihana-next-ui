@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useRef, useState, useEffect } from 'react'
+import { useEffect , useId , useRef , useState } from 'react'
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
@@ -11,8 +11,17 @@ import cn from '../../themes/helpers/cn'
 
 import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
 
+const LETTERS = [ ...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ' ] ;
+
+const takesLetters = pattern => LETTERS.some( letter => new RegExp( pattern ).test( letter ) ) ;
+
+const toBoxes = ( value , length ) => Array.from( { length } , ( _ , index ) => String( value ?? '' )[ index ] ?? '' ) ;
+
 /**
  * InputPin component - Multi-field input for PIN/OTP codes.
+ *
+ * A whole code goes in the boxes at once, pasted or filled in by the phone that received it.
+ * The characters `pattern` refuses are left out : `123-456` is read `123456`.
  *
  * @param {Object} props
  * @param {number} [props.length=6] - Number of input fields
@@ -26,12 +35,15 @@ import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/
  * @param {string} [props.align='center'] - Alignment: 'start', 'center', 'end', 'stretch'
  * @param {string} [props.className] - Container class name
  * @param {string} [props.inputClassName] - Individual input class name
+ * @param {string} [props.inputMode] - Keyboard of a phone. By default, digits, unless `pattern` takes letters ; a `password` without a `pattern` takes them.
  * @param {string} [props.label] - Label text above inputs
+ * @param {string} [props.aria-label] - Name of the group of boxes, without a `label` nor a `legend`.
+ * @param {string} [props.id] - Id of the first box.
  * @param {string} [props.legend] - Legend text (for fieldset)
  * @param {boolean} [props.useFieldset=false] - Use fieldset wrapper
  * @param {string} [props.error] - Error message
  * @param {string} [props.helper] - Helper text
- * @param {string} [props.pattern] - Regex pattern for validation (e.g., '[0-9]' for digits only)
+ * @param {string} [props.pattern='[0-9A-Za-z]'] - Regex pattern of one character (e.g., '[0-9]' for digits only)
  * @param {string} [props.path='components.input.pin'] - i18n path the names of the boxes are read from ; in English otherwise.
  * @param {Object} props.rest - Other props
  *
@@ -54,15 +66,18 @@ const InputPin =
     value: controlledValue ,
 
     align = 'center' ,
+    'aria-label' : ariaLabel ,
     autoFocus = false ,
     className ,
     disabled = false ,
     error ,
     helper ,
+    id ,
     inputClassName ,
+    inputMode ,
     label ,
     path = 'components.input.pin' ,
-    pattern = '[0-9A-Za-z]' ,
+    pattern ,
     legend ,
     useFieldset = false ,
 
@@ -71,11 +86,17 @@ const InputPin =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const [ values, setValues ] = useState( () =>
-    {
-        const initial = controlledValue || defaultValue || '' ;
-        return Array.from( { length }, ( _, i ) => initial[ i ] || '' ) ;
-    }) ;
+    const fallbackId = useId() ;
+    const firstId    = id ?? fallbackId ;
+    const labelId    = `${ firstId }-label` ;
+    const messageId  = `${ firstId }-message` ;
+
+    const accepted = pattern ?? '[0-9A-Za-z]' ;
+
+    // Without a `pattern`, only a password is expected to hold letters.
+    const letters = type !== 'number' && ( pattern ? takesLetters( pattern ) : type === 'password' ) ;
+
+    const [ values, setValues ] = useState( () => toBoxes( controlledValue || defaultValue , length ) ) ;
 
     const inputsRef = useRef( [] ) ;
 
@@ -84,8 +105,7 @@ const InputPin =
     {
         if ( controlledValue !== undefined )
         {
-            const newValues = Array.from( { length }, ( _, i ) => String( controlledValue )[ i ] || '' ) ;
-            setValues( newValues ) ;
+            setValues( toBoxes( controlledValue , length ) ) ;
         }
     }
     , [ controlledValue, length ]) ;
@@ -102,6 +122,21 @@ const InputPin =
         }
     } ;
 
+    const keepAccepted = text => [ ...text ].filter( char => new RegExp( accepted ).test( char ) ) ;
+
+    /** Writes the characters from the box `index`, then goes to the one after them. */
+    const fill = ( chars , index , boxes ) =>
+    {
+        const newValues = [ ...boxes ] ;
+
+        chars.slice( 0 , length - index ).forEach( ( char , rank ) => { newValues[ index + rank ] = char ; } ) ;
+
+        setValues( newValues ) ;
+        triggerChange( newValues ) ;
+
+        inputsRef.current[ Math.min( index + chars.length , length - 1 ) ]?.focus() ;
+    } ;
+
     const handleChange = ( index, newValue ) =>
     {
         if ( disabled )
@@ -109,24 +144,25 @@ const InputPin =
             return ;
         }
 
-        const char = newValue.slice( -1 ) ;
-
-        if ( char && pattern && !new RegExp( pattern ).test( char ) )
+        if ( !newValue )
         {
+            const newValues = values.map( ( value , rank ) => rank === index ? '' : value ) ;
+
+            setValues( newValues ) ;
+            triggerChange( newValues ) ;
             return ;
         }
 
-        const newValues = [ ...values ] ;
+        const previous = values[ index ] ;
 
-        newValues[ index ] = char ;
+        // One character typed beside the one of the box takes its place.
+        const typed = previous && newValue.length === 2 ? newValue.replace( previous , '' ) : newValue ;
+        const chars = keepAccepted( typed ) ;
 
-        setValues( newValues ) ;
-
-        triggerChange( newValues ) ;
-
-        if ( char && index < length - 1 )
+        if ( chars.length > 0 )
         {
-            inputsRef.current[ index + 1 ]?.focus() ;
+            // A whole code starts at the first box, whichever received it.
+            fill( chars , chars.length >= length ? 0 : index , values ) ;
         }
     } ;
 
@@ -180,19 +216,13 @@ const InputPin =
         }
 
         event.preventDefault() ;
-        const pastedData = event.clipboardData.getData( 'text' ).trim().slice( 0, length ) ;
 
-        const filteredData = pattern
-            ? pastedData.split( '' ).filter( char => new RegExp( pattern ).test( char ) ).join( '' )
-            : pastedData ;
+        const chars = keepAccepted( event.clipboardData.getData( 'text' ) ) ;
 
-        const newValues = Array.from( { length }, ( _, i ) => filteredData[ i ] || '' ) ;
-        setValues( newValues ) ;
-        triggerChange( newValues ) ;
-
-        const lastIndex = Math.min( filteredData.length, length - 1 ) ;
-
-        inputsRef.current[ lastIndex ]?.focus() ;
+        if ( chars.length > 0 )
+        {
+            fill( chars , 0 , toBoxes( '' , length ) ) ;
+        }
     } ;
 
     // Map align prop to Tailwind classes
@@ -230,30 +260,40 @@ const InputPin =
     ) ;
 
     const inputsElement = (
-        <div className={ cn( 'flex gap-2' , alignClass , className ) }>
+        // biome-ignore lint/a11y/useSemanticElements: a `fieldset` takes its name from a legend, this one from the label.
+        <div
+            aria-label      = { ariaLabel }
+            aria-labelledby = { label && !ariaLabel && !useFieldset ? labelId : undefined }
+            className       = { cn( 'flex gap-2' , alignClass , className ) }
+            role            = "group"
+        >
             {
                 values.map( ( val , index ) =>
                 (
                     <input
                         // Spread first, like `TextAreaCode` : placed last it overrode the
-                        // handlers below and the one-character `maxLength`.
+                        // handlers below.
                         { ...rest }
-                        aria-label     = { format( labels.digit ?? 'Digit {0}' , index + 1 ) }
-                        autoComplete   = "one-time-code"
-                        autoFocus      = { autoFocus && index === 0 }
-                        className      = { classNames }
-                        disabled       = { disabled }
-                        inputMode      = { type === 'password' ? 'text' : 'numeric' }
-                        key            = { index }
-                        maxLength      = { 1 }
-                        onChange       = { e => handleChange( index, e.target.value ) }
-                        onClick        = { e => e.currentTarget.select() }
-                        onFocus        = { e => e.currentTarget.select() }
-                        onKeyDown      = { e => handleKeyDown( index, e ) }
-                        onPaste        = { handlePaste }
-                        ref            = { el => { inputsRef.current[ index ] = el } }
-                        type           = { type === 'number' ? 'text' : type } // text, to avoid the number stepper arrows
-                        value          = { String( val ?? '' ) }
+                        aria-describedby = { error || ( helper && index === 0 ) ? messageId : undefined }
+                        aria-invalid     = { !!error }
+                        aria-label       = { format( labels.digit ?? 'Digit {0}' , index + 1 ) }
+                        // On the first box only : a phone would fill each of them with the code.
+                        autoComplete     = { index === 0 ? 'one-time-code' : 'off' }
+                        autoFocus        = { autoFocus && index === 0 }
+                        className        = { classNames }
+                        disabled         = { disabled }
+                        id               = { index === 0 ? firstId : undefined }
+                        inputMode        = { inputMode ?? ( letters ? 'text' : 'numeric' ) }
+                        key              = { index }
+                        // No `maxLength` : it would cut a code filled in by the phone.
+                        onChange         = { e => handleChange( index, e.target.value ) }
+                        onClick          = { e => e.currentTarget.select() }
+                        onFocus          = { e => e.currentTarget.select() }
+                        onKeyDown        = { e => handleKeyDown( index, e ) }
+                        onPaste          = { handlePaste }
+                        ref              = { el => { inputsRef.current[ index ] = el } }
+                        type             = { type === 'number' ? 'text' : type } // text, to avoid the number stepper arrows
+                        value            = { String( val ?? '' ) }
                     />
                 )
             )}
@@ -266,11 +306,12 @@ const InputPin =
 
             {
                 error ? (
-                    <p className={ cn( FIELD_ERROR_CLASS , textAlignClass ) }>
+                    // Said at once : it often comes when the last box is filled, without a move of the focus.
+                    <p className={ cn( FIELD_ERROR_CLASS , textAlignClass ) } id={ messageId } role="alert">
                         { error }
                     </p>
                 ) : helper ? (
-                    <p className={ cn( FIELD_HELPER_CLASS , textAlignClass ) }>
+                    <p className={ cn( FIELD_HELPER_CLASS , textAlignClass ) } id={ messageId }>
                         { helper }
                     </p>
                 ) : null
@@ -296,7 +337,7 @@ const InputPin =
     return (
         <div className={ cn( 'flex flex-col gap-1 w-full' , itemsAlignClass ) }>
             { label && (
-                <label className={ cn( 'label font-medium', textAlignClass ) }>
+                <label className={ cn( 'label font-medium', textAlignClass ) } htmlFor={ firstId } id={ labelId }>
                     { label }
                 </label>
             )}

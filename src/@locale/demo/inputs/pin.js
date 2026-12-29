@@ -13,7 +13,7 @@ const pin =
 
         otp :
         {
-            helper   : 'Saisissez le code à 6 chiffres reçu sur votre téléphone.' ,
+            helper   : 'Saisissez le code à 6 chiffres reçu sur votre téléphone, ou collez-le : 123-456 par exemple.' ,
             entered  : 'Code saisi : {0}' ,
         } ,
 
@@ -24,7 +24,7 @@ const pin =
             invalid : 'Code invalide' ,
         } ,
 
-        right : { helper : 'Aligné à droite.' } ,
+        right : { helper : 'Des chiffres et des majuscules : un téléphone ouvre le clavier des lettres.' } ,
 
         verification :
         {
@@ -60,7 +60,7 @@ const pin =
 
         otp :
         {
-            helper   : 'Enter the 6-digit code sent to your phone.' ,
+            helper   : 'Enter the 6-digit code sent to your phone, or paste it : 123-456 for example.' ,
             entered  : 'Code entered : {0}' ,
         } ,
 
@@ -71,7 +71,7 @@ const pin =
             invalid : 'Invalid code' ,
         } ,
 
-        right : { helper : 'Aligned to the right.' } ,
+        right : { helper : 'Digits and capitals : a phone opens the keyboard of the letters.' } ,
 
         verification :
         {
