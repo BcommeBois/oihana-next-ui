@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.80.0] — 2026-12-29
+
+**Cards that scroll, and a map that says its names.** `Carousel` puts cards of any kind in a row that a finger, a trackpad or two buttons scroll. A map writes the names of its markers without two of them over each other, and shows a legend. `PagedMenu` keeps a level of its own, and the same height on all of them. The menus that open under a button, the languages and the flags are now used with the keyboard from end to end.
+
+**To check when upgrading :**
+
+- `PagedMenu` : under a `NavigationProvider`, the open level is no longer kept by the provider. Give the menu a `storageKey` of its own to keep it. `defaultOpen` on a group no longer counts there.
+- `MapMarkers` and `MapRoute` : a `label` returned by `markerProps` had no effect. It is now written beside the marker, even without `labels`.
+- `Flex`, `Layout`, `ItemsLayout` and `SortableFlex` : `wrap` alone did nothing. A row that asked for it now wraps.
+- `FlagMenu`, `I18nInput`, `I18nTextArea` and `I18nTextAreaMarkdown` : a flag is a `<button>` instead of an `<a>`. Do not put them in a `<label>`, a click on its text would press the first flag. Look at your styles and your tests that aim at the `<a>`.
+- `LangDropDown` : it is a `<button>` instead of a `<div role="button">`, and `disabled` instead of `.btn-disabled` when there is only one language.
+- `Dropdown`, `DisplayDropDown` and `LangDropDown` : once the menu closes, the focus is back on its button. If you gave it back yourself, stop doing so.
+- `MetricLegend` : if an entry already carries a field named `marker` or `mark`, it now changes the drawing.
+- Nothing to install.
+
 ### Changed - `PagedMenu` keeps a level of its own (2026-12-29)
 
 - `storageKey` keeps the open level on the device, and brings it back after a reload. Off by default ; every group needs an `id`, that no other group of the menu has.
