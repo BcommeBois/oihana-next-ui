@@ -36,13 +36,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `MapMarkers` and `MapRoute` : `labels` writes a name beside each marker, off by default. `true` takes the title of the marker, or the `name` of the item ; a function writes another. `MapMarker` takes a `label`, and a `labelOrder` to be served before the others.
 - Two names never overlap on a map : a name goes to the right of its marker, or to the left, or is not shown. It comes back when the map zooms. The first items are the first served.
-- The name takes the click of its marker, and names it aloud when there is no `title`. New helper `helpers/geo/placeLabels`. Nothing to install.
+- **To check when upgrading :** a `label` returned by `markerProps` had no effect, and is now written beside the marker, even without `labels`.
+- The name takes the click of its marker, and names it aloud when there is no `title` ; a name that is an element says nothing aloud, and the marker takes the `name` of the item. Give `MapMarker` a `title` in that case. New helper `helpers/geo/placeLabels`. Nothing to install.
 
 ### Added - The legend of a map (2026-12-29)
 
-- `Map` and `MapFrame` : `legend` says what the colours mean, under the map, or above or beside it with `position`. An entry shows the marker with its icon, a line for a route or a square for an area. Beside the map, it goes back under or over it on a phone.
+- `Map` and `MapFrame` : `legend` says what the colours mean, under the map, or above or beside it with `position`. An entry shows the marker with its icon, a line for a route or a square for an area. Beside the map, it goes back under or over it on a phone. Give it from the start, `[]` when its entries are not known yet : one that comes later starts the map again. A `height` or a `maxHeight` in percent is the one of the map and its legend together.
 - New component `maps/MapLegend`, the same legend anywhere in the page. New text `components.map.legend`, in French and in English.
-- `MetricLegend` : an entry takes its own `marker`, or a drawing with `mark`. The legends you have do not change.
+- `MetricLegend` : an entry takes its own `marker`, or a drawing with `mark`. The legends you have do not change, unless an entry already carries a field of that name.
 
 ### Added - A row of cards that scrolls (2026-12-29)
 

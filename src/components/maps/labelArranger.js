@@ -6,17 +6,20 @@
  * markers.
  *
  * It reads the page rather than the data, since the size of a name is only known
- * once it is drawn. Dragging the map moves everything together and changes
- * nothing ; it works when the map zooms, turns or stops, and when a marker comes
- * or goes.
+ * once it is drawn. Dragging a flat map moves everything together and changes
+ * nothing ; it works when the map zooms, turns or stops, when a tilted one moves,
+ * and when a marker comes, goes or moves.
  *
  * @module components/maps/labelArranger
  */
 
 import placeLabels from '../../helpers/geo/placeLabels' ;
 
+/** The class of a marker that names may cover, such as the disc around a position. */
+export const UNDER_NAMES = 'map-under-names' ;
+
 /** What the engine calls the element of a marker. */
-const MARKER = '.maplibregl-marker' ;
+const MARKER = `.maplibregl-marker:not(.${ UNDER_NAMES })` ;
 
 /** The pixels between a marker and its name : the `mx-1.5` of `getMapMarkerLabelClassNames`. */
 const GAP = 6 ;
@@ -69,6 +72,15 @@ const createArranger = map =>
         } ) ;
     } ;
 
+    // Far and near do not move by as much on a tilted map.
+    const scheduleTilted = () =>
+    {
+        if ( map.getPitch() > 0 )
+        {
+            schedule() ;
+        }
+    } ;
+
     const observer = new MutationObserver( schedule ) ;
 
     observer.observe( container , { childList : true } ) ;
@@ -77,6 +89,8 @@ const createArranger = map =>
     {
         map.on( event , schedule ) ;
     }
+
+    map.on( 'move' , scheduleTilted ) ;
 
     const stop = () =>
     {
@@ -88,11 +102,20 @@ const createArranger = map =>
             map.off( event , schedule ) ;
         }
 
+        map.off( 'move' , scheduleTilted ) ;
+
         arrangers.delete( map ) ;
     } ;
 
     return { names , schedule , stop } ;
 } ;
+
+/**
+ * Places the names of a map again, for a marker that has moved : the engine says nothing of it.
+ *
+ * @param {?Object} map - The map instance. A map without names has nothing to place.
+ */
+export const placeAgain = map => arrangers.get( map )?.schedule() ;
 
 /**
  * Has a name placed with the others, until it is released.

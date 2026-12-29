@@ -14,6 +14,8 @@ import { useMapInstance } from './context' ;
 
 import { Marker } from './engine' ;
 
+import { UNDER_NAMES } from './labelArranger' ;
+
 /**
  * How many metres one pixel covers, here and at this zoom.
  *
@@ -99,7 +101,7 @@ const MapAccuracyCircle = ( { accuracy , className , latitude , longitude } ) =>
     }
 
     return (
-        <Marker latitude={ latitude } longitude={ longitude } pitchAlignment="map">
+        <Marker className={ UNDER_NAMES } latitude={ latitude } longitude={ longitude } pitchAlignment="map">
             <div
                 aria-hidden = "true"
                 className   = { getMapAccuracyCircleClassNames({ className }) }

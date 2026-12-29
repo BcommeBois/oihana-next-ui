@@ -6,6 +6,8 @@
  * @module components/maps/MapMarker
  */
 
+import { useEffect } from 'react' ;
+
 import { MdPlace } from 'react-icons/md' ;
 
 import useNativeClick from '../../hooks/useNativeClick' ;
@@ -21,7 +23,11 @@ import { getMapMarkerClassNames } from '../../themes/components/map' ;
 
 import IconDrawing from '../icons/IconDrawing' ;
 
+import { useMapInstance } from './context' ;
+
 import { Marker } from './engine' ;
+
+import { placeAgain } from './labelArranger' ;
 
 import MapMarkerLabel from './MapMarkerLabel' ;
 
@@ -63,7 +69,8 @@ import MapMarkerLabel from './MapMarkerLabel' ;
  * **A `label` is written beside the marker**, for a name that is read without
  * pointing at anything. The names of a map never overlap : one that has no room
  * is not shown, and comes back when the map zooms. It takes the click of the
- * marker, and names it when there is no `title`.
+ * marker, and names it when there is no `title` ; a name that is an element says
+ * nothing aloud, give it a `title`.
  *
  * @param {Object} props
  * @param {string} [props.background] - Fill as a colour value. Wins over `color`.
@@ -107,7 +114,13 @@ const MapMarker =
     ...rest
 }) =>
 {
+    const map = useMapInstance() ;
+
     const clickRef = useNativeClick( onClick ) ;
+
+    // The names around it make room, whether it has one or not.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: these say that it has moved.
+    useEffect( () => { placeAgain( map ) ; } , [ latitude , longitude , map ] ) ;
 
     if ( !Number.isFinite( latitude ) || !Number.isFinite( longitude ) )
     {
@@ -118,7 +131,7 @@ const MapMarker =
     // source along, and none of them is a marker option.
     const domProps = withoutPointFields( rest ) ;
 
-    const title = givenTitle ?? ( typeof label === 'string' ? label : undefined ) ;
+    const title = givenTitle ?? ( [ 'number' , 'string' ].includes( typeof label ) ? String( label ) : undefined ) ;
 
     const painted = !!background ;
 

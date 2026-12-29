@@ -17,7 +17,11 @@ import measureShape    from '../../helpers/geo/measureShape' ;
 import formatArea      from '../../helpers/numbers/formatArea' ;
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 
+import { useMapInstance } from './context' ;
+
 import { Marker } from './engine' ;
+
+import { placeAgain } from './labelArranger' ;
 
 /**
  * The areas of a drawing, a shape still being drawn included.
@@ -52,6 +56,8 @@ export const readAreas = features => features.flatMap( feature =>
  */
 const MapDrawAreas = ( { draw } ) =>
 {
+    const map = useMapInstance() ;
+
     const { locale } = useNumberFormat() ;
 
     const [ areas , setAreas ] = useState( [] ) ;
@@ -66,6 +72,10 @@ const MapDrawAreas = ( { draw } ) =>
         return () => draw.off( 'change' , read ) ;
     }
     , [ draw ] ) ;
+
+    // The names around them make room.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: these say that one has moved.
+    useEffect( () => { placeAgain( map ) ; } , [ areas , map ] ) ;
 
     return areas.map( ( { area , id , latitude , longitude } ) => (
         <Marker className="pointer-events-none" key={ id } latitude={ latitude } longitude={ longitude }>

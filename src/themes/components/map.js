@@ -152,6 +152,7 @@ const BESIDE =
     frame       : 'flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:gap-4' ,
     legend      : 'max-sm:justify-center sm:max-w-2/5' ,
     map         : 'min-w-0 sm:flex-1' ,
+    rest        : 'min-h-0 flex-1 sm:h-full' ,
     orientation : { xs : 'horizontal' , sm : 'vertical' } ,
 } ;
 
@@ -160,15 +161,16 @@ const STACKED =
 {
     frame  : 'flex w-full flex-col gap-3' ,
     legend : 'justify-center' ,
+    rest   : 'min-h-0 flex-1' ,
 } ;
 
 /**
  * How a map is laid out with its legend.
  *
  * `leading` puts the legend first : a screen reader follows the page, not what
- * is painted.
+ * is painted. `rest` is for a map whose height is a share of its parent.
  *
- * @type {Object.<MapLegendPosition, { frame : string , leading : boolean , legend : string , map : string , orientation : Object }>}
+ * @type {Object.<MapLegendPosition, { frame : string , leading : boolean , legend : string , map : string , orientation : Object , rest : string }>}
  */
 export const mapLegendLayouts =
 {

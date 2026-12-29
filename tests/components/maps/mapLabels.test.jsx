@@ -8,7 +8,7 @@ import MapMarker  from '../../../src/components/maps/MapMarker' ;
 import MapMarkers from '../../../src/components/maps/MapMarkers' ;
 import MapRoute   from '../../../src/components/maps/MapRoute' ;
 
-import holdLabel from '../../../src/components/maps/labelArranger' ;
+import holdLabel , { arrange , placeAgain , UNDER_NAMES } from '../../../src/components/maps/labelArranger' ;
 
 const noop = () => null ;
 
@@ -52,6 +52,7 @@ describe( 'the name beside a marker' , () =>
         expect( html ).toMatch( /<span aria-hidden="true" class="invisible [^"]*cursor-pointer[^"]*">Alpha<\/span>/ ) ;
 
         expect( pin( { label : 'Alpha' , title : 'Alpha, a warehouse' } ) ).toContain( 'aria-label="Alpha, a warehouse"' ) ;
+        expect( pin( { label : 75000 , onClick : noop } ) ).toContain( '<button aria-label="75000"' ) ;
         expect( pin( { label : 'Alpha' } ) ).toContain( 'pointer-events-none' ) ;
         expect( pin( { title : 'Alpha' } ) ).not.toContain( 'invisible' ) ;
     } ) ;
@@ -63,6 +64,25 @@ describe( 'the name beside a marker' , () =>
         expect( labelsOf( MapMarkers , { items : SITES , labels : true , markerProps : ( { id } ) => ( { title : id.toUpperCase() } ) } ) ).toEqual( [ 'A' , 'B' ] ) ;
         expect( labelsOf( MapMarkers , { items : SITES , labels : ( { id } ) => `n° ${ id }` } ) ).toEqual( [ 'n° a' , 'n° b' ] ) ;
         expect( markersOf( MapMarkers , { items : SITES , labels : true } ).map( ( { labelOrder } ) => labelOrder ) ).toEqual( [ 0 , 1 ] ) ;
+    } ) ;
+
+    test( 'is said aloud by the name of the item, when it is drawn' , () =>
+    {
+        const drawn = { items : SITES , labels : ( { name } ) => <b>{ name }</b> } ;
+
+        expect( markersOf( MapMarkers , drawn ).map( ( { title } ) => title ) ).toEqual( [ 'Alpha' , 'Beta' ] ) ;
+        expect( markersOf( MapMarkers , { ...drawn , markerProps : () => ( { title : 'Site' } ) } )[ 0 ].title ).toBe( 'Site' ) ;
+        expect( markersOf( MapMarkers , { items : SITES , labels : true , markerProps : () => ( { label : <i /> } ) } )[ 0 ].title ).toBe( 'Alpha' ) ;
+        expect( markersOf( MapMarkers , { ...drawn , items : [ { ...SITES[ 1 ] , name : { en : 'Alpha' } } ] , labels : () => <i /> } )[ 0 ].title ).toBeUndefined() ;
+    } ) ;
+
+    test( 'covers the disc around a position, but no marker' , () =>
+    {
+        const asked = [] ;
+
+        arrange( { getBoundingClientRect : () => ( {} ) , querySelectorAll : selector => asked.push( selector ) && [] } , new Map() ) ;
+
+        expect( asked ).toEqual( [ `.maplibregl-marker:not(.${ UNDER_NAMES })` ] ) ;
     } ) ;
 
     test( 'follows the order of a route' , () =>
@@ -112,13 +132,16 @@ describe( 'holdLabel' , () =>
 
         const container = { getBoundingClientRect : () => ( { left : 0 , right : 500 } ) , querySelectorAll : () => pins } ;
 
-        const listeners = new Set() ;
+        const listeners = new Map() ;
+
+        let pitch = 0 ;
 
         const map =
         {
             getCanvasContainer : () => container ,
+            getPitch           : () => pitch ,
             off                : ( name ) => listeners.delete( name ) ,
-            on                 : ( name , run ) => listeners.add( name ) && run ,
+            on                 : ( name , run ) => listeners.set( name , run ) ,
         } ;
 
         const name = pin => ( { closest : () => pin , dataset : {} , offsetHeight : 16 , offsetWidth : 60 } ) ;
@@ -134,7 +157,20 @@ describe( 'holdLabel' , () =>
         release[ 1 ]() ;
         flush() ;
         expect( [ second , last ].map( ( { dataset } ) => dataset.side ) ).toEqual( [ 'right' , 'left' ] ) ;
-        expect( listeners.size ).toBe( 4 ) ;
+        expect( listeners.size ).toBe( 5 ) ;
+
+        // A tilted map does not move as a whole.
+        listeners.get( 'move' )() ;
+        expect( frames ).toHaveLength( 0 ) ;
+        pitch = 60 ;
+        listeners.get( 'move' )() ;
+        expect( frames ).toHaveLength( 1 ) ;
+        flush() ;
+
+        // A marker without a name that has moved.
+        placeAgain( map ) ;
+        expect( frames ).toHaveLength( 1 ) ;
+        flush() ;
 
         release[ 0 ]() ;
         release[ 2 ]() ;

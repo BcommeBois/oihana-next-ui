@@ -54,6 +54,24 @@ describe( 'the legend of a map' , () =>
         expect( left ).toContain( 'sm:flex-row' ) ;
     } ) ;
 
+    test( 'shares a height given in percent with the map' , () =>
+    {
+        const [ around , box ] = frame( { height : '100%' , legend : ITEMS } ).match( /<(?:div|section)[^>]*>/g ) ;
+
+        expect( around ).toContain( 'style="height:100%"' ) ;
+        expect( box ).not.toContain( 'style=' ) ;
+        expect( box ).toContain( 'min-h-0' ) ;
+
+        for ( const props of [ { height : 500 } , { aspect : 1 } ] )
+        {
+            expect( frame( { ...props , legend : ITEMS , maxHeight : '100%' } ) ).toMatch( /^<div class="[^"]*" style="[^"]*max-height:100%"><section(?![^>]*style=)/ ) ;
+        }
+
+        // The box keeps a height of its own.
+        expect( frame( { height : 300 , legend : ITEMS } ) ).toMatch( /^<div class="[^"]*"><section[^>]*style="height:300px"/ ) ;
+        expect( frame( { height : '100%' } ) ).toMatch( /^<section[^>]*style="height:100%"/ ) ;
+    } ) ;
+
     test( 'is not there without a map, and changes nothing without entries' , () =>
     {
         expect( frame( { empty : true , legend : ITEMS } ) ).not.toContain( 'Warehouse' ) ;

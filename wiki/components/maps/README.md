@@ -131,8 +131,10 @@ A map shows a red marker ; only the page knows that red is a warehouse. `legend`
   or `'top'` ; beside, it goes back under or over the map on a phone. The other props of
   `MetricLegend` go there too.
 - It stands outside the map, so it hides no marker. To have it over the map all the same, put a
-  `MapLegend` in a `MapControl`.
+  `MapLegend` in a `MapControl`, on a background :
+  `className="rounded-box bg-base-100/90 p-2"`.
 - A map with nothing to show has no legend.
+- A `height` or a `maxHeight` in percent is the one of the map and its legend together.
 
 Give `legend` from the start, `[]` when its entries are not known yet : a legend that comes later
 puts a box around the map, which then starts again.

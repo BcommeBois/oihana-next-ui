@@ -6,13 +6,19 @@
  * @module components/maps/MapCluster
  */
 
+import { useEffect } from 'react' ;
+
 import useNativeClick from '../../hooks/useNativeClick' ;
 
 import readableOn from '../../helpers/colors/readableOn' ;
 
 import { getMapClusterClassNames } from '../../themes/components/map' ;
 
+import { useMapInstance } from './context' ;
+
 import { Marker } from './engine' ;
+
+import { placeAgain } from './labelArranger' ;
 
 /**
  * Formats a count for a bubble that is 36 to 56 pixels across.
@@ -61,7 +67,13 @@ const MapCluster =
     ...rest
 }) =>
 {
+    const map = useMapInstance() ;
+
     const clickRef = useNativeClick( onClick ) ;
+
+    // The names around it make room.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: these say that it has moved.
+    useEffect( () => { placeAgain( map ) ; } , [ latitude , longitude , map ] ) ;
 
     if ( !Number.isFinite( latitude ) || !Number.isFinite( longitude ) )
     {

@@ -29,6 +29,9 @@ import MapLegend from './MapLegend' ;
  */
 export const OSM_ATTRIBUTION = '© OpenStreetMap contributors' ;
 
+/** Whether a length depends on the one of the parent. */
+const isShare = length => typeof length === 'string' && length.includes( '%' ) ;
+
 /**
  * Gives a map the explicit box it needs, and owns its empty, loading and
  * attribution states.
@@ -51,8 +54,9 @@ export const OSM_ATTRIBUTION = '© OpenStreetMap contributors' ;
  * is what a map is — a named area of the page you can move around in.
  *
  * **The legend stands outside the box.** Over the map it would hide markers, and
- * on a phone there is no corner to spare. A frame that shows no map shows no
- * legend either.
+ * on a phone there is no corner to spare. A frame that shows no map, for want of
+ * places, shows no legend either. `className` stays on the box of the map. A
+ * `height` or a `maxHeight` in percent is the one of both together.
  *
  * @param {Object} props
  * @param {React.ReactNode} props.children - The map.
@@ -108,6 +112,9 @@ const MapFrame =
         ? { aspectRatio : aspect , maxHeight : length( maxHeight ) }
         : { height : length( height ) , maxHeight : length( maxHeight ) } ;
 
+    // A share of the parent is the one of the map and its legend together : the box takes what is left.
+    const shared = !!legend && ( isShare( maxHeight ) || ( !aspect && isShare( height ) ) ) ;
+
     let content = children ;
 
     if ( loading )
@@ -125,7 +132,7 @@ const MapFrame =
 
     const layout = mapLegendLayouts[ position ] ?? mapLegendLayouts.bottom ;
 
-    const boxClassName = getMapClassNames({ beforeClassName : legend ? layout.map : undefined , className }) ;
+    const boxClassName = getMapClassNames({ beforeClassName : legend ? cn( layout.map , shared && layout.rest ) : undefined , className }) ;
 
     const body = (
         <>
@@ -156,7 +163,7 @@ const MapFrame =
             <div
                 aria-busy = { loading || undefined }
                 className = { boxClassName }
-                style     = { style }
+                style     = { shared ? undefined : style }
                 { ...rest }
             >
                 { body }
@@ -169,7 +176,7 @@ const MapFrame =
                 aria-label       = { ariaLabelledBy ? undefined : ariaLabel }
                 aria-labelledby  = { ariaLabelledBy }
                 className        = { boxClassName }
-                style            = { style }
+                style            = { shared ? undefined : style }
                 { ...rest }
             >
                 { body }
@@ -195,7 +202,7 @@ const MapFrame =
 
     // The box keeps its place in the tree without entries : moved, the map would start again.
     return (
-        <div className={ layout.frame }>
+        <div className={ layout.frame } style={ shared ? style : undefined }>
             { layout.leading ? list : null }
             { box }
             { layout.leading ? null : list }
