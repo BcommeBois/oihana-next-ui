@@ -11,6 +11,7 @@ import Container from '@/display/Container' ;
 import Button         from '@/components/Button' ;
 import ColorIndicator from '@/components/colors/ColorIndicator' ;
 import InputCounter   from '@/components/inputs/InputCounter' ;
+import Carousel       from '@/components/layouts/Carousel' ;
 import LinkButton     from '@/components/links/LinkButton' ;
 import MediaGallery   from '@/components/media/MediaGallery' ;
 import PickerOption   from '@/components/pickers/PickerOption' ;
@@ -21,6 +22,8 @@ import useToast from '@/contexts/toasts/useToast' ;
 import useNumberFormat from '@/hooks/useNumberFormat' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
+
+import ArmchairCard , { ARMCHAIRS } from '@/demo/layouts/ArmchairCard' ;
 
 import { Panel , UsedComponents } from '@/demo/scenarios/shared' ;
 
@@ -51,11 +54,12 @@ const USED =
     { href : '/components/mediaViewer'           , name : 'MediaViewerModal' } ,
     { href : '/components/pickers'               , name : 'PickerOption' } ,
     { href : '/components/inputs?filter=counter' , name : 'InputCounter' } ,
+    { href : '/components/carousel'              , name : 'Carousel' } ,
     { href : '/components/toasts'                , name : 'useToast' } ,
 ] ;
 
 /**
- * A product page : its photos, three finishes, a quantity and the cart.
+ * A product page : its photos, three finishes, a quantity, the cart, and others close to it.
  *
  * Each photo has the name of its view for `id` : another finish changes the
  * photos, and the gallery stays on the same view.
@@ -91,6 +95,12 @@ const ProductDemo = ( { path = 'demo.scenarios.ecommerce.product' } = {} ) =>
     {
         setCart( cart + quantity ) ;
         toast( format( t.added ?? '{0} × {1}, {2}' , quantity , name , finishes?.[ finish ] ) , 'success' ) ;
+    } ;
+
+    const addOther = other =>
+    {
+        setCart( cart + 1 ) ;
+        toast( format( t.nearAdded ?? '{0}' , other ) , 'success' ) ;
     } ;
 
     const facts =
@@ -164,6 +174,17 @@ const ProductDemo = ( { path = 'demo.scenarios.ecommerce.product' } = {} ) =>
                     </Panel>
                 </div>
             </div>
+
+            <Carousel title={ t.near }>
+                { ARMCHAIRS.map( ( { id , name : other , photo , price } ) => (
+                    <ArmchairCard key={ id } name={ other } photo={ photo }>
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="tabular-nums">{ euros( price ) }</span>
+                            <Button icon={ MdAddShoppingCart } onClick={ () => addOther( other ) } title={ format( t.nearName ?? '{0}' , other ) }>{ t.nearAdd }</Button>
+                        </div>
+                    </ArmchairCard>
+                ) ) }
+            </Carousel>
 
             <UsedComponents items={ USED } note={ t.used?.note } title={ t.used?.title } />
         </Container>

@@ -96,6 +96,7 @@ import { RiProgress7Line        as LoadingIcon        } from "react-icons/ri";
 import { BsFillMarkdownFill     as MarkdownIcon       } from 'react-icons/bs' ;
 import { GiDominoMask           as MaskIcon           } from "react-icons/gi";
 import { RiLayoutMasonryFill    as MasonryIcon        } from "react-icons/ri";
+import { TbCarouselHorizontal   as CarouselIcon       } from "react-icons/tb";
 import { TbSlashes             as BreadcrumbsIcon    } from "react-icons/tb";
 import { TbLayoutBottombar     as DockIcon           } from "react-icons/tb";
 import { TfiLayoutMenuSeparated as MenuIcon           } from "react-icons/tfi" ;
@@ -167,6 +168,7 @@ const navigation =
                 [
                     { id : 'flex'           , type : LINK  , Icon : FlexIcon           , path  : '/components/flex'           } ,
                     { id : 'grid'           , type : LINK  , Icon : GridIcon           , path  : '/components/grid'           } ,
+                    { id : 'carousel'       , type : LINK  , Icon : CarouselIcon       , path  : '/components/carousel'       } ,
                     { id : 'masonry'        , type : LINK  , Icon : MasonryIcon        , path  : '/components/masonry'        } ,
                     { id : 'infiniteScroll' , type : LINK  , Icon : InfiniteScrollIcon , path  : '/components/infiniteScroll' } ,
                     { id : 'layout'         , type : LINK  , Icon : LayoutIcon         , path  : '/components/layout'         } ,

@@ -1,4 +1,5 @@
 import accordion       from './accordion' ;
+import carousel        from './carousel' ;
 import collapse        from './collapse' ;
 import cookie          from './cookie' ;
 import displayDropdown from './displayDropdown' ;
@@ -24,6 +25,7 @@ import tableSortHeader from './tableSortHeader' ;
 const layouts =
 {
     accordion ,
+    carousel ,
     collapse ,
     cookie ,
     displayDropdown ,

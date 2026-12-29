@@ -5,7 +5,7 @@ const product =
 {
     fr :
     {
-        intro : 'Une fiche produit : la galerie, trois finitions, la quantité et le panier. Démonstration seulement : rien n’est vendu, rien ne quitte la page.' ,
+        intro : 'Une fiche produit : la galerie, trois finitions, la quantité, le panier et des articles proches. Démonstration seulement : rien n’est vendu, rien ne quitte la page.' ,
 
         name        : 'Fauteuil Oslo' ,
         summary     : 'Une assise profonde, un tissu épais et des pieds en chêne huilé.' ,
@@ -25,6 +25,11 @@ const product =
         materials   : { linen : '100 % lin' , sage : 'Coton et lin' , terracotta : 'Coton et lin' } ,
         size        : '78 × 82 × 90 cm' ,
 
+        near      : 'Articles proches' ,
+        nearAdd   : 'Ajouter' ,
+        nearAdded : '{0} : ajouté au panier' ,
+        nearName  : 'Ajouter {0} au panier' ,
+
         used :
         {
             title : 'Construit avec' ,
@@ -34,7 +39,7 @@ const product =
 
     en :
     {
-        intro : 'A product page : the gallery, three finishes, the quantity and the cart. A demonstration only : nothing is sold, nothing leaves the page.' ,
+        intro : 'A product page : the gallery, three finishes, the quantity, the cart and others close to it. A demonstration only : nothing is sold, nothing leaves the page.' ,
 
         name        : 'Oslo armchair' ,
         summary     : 'A deep seat, a thick fabric and legs of oiled oak.' ,
@@ -53,6 +58,11 @@ const product =
         care        : 'Cover washable at 30 °C' ,
         materials   : { linen : '100% linen' , sage : 'Cotton and linen' , terracotta : 'Cotton and linen' } ,
         size        : '78 × 82 × 90 cm' ,
+
+        near      : 'Close to this one' ,
+        nearAdd   : 'Add' ,
+        nearAdded : '{0} : added to the cart' ,
+        nearName  : 'Add {0} to the cart' ,
 
         used :
         {

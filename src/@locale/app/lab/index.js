@@ -7,6 +7,7 @@ import barcodes       from './barcodes'
 import breadcrumbs    from './breadcrumbs'
 import buttons        from './buttons'
 import card           from './card'
+import carousel       from './carousel'
 import charts         from './charts'
 import checkboxes     from './checkboxes'
 import circulars      from './circulars'
@@ -110,6 +111,7 @@ const lab =
     breadcrumbs    ,
     buttons        ,
     card           ,
+    carousel       ,
     charts         ,
     checkboxes     ,
     circulars      ,
