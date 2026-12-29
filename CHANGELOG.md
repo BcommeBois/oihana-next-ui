@@ -28,6 +28,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - It opened any text written `something://`. It is now disabled unless the address is in `http` or `https`, without a user name in it.
 - `helpers/net/openableAddress` is new : the web address a typed text leads to, or `null`.
 
+### Fixed - A browser that keeps nothing (2026-12-29)
+
+- When the storage of the browser is blocked or full, `writeStorage`, `removeStorage`, `useVersionCheck` and the script of the theme no longer throw. `LangProvider` writes as the page opens, so the
+  whole page could fail. What cannot be kept may have no effect, the choice of a theme for example.
+- `getThemeScript` and `getLangScript` : an option that holds `</script>` no longer closes the script. `helpers/toScriptLiteral` is new, for a script of your own.
+- `clearCache` : its documentation says that it checks nothing, and that any visitor can call it once a client component does.
+
 ### Security - The cookies are `Secure` on an `https` page (2026-12-29)
 
 - `setCookie` and `removeCookie`, and so every cookie of the library : on an `https` page, the browser no longer sends them to an `http` address. On an `http` page, nothing changes.

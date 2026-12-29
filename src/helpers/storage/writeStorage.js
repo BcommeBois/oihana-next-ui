@@ -25,7 +25,14 @@ const writeStorage = ( key , value , { cookie = true , maxAge = COOKIE_MAX_AGE }
 {
     const json = JSON.stringify( value ) ;
 
-    localStorage.setItem( key , json ) ;
+    try
+    {
+        localStorage.setItem( key , json ) ;
+    }
+    catch
+    {
+        // Blocked, or full : the value is not kept, and the page goes on.
+    }
 
     if ( cookie )
     {

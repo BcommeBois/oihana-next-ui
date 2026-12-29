@@ -1,3 +1,5 @@
+import toScriptLiteral from '../../helpers/toScriptLiteral' ;
+
 import { DRAWER , OPEN , RAIL , SIDEBAR_ATTRIBUTE , TABLET , WIDE , sidebarQueries } from './rail/sidebarState' ;
 
 /**
@@ -26,8 +28,7 @@ const getSidebarScript = ( { breakpoint , storageKey , wide } = {} ) =>
 {
     const { beside , large } = sidebarQueries( { breakpoint , wide } ) ;
 
-    // A key that holds `</script>` would close the script.
-    const key = JSON.stringify( storageKey ?? '' ).replaceAll( '<' , '\\u003c' ) ;
+    const key = toScriptLiteral( storageKey ?? '' ) ;
 
     return `
 (function ()

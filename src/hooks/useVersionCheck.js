@@ -52,14 +52,21 @@ const useVersionCheck =
             return ;
         }
 
-        const storedVersion = localStorage.getItem( storageKey ) ;
-
-        if ( storedVersion !== version )
+        try
         {
-            clearStorage( localStorage   , keepLocal   ) ;
-            clearStorage( sessionStorage , keepSession ) ;
+            const storedVersion = localStorage.getItem( storageKey ) ;
 
-            localStorage.setItem( storageKey , version ) ;
+            if ( storedVersion !== version )
+            {
+                clearStorage( localStorage   , keepLocal   ) ;
+                clearStorage( sessionStorage , keepSession ) ;
+
+                localStorage.setItem( storageKey , version ) ;
+            }
+        }
+        catch
+        {
+            // Blocked, or full : there is no version to compare, and the page goes on.
         }
     }
     , [] ) ;

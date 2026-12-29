@@ -10,7 +10,14 @@ import removeCookie from './removeCookie' ;
 
 const removeStorage = key =>
 {
-    localStorage.removeItem( key ) ;
+    try
+    {
+        localStorage.removeItem( key ) ;
+    }
+    catch
+    {
+        // Blocked : there is nothing to remove.
+    }
 
     removeCookie( key ) ;
 

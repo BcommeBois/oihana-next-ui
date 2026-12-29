@@ -24,6 +24,8 @@
  * <script dangerouslySetInnerHTML={ { __html : getLangScript( { lang : 'en' , languages : [ 'en' , 'fr' ] } ) } } />
  * ```
  */
+import toScriptLiteral from '../../helpers/toScriptLiteral' ;
+
 import LANG_PENDING from './langPending' ;
 
 const getLangScript = ( { lang , languages , storageKey = 'lang' , timeout = 3000 } ) => `
@@ -31,9 +33,9 @@ const getLangScript = ( { lang , languages , storageKey = 'lang' , timeout = 300
 {
     try
     {
-        const stored = JSON.parse( localStorage.getItem( ${ JSON.stringify( storageKey ) } ) ) ;
+        const stored = JSON.parse( localStorage.getItem( ${ toScriptLiteral( storageKey ) } ) ) ;
 
-        if ( stored === ${ JSON.stringify( lang ) } || !${ JSON.stringify( languages ) }.includes( stored ) )
+        if ( stored === ${ toScriptLiteral( lang ) } || !${ toScriptLiteral( languages ) }.includes( stored ) )
         {
             return ;
         }

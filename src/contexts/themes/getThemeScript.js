@@ -10,17 +10,29 @@
  *
  * @returns {string}
  */
+
+import toScriptLiteral from '../../helpers/toScriptLiteral' ;
+
 const getThemeScript = ( { light, dark } ) =>
 {
     return `
 (function ()
 {
     const storageKey = 'theme'    ;
-    const light      = '${light}' ;
-    const dark       = '${dark}'  ;
+    const light      = ${ toScriptLiteral( light ) } ;
+    const dark       = ${ toScriptLiteral( dark ) } ;
 
-    const stored = localStorage.getItem( storageKey ) ;
-    
+    let stored = null ;
+
+    try
+    {
+        stored = localStorage.getItem( storageKey ) ;
+    }
+    catch
+    {
+        // Blocked : the theme of the system.
+    }
+
     let isDark ;
 
     if ( stored !== null )
