@@ -7,8 +7,11 @@
  * ### The gesture
  *
  * The handle is dragged from anywhere on the images ; a press brings it there. A finger that
- * moves across the handle's way still scrolls the page. A double press on the handle puts it
- * back where it started.
+ * moves across the handle's way still scrolls the page, and two fingers zoom it. A double press
+ * on the handle puts it back where it started.
+ *
+ * Your own pointer handlers are called first : `event.preventDefault()` in one of them keeps the
+ * component from its part.
  *
  * On the keyboard, the arrows move it by 2 %, by 10 % with `Shift`, and `Home` and `End` go to
  * the edges.
@@ -41,7 +44,7 @@
  * ```
  */
 
-import { useRef } from 'react' ;
+import { useRef , useState } from 'react' ;
 
 import
 {
@@ -74,6 +77,9 @@ const BIG_STEP = 10 ;
 /** The pixels a pointer travels before it drags : under them, it is a press. */
 const THRESHOLD = 4 ;
 
+/** Where the handle starts when nothing says it. */
+const MIDDLE = 50 ;
+
 const PLACE = '--image-compare' ;
 
 const AXES =
@@ -89,7 +95,7 @@ const AXES =
         less      : [ 'ArrowLeft' , 'ArrowDown' ] ,
         line      : 'inset-y-0 w-0.5' ,
         more      : [ 'ArrowRight' , 'ArrowUp' ] ,
-        root      : 'cursor-ew-resize touch-pan-y' ,
+        root      : 'cursor-ew-resize touch-pan-y touch-pinch-zoom' ,
         side      : 'left' ,
         Start     : LeftIcon ,
     } ,
@@ -105,7 +111,7 @@ const AXES =
         less      : [ 'ArrowUp' , 'ArrowLeft' ] ,
         line      : 'inset-x-0 h-0.5' ,
         more      : [ 'ArrowDown' , 'ArrowRight' ] ,
-        root      : 'cursor-ns-resize touch-pan-x' ,
+        root      : 'cursor-ns-resize touch-pan-x touch-pinch-zoom' ,
         side      : 'top' ,
         Start     : UpIcon ,
     } ,
@@ -113,6 +119,15 @@ const AXES =
 
 /** A place between the two edges, to a tenth of a percent. */
 const clamp = value => Math.round( Math.min( 100 , Math.max( 0 , value ) ) * 10 ) / 10 ;
+
+const isPlace = value => value !== null && value !== '' && Number.isFinite( Number( value ) ) ;
+
+/** Whether the handler of the page, called first, leaves the event to ours. */
+const isLeft = ( event , theirs ) =>
+{
+    theirs?.( event ) ;
+    return !event.defaultPrevented ;
+} ;
 
 /**
  * @typedef {Object} ComparedImage
@@ -127,7 +142,7 @@ const clamp = value => Math.round( Math.min( 100 , Math.max( 0 , value ) ) * 10 
  * @param {ComparedImage} props.before - The image on the left, or over the handle. Its other keys go to `Picture`.
  * @param {string} [props.aspectRatio='4/3'] - The frame of both images : the page does not jump.
  * @param {string} [props.className] - Extra classes for the frame.
- * @param {number} [props.defaultValue=50] - Where the handle starts and comes back to, in percent of the `before` image.
+ * @param {number} [props.defaultValue=50] - Where the handle starts and comes back to, in percent of the `before` image. With `value`, the first one.
  * @param {string} [props.label] - The name of the handle, for a screen reader.
  * @param {'contain'|'cover'|'fill'|'none'} [props.objectFit='cover'] - How the images fill the frame.
  * @param {(value: number) => void} [props.onChange] - Called once the handle is released, or moved by a key.
@@ -136,6 +151,7 @@ const clamp = value => Math.round( Math.min( 100 , Math.max( 0 , value ) ) * 10 
  * @param {React.Ref<HTMLDivElement>} [props.ref] - Ref of the frame.
  * @param {boolean} [props.showLabels=false] - Writes the name of each image in its corner.
  * @param {string} [props.sizes='100vw'] - The width of the images on the page, as `next/image` takes it.
+ * @param {React.CSSProperties} [props.style] - Extra styles for the frame.
  * @param {number} [props.value] - Where the handle is, when the page leads it.
  */
 const ImageCompare =
@@ -144,10 +160,17 @@ const ImageCompare =
     aspectRatio = '4/3' ,
     before ,
     className ,
-    defaultValue = 50 ,
+    defaultValue ,
     label ,
     objectFit = 'cover' ,
     onChange ,
+    onDoubleClick ,
+    onDragStart ,
+    onLostPointerCapture ,
+    onPointerCancel ,
+    onPointerDown ,
+    onPointerMove ,
+    onPointerUp ,
     orientation = HORIZONTAL ,
     path = 'components.imageCompare' ,
     ref ,
@@ -160,9 +183,12 @@ const ImageCompare =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const [ current , setCurrent ] = useValue( defaultValue , valueFromProps , onChange ) ;
+    // Where it comes back to.
+    const [ start ] = useState( () => [ defaultValue , valueFromProps , MIDDLE ].find( isPlace ) ) ;
 
-    const value = clamp( current ) ;
+    const [ current , setCurrent ] = useValue( start , valueFromProps , onChange ) ;
+
+    const value = clamp( isPlace( current ) ? current : start ) ;
 
     const rootRef   = useRef( null ) ;
     const handleRef = useRef( null ) ;
@@ -205,62 +231,99 @@ const ImageCompare =
         return room > 0 ? from / room * 100 : value ;
     } ;
 
-    const onPointerDown = event =>
+    /** The pointer is not ours any more : the page scrolls, or zooms, or a menu is open. */
+    const giveUp = () =>
     {
-        if ( gesture.current || event.button !== 0 )
+        if ( gesture.current )
+        {
+            gesture.current = null ;
+            paint( value ) ;
+        }
+    } ;
+
+    const press = event =>
+    {
+        const other = gesture.current && gesture.current.id !== event.pointerId ;
+
+        giveUp() ;
+
+        // A second finger : the page is zoomed.
+        if ( other )
         {
             return ;
         }
 
-        const held = handleRef.current?.contains( event.target ) ?? false ;
+        // With `Ctrl`, a Mac opens the menu of the image, and never says that the button is up.
+        if ( event.button !== 0 || event.ctrlKey )
+        {
+            return ;
+        }
+
+        const onHandle = handleRef.current?.contains( event.target ) ?? false ;
 
         gesture.current =
         {
-            held ,
-            id     : event.pointerId ,
-            moved  : false ,
-            offset : held ? value - placeOf( event ) : 0 ,
-            x      : event.clientX ,
-            y      : event.clientY ,
+            id       : event.pointerId ,
+            moved    : false ,
+            offset   : onHandle ? value - placeOf( event ) : 0 ,
+            onHandle ,
+            x        : event.clientX ,
+            y        : event.clientY ,
         } ;
 
         // The pointer stays the frame's, even past its edges.
         event.currentTarget.setPointerCapture?.( event.pointerId ) ;
     } ;
 
-    const onPointerMove = event =>
+    const drag = event =>
     {
-        const press = gesture.current ;
+        const held = gesture.current ;
 
-        if ( press?.id !== event.pointerId )
+        if ( held?.id !== event.pointerId )
         {
             return ;
         }
 
-        press.moved ||= Math.hypot( event.clientX - press.x , event.clientY - press.y ) >= THRESHOLD ;
+        // Released where nobody heard it.
+        if ( event.buttons === 0 )
+        {
+            giveUp() ;
+            return ;
+        }
+
+        if ( !held.moved )
+        {
+            const x = Math.abs( event.clientX - held.x ) ;
+            const y = Math.abs( event.clientY - held.y ) ;
+
+            const [ along , across ] = vertical ? [ y , x ] : [ x , y ] ;
+
+            // A finger that goes the other way is about to scroll the page.
+            held.moved = along >= THRESHOLD && ( along >= across || event.pointerType === 'mouse' ) ;
+        }
 
         // The page is not rendered while the handle moves : only the variable is written.
-        if ( press.moved )
+        if ( held.moved )
         {
-            paint( clamp( placeOf( event ) + press.offset ) ) ;
+            paint( clamp( placeOf( event ) + held.offset ) ) ;
         }
     } ;
 
-    const onPointerUp = event =>
+    const release = event =>
     {
-        const press = gesture.current ;
+        const held = gesture.current ;
 
-        if ( press?.id !== event.pointerId )
+        if ( held?.id !== event.pointerId )
         {
             return ;
         }
 
         gesture.current = null ;
-        presses.current = [ presses.current.at( -1 ) , press.held && !press.moved ] ;
+        presses.current = [ presses.current.at( -1 ) , held.onHandle && !held.moved ] ;
 
-        if ( press.moved || !press.held )
+        if ( held.moved || !held.onHandle )
         {
-            move( placeOf( event ) + press.offset ) ;
+            move( placeOf( event ) + held.offset ) ;
         }
 
         // For the arrows to go on from there.
@@ -268,21 +331,28 @@ const ImageCompare =
     } ;
 
     // Heard on the frame, which holds the pointer. A double press beside the handle first brings it there.
-    const onDoubleClick = () =>
+    const comeBack = () =>
     {
         if ( presses.current.every( Boolean ) )
         {
-            move( defaultValue ) ;
+            move( start ) ;
         }
     } ;
 
-    // The browser took the pointer to scroll the page.
-    const onPointerCancel = event =>
+    const lose = event =>
+    {
+        // A finger is first held by the element under it : that one lets go as the frame takes it.
+        if ( event.target === event.currentTarget && gesture.current?.id === event.pointerId )
+        {
+            giveUp() ;
+        }
+    } ;
+
+    const cancel = event =>
     {
         if ( gesture.current?.id === event.pointerId )
         {
-            gesture.current = null ;
-            paint( value ) ;
+            giveUp() ;
         }
     } ;
 
@@ -307,10 +377,12 @@ const ImageCompare =
         move( place ) ;
     } ;
 
-    const draw = ( { alt , label : _label , ...picture } , name , clip , corner ) => (
+    const draw = ( { alt , label : _label , ...picture } , name , clip , corner , hidden ) => (
         <div className="absolute inset-0" style={ clip }>
             <Picture
-                sizes = { sizes }
+                // A browser never loads a lazy image that is wholly covered : it would come once uncovered.
+                loading = { hidden ? 'eager' : undefined }
+                sizes   = { sizes }
                 { ...picture }
                 fill
                 alt       = { alt ?? name }
@@ -329,18 +401,19 @@ const ImageCompare =
         // biome-ignore lint/a11y/noStaticElementInteractions: the pointer only ; the keyboard has the handle.
         <div
             { ...rest }
-            className       = { cn( 'relative w-full overflow-hidden rounded-box select-none' , axis.root , className ) }
-            onDoubleClick   = { onDoubleClick }
-            onDragStart     = { event => event.preventDefault() }
-            onPointerCancel = { onPointerCancel }
-            onPointerDown   = { onPointerDown }
-            onPointerMove   = { onPointerMove }
-            onPointerUp     = { onPointerUp }
-            ref             = { mergedRef }
-            style           = { { aspectRatio , ...style , [ PLACE ] : `${ value }%` } }
+            className            = { cn( 'relative w-full overflow-hidden rounded-box select-none' , axis.root , className ) }
+            onDoubleClick        = { event => { if ( isLeft( event , onDoubleClick ) ) { comeBack() ; } } }
+            onDragStart          = { event => { onDragStart?.( event ) ; event.preventDefault() ; } }
+            onLostPointerCapture = { event => { if ( isLeft( event , onLostPointerCapture ) ) { lose( event ) ; } } }
+            onPointerCancel      = { event => { if ( isLeft( event , onPointerCancel ) ) { cancel( event ) ; } } }
+            onPointerDown        = { event => { if ( isLeft( event , onPointerDown ) ) { press( event ) ; } } }
+            onPointerMove        = { event => { if ( isLeft( event , onPointerMove ) ) { drag( event ) ; } } }
+            onPointerUp          = { event => { if ( isLeft( event , onPointerUp ) ) { release( event ) ; } } }
+            ref                  = { mergedRef }
+            style                = { { aspectRatio , ...style , [ PLACE ] : `${ value }%` } }
         >
-            { before && draw( before , names.before , axis.before , 'top-2 left-2' ) }
-            { after  && draw( after  , names.after  , axis.after  , axis.label ) }
+            { before && draw( before , names.before , axis.before , 'top-2 left-2' , value === 0 ) }
+            { after  && draw( after  , names.after  , axis.after  , axis.label , value === 100 ) }
 
             <div
                 aria-label       = { label ?? labels.handle ?? 'Compare the two images' }
@@ -359,6 +432,8 @@ const ImageCompare =
                 <span aria-hidden className={ cn( 'absolute bg-base-100 shadow-[0_0_3px_rgb(0_0_0/0.6)]' , axis.line ) } />
                 <span
                     aria-hidden
+                    // The arrows point to the edges, in a page read from the right too.
+                    dir       = "ltr"
                     className = { cn
                     (
                         'relative flex size-9 items-center justify-center rounded-full border border-base-content/20 bg-base-100 text-base-content shadow-md' ,

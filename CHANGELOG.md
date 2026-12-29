@@ -30,7 +30,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added - Two images compared (2026-12-29)
 
-- New component `images/ImageCompare` : two images one over the other, `before` and `after`, and a handle that uncovers one or the other. It is dragged with the mouse or the finger, which still scrolls the page, and moved with the arrows, `Home` and `End`.
+- New component `images/ImageCompare` : two images one over the other, `before` and `after`, and a handle that uncovers one or the other. It is dragged with the mouse or the finger, and moved with the arrows, `Home` and `End`. A finger that goes across the way of the handle still scrolls the page, and two fingers zoom it.
 - `orientation="vertical"` for a handle that goes up and down, `showLabels` to write « Before » and « After » in the corners, `label` in each image for other words, and `value` with `onChange` for a page that leads it.
 - New texts in `components.imageCompare`, in French and in English. Nothing to install.
 

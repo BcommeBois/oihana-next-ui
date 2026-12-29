@@ -34,7 +34,7 @@ const open = props =>
     handle().props.ref.current = { contains : target => target === HANDLE , focus : () => focused.push( true ) } ;
 
     /** `place` is in percent of the frame, along both axes. */
-    const say = ( type , place , more ) => view.current.props[ `onPointer${ type }` ]
+    const say = ( type , place , more ) => view.current.props[ type === 'Lost' ? 'onLostPointerCapture' : `onPointer${ type }` ]
     ({
         button        : 0 ,
         clientX       : 10 + place * 2 ,
@@ -52,7 +52,7 @@ const open = props =>
         return prevented ;
     } ;
 
-    return { changes , double : () => view.current.props.onDoubleClick() , focused , handle , painted , press , say , view } ;
+    return { changes , double : () => view.current.props.onDoubleClick( {} ) , focused , handle , painted , press , say , view } ;
 } ;
 
 const markup = props => renderToStaticMarkup( <ImageCompare after={ AFTER } before={ BEFORE } { ...props } /> ) ;
@@ -119,17 +119,115 @@ describe( 'the pointer on ImageCompare' , () =>
         expect( compare.changes ).toEqual( [ 70 , 40 ] ) ;
     } ) ;
 
-    test( 'a finger that scrolls the page leaves the handle where it was' , () =>
+    test( 'a finger that scrolls the page never moves the handle' , () =>
     {
         const compare = open() ;
 
-        compare.say( 'Down'   , 30 ) ;
-        compare.say( 'Move'   , 35 ) ;
-        compare.say( 'Cancel' , 35 ) ;
-        compare.say( 'Move'   , 90 ) ;
+        compare.say( 'Down'   , 30 , { clientY : 20 , pointerType : 'touch' } ) ;
+        compare.say( 'Move'   , 31 , { clientY : 26 , pointerType : 'touch' } ) ;
+        compare.say( 'Move'   , 33 , { clientY : 40 , pointerType : 'touch' } ) ;
+        compare.say( 'Cancel' , 33 , { clientY : 40 , pointerType : 'touch' } ) ;
+        compare.say( 'Move'   , 90 , { pointerType : 'touch' } ) ;
 
-        expect( compare.painted ).toEqual( [ '35%' , '50%' ] ) ;
+        expect( compare.painted.filter( place => place !== '50%' ) ).toEqual( [] ) ;
         expect( compare.changes ).toEqual( [] ) ;
+    } ) ;
+
+    test( 'a mouse takes the handle along, whatever it does the other way' , () =>
+    {
+        const compare = open() ;
+
+        compare.say( 'Down' , 30 , { clientY : 20 , pointerType : 'mouse' } ) ;
+        compare.say( 'Move' , 35 , { clientY : 60 , pointerType : 'mouse' } ) ;
+
+        expect( compare.painted ).toEqual( [ '35%' ] ) ;
+    } ) ;
+
+    test( 'a second finger zooms the page : the handle goes back' , () =>
+    {
+        const compare = open() ;
+
+        compare.say( 'Down' , 30 ) ;
+        compare.say( 'Move' , 40 ) ;
+        compare.say( 'Down' , 90 , { pointerId : 2 } ) ;
+        compare.say( 'Move' , 20 ) ;
+        compare.say( 'Up'   , 20 ) ;
+
+        expect( compare.painted ).toEqual( [ '40%' , '50%' ] ) ;
+        expect( compare.changes ).toEqual( [] ) ;
+    } ) ;
+
+    test( 'a release that nobody heard ends the drag' , () =>
+    {
+        const frame = {} ;
+
+        for ( const [ type , more ] of [ [ 'Lost' , { currentTarget : frame , target : frame } ] , [ 'Move' , { buttons : 0 } ] ] )
+        {
+            const compare = open() ;
+
+            compare.say( 'Down' , 30 ) ;
+            compare.say( 'Move' , 40 , { buttons : 1 } ) ;
+            compare.say( type   , 70 , more ) ;
+            compare.say( 'Move' , 80 , { buttons : 0 } ) ;
+
+            expect( compare.painted ).toEqual( [ '40%' , '50%' ] ) ;
+
+            compare.say( 'Down' , 30 ) ;
+            compare.say( 'Up'   , 30 ) ;
+
+            expect( compare.changes ).toEqual( [ 30 ] ) ;
+        }
+    } ) ;
+
+    test( 'an element inside that lets the finger go to the frame ends nothing' , () =>
+    {
+        const compare = open() ;
+
+        compare.say( 'Down' , 30 ) ;
+        compare.say( 'Lost' , 30 , { target : HANDLE } ) ;
+        compare.say( 'Move' , 60 ) ;
+
+        expect( compare.painted ).toEqual( [ '60%' ] ) ;
+    } ) ;
+
+    test( 'a press with Ctrl opens a menu, and leaves the handle there' , () =>
+    {
+        const compare = open() ;
+
+        compare.say( 'Down' , 30 , { ctrlKey : true } ) ;
+        compare.say( 'Up'   , 30 , { ctrlKey : true } ) ;
+
+        expect( compare.changes ).toEqual( [] ) ;
+    } ) ;
+
+    test( 'the handlers of the page are called, and may keep the event' , () =>
+    {
+        const heard   = [] ;
+        const compare = open( { onPointerDown : ( { defaultPrevented } ) => heard.push( defaultPrevented ) , onPointerUp : () => heard.push( 'up' ) } ) ;
+
+        compare.say( 'Down' , 30 ) ;
+        compare.say( 'Up'   , 30 ) ;
+        compare.say( 'Down' , 70 , { defaultPrevented : true } ) ;
+        compare.say( 'Up'   , 70 ) ;
+
+        expect( heard ).toEqual( [ undefined , 'up' , true , 'up' ] ) ;
+        expect( compare.changes ).toEqual( [ 30 ] ) ;
+    } ) ;
+
+    test( 'led by the page, a double press goes back to the first place' , () =>
+    {
+        const compare = open( { value : 25 } ) ;
+
+        for ( let turn = 0 ; turn < 2 ; turn++ )
+        {
+            compare.say( 'Down' , 25 , { target : HANDLE } ) ;
+            compare.say( 'Up'   , 25 , { target : HANDLE } ) ;
+        }
+
+        compare.double() ;
+
+        expect( compare.changes ).toEqual( [] ) ;
+        expect( open( { defaultValue : 60 , value : 25 } ).handle().props[ 'aria-valuenow' ] ).toBe( 25 ) ;
     } ) ;
 
     test( 'another button and another finger do nothing' , () =>
@@ -244,9 +342,24 @@ describe( 'what ImageCompare shows and says' , () =>
         expect( markup( { value : -5 } ) ).toContain( '--image-compare:0%' ) ;
     } ) ;
 
-    test( 'the page can still be scrolled with a finger' , () =>
+    test( 'a place that is not a number is the one it starts from' , () =>
     {
-        expect( markup() ).toContain( 'touch-pan-y' ) ;
-        expect( markup( { orientation : VERTICAL } ) ).toContain( 'touch-pan-x' ) ;
+        expect( markup( { value : Number.NaN } ) ).toContain( '--image-compare:50%' ) ;
+        expect( markup( { defaultValue : 30 , value : null } ) ).toContain( '--image-compare:30%' ) ;
+        expect( markup( { defaultValue : Number.NaN } ) ).toContain( '--image-compare:50%' ) ;
+    } ) ;
+
+    test( 'an image wholly covered at first is loaded all the same' , () =>
+    {
+        const lazy = props => markup( props ).match( /loading="lazy"/g )?.length ?? 0 ;
+
+        expect( [ lazy() , lazy( { defaultValue : 0 } ) , lazy( { value : 100 } ) ] ).toEqual( [ 2 , 1 , 1 ] ) ;
+        expect( lazy( { before : { ...BEFORE , loading : 'lazy' } , defaultValue : 0 } ) ).toBe( 2 ) ;
+    } ) ;
+
+    test( 'the page can still be scrolled with a finger, and zoomed with two' , () =>
+    {
+        expect( markup() ).toContain( 'touch-pan-y touch-pinch-zoom' ) ;
+        expect( markup( { orientation : VERTICAL } ) ).toContain( 'touch-pan-x touch-pinch-zoom' ) ;
     } ) ;
 } ) ;
