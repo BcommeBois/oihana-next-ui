@@ -359,6 +359,9 @@ const resolveImage = url => url.startsWith( 'https://images.example.com/' ) ? ur
 In a browser, every address is read, as on a page. Everywhere, a link leads to `http`, `https`, `mailto`, `tel` or a place of
 the document (`#`) : any other is a text.
 
+**A link to a heading**, `[go](#a-heading)`, leads there : a heading takes the name GitHub gives it as its `id`. An `id` of your
+own template works too. Give `headingPrefix` to `PdfMarkdown` when several texts of a document have the same headings.
+
 ### A signature in a document
 
 ```jsx

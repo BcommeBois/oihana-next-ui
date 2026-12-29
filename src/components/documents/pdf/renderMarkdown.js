@@ -1,6 +1,8 @@
 import { createElement as h } from 'react' ;
 
-import tableColumns from '../../../helpers/markdown/tableColumns' ;
+import decodeFragment from '../../../helpers/net/decodeFragment' ;
+import headingSlug    from '../../../helpers/markdown/headingSlug' ;
+import tableColumns   from '../../../helpers/markdown/tableColumns' ;
 
 import mergeTheme from './markdownTheme' ;
 
@@ -27,6 +29,7 @@ import mergeTheme from './markdownTheme' ;
  * @param {Object} tree - The mdast `root`.
  * @param {Object} options
  * @param {{ Image : *, Link : *, Text : *, View : * }} options.primitives - The engine's components.
+ * @param {string} [options.headingPrefix=''] - Put before the name of a heading, in its `id`.
  * @param {( url : string ) => ?string} [options.resolveImage] - The address to read for an image, or `null` for its alternative text. Not asked for a `data:` image. Without it, a browser reads every address, a server none.
  * @param {?Object} [options.theme] - Over {@link module:components/documents/pdf/markdownTheme}.
  *
@@ -59,13 +62,53 @@ export const textOf = node =>
     return ( node.children ?? [] ).map( textOf ).join( '' ) ;
 } ;
 
-const renderMarkdown = ( tree , { primitives , resolveImage = readable , theme } ) =>
+/** Names the headings as GitHub does : what a link says → the `id`, and the `id` of each heading. */
+const nameHeadings = ( tree , prefix ) =>
+{
+    const ids    = new Map() ;
+    const places = new Map() ;
+
+    const nameOf = node => node.type === 'html' ? '' : node.value ?? ( node.children ?? [] ).map( nameOf ).join( '' ) ;
+
+    const read = node =>
+    {
+        if ( node.type === 'heading' )
+        {
+            const name = headingSlug( nameOf( node ).trim() , place => places.has( place ) ) ;
+
+            if ( name )
+            {
+                ids.set( node , prefix + name ) ;
+                places.set( name , prefix + name ) ;
+            }
+        }
+
+        node.children?.forEach( read ) ;
+    } ;
+
+    read( tree ) ;
+
+    return { ids , places } ;
+} ;
+
+const renderMarkdown = ( tree , { headingPrefix = '' , primitives , resolveImage = readable , theme } ) =>
 {
     const { Image , Link , Text , View } = primitives ;
 
     const t = mergeTheme( theme ) ;
 
     const body = { color : t.color , fontFamily : t.fontFamily , fontSize : t.fontSize , lineHeight : t.lineHeight } ;
+
+    const { ids , places } = nameHeadings( tree , headingPrefix ) ;
+
+    /** A place of the text, by its `id` ; any other address as it is, a place of your own included. */
+    const leadTo = url =>
+    {
+        const place = url.startsWith( '#' ) ? url.slice( 1 ) : null ;
+        const id    = place === null ? null : places.get( place ) ?? places.get( decodeFragment( place ) ) ;
+
+        return id ? `#${ id }` : url ;
+    } ;
 
     /** The address an image is read from, or `null`. */
     const sourceOf = ( { url } ) =>
@@ -88,7 +131,7 @@ const renderMarkdown = ( tree , { primitives , resolveImage = readable , theme }
             case 'emphasis'   : return h( Text , { key , style : { fontStyle : 'italic' } } , inline( node.children , key ) ) ;
             case 'delete'     : return h( Text , { key , style : { textDecoration : 'line-through' } } , inline( node.children , key ) ) ;
             case 'inlineCode' : return h( Text , { key , style : { backgroundColor : t.code.background , color : t.code.color , fontFamily : t.code.fontFamily , fontSize : t.code.fontSize } } , node.value ) ;
-            case 'link'       : return !LINK.test( node.url ) ? h( Text , { key } , inline( node.children , key ) ) : h( Link , { key , src : node.url , style : { color : t.link.color , textDecoration : 'underline' } } , inline( node.children , key ) ) ;
+            case 'link'       : return !LINK.test( node.url ) ? h( Text , { key } , inline( node.children , key ) ) : h( Link , { key , src : leadTo( node.url ) , style : { color : t.link.color , textDecoration : 'underline' } } , inline( node.children , key ) ) ;
             case 'image'      : return sourceOf( node ) ? null : h( Text , { key , style : { fontStyle : 'italic' } } , node.alt ?? '' ) ;
             case 'html'       : return null ;
             case 'footnoteReference' : return null ;
@@ -155,7 +198,7 @@ const renderMarkdown = ( tree , { primitives , resolveImage = readable , theme }
             case 'heading' :
             {
                 const size = t.headings[ Math.min( node.depth , 6 ) - 1 ] ?? t.fontSize ;
-                return h( Text , { key , minPresenceAhead : size * 3 , style : { ...body , color : t.heading.color , fontSize : size , fontWeight : 700 , lineHeight : 1.2 , marginBottom : t.heading.marginBottom , marginTop : context.depth ? 0 : t.heading.marginTop } } , inline( node.children , key ) ) ;
+                return h( Text , { id : ids.get( node ) , key , minPresenceAhead : size * 3 , style : { ...body , color : t.heading.color , fontSize : size , fontWeight : 700 , lineHeight : 1.2 , marginBottom : t.heading.marginBottom , marginTop : context.depth ? 0 : t.heading.marginTop } } , inline( node.children , key ) ) ;
             }
 
             case 'paragraph' :

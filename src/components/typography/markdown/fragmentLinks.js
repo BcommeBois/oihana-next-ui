@@ -6,7 +6,8 @@
  * @module components/typography/markdown/fragmentLinks
  */
 
-import headingSlug from '../../../helpers/markdown/headingSlug' ;
+import decodeFragment from '../../../helpers/net/decodeFragment' ;
+import headingSlug    from '../../../helpers/markdown/headingSlug' ;
 
 const HEADING = /^h[1-6]$/ ;
 
@@ -14,18 +15,6 @@ const HEADING = /^h[1-6]$/ ;
 const PREFIX = 'user-content-' ;
 
 const textOf = node => node.value ?? node.children?.map( textOf ).join( '' ) ?? '' ;
-
-const decode = place =>
-{
-    try
-    {
-        return decodeURIComponent( place ) ;
-    }
-    catch
-    {
-        return place ;
-    }
-} ;
 
 /**
  * @param {Object} [options]
@@ -67,17 +56,9 @@ const fragmentLinks = ( { headingPrefix = '' } = {} ) => tree =>
 
     for ( const heading of headings )
     {
-        const slug = headingSlug( textOf( heading ).trim() ) ;
+        const name = headingSlug( textOf( heading ).trim() , place => places.has( place ) ) ;
 
-        let name = slug ;
-
-        // Two headings with the same text : `usage`, then `usage-1`.
-        for ( let i = 1 ; places.has( name ) ; i++ )
-        {
-            name = `${ slug }-${ i }` ;
-        }
-
-        if ( slug )
+        if ( name )
         {
             heading.properties = { ...heading.properties , id : PREFIX + headingPrefix + name } ;
             places.set( name , heading.properties.id ) ;
@@ -87,7 +68,7 @@ const fragmentLinks = ( { headingPrefix = '' } = {} ) => tree =>
     for ( const { properties } of links )
     {
         const place = properties.href.slice( 1 ) ;
-        const id    = places.get( place ) ?? places.get( decode( place ) ) ;
+        const id    = places.get( place ) ?? places.get( decodeFragment( place ) ) ;
 
         if ( id )
         {

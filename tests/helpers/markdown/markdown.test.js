@@ -191,6 +191,24 @@ describe( 'renderMarkdown' , () =>
         expect( text( nodes[ 0 ] ) ).toBe( 'a b c d e f' ) ;
     } ) ;
 
+    test( 'a link leads to a heading by its name, and to a place of the host as it is' , () =>
+    {
+        const source = '[a](#été-2026) [b](#usage-1) [c](#%C3%A9t%C3%A9-2026) [d](#total)\n\n# Été **2026**\n\n> ## Usage\n\n## Usage\n\n# !' ;
+
+        const read = headingPrefix =>
+        {
+            const nodes = walk( renderMarkdown( parseMarkdown( source ) , { headingPrefix , primitives } ) ) ;
+
+            return {
+                ids   : nodes.map( node => node.props.id ).filter( Boolean ) ,
+                links : nodes.filter( node => node.type === 'LINK' ).map( node => node.props.src ) ,
+            } ;
+        } ;
+
+        expect( read() ).toEqual( { ids : [ 'été-2026' , 'usage' , 'usage-1' ] , links : [ '#été-2026' , '#usage-1' , '#été-2026' , '#total' ] } ) ;
+        expect( read( 'b-' ) ).toEqual( { ids : [ 'b-été-2026' , 'b-usage' , 'b-usage-1' ] , links : [ '#b-été-2026' , '#b-usage-1' , '#b-été-2026' , '#total' ] } ) ;
+    } ) ;
+
     test( 'raw HTML and footnotes are left out ; a rule and a quote are Views' , () =>
     {
         const blocks = render( '<div>no</div>\n\n---\n\n> quoted[^1]\n\n[^1]: note' ) ;

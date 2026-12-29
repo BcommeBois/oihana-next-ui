@@ -58,7 +58,7 @@ const create =
             page     : 'Page {0} / {1}' ,
             sample   : `# Compte rendu de chantier
 
-Visite du **12 octobre** sur le site de la rue des Lilas, en présence du maître d’ouvrage et du conducteur de travaux. L’avancement est *conforme au planning*, à une réserve près.
+Visite du **12 octobre** sur le site de la rue des Lilas, en présence du maître d’ouvrage et du conducteur de travaux. L’avancement est *conforme au planning*, à une réserve près. Voir [les décisions](#décisions).
 
 ## Avancement
 
@@ -148,7 +148,7 @@ Référence du chantier : \`CH-2026-0042\`. Les photos sont dans le dossier part
             page     : 'Page {0} / {1}' ,
             sample   : `# Site report
 
-Visit of **12 October** to the Lilas street site, with the client and the site manager. Progress is *on schedule*, with one reservation.
+Visit of **12 October** to the Lilas street site, with the client and the site manager. Progress is *on schedule*, with one reservation. See [the decisions](#decisions).
 
 ## Progress
 

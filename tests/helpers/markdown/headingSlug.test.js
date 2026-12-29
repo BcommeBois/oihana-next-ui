@@ -25,4 +25,12 @@ describe( 'headingSlug' , () =>
 
         expect( headingSlug( null ) ).toBe( '' ) ;
     } ) ;
+
+    test( 'gives another name when it is taken' , () =>
+    {
+        const taken = [ 'usage' , 'usage-1' ] ;
+
+        expect( headingSlug( 'Usage' , name => taken.includes( name ) ) ).toBe( 'usage-2' ) ;
+        expect( headingSlug( '!' , () => true ) ).toBe( '' ) ;
+    } ) ;
 } ) ;

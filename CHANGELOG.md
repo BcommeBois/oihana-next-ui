@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `PdfViewer` : a link to another page of the document, those of a table of contents for example, went back to the first page. It now shows its page.
 
+### Fixed - The links to a heading in a PDF (2026-12-29)
+
+- `PdfMarkdown` and `MarkdownDocument` : a link to a heading, `[go](#a-heading)`, leads there. It led nowhere. A place of your own template (`<View id="total">`) still works.
+- `headingPrefix` of `PdfMarkdown` is for several texts in a document that have the same headings.
+
 ### Fixed - The links and the footnotes of a Markdown (2026-12-29)
 
 - `Markdown`, and the preview of `TextAreaMarkdown` and `I18nTextAreaMarkdown` : the number of a footnote leads to its text, and the arrow back to the number. They led nowhere. Two texts of a page
