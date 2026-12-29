@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Security - The cookies are `Secure` on an `https` page (2026-12-29)
+
+- `setCookie` and `removeCookie`, and so every cookie of the library : on an `https` page, the browser no longer sends them to an `http` address. On an `http` page, nothing changes.
+- A cookie already there becomes `Secure` the next time it is written.
+- An `http` page cannot read, replace or remove a `Secure` cookie of the same host. If you go from `https://localhost` to `http://localhost`, clear the cookies of the site.
+
 ## [0.76.1] — 2026-12-29
 
 **The names of a `CheckMatrix`, readable on a phone.** In a narrow frame, the name of a row takes the whole line and its boxes go under it.

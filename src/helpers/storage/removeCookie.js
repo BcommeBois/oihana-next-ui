@@ -9,9 +9,12 @@
  * @param {string} key - Cookie name.
  * @returns {void}
  */
+
+import cookieAttributes from './cookieAttributes' ;
+
 const removeCookie = key =>
 {
-    document.cookie = `${ key }=;path=/;max-age=0;SameSite=Lax` ;
+    document.cookie = `${ key }=;max-age=0${ cookieAttributes() }` ;
 } ;
 
 export default removeCookie ;

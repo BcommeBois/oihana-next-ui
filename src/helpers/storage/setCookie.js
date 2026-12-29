@@ -10,6 +10,8 @@
  * is the value as written : decoding it again breaks on any `%` it contains
  * (`100%` would come back empty).
  *
+ * On an `https` page the cookie is `Secure`, see {@link module:helpers/storage/cookieAttributes}.
+ *
  * @module helpers/storage/setCookie
  *
  * @param {string}        key               - Cookie name.
@@ -24,7 +26,8 @@
  * ```
  */
 
-import COOKIE_MAX_AGE from './cookieMaxAge' ;
+import COOKIE_MAX_AGE   from './cookieMaxAge' ;
+import cookieAttributes from './cookieAttributes' ;
 
 const setCookie = ( key , value , options ) =>
 {
@@ -32,7 +35,7 @@ const setCookie = ( key , value , options ) =>
         ? options
         : options?.maxAge ?? COOKIE_MAX_AGE ;
 
-    document.cookie = `${ key }=${ encodeURIComponent( String( value ?? '' ) ) };path=/;max-age=${ maxAge };SameSite=Lax` ;
+    document.cookie = `${ key }=${ encodeURIComponent( String( value ?? '' ) ) };max-age=${ maxAge }${ cookieAttributes() }` ;
 } ;
 
 export default setCookie ;
