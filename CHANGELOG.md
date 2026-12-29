@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - The buttons of a map on a dark theme (2026-12-29)
 
-- `Map` : the buttons of the zoom, the compass and the full screen take the colours of the theme. They stayed white on a dark theme.
+- `Map` : the buttons of the zoom, the compass and the full screen are dark on a dark theme. They stayed white.
 
 ### Fixed - The links inside a document, in the PDF viewer (2026-12-29)
 
