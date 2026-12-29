@@ -1,7 +1,7 @@
 'use client' ;
 
 /**
- * The lab's Images page : the Picture component, its fade, and the viewer.
+ * The lab's Images page : the Picture component, its fade, two images compared, and the viewer.
  *
  * Its copy lives in `@locale/app/lab/images` and the demo's in
  * `@locale/demo/images/picture`, so the page follows the language switch
@@ -16,9 +16,10 @@ import Page      from '@/display/Page' ;
 import I18nMetas from '@/components/i18n/I18nMetas' ;
 import useI18n   from '@/contexts/locale/useI18n' ;
 
-import ImageFadeDemo   from '@/demo/images/ImageFadeDemo' ;
-import ImageViewerDemo from '@/demo/images/ImageViewerDemo' ;
-import PictureDemo     from '@/demo/images/PictureDemo' ;
+import ImageCompareDemo from '@/demo/images/ImageCompareDemo' ;
+import ImageFadeDemo    from '@/demo/images/ImageFadeDemo' ;
+import ImageViewerDemo  from '@/demo/images/ImageViewerDemo' ;
+import PictureDemo      from '@/demo/images/PictureDemo' ;
 
 /**
  * Images and Pictures showcase page.
@@ -48,6 +49,8 @@ const ImageShowcase = ( { path = 'app.lab.images' } = {} ) =>
             <PictureDemo />
 
             <ImageFadeDemo />
+
+            <ImageCompareDemo />
 
             <ImageViewerDemo />
 
