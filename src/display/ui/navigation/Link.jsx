@@ -61,13 +61,19 @@ export const getBadge = ( badge ) =>
  * so the active state stays readable without competing visually with
  * the page content.
  */
-const DEFAULT_ACTIVE_CLASSNAME = 'bg-base-content/10 font-medium' ;
+const DEFAULT_ACTIVE_CLASSNAME = 'bg-base-content/10 focus-visible:bg-base-content/20 font-medium' ;
 
 /**
  * daisyUI fills any menu entry that carries `aria-current` as a `menu-active`
- * one. These put back a plain entry, under the active style of the link.
+ * one, and takes its hover and focus away. Its own variables put back a plain
+ * entry : any class of the active style still wins over them.
  */
-const PLAIN_CURRENT_CLASSNAME = 'bg-transparent bg-none text-inherit shadow-none' ;
+const PLAIN_CURRENT_CLASSNAME = cn
+(
+    '[--fx-noise:none] [--menu-active-bg:transparent] [--menu-active-fg:currentColor]' ,
+    'hover:[--menu-active-bg:color-mix(in_oklab,var(--color-base-content)_10%,transparent)]' ,
+    'focus-visible:[--menu-active-bg:color-mix(in_oklab,var(--color-base-content)_10%,transparent)]' ,
+) ;
 
 const MENU_ACTIVE = /(^|\s)menu-active(\s|$)/ ;
 

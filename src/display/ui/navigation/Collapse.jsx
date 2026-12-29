@@ -6,7 +6,7 @@
  * @module display/ui/navigation/Collapse
  */
 
-import { use , useCallback , useMemo } from 'react' ;
+import { use , useCallback , useMemo , useState } from 'react' ;
 
 import cn from '../../../themes/helpers/cn' ;
 
@@ -22,6 +22,19 @@ import PagedContext from './PagedContext' ;
  * minimal). Consumers can override via `activeAncestorClassName`.
  */
 const DEFAULT_ACTIVE_ANCESTOR_CLASSNAME = 'text-base-content font-semibold' ;
+
+/**
+ * daisyUI takes the hover and the focus of an entry that carries `aria-current`
+ * away. A background of `activeAncestorClassName` still wins over this one.
+ */
+const PLAIN_CURRENT_CLASSNAME = cn
+(
+    'cursor-pointer bg-(color:--summary-bg)' ,
+    'hover:[--summary-bg:color-mix(in_oklab,var(--color-base-content)_10%,transparent)]' ,
+    'focus-visible:[--summary-bg:color-mix(in_oklab,var(--color-base-content)_10%,transparent)]' ,
+) ;
+
+const holds = ( items , path ) => !!path && !!items?.some( item => item.path === path || holds( item.items , path ) ) ;
 
 /**
  * Renders a collapsible navigation group with nested items.
@@ -110,6 +123,9 @@ const Collapse =
         open = true ;
     }
 
+    // Left to the browser, the group tells its state when it changes.
+    const [ unfolded , setUnfolded ] = useState( false ) ;
+
     const pathname = navigation?.pathname ?? null ;
 
     const isActiveAncestor = useMemo( () =>
@@ -119,6 +135,8 @@ const Collapse =
     const handleToggle = useCallback( ( event ) =>
     {
         const next = Boolean( event.currentTarget.open ) ;
+
+        setUnfolded( next ) ;
 
         if ( onToggle )
         {
@@ -132,13 +150,12 @@ const Collapse =
     }
     , [ id , isControlled , isProviderManaged , navigation , onToggle ] ) ;
 
-    // The page is in this group, which hides it.
-    const isCurrent = isActiveAncestor && open !== true ;
+    // The entry of the page is in this group, which hides it.
+    const isCurrent = !( open ?? unfolded ) && holds( items , navigation?.activePath ) ;
 
     const summaryClassName = cn
     (
-        // daisyUI leaves an entry that carries `aria-current` without its hover.
-        isCurrent && 'hover:bg-base-content/10' ,
+        isCurrent && PLAIN_CURRENT_CLASSNAME ,
         isActiveAncestor && ( activeAncestorClassName ?? DEFAULT_ACTIVE_ANCESTOR_CLASSNAME ) ,
     ) ;
 

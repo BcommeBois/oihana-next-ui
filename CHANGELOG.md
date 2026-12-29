@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Fixed - The open page in the menu of the sidebar, for a screen reader (2026-12-29)
 
 - `Sidebar`, `Navigation` and the menus made of them : the entry of the open page carries `aria-current="page"`, so a screen reader says which one it is. Until now only its colour did. An entry the open page is under, `/orders` at `/orders/12`, carries `aria-current="true"`, and so does a closed group that holds the page. The look does not change, with your own `activeClassName` neither.
+- With the keyboard, the entry of the open page shows that it has the focus. Nothing showed it.
+- `LinkTabs`, `Link`, `LinkButton` and the menus : with `trailingSlash` in Next, `/orders/` is the page of `/orders`.
 
 ### Fixed - The buttons of a map on a dark theme (2026-12-29)
 

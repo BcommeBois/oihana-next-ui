@@ -9,6 +9,7 @@ import NavigationProvider from '../../../src/contexts/navigation/provider' ;
 import { COLLAPSE , LINK } from '../../../src/contexts/navigation/types' ;
 
 import Navigation from '../../../src/display/ui/Navigation' ;
+import Collapse   from '../../../src/display/ui/navigation/Collapse' ;
 import Link       from '../../../src/display/ui/navigation/Link' ;
 
 import { withLocale } from '../../support/locale' ;
@@ -35,6 +36,9 @@ describe( 'the menu of the sidebar' , () =>
         expect( html ).toMatch( /<a [^>]*aria-current="page"[^>]*href="\/orders"/ ) ;
     } ) ;
 
+    test( 'an address that ends with a slash is the page too' , () =>
+        expect( link( '/orders/' ) ).toContain( 'aria-current="page"' ) ) ;
+
     test( 'a page under an entry marks the entry, not as the page itself' , () =>
         expect( render( '/orders/12' , 'open' ) ).toMatch( /<a [^>]*aria-current="true"[^>]*href="\/orders"/ ) ) ;
 
@@ -47,8 +51,34 @@ describe( 'the menu of the sidebar' , () =>
 
     test( 'the look is the one of the active style, daisyUI adds none' , () =>
     {
-        expect( link( '/orders' ) ).toMatch( /class="bg-none text-inherit shadow-none bg-base-content\/10 font-medium"/ ) ;
+        expect( link( '/orders' ) ).toContain( '[--menu-active-bg:transparent]' ) ;
+        expect( link( '/orders' ) ).toContain( ' bg-base-content/10 ' ) ;
+        expect( link( '/orders' , { activeClassName : 'btn btn-primary' } ) ).not.toMatch( /[" ](?:bg|text|shadow)-/ ) ;
         expect( link( '/orders' , { activeClassName : 'menu-active' } ) ).toContain( 'class="menu-active"' ) ;
-        expect( link( '/' ) ).not.toContain( 'bg-none' ) ;
+        expect( link( '/' ) ).not.toContain( '--menu-active' ) ;
+    } ) ;
+
+    test( 'a closed group keeps its hover and its focus, and the background of the host' , () =>
+    {
+        const group = props => renderToStaticMarkup( withRoute( '/orders' , withLocale( {} ,
+            <NavigationProvider defaultMode="closed" defaultNavigation={ NAVIGATION }><Collapse { ...NAVIGATION[ 1 ] } { ...props } /></NavigationProvider> ) ) ) ;
+
+        expect( group() ).toContain( 'focus-visible:[--summary-bg:' ) ;
+        expect( group() ).toContain( 'bg-(color:--summary-bg)' ) ;
+        expect( group( { activeAncestorClassName : 'bg-primary' } ) ).not.toContain( 'bg-(color:' ) ;
+    } ) ;
+
+    test( 'of two closed groups, only the one of the entry is marked' , () =>
+    {
+        const navigation =
+        [
+            { id : 'a' , type : COLLAPSE , label : 'A' , items : [ { id : 'me'        , type : LINK , label : 'Me'        , path : '/me' } ] } ,
+            { id : 'b' , type : COLLAPSE , label : 'B' , items : [ { id : 'customers' , type : LINK , label : 'Customers' , path : '/me/customers' } ] } ,
+        ] ;
+
+        const html = renderToStaticMarkup( withRoute( '/me/customers/1' , withLocale( {} ,
+            <NavigationProvider defaultMode="closed" defaultNavigation={ navigation }><Navigation /></NavigationProvider> ) ) ) ;
+
+        expect( [ ...html.matchAll( /<summary aria-current="true"[^>]*>([^<]*)/g ) ].map( ( [ , label ] ) => label ) ).toEqual( [ 'B' ] ) ;
     } ) ;
 } ) ;

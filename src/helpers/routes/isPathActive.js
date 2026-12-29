@@ -1,3 +1,5 @@
+const withoutSlash = path => path.length > 1 && path.endsWith( '/' ) ? path.slice( 0 , -1 ) : path ;
+
 /**
  * Tells whether a link should read as active for the current path.
  *
@@ -38,7 +40,8 @@ const isPathActive = ( pathname , href , { exact = true } = {} ) =>
         return false ;
     }
 
-    if ( pathname === target )
+    // `/orders/` with the `trailingSlash` of Next.
+    if ( withoutSlash( pathname ) === withoutSlash( target ) )
     {
         return true ;
     }
@@ -48,9 +51,7 @@ const isPathActive = ( pathname , href , { exact = true } = {} ) =>
         return false ;
     }
 
-    const base = target.endsWith( '/' ) ? target.slice( 0 , -1 ) : target ;
-
-    return pathname.startsWith( `${ base }/` ) ;
+    return pathname.startsWith( `${ withoutSlash( target ) }/` ) ;
 } ;
 
 export default isPathActive ;
