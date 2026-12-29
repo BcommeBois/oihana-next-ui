@@ -73,6 +73,9 @@ describe( 'the name beside a marker' , () =>
         expect( markersOf( MapMarkers , drawn ).map( ( { title } ) => title ) ).toEqual( [ 'Alpha' , 'Beta' ] ) ;
         expect( markersOf( MapMarkers , { ...drawn , markerProps : () => ( { title : 'Site' } ) } )[ 0 ].title ).toBe( 'Site' ) ;
         expect( markersOf( MapMarkers , { items : SITES , labels : true , markerProps : () => ( { label : <i /> } ) } )[ 0 ].title ).toBe( 'Alpha' ) ;
+        expect( markersOf( MapMarkers , { items : SITES , markerProps : () => ( { label : <i /> } ) } )[ 0 ].title ).toBe( 'Alpha' ) ;
+        expect( markersOf( MapMarkers , { items : SITES , labels : () => null } )[ 0 ].title ).toBe( 'Alpha' ) ;
+        expect( markersOf( MapMarkers , { items : SITES } )[ 0 ].title ).toBeUndefined() ;
         expect( markersOf( MapMarkers , { ...drawn , items : [ { ...SITES[ 1 ] , name : { en : 'Alpha' } } ] , labels : () => <i /> } )[ 0 ].title ).toBeUndefined() ;
     } ) ;
 

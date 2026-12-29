@@ -1,4 +1,4 @@
-const isText = value => typeof value === 'string' || typeof value === 'number' ;
+const isText = value => ( typeof value === 'string' && value !== '' ) || typeof value === 'number' ;
 
 /**
  * The props of a marker, with the name its collection writes beside it.
@@ -19,7 +19,7 @@ const isText = value => typeof value === 'string' || typeof value === 'number' ;
  */
 const withLabel = ( labels , props , item , ...rest ) =>
 {
-    if ( !labels )
+    if ( !labels && !props?.label )
     {
         return props ;
     }
@@ -28,8 +28,8 @@ const withLabel = ( labels , props , item , ...rest ) =>
 
     const given = { label , ...props } ;
 
-    // A drawn name says nothing aloud : the marker keeps the one of the item.
-    return given.label && !isText( given.label ) && isText( item?.name ) ? { ...given , title : given.title ?? item.name } : given ;
+    // A drawn name, or none, says nothing aloud : the marker keeps the one of the item.
+    return !isText( given.label ) && isText( item?.name ) ? { ...given , title : given.title ?? item.name } : given ;
 } ;
 
 export default withLabel ;
