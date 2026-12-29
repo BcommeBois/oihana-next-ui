@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.78.0] — 2026-12-29
+
+**Links that lead where they say.** The links, the footnotes, the lists and the images of a Markdown text are repaired, on a page and in a PDF, and the PDF viewer follows the links of a document. A
+code block takes the background you give it. The menu of the sidebar tells a screen reader which page is open.
+
+**To check when upgrading :**
+
+- `Markdown` : a link without `linkColor` is now underlined. `linkHover` puts it back as it was.
+- `Markdown` : a `codeBgColor` that did nothing until now applies, and so does the text colour given with it. Look at your code blocks if you give one.
+- `Markdown` : the headings have an `id`, `user-content-…`. With several texts in a page that have the same headings, give each its `headingPrefix`.
+- `Sidebar` : the entry of the open page carries `aria-current`. Nothing to do, unless your own CSS styles that attribute.
+- `Map` : if your own CSS colours the buttons of the zoom, look at it again.
+- Nothing to install.
+
 ### Changed - The number of pages of a document (2026-12-29)
 
 - The text `components.document.pages` reads « Pages: 3 » in place of « 3 page(s) », in French too.
