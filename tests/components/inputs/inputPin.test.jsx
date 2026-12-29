@@ -26,20 +26,26 @@ const open = ( { led , ...props } = {} ) =>
 {
     const calls = { change : [] , complete : [] , focus : [] } ;
 
+    let give ;
+    let lock ;
     let resize ;
 
     const draw = () =>
     {
         const [ code , setCode ]     = useState( props.value ) ;
         const [ length , setLength ] = useState( props.length ) ;
+        const [ disabled , setDisabled ] = useState( props.disabled ) ;
 
+        give   = setCode ;
+        lock   = setDisabled ;
         resize = setLength ;
 
         return InputPin
         ({
-            onChange   : value => { calls.change.push( value ) ; if ( led?.late ) { setTimeout( () => setCode( value ) , led.late ) ; } else if ( led ) { setCode( value ) ; } } ,
+            onChange   : value => { calls.change.push( value ) ; if ( led?.late ) { setTimeout( () => setCode( value ) , led.late ) ; } else if ( led ) { setCode( led.write?.( value ) ?? value ) ; } } ,
             onComplete : value => { calls.complete.push( value ) ; if ( led?.after !== undefined ) { setCode( led.after ) ; } } ,
             ...props ,
+            disabled ,
             length ,
             value      : led ? code : props.value ,
         }) ;
@@ -57,7 +63,7 @@ const open = ( { led , ...props } = {} ) =>
     } ;
 
     // One of them has the focus, and hears when it takes it.
-    const page = { activeElement : null } ;
+    const page = Object.assign( new EventTarget() , { activeElement : null } ) ;
 
     const nodes = boxes().map( ( _box , rank ) =>
     ({
@@ -81,9 +87,18 @@ const open = ( { led , ...props } = {} ) =>
         boxes ,
         calls ,
         click  : rank => { nodes[ rank ].focus() ; boxes()[ rank ].onClick( { currentTarget : { select : () => {} } } ) ; } ,
-        blur   : ( rank , relatedTarget = null ) => boxes()[ rank ].onBlur( { relatedTarget } ) ,
+        // `away` : the window is left, and the box is still the active one.
+        blur   : ( rank , { away = false } = {} ) =>
+        {
+            page.activeElement = away ? nodes[ rank ] : null ;
+            boxes()[ rank ].onBlur( { currentTarget : nodes[ rank ] , relatedTarget : null } ) ;
+        } ,
+        /** Something happens on the page, out of the field. */
+        away   : name => page.dispatchEvent( new Event( name ) ) ,
+        // A box that is disabled loses the focus.
+        lock   : disabled => { lock( disabled ) ; hook.flush?.() ; if ( disabled ) { page.activeElement = null ; } } ,
         erase  : rank => boxes()[ rank ].onKeyDown( { key : 'Backspace' , preventDefault : () => {} } ) ,
-        press  : ( rank , key ) => boxes()[ rank ].onKeyDown( { key , preventDefault : () => {} } ) ,
+        press  : ( rank , key , form = null ) => boxes()[ rank ].onKeyDown( { currentTarget : { form } , key , preventDefault : () => {} } ) ,
         paste  : ( text , rank = 0 ) => boxes()[ rank ].onPaste( { clipboardData : { getData : () => text } , preventDefault : () => {} } ) ,
         // As a browser and React do : `onChange` is not called when the text is the same.
         type   : ( rank , value , { caret = value.length , data , isComposing } = {} ) =>
@@ -98,6 +113,7 @@ const open = ( { led , ...props } = {} ) =>
                 box.onChange( event ) ;
             }
         } ,
+        give   : value => give( value ) ,
         resize : length => resize( length ) ,
         values : () => boxes().map( box => box.value ) ,
     } ;
@@ -168,7 +184,6 @@ describe( 'a code typed in InputPin' , () =>
     ( [
         [ 'an arrow'          , pin => pin.press( 1 , 'ArrowRight' ) ] ,
         [ 'the Tab key'       , pin => pin.press( 1 , 'Tab' ) ] ,
-        [ 'a leave and a return' , pin => pin.blur( 1 ) ] ,
     ] )( 'the first character, then %s, then another : the code is said' , ( _ , move ) =>
     {
         const pin = open( { defaultValue : '1234' , length : 4 } ) ;
@@ -180,6 +195,38 @@ describe( 'a code typed in InputPin' , () =>
         pin.type( 2 , '8' ) ;
 
         expect( pin.calls.complete ).toEqual( [ '9284' ] ) ;
+    } ) ;
+
+    test.each( [ [ 'a leave' , pin => pin.blur( 1 ) ] , [ 'Enter' , pin => pin.press( 1 , 'Enter' ) ] ] )( 'the first character alone, then %s : the code is said, once' , ( _ , end ) =>
+    {
+        const pin = open( { defaultValue : '1234' , length : 4 } ) ;
+
+        end( pin ) ;
+        expect( pin.calls.complete ).toEqual( [] ) ;
+
+        pin.type( 0 , '9' ) ;
+        end( pin ) ;
+        end( pin ) ;
+
+        expect( pin.calls.complete ).toEqual( [ '9234' ] ) ;
+    } ) ;
+
+    test( 'a code typed in part says nothing : the window left to read it, an Enter that sends a form, a box emptied' , () =>
+    {
+        const pin = open( { defaultValue : '1234' , length : 4 } ) ;
+
+        pin.type( 0 , '9' ) ;
+        pin.blur( 1 , { away : true } ) ;
+        pin.press( 1 , 'Enter' , { elements : [ { type : 'submit' } ] } ) ;
+        expect( pin.calls.complete ).toEqual( [] ) ;
+
+        [ ...'876' ].forEach( ( char , rank ) => { pin.type( rank + 1 , char ) ; } ) ;
+        expect( pin.calls.complete ).toEqual( [ '9876' ] ) ;
+
+        pin.type( 0 , '1' ) ;
+        pin.erase( 1 ) ;
+        pin.blur( 1 ) ;
+        expect( pin.calls.complete ).toEqual( [ '9876' ] ) ;
     } ) ;
 
     test( 'a key too many, held down or not, changes nothing' , () =>
@@ -441,6 +488,66 @@ describe( 'the value of InputPin' , () =>
 
         expect( pin.values().join( '' ) ).toBe( '' ) ;
         expect( pin.active() ).toBe( 0 ) ;
+    } ) ;
+
+    test( 'disabled while the code is checked, the field gives the focus back, if it had it' , () =>
+    {
+        const pin = open( { defaultValue : '12' , length : 3 } ) ;
+
+        pin.lock( true ) ;
+        pin.lock( false ) ;
+        expect( pin.active() ).toBe( -1 ) ;
+
+        pin.click( 2 ) ;
+        pin.type( 2 , '3' ) ;
+        pin.lock( true ) ;
+        pin.lock( false ) ;
+        expect( pin.active() ).toBe( 0 ) ;
+    } ) ;
+
+    test( 'in the box it was in, for a code that is not whole, and not once the reader went elsewhere' , () =>
+    {
+        const pin = open( { defaultValue : '12' , length : 3 } ) ;
+
+        pin.click( 1 ) ;
+        pin.lock( true ) ;
+        pin.lock( false ) ;
+        expect( pin.active() ).toBe( 1 ) ;
+
+        for ( const name of [ 'pointerdown' , 'focusin' ] )
+        {
+            pin.click( 1 ) ;
+            pin.lock( true ) ;
+            pin.away( name ) ;
+            pin.lock( false ) ;
+            expect( pin.active() ).toBe( -1 ) ;
+        }
+    } ) ;
+
+    test( 'emptied while it is disabled, the field takes the focus back in the first box' , async () =>
+    {
+        const pin = open( { led : {} , length : 3 , value : '12' } ) ;
+
+        pin.click( 1 ) ;
+        pin.lock( true ) ;
+        await tick() ;
+        pin.give( '' ) ;
+        await tick() ;
+        pin.lock( false ) ;
+        await tick() ;
+
+        expect( pin.active() ).toBe( 0 ) ;
+    } ) ;
+
+    test( 'a page that writes the code its own way has it said too' , async () =>
+    {
+        const pin = open( { led : { write : value => value.toUpperCase() } , length : 4 , value : 'ABCD' } ) ;
+
+        pin.type( 0 , 'x' ) ;
+        await tick() ;
+        pin.blur( 1 ) ;
+
+        expect( pin.calls.complete ).toEqual( [ 'XBCD' ] ) ;
     } ) ;
 
     test( 'without a `value`, the boxes follow `length`' , () =>

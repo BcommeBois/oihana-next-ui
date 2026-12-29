@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useEffect , useId , useRef , useState } from 'react'
+import { useEffect , useId , useLayoutEffect , useRef , useState } from 'react'
 
 import { flushSync } from 'react-dom' ;
 
@@ -36,7 +36,7 @@ const toBoxes = ( value , length ) => Array.from( { length } , ( _ , index ) => 
  * @param {number} [props.length=6] - Number of input fields
  * @param {string} [props.type='text'] - Input type: 'text', 'number', or 'password'
  * @param {Function} [props.onChange] - Callback when value changes (receives complete value)
- * @param {Function} [props.onComplete] - Callback when the code is whole. Another code typed over it from the first box is said once, at its end
+ * @param {Function} [props.onComplete] - Callback when the code is whole. Another code typed over it from the first box is said once : at its end, or when the field is left or Enter is pressed before
  * @param {string} [props.defaultValue=''] - Default value
  * @param {string} [props.value] - Controlled value
  * @param {boolean} [props.disabled=false] - Disable all inputs
@@ -121,6 +121,12 @@ const InputPin =
     /** `over` : another code is typed over a whole one, from the first box. `done` : the last box has just been written. */
     const typingRef = useRef( { done : false , over : false } ) ;
 
+    /** A whole code `onComplete` has not been given : another one was perhaps being typed over it. */
+    const unsaidRef = useRef( false ) ;
+
+    /** The box that had the focus when the field was disabled, `-1` for none or once the reader went elsewhere. `null` while it is enabled. */
+    const heldRef = useRef( null ) ;
+
     /** The boxes were last changed here, and not by the page. */
     const oursRef = useRef( false ) ;
 
@@ -143,6 +149,9 @@ const InputPin =
         const known   = Date.now() - at < PATIENCE ? codes.indexOf( String( controlledValue ?? '' ) ) : -1 ;
         const pending = known < 0 ? [] : codes.slice( known + 1 ) ;
 
+        // A page may write a code its own way, in capitals : it is still the one typed here.
+        const answer = known >= 0 || ( codes.length > 0 && String( controlledValue ?? '' ).length === length ) ;
+
         sentRef.current = { at , codes : pending } ;
 
         // One of ours, given back late : more has been typed since.
@@ -158,12 +167,49 @@ const InputPin =
             return last.length === length && last.join( '' ) === given.join( '' ) ? last : given ;
         } ) ;
 
-        if ( known < 0 )
+        if ( !answer )
         {
+            unsaidRef.current      = false ;
             typingRef.current.over = false ;
         }
     }
     , [ controlledValue, length ]) ;
+
+    // Disabled while the page checks the code, a box loses the focus : it is given back after.
+    useLayoutEffect( () =>
+    {
+        const inputs = inputsRef.current ;
+        const page   = inputs[ 0 ]?.ownerDocument ;
+
+        if ( disabled )
+        {
+            heldRef.current = heldRef.current ?? inputs.indexOf( page?.activeElement ) ;
+
+            const forget = () => { heldRef.current = -1 ; } ;
+
+            page?.addEventListener( 'focusin'     , forget ) ;
+            page?.addEventListener( 'pointerdown' , forget ) ;
+
+            return () =>
+            {
+                page?.removeEventListener( 'focusin'     , forget ) ;
+                page?.removeEventListener( 'pointerdown' , forget ) ;
+            } ;
+        }
+
+        const held = heldRef.current ?? -1 ;
+
+        heldRef.current = null ;
+
+        if ( held >= 0 && ( !page.activeElement || page.activeElement === page.body ) )
+        {
+            const { length : filled } = values.join( '' ) ;
+
+            // Empty or whole, the next code starts at the first box.
+            inputs[ filled === 0 || filled === length ? 0 : held ]?.focus( { preventScroll : true } ) ;
+        }
+    }
+    , [ disabled , length , values ]) ;
 
     // Emptied by the page while someone types : the next code starts at the first box.
     useEffect( () =>
@@ -202,7 +248,9 @@ const InputPin =
             onChange?.( code ) ;
         } ;
 
-        if ( !onComplete || code.length !== length || ( over && !ended ) )
+        unsaidRef.current = code.length === length && over && !ended ;
+
+        if ( !onComplete || code.length !== length || unsaidRef.current )
         {
             tell() ;
             return ;
@@ -306,15 +354,33 @@ const InputPin =
         else if ( code.length === length )
         {
             typingRef.current = { done : true , over : false } ;
+            unsaidRef.current = false ;
             onComplete?.( code ) ;
+        }
+    } ;
+
+    /** Nothing more is typed over the code : it is whole as it is. */
+    const settle = () =>
+    {
+        typingRef.current.over = false ;
+
+        if ( unsaidRef.current && !locked )
+        {
+            unsaidRef.current = false ;
+            onComplete?.( values.join( '' ) ) ;
         }
     } ;
 
     const handleBlur = event =>
     {
-        if ( !event.relatedTarget || !inputsRef.current.includes( event.relatedTarget ) )
+        const { currentTarget , relatedTarget } = event ;
+
+        // Still the active element : the whole window was left, to read the message that has the code.
+        const away = currentTarget.ownerDocument.activeElement === currentTarget ;
+
+        if ( !away && !inputsRef.current.includes( relatedTarget ) )
         {
-            typingRef.current.over = false ;
+            settle() ;
         }
 
         onBlur?.( event ) ;
@@ -332,6 +398,21 @@ const InputPin =
         if ( MOVES.includes( event.key ) )
         {
             typingRef.current.over = false ;
+        }
+
+        if ( event.key === 'Enter' )
+        {
+            const { form } = event.currentTarget ;
+
+            // In a form with a button, this key sends the code itself.
+            if ( form && [ ...form.elements ].some( ( { disabled : off , type : kind } ) => kind === 'submit' && !off ) )
+            {
+                unsaidRef.current = false ;
+            }
+            else
+            {
+                settle() ;
+            }
         }
 
         if ( event.key === 'Backspace' && !locked )
