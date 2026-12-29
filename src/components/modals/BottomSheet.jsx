@@ -31,6 +31,9 @@
  * when the movement rests. Which is why the backdrop and Escape are taken back
  * from `Modal` here : left to it, both would close outright and skip the fall.
  *
+ * What is opened from the sheet, a calendar or a list, stands beside the panel in the
+ * dialog : a click or Escape there is for it, and the sheet stays.
+ *
  * ### 🔑 How the CONTENT asks to close
  *
  * A sheet's rows close it too — a link that navigates, a button that acts — and
@@ -108,6 +111,17 @@ export const SHEET_TRANSITION = { type : 'tween' , duration : 0.26 , ease : [ 0.
 /** The panel's own looks, before a caller's `className`. @type {string} */
 export const SHEET_PANEL = 'rounded-t-box bg-base-100 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-2xl touch-pan-y' ;
 
+/**
+ * Whether a click leads out of the sheet : on the backdrop, the first child of the dialog, or on the
+ * box around the panel. What stands beside them, a calendar opened from the sheet, is a part of it.
+ *
+ * @param {Element} target - What was clicked.
+ * @param {{ dialog : HTMLDialogElement , panel : ?Element }} sheet
+ * @returns {boolean}
+ */
+export const leadsOut = ( target , { dialog , panel } ) => target === dialog.firstElementChild
+    || ( !!panel && target !== dialog && target !== panel && target.contains( panel ) ) ;
+
 const BottomSheet =
 ({
     animate = true ,
@@ -150,15 +164,19 @@ const BottomSheet =
 
         const handleCancel = ( event ) =>
         {
+            // A file field says that nothing was chosen with the same event.
+            if ( event.target !== node )
+            {
+                return ;
+            }
+
             event.preventDefault() ;
             requestClose() ;
         } ;
 
-        // Anything outside the panel is backdrop — no class name to depend on,
-        // and the sheet's own controls are excluded by construction.
-        const handleClick = ( event ) =>
+        const handleClick = ( { target } ) =>
         {
-            if ( panelRef.current && !panelRef.current.contains( event.target ) )
+            if ( leadsOut( target , { dialog : node , panel : panelRef.current } ) )
             {
                 requestClose() ;
             }
@@ -193,7 +211,6 @@ const BottomSheet =
             ariaLabel            = { ariaLabel }
             contentClassName     = "min-h-0 p-0"
             disableBackdropClick
-            disableEscapeKeyDown
             maxWidth             = { maxWidth }
             modalBoxClassName    = "flex flex-col bg-transparent p-0 shadow-none overflow-hidden"
             onClose              = { onClose }

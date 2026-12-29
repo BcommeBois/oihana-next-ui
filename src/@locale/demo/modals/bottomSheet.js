@@ -19,6 +19,7 @@ const bottomSheet =
         sheetLabel : 'Menu' ,
         heading    : 'Un en-tête, si le produit en veut un' ,
         close      : 'Fermer' ,
+        date       : 'Une date, à choisir sans quitter la feuille' ,
 
         rows :
         [
@@ -43,6 +44,7 @@ const bottomSheet =
         sheetLabel : 'Menu' ,
         heading    : 'A heading, if the product wants one' ,
         close      : 'Close' ,
+        date       : 'A date, chosen without leaving the sheet' ,
 
         rows :
         [

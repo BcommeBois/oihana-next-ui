@@ -65,6 +65,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `InputPin` : a screen reader hears the `label` with the boxes, and the error as soon as it comes. The `label` is shown with `useFieldset` too, where it was left out. `aria-label` names the boxes when there is no `label`.
 - `InputPin` : `value={ null }` empties the boxes, where it wrote « null ». An `id` is given to the first box only.
 
+### Fixed - What is opened from a `BottomSheet` (2026-12-29)
+
+- `BottomSheet` : a tap in a calendar or a list opened from the sheet closed both, and the choice was lost. Only the backdrop closes the sheet now.
+- `BottomSheet` : the Escape key did nothing once something in the sheet had the focus. It closes what is opened from the sheet first, then the sheet.
+- `BottomSheet` : a file field whose choice was cancelled closed the sheet.
+
 ### Fixed - One group in bold in the menu of the sidebar (2026-12-29)
 
 - `Sidebar`, `Navigation` and the menus made of them : with `/me` in a group and `/me/customers` in another, both groups were in bold at `/me/customers`. Only the group of the active entry is.

@@ -26,6 +26,7 @@ import { MdClose } from 'react-icons/md' ;
 
 import Button     from '@/components/Button' ;
 import BottomSheet from '@/components/modals/BottomSheet' ;
+import InputDatePicker from '@/components/inputs/InputDatePicker' ;
 import Toggle     from '@/components/checkboxes/Toggle' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
@@ -41,6 +42,7 @@ const BottomSheetDemo = ( { path = 'demo.modals.bottomSheet' } = {} ) =>
 
     const [ isOpen  , setOpen    ] = useState( false ) ;
     const [ animate , setAnimate ] = useState( true ) ;
+    const [ date    , setDate    ] = useState( '' ) ;
 
     const rows = Array.isArray( t.rows ) ? t.rows : [] ;
 
@@ -105,6 +107,10 @@ const BottomSheetDemo = ( { path = 'demo.modals.bottomSheet' } = {} ) =>
                                     { row }
                                 </button>
                             ) ) }
+
+                            <div className="px-3 pb-3 pt-2">
+                                <InputDatePicker display="modal" label={ t.date } onChange={ setDate } value={ date } />
+                            </div>
                         </>
                     ) }
                 </BottomSheet>
