@@ -10,7 +10,8 @@
  * unrelated previous page.
  *
  * The comparison is on the **pathname alone**, because the query is precisely
- * what differs, and precisely what is worth carrying back.
+ * what differs, and precisely what is worth carrying back. A final slash does not
+ * count : with the `trailingSlash` of Next, `/articles` is shown as `/articles/`.
  *
  * @module helpers/routes/resolveSmartHref
  *
@@ -27,7 +28,8 @@
  * ```
  */
 
-import pathnameOf from './pathnameOf' ;
+import isPathActive from './isPathActive' ;
+import pathnameOf   from './pathnameOf' ;
 
 const resolveSmartHref = ( previousUrl , href ) =>
 {
@@ -36,7 +38,7 @@ const resolveSmartHref = ( previousUrl , href ) =>
         return href ;
     }
 
-    return pathnameOf( previousUrl ) === pathnameOf( href ) ? previousUrl : href ;
+    return isPathActive( pathnameOf( previousUrl ) , pathnameOf( href ) ) ? previousUrl : href ;
 } ;
 
 export default resolveSmartHref ;

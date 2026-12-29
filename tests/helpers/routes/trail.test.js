@@ -20,6 +20,24 @@ describe( 'pathnameOf' , () =>
     } ) ;
 } ) ;
 
+describe( 'resolveSmartHref' , () =>
+{
+    test( 'finds the list with or without a final slash' , () =>
+    {
+        expect( resolveSmartHref( '/articles/?offset=40' , '/articles' ) ).toBe( '/articles/?offset=40' ) ;
+        expect( resolveSmartHref( '/articles?offset=40' , '/articles/' ) ).toBe( '/articles?offset=40' ) ;
+        expect( resolveSmartHref( '/?offset=40' , '/' ) ).toBe( '/?offset=40' ) ;
+    } ) ;
+
+    test( 'takes no other page for the list' , () =>
+    {
+        expect( resolveSmartHref( '/articles/12/' , '/articles' ) ).toBe( '/articles' ) ;
+        expect( resolveSmartHref( '/articles-archive/' , '/articles' ) ).toBe( '/articles' ) ;
+        expect( resolveSmartHref( '/' , '/articles' ) ).toBe( '/articles' ) ;
+        expect( resolveSmartHref( null , '/articles' ) ).toBe( '/articles' ) ;
+    } ) ;
+} ) ;
+
 describe( 'nextTrail' , () =>
 {
     test( 'pushes a new page' , () =>
