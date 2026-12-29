@@ -59,6 +59,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `Flex`, `Layout`, `ItemsLayout` and `SortableFlex` : `wrap` alone, as their documentation writes it, did nothing ; only `wrap="wrap"` did. **To check when upgrading :** a row that asked for it now wraps.
 
+### Fixed - A menu imported alone (2026-12-29)
+
+- `display/ui/navigation/Collapse` could not be imported before the other parts of a menu : « Cannot access 'Collapse' before initialization ».
+
 ### Fixed - The line of a label left out of a `PieChart` (2026-12-29)
 
 - `PieChart` : in a box so narrow that a label is left out, its leader line was still drawn, and led to nothing. It is left out too.

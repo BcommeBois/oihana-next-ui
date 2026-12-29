@@ -26,6 +26,17 @@ const render = ( address , mode ) => renderToStaticMarkup( withRoute( address , 
 
 const link = ( address , props ) => renderToStaticMarkup( withRoute( address , <Link label="Orders" path="/orders" { ...props } /> ) ) ;
 
+// In a page of its own : here, everything is loaded already.
+test( 'each part of a menu can be imported alone' , () =>
+{
+    for ( const name of [ 'Collapse' , 'Items' , 'Menu' ] )
+    {
+        const { exitCode , stderr } = Bun.spawnSync( [ process.execPath , '-e' , `await import( '${ import.meta.dir }/../../../src/display/ui/navigation/${ name }.jsx' )` ] ) ;
+
+        expect( [ name , exitCode , exitCode ? stderr.toString() : '' ] ).toEqual( [ name , 0 , '' ] ) ;
+    }
+} ) ;
+
 describe( 'the menu of the sidebar' , () =>
 {
     test( 'the open page is announced, and it alone' , () =>

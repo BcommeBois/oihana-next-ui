@@ -18,7 +18,8 @@ import Title    from './Title' ;
  */
 const items =
 {
-    [ COLLAPSE ] : Collapse ,
+    // `Collapse` draws a menu, which reads this : it may not be ready yet, when it is what the page imports.
+    get [ COLLAPSE ]() { return Collapse ; } ,
     [ DIVIDER  ] : Divider ,
     [ LINK     ] : Link ,
     [ TITLE    ] : Title ,
