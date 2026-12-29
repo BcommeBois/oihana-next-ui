@@ -9,6 +9,7 @@
  * moment of the click, before it blocks anything.
  *
  * - The order of the query's parameters does not count : `?a=1&b=2` is `?b=2&a=1`.
+ * - A final slash does not count either : `/library/` is `/library` with the `trailingSlash` of Next.
  * - A link that carries a hash is never the same address : it leads to a place
  *   inside the page, and the browser has to go there.
  * - A route object is read as Next reads it : `pathname`, then `query` (an
@@ -17,7 +18,7 @@
  * @module helpers/routes/isSameAddress
  *
  * @param {string|{pathname?: string, query?: Object, search?: string, hash?: string}} href - The link's destination.
- * @param {?{pathname: string, search?: string}} location - The address on screen (`window.location`).
+ * @param {?{pathname: string, search?: string}} location - The address on screen, its path as a link writes it.
  * @returns {boolean}
  *
  * @example
@@ -28,6 +29,8 @@
  * isSameAddress( '/library#top'      , { pathname : '/library' , search : '' } ) ;           // false
  * ```
  */
+import isPathActive from './isPathActive' ;
+
 const isSameAddress = ( href , location ) =>
 {
     if ( !location?.pathname || href === null || href === undefined )
@@ -63,7 +66,7 @@ const isSameAddress = ( href , location ) =>
         params   = new URLSearchParams( mark === -1 ? '' : text.slice( mark + 1 ) ) ;
     }
 
-    if ( pathname !== location.pathname )
+    if ( !isPathActive( location.pathname , pathname ) )
     {
         return false ;
     }

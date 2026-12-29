@@ -17,6 +17,14 @@ describe( 'isSameAddress' , () =>
         expect( isSameAddress( '/library?folder=12' , at( '/library' , '?folder=12' ) ) ).toBe( true ) ;
     } ) ;
 
+    test( 'a final slash does not count' , () =>
+    {
+        expect( isSameAddress( '/library' , at( '/library/' ) ) ).toBe( true ) ;
+        expect( isSameAddress( '/library/?folder=12' , at( '/library' , '?folder=12' ) ) ).toBe( true ) ;
+        expect( isSameAddress( '/' , at( '/' ) ) ).toBe( true ) ;
+        expect( isSameAddress( '/library' , at( '/' ) ) ).toBe( false ) ;
+    } ) ;
+
     test( 'the order of the parameters does not count' , () =>
     {
         expect( isSameAddress( '/library?b=2&a=1' , at( '/library' , '?a=1&b=2' ) ) ).toBe( true ) ;

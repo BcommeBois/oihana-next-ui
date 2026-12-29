@@ -14,7 +14,7 @@
  * reads the path alone (`usePathname()`) ; a link to `/library`, read from
  * `/library?folder=12`, leads elsewhere all the same — the root of the list,
  * a breadcrumb's first step. So the click checks the whole address on screen
- * (`window.location`, path and query) at the moment it happens, through
+ * (the path of the router, the query of `window.location`) at the moment it happens, through
  * {@link module:helpers/routes/isSameAddress} : no `useSearchParams()`, which
  * would ask every link of an application for a `Suspense` boundary. `isCurrent`
  * and `ariaCurrent` keep reading the path.
@@ -31,6 +31,8 @@ import { usePathname } from 'next/navigation' ;
 
 import isPathActive  from '../helpers/routes/isPathActive' ;
 import isSameAddress from '../helpers/routes/isSameAddress' ;
+
+const withoutSlash = path => String( path ?? '' ).replace( /\/+$/ , '' ) ;
 
 /**
  * Hook to detect if a link matches the current page.
@@ -56,14 +58,19 @@ const useActiveLink = ( href , { exact = true } = {} ) =>
 
     const handleClick = useCallback( ( e , onClick ) =>
     {
-        if ( isCurrent && isSameAddress( href , typeof window === 'undefined' ? null : window.location ) )
+        const { pathname : located , search } = window.location ;
+
+        // While a return is loading, the browser is already ahead of the page on screen.
+        const still = withoutSlash( located ).endsWith( withoutSlash( pathname ) ) ;
+
+        if ( isCurrent && still && isSameAddress( href , { pathname , search } ) )
         {
             e.preventDefault() ;
             return ;
         }
         onClick?.( e ) ;
     }
-    , [ href , isCurrent ] ) ;
+    , [ href , isCurrent , pathname ] ) ;
 
     return { ariaCurrent , handleClick , isActive , isCurrent } ;
 } ;
