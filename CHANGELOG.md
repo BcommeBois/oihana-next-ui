@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.77.0] — 2026-12-29
+
+**Safer with what somebody else wrote.** A Markdown text can no longer act in the page of its reader, nor make a server read its own files for a PDF. The cookies stay on `https`, and a browser that
+keeps nothing no longer stops the page.
+
+**To check when upgrading :**
+
+- `Markdown` : a text that counts on `class`, `style`, an `iframe` or a form shows differently. If the text is your own, give your `rehypePlugins`, `[ rehypeRaw ]` for example.
+- If you already give `rehypePlugins` to `Markdown`, they replace the cleaning. For a text somebody else wrote, add `rehype-sanitize` after `rehype-raw`.
+- `PdfMarkdown` and `MarkdownDocument`, on a server : the images no longer show, except `data:` ones. Give `resolveImage` and allow the addresses you trust. In a browser, nothing changes.
+- `InputUrl` : its button is disabled for an address that is not in `http` or `https`.
+- The cookies are `Secure` on an `https` page. If your own code also writes one of them, write it `Secure` too.
+- `rehype-sanitize` comes with the library : nothing to install.
+
 ### Security - The HTML of a Markdown is cleaned (2026-12-29)
 
 - `Markdown`, and the preview of `TextAreaMarkdown` and `I18nTextAreaMarkdown` : the HTML written in a text ran in the page. A text somebody else wrote could act in the name of its reader. Scripts,
