@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - The links inside a document, in the PDF viewer (2026-12-29)
 
-- `PdfViewer` : a link to another page of the document, those of a table of contents for example, went back to the first page. It now shows its page.
+- `PdfViewer` : a link to another page of the document, those of a table of contents for example, went back to the first page. It now shows the place it leads to in its page, or the top of the page when it gives no place.
 
 ### Fixed - The links to a heading in a PDF (2026-12-29)
 

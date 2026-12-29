@@ -93,6 +93,7 @@ import useValue from '../../hooks/useValue' ;
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
 import forceDownload           from '../../helpers/net/forceDownload' ;
+import destinationPoint        from '../../helpers/pdf/destinationPoint' ;
 import findInText              from '../../helpers/pdf/findInText' ;
 import handlePdfKey            from '../../helpers/pdf/handlePdfKey' ;
 import mostVisiblePage         from '../../helpers/pdf/mostVisiblePage' ;
@@ -338,7 +339,7 @@ const PdfViewer =
 
     const pageNodes = useRef( [] ) ;
 
-    const goTo = useCallback( target =>
+    const goTo = useCallback( ( target , part = 0 ) =>
     {
         const number = Math.min( Math.max( 1 , Math.round( target ) ) , pages || 1 ) ;
         const node   = pageNodes.current[ number - 1 ] ;
@@ -346,17 +347,44 @@ const PdfViewer =
 
         if ( node && frame )
         {
-            frame.scrollTo( { behavior : 'auto' , top : node.offsetTop - GUTTER } ) ;
+            frame.scrollTo( { behavior : 'auto' , top : node.offsetTop + part * node.offsetHeight - GUTTER } ) ;
         }
 
         setPage( number ) ;
     }
     , [ pages ] ) ;
 
-    // `react-pdf` keeps the first `onItemClick` it is given, from before the document is read.
-    const latestGoTo = useRef( goTo ) ;
+    // A link inside the document : its page, then the place in it.
+    const followLink = async ( { dest , pageNumber } ) =>
+    {
+        const point = destinationPoint( dest ) ;
 
-    useEffect( () => { latestGoTo.current = goTo ; } , [ goTo ] ) ;
+        let part = 0 ;
+
+        if ( point && pdf )
+        {
+            try
+            {
+                const target   = await pdf.getPage( pageNumber ) ;
+                const viewport = target.getViewport( { rotation : ( target.rotate + rotation ) % 360 , scale : 1 } ) ;
+
+                const [ , y ] = viewport.convertToViewportPoint( point.left , point.top ) ;
+
+                part = Math.min( Math.max( 0 , y / viewport.height ) , 1 ) ;
+            }
+            catch
+            {
+                // The top of the page.
+            }
+        }
+
+        goTo( pageNumber , part ) ;
+    } ;
+
+    // `react-pdf` keeps the first `onItemClick` it is given, from before the document is read.
+    const latestFollowLink = useRef( followLink ) ;
+
+    useEffect( () => { latestFollowLink.current = followLink ; } ) ;
 
     useEffect( () => { onPageChange?.( page ) ; } , [ onPageChange , page ] ) ;
 
@@ -870,7 +898,7 @@ const PdfViewer =
                                 key                = { attempt }
                                 loading            = { null }
                                 noData             = { null }
-                                onItemClick        = { ( { pageNumber } ) => latestGoTo.current( pageNumber ) }
+                                onItemClick        = { item => latestFollowLink.current( item ) }
                                 onLoadError        = { onLoadError }
                                 onLoadSuccess      = { onLoadSuccess }
                                 onPassword         = { onPassword }
