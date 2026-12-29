@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.79.0] — 2026-12-29
+
+**Two images compared, and a PIN that takes a whole code.** `ImageCompare` puts two images one over the other, with a handle between them. `InputPin` takes the code a phone fills in, a pasted code and one typed over another. The link back to a list keeps its last query in a built application, the labels around a `PieChart` are no longer cut, the days of a `Scheduler` follow the language, and a calendar opened from a `BottomSheet` no longer closes it.
+
+**To check when upgrading :**
+
+- `InputPin` : with `name`, a form receives the whole code in one field. It received one digit for each box : if your server puts them together, stop doing so.
+- `InputPin` : `onComplete` is called once, at the end of the code. When only the first digit is corrected, it now comes once the field is left or Enter is pressed.
+- `PreviousPathProvider` : with a `basePath`, `previousUrl` and `trail` no longer start with it. If you take it away yourself, stop doing so.
+- `PieChart` : the leader lines are shorter, and the circle may be smaller on a narrow chart. `arcLinkLabelsDiagonalLength` and `arcLinkLabelsStraightLength` give the lines you want.
+- `PieChart` : with a `margin` that gives `left` or `right`, the names too long are shortened. Give more room to have them whole.
+- `BottomSheet` : if you replaced it because a calendar closed it, you can put it back.
+- Nothing to install.
+
 ### Fixed - The labels cut at the edge of a `PieChart` (2026-12-29)
 
 - `PieChart` : on a narrow chart, the labels on the sides were cut at the edge. The circle now makes room for each label where it stands, and a name still too long is shortened, with its value whole after it, or left out without the room for both. The circle keeps at least 70 % of the size it had, more in a very narrow box. A label at the top or at the bottom takes no room on the sides.
