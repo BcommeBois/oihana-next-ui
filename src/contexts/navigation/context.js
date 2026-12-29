@@ -5,6 +5,7 @@ import { createContext } from 'react' ;
 /**
  * @typedef {Object} NavigationContextValue
  * @property {Object[] | null} navigation - Current navigation items.
+ * @property {{ navigation: Object[] | null }} [server] - The items as the server wrote them, while the reader has others.
  * @property {(value: Object[]) => void} setNavigation - Function to update navigation.
  * @property {'open' | 'closed' | 'auto'} defaultMode - Default open/closed
  *   mode applied to collapse items that have no persisted state and no

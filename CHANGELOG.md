@@ -32,6 +32,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Fixed - A part of the page that arrives after the language has changed (2026-12-29)
 
 - `useI18n`, `useLocale`, `useLang`, `useDateFormat`, `useNumberFormat` and `Delta` : when a page is sent in several parts, in another language than the one the reader has chosen, a part that came late wrote a hydration error and was drawn again from nothing. It is now read as the server wrote it, then put in the language of the reader at once.
+- `Navigation`, `RailSidebar` and what reads `useNavigation` : the same goes for their entries, when the menu itself comes late.
 - Nothing changes for a reader who has the language of the server, and nothing to change in your code.
 
 ### Fixed - The query of the page that was left, once the application is built (2026-12-29)

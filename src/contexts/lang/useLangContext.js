@@ -2,7 +2,8 @@
 
 import { use , useSyncExternalStore } from 'react' ;
 
-import LangContext from './context' ;
+import LangContext   from './context' ;
+import hasServerLang from './hasServerLang' ;
 
 const subscribe = () => () => {} ;
 
@@ -19,9 +20,9 @@ const useLangContext = () =>
 {
     const context = use( LangContext ) ;
 
-    const lang = useSyncExternalStore( subscribe , () => context?.lang , () => context?.serverLang ?? context?.lang ) ;
+    const lang = useSyncExternalStore( subscribe , () => context?.lang , () => hasServerLang( context ) ? context.serverLang : context?.lang ) ;
 
-    return !context || lang === context.lang ? context : { ...context , lang } ;
+    return !context || lang === context.lang ? context : { ...context , lang , readerLang : lang } ;
 } ;
 
 export default useLangContext ;

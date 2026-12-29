@@ -1,10 +1,11 @@
 'use client' ;
 
-import { useCallback , useEffect , useMemo , useRef , useState } from 'react' ;
+import { use , useCallback , useEffect , useMemo , useRef , useState } from 'react' ;
 
 import { usePathname } from 'next/navigation' ;
 
-import useI18n from '../locale/useI18n' ;
+import LocaleContext from '../locale/context' ;
+import useI18n       from '../locale/useI18n' ;
 
 import
 {
@@ -28,6 +29,8 @@ import mapI18nItem           from './helpers/mapI18nItem' ;
 import resolveCollapseOpen   from './helpers/resolveCollapseOpen' ;
 
 import NavigationContext from './context' ;
+
+const translate = ( items , locale ) => Array.isArray( items ) && items.length > 0 ? items.map( item => mapI18nItem( item , locale ) ) : null ;
 
 /**
  * Opens and closes groups, and keeps the result on the device. The same object when nothing changes.
@@ -104,9 +107,13 @@ const NavigationProvider =
 
     const [ _navigation , setNavigation ] = useState( defaultNavigation ) ;
 
-    const navigation = Array.isArray( _navigation ) && _navigation.length > 0
-                     ? _navigation.map( ( item ) => mapI18nItem( item , locale ) )
-                     : null ;
+    const navigation = translate( _navigation , locale ) ;
+
+    // For a menu that arrives after the language, or its items, have changed.
+    const [ first ] = useState( defaultNavigation ) ;
+
+    const texts  = use( LocaleContext )?.server ;
+    const server = texts || first !== _navigation ? { navigation : translate( first , texts ? texts.getLocale( i18nPath ) : locale ) } : undefined ;
 
     // The single active link path: longest LINK path matching the
     // current route. Drives the active-link highlight (see Link.jsx) so
@@ -212,10 +219,11 @@ const NavigationProvider =
         navigation ,
         pathname ,
         pendingIndicator ,
+        server ,
         setNavigation ,
         setCollapse ,
     })
-    , [ activePath , defaultMode , collapses , getCollapseOpen , navigation , pathname , pendingIndicator , setCollapse ] ) ;
+    , [ activePath , defaultMode , collapses , getCollapseOpen , navigation , pathname , pendingIndicator , server , setCollapse ] ) ;
 
     return (
         <NavigationContext value={ value }>
