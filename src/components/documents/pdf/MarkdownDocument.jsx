@@ -18,6 +18,7 @@
  * @param {React.ReactNode} [props.footer] - Replaces the page numbers. `false` draws no footer.
  * @param {number} [props.margin] - The page margin, in points. Defaults to 20 mm.
  * @param {string} [props.pageLabel='Page {0} / {1}'] - The page numbers' pattern.
+ * @param {( url : string ) => ?string} [props.resolveImage] - The address to read for an image, or `null` for its alternative text. ⚠️ On a server, needed for any image but a `data:` one : name the addresses you trust.
  * @param {string|[number,number]} [props.size='A4'] - The page size, as `<Page size>` takes it.
  * @param {string} props.source - The Markdown.
  * @param {Partial<import('./markdownTheme').MarkdownTheme>} [props.theme]
@@ -44,6 +45,7 @@ const MarkdownDocument =
     footer ,
     margin = mm( 20 ) ,
     pageLabel = 'Page {0} / {1}' ,
+    resolveImage ,
     size = 'A4' ,
     source ,
     theme ,
@@ -68,7 +70,7 @@ const MarkdownDocument =
     return (
         <Document author={ author } title={ title }>
             <Page size={ size } style={ { paddingBottom : margin , paddingHorizontal : margin , paddingTop : margin } }>
-                <PdfMarkdown breaks={ breaks } source={ source } theme={ theme } />
+                <PdfMarkdown breaks={ breaks } resolveImage={ resolveImage } source={ source } theme={ theme } />
                 { foot }
             </Page>
         </Document>

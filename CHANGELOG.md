@@ -16,6 +16,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - An image whose address does not start with `/` no longer stops the page in development.
 - New dependency : `rehype-sanitize`.
 
+### Security - The images of a Markdown in a PDF made on a server (2026-12-29)
+
+- `PdfMarkdown` and `MarkdownDocument` : on a server, the engine read any address a text gave for an image, a file of the server included. Only the images the text holds itself (`data:`) are drawn
+  there, and the others leave their alternative text.
+- `resolveImage` is new : it is given the address of an image and answers the one to read, or `null`. In a browser, without it, nothing changes.
+- A link leads to `http`, `https`, `mailto`, `tel` or a place of the document. Any other is a text.
+
 ### Security - The cookies are `Secure` on an `https` page (2026-12-29)
 
 - `setCookie` and `removeCookie`, and so every cookie of the library : on an `https` page, the browser no longer sends them to an `http` address. On an `http` page, nothing changes.

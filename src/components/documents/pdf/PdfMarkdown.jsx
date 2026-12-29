@@ -18,6 +18,7 @@
  *
  * @param {Object} props
  * @param {boolean} [props.breaks=false] - A newline is a line break, as `remark-breaks` does on screen.
+ * @param {( url : string ) => ?string} [props.resolveImage] - The address to read for an image, or `null` for its alternative text. ⚠️ On a server, needed for any image but a `data:` one : name the addresses you trust.
  * @param {string} props.source - The Markdown.
  * @param {Object} [props.style] - Style of the block the content is drawn in.
  * @param {Partial<import('./markdownTheme').MarkdownTheme>} [props.theme] - Over the default theme.
@@ -38,9 +39,9 @@ import renderMarkdown from './renderMarkdown' ;
 
 const PRIMITIVES = { Image , Link , Text , View } ;
 
-const PdfMarkdown = ( { breaks = false , source , style , theme } ) => (
+const PdfMarkdown = ( { breaks = false , resolveImage , source , style , theme } ) => (
     <View style={ style }>
-        { renderMarkdown( parseMarkdown( source , { breaks } ) , { primitives : PRIMITIVES , theme } ) }
+        { renderMarkdown( parseMarkdown( source , { breaks } ) , { primitives : PRIMITIVES , resolveImage , theme } ) }
     </View>
 ) ;
 

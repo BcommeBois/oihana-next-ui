@@ -346,6 +346,19 @@ document's `title` and `author`, and « page n / N » at the foot (`pageLabel`, 
 
 Both import the engine at their top : a page imports them lazily, like any template.
 
+**On a server, the images are yours to allow.** There, the engine would read any file of the server, and any address it can
+reach. So only the images the text holds itself (`data:`) are drawn, and the others leave their alternative text, unless
+`resolveImage` gives an address to read :
+
+```jsx
+const resolveImage = url => url.startsWith( 'https://images.example.com/' ) ? url : null ;
+
+<PdfMarkdown resolveImage={ resolveImage } source={ terms } />
+```
+
+In a browser, every address is read, as on a page. Everywhere, a link leads to `http`, `https`, `mailto`, `tel` or a place of
+the document (`#`) : any other is a text.
+
 ### A signature in a document
 
 ```jsx

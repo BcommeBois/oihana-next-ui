@@ -9,7 +9,7 @@ import mergeTheme , { DEFAULT_THEME }       from '../../../src/components/docume
 /** Fake primitives : the engine's are strings too, these just say which. */
 const primitives = { Image : 'IMAGE' , Link : 'LINK' , Text : 'TEXT' , View : 'VIEW' } ;
 
-const render = ( source , theme ) => renderMarkdown( parseMarkdown( source ) , { primitives , theme } ) ;
+const render = ( source , theme , resolveImage ) => renderMarkdown( parseMarkdown( source ) , { primitives , resolveImage , theme } ) ;
 
 /** Every element of a tree, depth first. */
 const walk = node =>
@@ -145,11 +145,50 @@ describe( 'renderMarkdown' , () =>
 
     test( 'a JPEG or PNG image is drawn after its paragraph ; anything else leaves its alt text' , () =>
     {
-        const blocks = render( 'See ![a photo](/photo.jpg) and ![a drawing](/drawing.svg)' ) ;
+        const blocks = render( 'See ![a photo](/photo.jpg) and ![a drawing](/drawing.svg)' , undefined , url => url ) ;
 
         expect( blocks.map( node => node.type ) ).toEqual( [ 'TEXT' , 'IMAGE' ] ) ;
         expect( blocks[ 1 ].props.src ).toBe( '/photo.jpg' ) ;
         expect( text( blocks[ 0 ] ) ).toBe( 'See  and a drawing' ) ;
+    } ) ;
+
+    test( 'a server reads no image the host did not allow' , () =>
+    {
+        const images = ( source , resolveImage ) => walk( render( source , undefined , resolveImage ) ).filter( node => node.type === 'IMAGE' ).map( node => node.props.src ) ;
+
+        const data   = 'data:image/png;base64,AAAA' ;
+        const source = `![a](./secret.png) ![b](http://127.0.0.1/admin?x=.png) ![c](https://images.example.com/c.png) ![d](${ data })` ;
+
+        expect( images( source ) ).toEqual( [ data ] ) ;
+        expect( text( render( '![a photo](./secret.png)' ) ) ).toBe( 'a photo' ) ;
+        expect( images( source , url => url.startsWith( 'https://images.example.com/' ) ? url : null ) ).toEqual( [ 'https://images.example.com/c.png' , data ] ) ;
+        expect( images( '![e](/media/12)' , () => data ) ).toEqual( [ data ] ) ;
+    } ) ;
+
+    test( 'a browser reads every image' , () =>
+    {
+        const before = Object.getOwnPropertyDescriptor( globalThis , 'window' ) ;
+
+        Object.defineProperty( globalThis , 'window' , { configurable : true , value : {} } ) ;
+
+        try
+        {
+            expect( walk( render( '![a](/photo.png)' ) ).filter( node => node.type === 'IMAGE' ).map( node => node.props.src ) ).toEqual( [ '/photo.png' ] ) ;
+        }
+        finally
+        {
+            delete globalThis.window ;
+
+            if ( before ) { Object.defineProperty( globalThis , 'window' , before ) ; }
+        }
+    } ) ;
+
+    test( 'a link leads to a site, an address, a number or a place of the document' , () =>
+    {
+        const nodes = walk( render( '[a](https://a.example) [b](mailto:b@example.com) [c](tel:+33100000000) [d](#total) [e](javascript:alert(1)) [f](file:///etc/hosts)' ) ) ;
+
+        expect( nodes.filter( node => node.type === 'LINK' ).map( node => node.props.src ) ).toEqual( [ 'https://a.example' , 'mailto:b@example.com' , 'tel:+33100000000' , '#total' ] ) ;
+        expect( text( nodes[ 0 ] ) ).toBe( 'a b c d e f' ) ;
     } ) ;
 
     test( 'raw HTML and footnotes are left out ; a rule and a quote are Views' , () =>

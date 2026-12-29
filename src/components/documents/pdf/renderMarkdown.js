@@ -18,17 +18,30 @@ import mergeTheme from './markdownTheme' ;
  * leaves its alternative text), rules and tables, whose columns are weighed
  * by what they hold. Raw HTML and footnotes are left out : a PDF has no DOM.
  *
+ * On a server, the engine reads the images from there : a file of the server,
+ * or an address only it can reach. So without `resolveImage`, only the images
+ * the text holds itself (`data:`) are drawn there.
+ *
  * @module components/documents/pdf/renderMarkdown
  *
  * @param {Object} tree - The mdast `root`.
  * @param {Object} options
  * @param {{ Image : *, Link : *, Text : *, View : * }} options.primitives - The engine's components.
+ * @param {( url : string ) => ?string} [options.resolveImage] - The address to read for an image, or `null` for its alternative text. Not asked for a `data:` image. Without it, a browser reads every address, a server none.
  * @param {?Object} [options.theme] - Over {@link module:components/documents/pdf/markdownTheme}.
  *
  * @returns {React.ReactElement[]} The blocks, in order.
  */
 
 const IMAGE = /^data:image\/(?:png|jpe?g)[;,]|\.(?:png|jpe?g)(?:[?#].*)?$/i ;
+
+const DATA = /^data:/i ;
+
+/** What a link may lead to : a site, an address, a number, a place of the document. */
+const LINK = /^(?:https?:|mailto:|tel:|#)/i ;
+
+/** Every address in a browser, none on a server. */
+const readable = url => typeof window === 'undefined' ? null : url ;
 
 /** The plain text of a node and its children. */
 export const textOf = node =>
@@ -46,13 +59,21 @@ export const textOf = node =>
     return ( node.children ?? [] ).map( textOf ).join( '' ) ;
 } ;
 
-const renderMarkdown = ( tree , { primitives , theme } ) =>
+const renderMarkdown = ( tree , { primitives , resolveImage = readable , theme } ) =>
 {
     const { Image , Link , Text , View } = primitives ;
 
     const t = mergeTheme( theme ) ;
 
     const body = { color : t.color , fontFamily : t.fontFamily , fontSize : t.fontSize , lineHeight : t.lineHeight } ;
+
+    /** The address an image is read from, or `null`. */
+    const sourceOf = ( { url } ) =>
+    {
+        const source = DATA.test( url ) ? url : resolveImage( url ) ;
+
+        return typeof source === 'string' && IMAGE.test( source ) ? source : null ;
+    } ;
 
     const inline = ( nodes , key = 'i' ) => ( nodes ?? [] ).map( ( node , index ) => phrase( node , `${ key }${ index }` ) ) ;
 
@@ -67,8 +88,8 @@ const renderMarkdown = ( tree , { primitives , theme } ) =>
             case 'emphasis'   : return h( Text , { key , style : { fontStyle : 'italic' } } , inline( node.children , key ) ) ;
             case 'delete'     : return h( Text , { key , style : { textDecoration : 'line-through' } } , inline( node.children , key ) ) ;
             case 'inlineCode' : return h( Text , { key , style : { backgroundColor : t.code.background , color : t.code.color , fontFamily : t.code.fontFamily , fontSize : t.code.fontSize } } , node.value ) ;
-            case 'link'       : return h( Link , { key , src : node.url , style : { color : t.link.color , textDecoration : 'underline' } } , inline( node.children , key ) ) ;
-            case 'image'      : return IMAGE.test( node.url ) ? null : h( Text , { key , style : { fontStyle : 'italic' } } , node.alt ?? '' ) ;
+            case 'link'       : return !LINK.test( node.url ) ? h( Text , { key } , inline( node.children , key ) ) : h( Link , { key , src : node.url , style : { color : t.link.color , textDecoration : 'underline' } } , inline( node.children , key ) ) ;
+            case 'image'      : return sourceOf( node ) ? null : h( Text , { key , style : { fontStyle : 'italic' } } , node.alt ?? '' ) ;
             case 'html'       : return null ;
             case 'footnoteReference' : return null ;
             default           : return node.children ? h( Text , { key } , inline( node.children , key ) ) : ( node.value ?? null ) ;
@@ -77,8 +98,9 @@ const renderMarkdown = ( tree , { primitives , theme } ) =>
 
     /** The images of a paragraph are drawn as blocks of their own, after its text. */
     const images = ( nodes , key ) => ( nodes ?? [] )
-        .filter( node => node.type === 'image' && IMAGE.test( node.url ) )
-        .map( ( node , index ) => h( Image , { key : `${ key }img${ index }` , src : node.url , style : { marginBottom : t.image.marginBottom , maxWidth : '100%' } } ) ) ;
+        .map( node => node.type === 'image' ? sourceOf( node ) : null )
+        .filter( Boolean )
+        .map( ( src , index ) => h( Image , { key : `${ key }img${ index }` , src , style : { marginBottom : t.image.marginBottom , maxWidth : '100%' } } ) ) ;
 
     const blocks = ( nodes , key = 'b' , context = {} ) => ( nodes ?? [] ).flatMap( ( node , index ) => block( node , `${ key }${ index }` , context ) ) ;
 
@@ -162,8 +184,8 @@ const renderMarkdown = ( tree , { primitives , theme } ) =>
                 return table( node , key ) ;
 
             case 'image' :
-                return IMAGE.test( node.url )
-                     ? h( Image , { key , src : node.url , style : { marginBottom : t.image.marginBottom , maxWidth : '100%' } } )
+                return sourceOf( node )
+                     ? h( Image , { key , src : sourceOf( node ) , style : { marginBottom : t.image.marginBottom , maxWidth : '100%' } } )
                      : h( Text , { key , style : { ...body , fontStyle : 'italic' } } , node.alt ?? '' ) ;
 
             case 'html' :
