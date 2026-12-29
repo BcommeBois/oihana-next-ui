@@ -23,6 +23,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `resolveImage` is new : it is given the address of an image and answers the one to read, or `null`. In a browser, without it, nothing changes.
 - A link leads to `http`, `https`, `mailto`, `tel` or a place of the document. Any other is a text.
 
+### Security - The button of `InputUrl` opens web addresses only (2026-12-29)
+
+- It opened any text written `something://`. It is now disabled unless the address is in `http` or `https`, without a user name in it.
+- `helpers/net/openableAddress` is new : the web address a typed text leads to, or `null`.
+
 ### Security - The cookies are `Secure` on an `https` page (2026-12-29)
 
 - `setCookie` and `removeCookie`, and so every cookie of the library : on an `https` page, the browser no longer sends them to an `http` address. On an `http` page, nothing changes.

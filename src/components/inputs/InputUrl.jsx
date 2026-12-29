@@ -13,7 +13,8 @@ import styles       from './styles/InputActions.module.css' ;
 import useValue     from '../../hooks/useValue'
 import useMergeRefs from '../../hooks/useMergeRefs'
 
-import readInputValue from '../../helpers/react/readInputValue' ;
+import openableAddress from '../../helpers/net/openableAddress' ;
+import readInputValue  from '../../helpers/react/readInputValue' ;
 
 import { MdLink as LinkIcon, MdOpenInNew as OpenIcon } from 'react-icons/md' ;
 
@@ -174,24 +175,17 @@ const InputURL =
         onBlurFromProps?.( event ) ;
     } ;
 
+    // What the button opens : a web address, or nothing.
+    const address = openableAddress( value , allowedProtocols ) ;
+
     const handleOpen = event =>
     {
         event?.preventDefault() ;
 
-        if ( !value )
+        if ( address )
         {
-            return ;
+            window.open( address , '_blank' , 'noopener,noreferrer' ) ;
         }
-
-        let url = value ;
-
-        if ( !url.match( /^[a-z]+:\/\//i ) )
-        {
-            const protocol = allowedProtocols === 'http' ? 'http://' : 'https://' ;
-            url = `${protocol}${url}` ;
-        }
-
-        window.open( url, '_blank', 'noopener,noreferrer' ) ;
     } ;
 
     // Icon element
@@ -208,7 +202,7 @@ const InputURL =
             key        = "open"
             type       = "button"
             onClick    = { handleOpen }
-            disabled   = { !value || disabled }
+            disabled   = { !address || disabled }
             className  = { cn( getButtonClassNames({ shape : SQUARE , size }) , 'join-item font-semibold' , styles.btnInput , error && styles.btnInputError ) }
             aria-label = { openText }
             title      = { openText }
