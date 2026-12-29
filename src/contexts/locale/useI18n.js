@@ -1,8 +1,6 @@
 'use client' ;
 
-import { use } from 'react'
-
-import LocaleContext from './context'
+import useLocaleContext from './useLocaleContext' ;
 
 /**
  * React hook to get a locale value by path.
@@ -32,7 +30,7 @@ import LocaleContext from './context'
  */
 const useI18n = ( path = null , defaultValue = {} , throwable = true ) =>
 {
-    const context = use( LocaleContext ) ;
+    const context = useLocaleContext() ;
 
     if ( !context )
     {

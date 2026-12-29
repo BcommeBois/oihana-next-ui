@@ -19,8 +19,8 @@ import { use , useMemo } from 'react' ;
 
 import get from 'vegas-js-core/src/objects/get' ;
 
-import ConfigContext from '../contexts/config/context' ;
-import LangContext   from '../contexts/lang/context' ;
+import ConfigContext  from '../contexts/config/context' ;
+import useLangContext from '../contexts/lang/useLangContext' ;
 
 import formatCompact from '../helpers/numbers/formatCompact' ;
 import formatNumber  from '../helpers/numbers/formatNumber' ;
@@ -54,7 +54,7 @@ const LOCALES_PATH = 'intl.locales' ;
  */
 const useNumberFormat = () =>
 {
-    const lang    = use( LangContext )?.lang ;
+    const lang    = useLangContext()?.lang ;
     const locales = get( use( ConfigContext )?.config ?? {} , LOCALES_PATH , null ) ;
 
     const locale = resolveLocale( lang , locales ) ;

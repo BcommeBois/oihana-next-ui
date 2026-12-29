@@ -105,9 +105,11 @@ export const runHook = ( hook , contexts = new Map() , { batched = false } = {} 
         } ,
         useSyncExternalStore : ( subscribe , getSnapshot , getServerSnapshot = getSnapshot ) =>
         {
-            const slot = cell( () => ( { value : getServerSnapshot() } ) ) ;
+            const slot = cell( () => ( {} ) ) ;
 
             // The first draw is the one of the server, then the store is read, as on a page React hydrates.
+            slot.value = slot.check ? getSnapshot() : getServerSnapshot() ;
+
             slot.check = () =>
             {
                 if ( !Object.is( slot.value , getSnapshot() ) )

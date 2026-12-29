@@ -105,7 +105,7 @@ const LangProvider =
     , [ lang ] ) ;
 
     return (
-        <LangContext value={ { lang , languages , setLang } }>
+        <LangContext value={ { lang , languages , serverLang , setLang } }>
             { children }
         </LangContext>
     ) ;

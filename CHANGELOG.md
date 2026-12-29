@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - A part of the page that arrives after the language has changed (2026-12-29)
+
+- `useI18n`, `useLocale`, `useLang`, `useDateFormat`, `useNumberFormat` and `Delta` : when a page is sent in several parts, in another language than the one the reader has chosen, a part that came late wrote a hydration error and was drawn again from nothing. It is now read as the server wrote it, then put in the language of the reader at once.
+- Nothing changes for a reader who has the language of the server, and nothing to change in your code.
+
 ### Fixed - The query of the page that was left, once the application is built (2026-12-29)
 
 - `PreviousPathProvider` : in a built application, a list paged, searched or filtered after it was opened was remembered without its last query. The link of `BackLink smart` and the trail then led to the list as it was opened. It was only seen in production : `next dev` hid it.

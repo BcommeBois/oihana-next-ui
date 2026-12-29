@@ -24,6 +24,18 @@ export const MERGE = 'merge' ;
  * @typedef {'split' | 'merge'} LocaleMode
  */
 
+const read = ( locale , lang , mode , path = null , defaultValue ) =>
+{
+    if ( !path )
+    {
+        return locale ?? defaultValue ;
+    }
+
+    const value = get( locale , path , defaultValue ) ;
+
+    return mode === MERGE ? value?.[ lang ] ?? value : value ;
+} ;
+
 /**
  * Provides locale context for i18n data access.
  *
@@ -70,7 +82,7 @@ const LocaleProvider =
     mode = SPLIT ,
 }) =>
 {
-    const { lang } = useLang() ;
+    const { lang , serverLang } = useLang() ;
 
     const source = mode === SPLIT ? i18n?.[ lang ?? defaultLang ] : i18n ;
 
@@ -85,22 +97,14 @@ const LocaleProvider =
 
     const _setLocale = value => setState( { from : source , locale : value } ) ;
 
-    const getLocale = ( path = null , defaultValue ) =>
-    {
-        if ( !path )
-        {
-            return locale ?? defaultValue ;
-        }
+    const getLocale = ( path , defaultValue ) => read( locale , lang , mode , path , defaultValue ) ;
 
-        const value = get( locale , path , defaultValue ) ;
+    const written = ( mode === SPLIT ? i18n?.[ serverLang ] : i18n ) ?? {} ;
 
-        if ( mode === MERGE )
-        {
-            return value?.[ lang ] ?? value ;
-        }
-
-        return value ;
-    } ;
+    // For the parts of the page that arrive after the language has changed.
+    const server = serverLang && serverLang !== lang
+        ? { getLocale : ( path , defaultValue ) => read( written , serverLang , mode , path , defaultValue ) , locale : written }
+        : undefined ;
 
     const setLocale = ( value ) =>
     {
@@ -115,7 +119,7 @@ const LocaleProvider =
     } ;
 
     return (
-        <LocaleContext value={ { locale , getLocale , setLocale } }>
+        <LocaleContext value={ { locale , getLocale , server , setLocale } }>
             { children }
         </LocaleContext>
     ) ;

@@ -1,10 +1,10 @@
 'use client' ;
 
-import { use , useMemo } from 'react' ;
+import { useMemo } from 'react' ;
 
 import { TbArrowDownRight as DownIcon , TbMinus as FlatIcon , TbArrowUpRight as UpIcon } from 'react-icons/tb' ;
 
-import LangContext from '../../contexts/lang/context' ;
+import useLangContext from '../../contexts/lang/useLangContext' ;
 
 import { getDeltaColor , getDeltaTextClasses } from '../../themes/components/delta' ;
 
@@ -145,7 +145,7 @@ const Delta =
     // Read defensively rather than through `useLang`, which throws : a component of a
     // published library has no business requiring the host to have wrapped it in a
     // provider just to print a number.
-    const context = use( LangContext ) ;
+    const context = useLangContext() ;
 
     const language = locale ?? context?.lang ?? DEFAULT_LOCALE ;
 

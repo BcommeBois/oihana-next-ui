@@ -1,8 +1,6 @@
 'use client' ;
 
-import { use } from 'react' ;
-
-import LangContext from './context' ;
+import useLangContext from './useLangContext' ;
 
 /**
  * React hook to access language context.
@@ -28,7 +26,7 @@ import LangContext from './context' ;
  */
 const useLang = () =>
 {
-    const context = use( LangContext ) ;
+    const context = useLangContext() ;
 
     if ( !context )
     {

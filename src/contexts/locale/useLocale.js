@@ -1,8 +1,6 @@
 'use client' ;
 
-import { use } from 'react'
-
-import LocaleContext from './context'
+import useLocaleContext from './useLocaleContext' ;
 
 /**
  * React hook to access locale context.
@@ -28,7 +26,7 @@ import LocaleContext from './context'
  */
 const useLocale = () =>
 {
-    const context = use( LocaleContext ) ;
+    const context = useLocaleContext() ;
 
     if ( !context )
     {

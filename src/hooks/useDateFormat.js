@@ -24,8 +24,8 @@ import { use , useMemo } from 'react' ;
 
 import get from 'vegas-js-core/src/objects/get' ;
 
-import ConfigContext from '../contexts/config/context' ;
-import LangContext   from '../contexts/lang/context' ;
+import ConfigContext  from '../contexts/config/context' ;
+import useLangContext from '../contexts/lang/useLangContext' ;
 
 import formatDate from '../helpers/date/formatDate' ;
 
@@ -54,7 +54,7 @@ const TIME_ZONE_PATH = 'intl.timeZone' ;
  */
 const useDateFormat = () =>
 {
-    const lang     = use( LangContext )?.lang ?? null ;
+    const lang     = useLangContext()?.lang ?? null ;
     const timeZone = get( use( ConfigContext )?.config ?? {} , TIME_ZONE_PATH , null ) ;
 
     return useMemo( () => (

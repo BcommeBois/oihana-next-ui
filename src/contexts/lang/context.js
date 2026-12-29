@@ -6,6 +6,7 @@ import { createContext } from 'react' ;
  * @typedef {Object} LangContextValue
  * @property {string} lang - Current language code.
  * @property {string[]} languages - Available language codes.
+ * @property {string} [serverLang] - The language the server wrote the page in.
  * @property {(lang: string) => void} setLang - Function to change language.
  */
 
