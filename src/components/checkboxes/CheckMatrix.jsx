@@ -41,6 +41,49 @@ const nameOf = ( row , column ) => [ [ column.label , column.id ] , [ row.title 
     .map( ( [ words , id ] ) => isText( words ) ? words : id )
     .join( ' — ' ) ;
 
+/** The least a column of boxes keeps when the room is short, in rem. */
+const COLUMN_MIN = 3.5 ;
+
+/**
+ * In a narrow frame, the name of a row goes above its boxes. The more columns, the sooner.
+ *
+ * The elements keep the `display` of a table, and so their roles : the first column has no width, its
+ * content overflows on the whole line, and the boxes stand in the room kept under it.
+ */
+const NARROW =
+[
+    {
+        upTo    : 2 ,
+        box     : '@max-sm:w-auto @max-sm:min-w-0 @max-sm:pt-0 @max-sm:pb-2 @max-sm:align-bottom' ,
+        corner  : '@max-sm:w-0 @max-sm:px-0' ,
+        heading : '@max-sm:w-auto @max-sm:min-w-0 @max-sm:px-0.5' ,
+        name    : '@max-sm:sticky @max-sm:left-0 @max-sm:z-1 @max-sm:px-0 @max-sm:pb-15 @max-sm:align-top' ,
+        room    : '@max-sm:w-[100cqw] @max-sm:px-1' ,
+        table   : '@max-sm:table-fixed' ,
+        words   : '@max-sm:max-w-full @max-sm:flex-wrap @max-sm:wrap-anywhere' ,
+    } ,
+    {
+        upTo    : 4 ,
+        box     : '@max-lg:w-auto @max-lg:min-w-0 @max-lg:pt-0 @max-lg:pb-2 @max-lg:align-bottom' ,
+        corner  : '@max-lg:w-0 @max-lg:px-0' ,
+        heading : '@max-lg:w-auto @max-lg:min-w-0 @max-lg:px-0.5' ,
+        name    : '@max-lg:sticky @max-lg:left-0 @max-lg:z-1 @max-lg:px-0 @max-lg:pb-15 @max-lg:align-top' ,
+        room    : '@max-lg:w-[100cqw] @max-lg:px-1' ,
+        table   : '@max-lg:table-fixed' ,
+        words   : '@max-lg:max-w-full @max-lg:flex-wrap @max-lg:wrap-anywhere' ,
+    } ,
+    {
+        upTo    : Infinity ,
+        box     : '@max-2xl:w-auto @max-2xl:min-w-0 @max-2xl:pt-0 @max-2xl:pb-2 @max-2xl:align-bottom' ,
+        corner  : '@max-2xl:w-0 @max-2xl:px-0' ,
+        heading : '@max-2xl:w-auto @max-2xl:min-w-0 @max-2xl:px-0.5' ,
+        name    : '@max-2xl:sticky @max-2xl:left-0 @max-2xl:z-1 @max-2xl:px-0 @max-2xl:pb-15 @max-2xl:align-top' ,
+        room    : '@max-2xl:w-[100cqw] @max-2xl:px-1' ,
+        table   : '@max-2xl:table-fixed' ,
+        words   : '@max-2xl:max-w-full @max-2xl:flex-wrap @max-2xl:wrap-anywhere' ,
+    } ,
+] ;
+
 /**
  * Rows against a few columns of check boxes : who may do what.
  *
@@ -50,6 +93,12 @@ const nameOf = ( row , column ) => [ [ column.label , column.id ] , [ row.title 
  *
  * The columns of boxes all have the same width : several matrices with the same
  * columns, one under the other, line their boxes up.
+ *
+ * In a narrow frame, a phone or a side column, the name of a row takes the whole
+ * line and its boxes go under it. The width of the component decides, not the one
+ * of the screen : below 24rem up to two columns, 32rem up to four, 42rem beyond.
+ * So it needs a parent that has a width of its own : in one that fits its content
+ * (`w-fit`), it has none.
  *
  * @module components/checkboxes/CheckMatrix
  *
@@ -86,94 +135,100 @@ const CheckMatrix =
     label ,
     onToggle ,
     rows = [] ,
-}) => (
-    <div className={ cn( 'overflow-x-auto' , className ) }>
-        <table className="table table-sm w-full">
+}) =>
+{
+    const narrow = NARROW.find( ( { upTo } ) => columns.length <= upTo ) ;
 
-            { /* Over an empty table, the headings are kept for a screen reader only. */ }
-            <thead className={ cn( rows.length === 0 && 'sr-only' ) }>
-                <tr className="border-base-content/15">
-                    <th className="w-full" scope="col">
-                        <span className="sr-only">{ label }</span>
-                    </th>
-                    { columns.map( column => (
-                        <th
-                            className = { cn(
-                                'w-16 min-w-16 px-1 text-center text-xs font-semibold text-base-content/80' ,
-                                column.disabled && 'text-base-content/50' ,
-                            ) }
-                            key       = { column.id }
-                            scope     = "col"
-                        >
-                            <span className="inline-flex items-center justify-center gap-0.5">
-                                { column.label }
-                                { column.help }
-                            </span>
+    return (
+        <div className={ cn( '@container overflow-x-auto' , className ) }>
+            <table className={ cn( 'table table-sm w-full' , narrow.table ) } style={ { minWidth : `${ columns.length * COLUMN_MIN }rem` } }>
+
+                { /* Over an empty table, the headings are kept for a screen reader only. */ }
+                <thead className={ cn( rows.length === 0 && 'sr-only' ) }>
+                    <tr className="border-base-content/15">
+                        <th className={ cn( 'w-full' , narrow.corner ) } scope="col">
+                            <span className="sr-only">{ label }</span>
                         </th>
-                    ) ) }
-                </tr>
-            </thead>
-
-            <tbody>
-
-                { rows.length === 0 && empty && (
-                    <tr>
-                        <td className="py-3 text-sm text-base-content/70" colSpan={ columns.length + 1 }>{ empty }</td>
+                        { columns.map( column => (
+                            <th
+                                className = { cn(
+                                    'w-16 min-w-16 px-1 text-center text-xs font-semibold text-base-content/80' ,
+                                    narrow.heading ,
+                                    column.disabled && 'text-base-content/50' ,
+                                ) }
+                                key       = { column.id }
+                                scope     = "col"
+                            >
+                                <span className={ cn( 'inline-flex items-center justify-center gap-0.5' , narrow.words ) }>
+                                    { column.label }
+                                    { column.help }
+                                </span>
+                            </th>
+                        ) ) }
                     </tr>
-                ) }
+                </thead>
 
-                { rows.map( row => (
-                    <tr aria-busy={ row.busy === true } className="border-base-content/10" key={ row.id }>
+                <tbody>
 
-                        <th className="w-full max-w-0 py-2.5 text-start font-normal" scope="row">
-                            <div className="flex min-w-0 items-center gap-3">
-                                { row.avatar && <div className="shrink-0">{ row.avatar }</div> }
-                                <div className="flex min-w-0 flex-col">
-                                    <div className="flex min-w-0 items-center gap-2">
-                                        <div className="flex min-w-0 flex-col">
-                                            <span className="max-w-full truncate text-sm font-medium text-base-content">{ row.title }</span>
-                                            { row.subtitle && <span className="max-w-full truncate text-xs text-base-content/70">{ row.subtitle }</span> }
+                    { rows.length === 0 && empty && (
+                        <tr>
+                            <td className="py-3 text-sm text-base-content/70" colSpan={ columns.length + 1 }>{ empty }</td>
+                        </tr>
+                    ) }
+
+                    { rows.map( row => (
+                        <tr aria-busy={ row.busy === true } className="border-base-content/10" key={ row.id }>
+
+                            <th className={ cn( 'w-full max-w-0 py-2.5 text-start font-normal' , narrow.name ) } scope="row">
+                                <div className={ cn( 'flex min-w-0 items-center gap-3' , narrow.room ) }>
+                                    { row.avatar && <div className="shrink-0">{ row.avatar }</div> }
+                                    <div className="flex min-w-0 flex-col">
+                                        <div className="flex min-w-0 items-center gap-2">
+                                            <div className="flex min-w-0 flex-col">
+                                                <span className="max-w-full truncate text-sm font-medium text-base-content">{ row.title }</span>
+                                                { row.subtitle && <span className="max-w-full truncate text-xs text-base-content/70">{ row.subtitle }</span> }
+                                            </div>
+                                            { row.adornment }
+                                            { row.busy && <Loading animation="spinner" className="shrink-0" size="xs" /> }
                                         </div>
-                                        { row.adornment }
-                                        { row.busy && <Loading animation="spinner" className="shrink-0" size="xs" /> }
+                                        { row.note && <div className="mt-1 text-xs text-base-content/80">{ row.note }</div> }
                                     </div>
-                                    { row.note && <div className="mt-1 text-xs text-base-content/80">{ row.note }</div> }
                                 </div>
-                            </div>
-                        </th>
+                            </th>
 
-                        { columns.map( column =>
-                        {
-                            const checked = row.checked?.includes( column.id ) === true ;
+                            { columns.map( column =>
+                            {
+                                const checked = row.checked?.includes( column.id ) === true ;
 
-                            const disabled = row.busy === true
-                                || column.disabled === true
-                                || isDisabled?.( row , column , checked ) === true ;
+                                const disabled = row.busy === true
+                                    || column.disabled === true
+                                    || isDisabled?.( row , column , checked ) === true ;
 
-                            return (
-                                <td className="w-16 min-w-16 px-1" key={ column.id }>
-                                    <Checkbox
-                                        aria-label        = { cellLabel( row , column ) }
-                                        checkboxClassName = "disabled:opacity-50"
-                                        checked           = { checked }
-                                        color             = { color }
-                                        disabled          = { disabled }
-                                        labelClassName    = "justify-center p-3"
-                                        onChange          = { () => onToggle?.( row , column , !checked ) }
-                                        size              = "sm"
-                                    />
-                                </td>
-                            ) ;
-                        } ) }
+                                return (
+                                    <td className={ cn( 'w-16 min-w-16 px-1' , narrow.box ) } key={ column.id }>
+                                        <Checkbox
+                                            aria-label        = { cellLabel( row , column ) }
+                                            checkboxClassName = "disabled:opacity-50"
+                                            checked           = { checked }
+                                            color             = { color }
+                                            disabled          = { disabled }
+                                            labelClassName    = "justify-center p-3"
+                                            onChange          = { () => onToggle?.( row , column , !checked ) }
+                                            size              = "sm"
+                                        />
+                                    </td>
+                                ) ;
+                            } ) }
 
-                    </tr>
-                ) ) }
+                        </tr>
+                    ) ) }
 
-            </tbody>
+                </tbody>
 
-        </table>
-    </div>
-) ;
+            </table>
+        </div>
+    ) ;
+} ;
 
 CheckMatrix.displayName = 'CheckMatrix' ;
 

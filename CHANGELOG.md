@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The names of a `CheckMatrix` in a narrow frame (2026-12-29)
+
+- `CheckMatrix` : on a phone, the boxes took the whole line. The name of a row had no width left, and its `adornment` stood over the first boxes. The name now takes the line, and its
+  boxes go under it, still under their headings.
+- The width of the component decides, not the one of the screen : below 24rem up to two columns, 32rem up to four, 42rem beyond. Above, nothing changes, and there is nothing to set.
+- When the columns do not all fit, they scroll sideways and the name stays in place.
+- The component needs a parent that has a width of its own. In one that fits its content (`w-fit`, or a flex row where it does not grow), it has none.
+
 ## [0.76.0] — 2026-12-28
 
 **A clearer way back to no choice.** In the window that picks a row of a long collection, « nobody » is no longer a row that looks like an error : it is a button at the bottom, there only when

@@ -65,6 +65,26 @@ describe( 'CheckMatrix' , () =>
         expect( asked ).toEqual( [ [ 'editors' , 'read' , false ] , [ 'editors' , 'write' , true ] , [ 'guests' , 'read' , true ] , [ 'guests' , 'write' , true ] ] ) ;
     } ) ;
 
+    test( 'puts the names above the boxes in a narrow frame, the sooner the more columns' , () =>
+    {
+        const table = count => render( { columns : Array.from( { length : count } , ( _ , i ) => ( { id : `c${ i }` , label : `C${ i }` } ) ) } ).match( /<table[^>]*>/ )[ 0 ] ;
+
+        expect( [ 1 , 2 , 3 , 4 , 5 , 9 ].map( count => table( count ).match( /(@max-\w+):table-fixed/ )[ 1 ] ) )
+            .toEqual( [ '@max-sm' , '@max-sm' , '@max-lg' , '@max-lg' , '@max-2xl' , '@max-2xl' ] ) ;
+
+        expect( table( 4 ) ).toContain( 'min-width:14rem' ) ;
+        expect( render() ).toContain( '<div class="@container overflow-x-auto">' ) ;
+    } ) ;
+
+    test( 'keeps the parts of a table at every width' , () =>
+    {
+        const html = render() ;
+
+        expect( html.match( /<(table|thead|tbody|tr|th|td)\b[^>]*>/g ).filter( tag => /[\s":](block|flex|grid|contents|hidden)[\s"]/.test( tag ) ) ).toEqual( [] ) ;
+        expect( html.match( /scope="col"/g ) ).toHaveLength( 3 ) ;
+        expect( html.match( /scope="row"/g ) ).toHaveLength( 2 ) ;
+    } ) ;
+
     test( 'says that there is no row' , () =>
     {
         const html = render( { empty : 'No team.' , rows : [] } ) ;
