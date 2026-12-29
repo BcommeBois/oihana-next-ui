@@ -68,6 +68,17 @@ describe( 'the menu of the sidebar' , () =>
         expect( group( { activeAncestorClassName : 'bg-primary' } ) ).not.toContain( 'bg-(color:' ) ;
     } ) ;
 
+    test( 'a group whose entries are not those of the provider is marked too' , () =>
+    {
+        const group = address => renderToStaticMarkup( withRoute( address , withLocale( {} ,
+            <NavigationProvider defaultMode="closed" defaultNavigation={ [ { id : 'team' , type : LINK , label : 'Team' , path : '/team' } ] }>
+                <Collapse id="own" label="Own" items={ [ { id : 'members' , type : LINK , label : 'Members' , path : '/team/members' } ] } />
+            </NavigationProvider> ) ) ) ;
+
+        expect( group( '/team/members' ) ).toMatch( /<summary aria-current="true"/ ) ;
+        expect( group( '/team' ) ).not.toContain( '<summary aria-current' ) ;
+    } ) ;
+
     test( 'of two closed groups, only the one of the entry is marked' , () =>
     {
         const navigation =

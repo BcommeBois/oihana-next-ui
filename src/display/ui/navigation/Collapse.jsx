@@ -11,7 +11,7 @@ import { use , useCallback , useMemo , useState } from 'react' ;
 import cn from '../../../themes/helpers/cn' ;
 
 import NavigationContext from '../../../contexts/navigation/context' ;
-import containsActivePath from '../../../contexts/navigation/helpers/containsActivePath' ;
+import findActiveLinkPath from '../../../contexts/navigation/helpers/findActiveLinkPath' ;
 
 import Menu from './Menu' ;
 import PagedContext from './PagedContext' ;
@@ -33,8 +33,6 @@ const PLAIN_CURRENT_CLASSNAME = cn
     'hover:[--summary-bg:color-mix(in_oklab,var(--color-base-content)_10%,transparent)]' ,
     'focus-visible:[--summary-bg:color-mix(in_oklab,var(--color-base-content)_10%,transparent)]' ,
 ) ;
-
-const holds = ( items , path ) => !!items?.some( item => item.path === path || holds( item.items , path ) ) ;
 
 /**
  * Renders a collapsible navigation group with nested items.
@@ -130,8 +128,12 @@ const Collapse =
     const pathname   = navigation?.pathname   ?? null ;
 
     // One entry is active, `/me/customers` and not `/me` : its group alone is marked.
+    // The entries may not be those of the provider : theirs is then at least as close to the page.
     const isActiveAncestor = useMemo( () =>
-        activePath ? holds( items , activePath ) : containsActivePath( { items } , pathname )
+    {
+        const own = findActiveLinkPath( items , pathname ) ;
+        return own !== null && own.length >= ( activePath?.length ?? 0 ) ;
+    }
     , [ activePath , items , pathname ] ) ;
 
     const handleToggle = useCallback( ( event ) =>
