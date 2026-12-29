@@ -21,6 +21,8 @@ import LinkPending , { pendingOptions } from '../../../components/links/LinkPend
 import NavigationContext from '../../../contexts/navigation/context' ;
 import isPathMatch       from '../../../contexts/navigation/helpers/isPathMatch' ;
 
+import isPathActive from '../../../helpers/routes/isPathActive' ;
+
 /**
  * Returns a Badge element from a string or object definition.
  *
@@ -60,6 +62,14 @@ export const getBadge = ( badge ) =>
  * the page content.
  */
 const DEFAULT_ACTIVE_CLASSNAME = 'bg-base-content/10 font-medium' ;
+
+/**
+ * daisyUI fills any menu entry that carries `aria-current` as a `menu-active`
+ * one. These put back a plain entry, under the active style of the link.
+ */
+const PLAIN_CURRENT_CLASSNAME = 'bg-transparent bg-none text-inherit shadow-none' ;
+
+const MENU_ACTIVE = /(^|\s)menu-active(\s|$)/ ;
 
 /**
  * @typedef {Object} LinkProps
@@ -126,9 +136,12 @@ const Link =
     // No `space-x-*` here : the daisyUI menu item already spaces its children.
     // The margin only reached the icon once a badge made it no longer the last
     // element child, widening the icon → label gap of badged items alone.
+    const activeStyle = activeClassName ?? DEFAULT_ACTIVE_CLASSNAME ;
+
     const classNames = cn
     (
-        active && ( activeClassName ?? DEFAULT_ACTIVE_CLASSNAME ) ,
+        active && path && !MENU_ACTIVE.test( activeStyle ) && PLAIN_CURRENT_CLASSNAME ,
+        active && activeStyle ,
         className ,
     ) ;
 
@@ -156,10 +169,12 @@ const Link =
         { path
             ? (
                 <NextLink
-                    className   = { classNames }
-                    href        = { path }
-                    onClick     = { handleClick }
-                    data-active = { active || undefined }
+                    // `true` for the entry a page is under, `/orders` at `/orders/12`.
+                    aria-current = { active ? ( isPathActive( pathname , path ) ? 'page' : 'true' ) : undefined }
+                    className    = { classNames }
+                    href         = { path }
+                    onClick      = { handleClick }
+                    data-active  = { active || undefined }
                 >
                     { content }
                 </NextLink>

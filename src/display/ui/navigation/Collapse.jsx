@@ -132,8 +132,13 @@ const Collapse =
     }
     , [ id , isControlled , isProviderManaged , navigation , onToggle ] ) ;
 
+    // The page is in this group, which hides it.
+    const isCurrent = isActiveAncestor && open !== true ;
+
     const summaryClassName = cn
     (
+        // daisyUI leaves an entry that carries `aria-current` without its hover.
+        isCurrent && 'hover:bg-base-content/10' ,
         isActiveAncestor && ( activeAncestorClassName ?? DEFAULT_ACTIVE_ANCESTOR_CLASSNAME ) ,
     ) ;
 
@@ -145,7 +150,10 @@ const Collapse =
                 data-nav-id = { id }
                 data-active-ancestor = { isActiveAncestor || undefined }
             >
-                <summary className={ summaryClassName }>
+                <summary
+                    aria-current = { isCurrent || undefined }
+                    className    = { summaryClassName }
+                >
                     { Icon && <Icon size={ iconSize } /> }
                     { label }
                 </summary>
