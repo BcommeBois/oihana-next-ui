@@ -70,11 +70,11 @@ const LangDropDown =
 
     const toggle = () => setOpen( prev => !prev ) ;
 
-    const focusTrigger = useFocusTrigger( dropdownRef ) ;
+    const keepFocus = useFocusTrigger( dropdownRef , open ) ;
 
     const close = () =>
     {
-        focusTrigger() ;
+        keepFocus() ;
         setOpen( false ) ;
     } ;
 
@@ -130,6 +130,8 @@ const LangDropDown =
                 tip       = { open ? undefined : getDisplayName( lang , style ) }
                 position  = { tooltipPosition }
                 show      = { showTooltip && hasMultiple }
+                // A browser knows fewer names of languages than a server.
+                suppressHydrationWarning
             >
                 <button
                     aria-expanded = { hasMultiple ? open : undefined }
@@ -137,6 +139,7 @@ const LangDropDown =
                     className     = "btn btn-ghost btn-square"
                     disabled      = { !hasMultiple }
                     onClick       = { toggle }
+                    suppressHydrationWarning
                     type          = "button"
                 >
                     <Flag lang={ lang } />

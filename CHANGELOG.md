@@ -23,14 +23,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - The place of the keyboard, once a menu closes (2026-12-29)
 
-- `Dropdown`, `DisplayDropDown`, and what is built on them (`LinkTabs`, the menus of the players) : after a choice, or Escape, the keyboard started the page again. The focus is back on the button of the menu, unless what was chosen has taken it.
+- `Dropdown`, `DisplayDropDown`, and what is built on them (`LinkTabs`, the menus of the players) : after a choice, or Escape, the keyboard started the page again. The focus is back on the button of the menu, unless what was chosen has taken it, or the application keeps the menu open.
 - `DisplayDropDown` says whether its list is open, and which mode is the current one.
-- `LangDropDown` and `DisplayDropDown` : the current row was dark on dark with some themes. It is in the colour of the text, on a light tint.
+- `LangDropDown` and `DisplayDropDown` : the current row was dark on dark with some themes. It is in the colour of the text, on a light tint, without `btn-neutral`.
 
 ### Fixed - `LangDropDown`, with the keyboard (2026-12-29)
 
 - Enter and Space open the list of languages, in the bar of `Navbar` too : the button took the focus and did nothing. Once a language is chosen, or the list closed with Escape, the focus is back on the button.
 - A screen reader hears the name of the language, whether the list is open, and which language is the current one.
+- **To check when upgrading :** it is a `<button>` instead of a `<div role="button">`, and is `disabled` instead of `.btn-disabled` when there is only one language.
 
 ### Added - The names of the markers, on the map (2026-12-29)
 

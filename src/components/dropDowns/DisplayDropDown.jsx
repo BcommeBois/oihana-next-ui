@@ -159,11 +159,11 @@ const DisplayDropDownView =
     const resolvedDirection = autoPosition ? auto.direction : direction ;
     const resolvedPlacement = autoPosition ? auto.placement : placement ;
 
-    const focusTrigger = useFocusTrigger( containerRef ) ;
+    const keepFocus = useFocusTrigger( containerRef , open ) ;
 
     const close = () =>
     {
-        focusTrigger() ;
+        keepFocus() ;
         setOpen( false ) ;
     } ;
 

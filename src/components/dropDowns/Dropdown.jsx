@@ -178,11 +178,11 @@ const Dropdown =
         onOpenChange?.( next ) ;
     } ;
 
-    const focusTrigger = useFocusTrigger( containerRef ) ;
+    const keepFocus = useFocusTrigger( containerRef , open , !controlled ) ;
 
     const close = () =>
     {
-        focusTrigger() ;
+        keepFocus() ;
         requestOpen( false ) ;
     } ;
 
@@ -327,6 +327,12 @@ const Dropdown =
 
         const handleClick = e =>
         {
+            // First : a dialog opened by `onClick` gives the focus back to what had it.
+            if ( closeOnSelect )
+            {
+                keepFocus() ;
+            }
+
             onClick?.( e ) ;
 
             if ( closeOnSelect )

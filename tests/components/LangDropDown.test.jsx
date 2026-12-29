@@ -9,38 +9,18 @@ import Tooltip      from '../../src/components/Tooltip' ;
 
 import LangContext from '../../src/contexts/lang/context' ;
 
-import { findElement , runHook } from '../support/hook' ;
-
-const kept = Object.getOwnPropertyDescriptor( globalThis , 'document' ) ;
+import { boxOf , button , ROW , stand } from '../support/focus' ;
+import { findElement , runHook }        from '../support/hook' ;
 
 const render = languages => renderToStaticMarkup(
     <LangContext value={ { lang : 'fr' , languages , setLang : () => {} } }><LangDropDown /></LangContext> ) ;
 
 describe( 'LangDropDown' , () =>
 {
-    let listeners ;
+    let page ;
 
-    beforeEach( () =>
-    {
-        listeners = {} ;
-
-        Object.defineProperty( globalThis , 'document' ,
-        {
-            configurable : true ,
-            value :
-            {
-                activeElement       : 'a language' ,
-                addEventListener    : ( type , run ) => { listeners[ type ] = run ; } ,
-                removeEventListener : type => { delete listeners[ type ] ; } ,
-            } ,
-        } ) ;
-    } ) ;
-
-    afterEach( () =>
-    {
-        delete globalThis.document ;
-        if ( kept ) { Object.defineProperty( globalThis , 'document' , kept ) ; }
-    } ) ;
+    beforeEach( () => { page = stand() ; } ) ;
+    afterEach( () => page.leave() ) ;
 
     test( 'is opened by a real button, that says its language' , () =>
     {
@@ -55,8 +35,6 @@ describe( 'LangDropDown' , () =>
     {
         const chosen = [] ;
 
-        let focused = 0 ;
-
         const context = { lang : 'fr' , languages : [ 'fr' , 'en' ] , setLang : code => chosen.push( code ) } ;
         const hook    = runHook( () => LangDropDown( {} ) , new Map( [ [ LangContext , context ] ] ) ) ;
 
@@ -64,12 +42,15 @@ describe( 'LangDropDown' , () =>
         const trigger = () => findElement( tree() , ( { props } ) => props[ 'aria-expanded' ] !== undefined ) ;
         const row     = code => findElement( tree() , ( { props , type } ) => type === 'button' && props.lang === code ) ;
 
-        tree().props.ref.current =
+        const isOpen = () => trigger().props[ 'aria-expanded' ] ;
+
+        page.watch( isOpen ) ;
+        tree().props.ref.current = boxOf( isOpen ) ;
+
+        const open = () =>
         {
-            contains      : () => false ,
-            querySelector : selector => selector === '.dropdown-content'
-                ? { contains : node => node === 'a language' }
-                : { focus : () => { focused++ ; } } ,
+            trigger().props.onClick() ;
+            document.activeElement = ROW ;
         } ;
 
         const tooltip = () => findElement( tree() , ( { type } ) => type === Tooltip ).props ;
@@ -82,19 +63,18 @@ describe( 'LangDropDown' , () =>
         expect( [ tooltip().show , tooltip().tip ] ).toEqual( [ true , undefined ] ) ;
         expect( row( 'fr' ).props[ 'aria-current' ] ).toBe( 'true' ) ;
 
+        document.activeElement = ROW ;
         row( 'en' ).props.onClick() ;
         expect( chosen ).toEqual( [ 'en' ] ) ;
-        expect( trigger().props[ 'aria-expanded' ] ).toBe( false ) ;
-        expect( focused ).toBe( 1 ) ;
+        expect( [ isOpen() , document.activeElement ] ).toEqual( [ false , button ] ) ;
 
-        trigger().props.onClick() ;
-        listeners.keydown( { key : 'Escape' } ) ;
-        expect( focused ).toBe( 2 ) ;
+        open() ;
+        page.listeners.keydown( { key : 'Escape' } ) ;
+        expect( [ isOpen() , document.activeElement ] ).toEqual( [ false , button ] ) ;
 
-        trigger().props.onClick() ;
-        document.activeElement = 'the page' ;
-        listeners.click( { target : 'the page' } ) ;
-        expect( trigger().props[ 'aria-expanded' ] ).toBe( false ) ;
-        expect( focused ).toBe( 2 ) ;
+        open() ;
+        document.activeElement = page.page ;
+        page.listeners.click( { target : page.page } ) ;
+        expect( [ isOpen() , document.activeElement ] ).toEqual( [ false , page.page ] ) ;
     } ) ;
 } ) ;
