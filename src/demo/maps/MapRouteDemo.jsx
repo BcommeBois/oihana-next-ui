@@ -37,6 +37,7 @@ const MapRouteDemo = ( { path = 'demo.maps.route' } ) =>
     const mapStyle = config?.ui?.map?.style ;
 
     const [ selected , setSelected ] = useState( null ) ;
+    const [ named    , setNamed    ] = useState( true ) ;
     const [ withPath , setWithPath ] = useState( false ) ;
 
     if ( !mapStyle )
@@ -62,6 +63,16 @@ const MapRouteDemo = ( { path = 'demo.maps.route' } ) =>
                         <span className="label-text">{ t.order.path }</span>
                     </label>
 
+                    <label className="label cursor-pointer gap-2 whitespace-nowrap">
+                        <input
+                            checked   = { named }
+                            className = "toggle toggle-primary"
+                            onChange  = { ( event ) => setNamed( event.target.checked ) }
+                            type      = "checkbox"
+                        />
+                        <span className="label-text">{ t.order.names }</span>
+                    </label>
+
                     <p className="text-sm text-base-content/60">
                         { selected ? format( t.order.selected , selected ) : t.order.hint }
                     </p>
@@ -78,6 +89,7 @@ const MapRouteDemo = ( { path = 'demo.maps.route' } ) =>
                     <MapRoute
                         color    = { NORTH.color }
                         geometry = { withPath ? NORTH_PATH : undefined }
+                        labels   = { named }
                         onSelect = { ( item , _ , rank ) => setSelected( `${ rank }. ${ item.name }` ) }
                         stops    = { NORTH.stops }
                     />

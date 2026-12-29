@@ -178,6 +178,28 @@ apart.
 (60) ; `maxZoom`, the closest zoom at which points are still grouped (16) ; `minPoints`, the fewest
 points that make a group (2).
 
+### Names beside the markers
+
+A `title` is seen when the marker is pointed at, so never with a finger. `labels` writes it on the
+map :
+
+```jsx
+<MapMarkers items={ sites } labels markerProps={ look } onSelect={ setSite } />
+
+<MapMarkers items={ sites } labels={ ( site ) => site.city } />
+```
+
+**Two names never overlap.** A name goes to the right of its marker, or to the left, or is not
+shown ; it comes back when the map zooms. The first items are the first served. This holds for the
+whole map, whatever draws its markers : two routes do not write over each other.
+
+`labels` is off by default. `true` takes the `title` that `markerProps` gives, or the `name` of the
+item. A bubble keeps its count and has no name. `MapRoute` takes `labels` too, and `MapMarker` a
+`label` ; its `labelOrder`, the lowest first, puts one before the others.
+
+The name takes the click of its marker. A screen reader hears the marker alone, whether its name is
+shown or not.
+
 ### The same points, as a list
 
 A map cannot say everything it holds : its markers come in no order, a bubble hides the ones it

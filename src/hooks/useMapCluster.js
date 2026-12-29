@@ -41,6 +41,7 @@ import placeItems    from '../helpers/geo/placeItems' ;
  * @property {number} [clusterId] - The id `clusterPoints` gave it, on a cluster only.
  * @property {*} [item] - The source object, on a single point only.
  * @property {Object} [point] - What `fromSchema` returned, on a single point only.
+ * @property {number} [rank] - Its place among the items that have a position, on a single point only.
  */
 
 /**
@@ -104,7 +105,7 @@ const useMapCluster = ( { enabled = false , items , map , options , prefer } = {
     {
         if ( !enabled )
         {
-            return points.map( ( { id , item , point } ) => ({
+            return points.map( ( { id , item , point } , rank ) => ({
                 cluster   : false ,
                 count     : 1 ,
                 id ,
@@ -112,6 +113,7 @@ const useMapCluster = ( { enabled = false , items , map , options , prefer } = {
                 latitude  : point.latitude ,
                 longitude : point.longitude ,
                 point ,
+                rank ,
             }) ) ;
         }
 
@@ -144,6 +146,7 @@ const useMapCluster = ( { enabled = false , items , map , options , prefer } = {
                 latitude ,
                 longitude ,
                 point ,
+                rank      : index ,
             } ;
         }) ;
     }

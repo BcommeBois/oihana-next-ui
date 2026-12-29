@@ -22,6 +22,8 @@ import { useMapInstance } from './context' ;
 import MapGeoJSON from './MapGeoJSON' ;
 import MapMarker  from './MapMarker' ;
 
+import withLabel from './withLabel' ;
+
 /** Room left around a route when the map is fitted to it. */
 const PADDING = 48 ;
 
@@ -48,6 +50,7 @@ const PADDING = 48 ;
  * @param {string} [props.color='primary'] - A theme token, or the colour the route carries.
  * @param {boolean} [props.fit=true] - Bring the map to the whole route on mount.
  * @param {Object} [props.geometry] - The real path, as GeoJSON. Without it the stops are joined by straight dashes.
+ * @param {boolean|Function} [props.labels=false] - Write the name of each stop beside it. `( item , point , rank ) => ReactNode` writes another.
  * @param {Function} [props.markerProps] - `( stop ) => Object`, props merged into each stop's marker.
  * @param {Function} [props.onSelect] - `( item , point , rank ) => void`, when a stop is clicked.
  * @param {string} [props.path='components.map'] - i18n path the name of a stop without one is read from.
@@ -70,6 +73,7 @@ const MapRoute =
     color = 'primary' ,
     fit = true ,
     geometry ,
+    labels = false ,
     markerProps ,
     onSelect ,
     path = 'components.map' ,
@@ -83,7 +87,7 @@ const MapRoute =
 {
     const map = useMapInstance() ;
 
-    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
+    const texts = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
     // A theme token styles the marker through its classes ; anything else — the
     // hex a `DeliveryRouteTerm` carries — has to be painted inline instead.
@@ -146,11 +150,12 @@ const MapRoute =
                         { ...point }
                         background = { isToken ? undefined : color }
                         color      = { isToken ? color : undefined }
+                        labelOrder = { rank }
                         key        = { item?._key ?? item?.id ?? rank }
                         onClick    = { onSelect ? () => onSelect( item , point , rank ) : undefined }
                         showIcon   = { !showOrder }
-                        title      = { item?.name ?? format( labels.stop ?? 'Stop {0}' , rank ) }
-                        { ...markerProps?.( item , point , rank ) }
+                        title      = { item?.name ?? format( texts.stop ?? 'Stop {0}' , rank ) }
+                        { ...withLabel( labels , markerProps?.( item , point , rank ) , item , point , rank ) }
                     >
                         { showOrder ? <span className="text-xs font-semibold tabular-nums">{ rank }</span> : null }
                     </MapMarker>

@@ -209,6 +209,28 @@ export const getMapMarkerClassNames = ({ beforeClassName , className , color = P
 ) ;
 
 /**
+ * The name beside a marker, on a plate of its own to be read over any map.
+ *
+ * It is out of the flow, so the marker stays on its point. `data-side` is written
+ * by the arranger of the map : without it, the name has no place yet and is not
+ * seen.
+ *
+ * @param {Object} [props={}]
+ * @param {string} [props.className] - ClassName to append.
+ * @param {boolean} [props.interactive] - The name takes the click of its marker.
+ * @returns {string}
+ */
+export const getMapMarkerLabelClassNames = ({ className , interactive } = {}) => cn
+(
+    'invisible absolute top-1/2 mx-1.5 w-max max-w-40 -translate-y-1/2 truncate' ,
+    'rounded-field bg-base-100/90 px-1.5 py-0.5 text-xs font-medium text-base-content shadow-sm' ,
+    'data-[side=left]:visible data-[side=left]:right-full' ,
+    'data-[side=right]:visible data-[side=right]:left-full' ,
+    interactive ? 'cursor-pointer' : 'pointer-events-none' ,
+    className ,
+) ;
+
+/**
  * How big a cluster bubble is, by how much it stands for.
  *
  * Three steps rather than a computed diameter : a size built from a count never

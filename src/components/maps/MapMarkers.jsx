@@ -16,6 +16,8 @@ import { useMapInstance } from './context' ;
 import MapCluster from './MapCluster' ;
 import MapMarker  from './MapMarker' ;
 
+import withLabel from './withLabel' ;
+
 /**
  * Draws a list of places, and groups them when asked.
  *
@@ -42,12 +44,16 @@ import MapMarker  from './MapMarker' ;
  * There are as many colours as there are size steps, so the two cues always
  * agree : a bigger bubble is never a paler one.
  *
+ * **`labels` writes the names beside the markers.** The first items are the first
+ * served when there is not room for all ; a bubble keeps its count and has none.
+ *
  * @param {Object} props
  * @param {boolean|Object} [props.cluster=false] - Group nearby points. An object says how — `radius` in pixels (60), `maxZoom` (16), `minPoints` (2).
  * @param {import('../../themes/components/map').MapMarkerColor} [props.clusterColor] - Bubble color, as a theme token. Uniform across levels.
  * @param {Function} [props.clusterLabel] - `( count ) => string`, the accessible name of a bubble.
  * @param {string|string[]} [props.clusterPalette] - A palette name — `'brand'`, `'theme'`, `'nivo'` — or explicit colors. Grades the bubbles by level, and wins over `clusterColor`.
  * @param {Array} props.items - Places, `GeoCoordinates`, or anything `fromSchema` reads.
+ * @param {boolean|Function} [props.labels=false] - Write a name beside each marker : its `title`, or the `name` of the item. `( item , point ) => ReactNode` writes another.
  * @param {Function} [props.markerProps] - `( item , point ) => Object`, props merged into each marker.
  * @param {Function} [props.onSelect] - `( item , point ) => void`, called when a single marker is clicked.
  * @param {'geo'|'flat'} [props.prefer] - Forwarded to `fromSchema`.
@@ -71,6 +77,7 @@ const MapMarkers =
     clusterLabel ,
     clusterPalette ,
     items ,
+    labels = false ,
     markerProps ,
     onSelect ,
     prefer ,
@@ -105,11 +112,12 @@ const MapMarkers =
         )
         : (
             <MapMarker
-                key       = { entry.id }
-                latitude  = { entry.latitude }
-                longitude = { entry.longitude }
-                onClick   = { onSelect ? () => onSelect( entry.item , entry.point ) : undefined }
-                { ...markerProps?.( entry.item , entry.point ) }
+                key        = { entry.id }
+                labelOrder = { entry.rank }
+                latitude   = { entry.latitude }
+                longitude  = { entry.longitude }
+                onClick    = { onSelect ? () => onSelect( entry.item , entry.point ) : undefined }
+                { ...withLabel( labels , markerProps?.( entry.item , entry.point ) , entry.item , entry.point ) }
             />
         ) ,
     ) ;

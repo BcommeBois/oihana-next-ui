@@ -43,6 +43,8 @@ const MapMarkersDemo = ( { path = 'demo.maps.markers' } ) =>
 
     const mapStyle = config?.ui?.map?.style ;
 
+    const [ chosen    , setChosen    ] = useState( null ) ;
+    const [ named     , setNamed     ] = useState( true ) ;
     const [ clustered , setClustered ] = useState( true ) ;
     const [ palette   , setPalette   ] = useState( '' ) ;
     const [ selected  , setSelected  ] = useState( null ) ;
@@ -50,6 +52,7 @@ const MapMarkersDemo = ( { path = 'demo.maps.markers' } ) =>
     const [ found     , setFound     ] = useState( null ) ;
 
     const crowd = useMemo( () => makeCrowd( 240 ) , [] ) ;
+    const few   = useMemo( () => [ ...SITES , ...makeCrowd( 34 ) ] , [] ) ;
 
     if ( !mapStyle )
     {
@@ -83,6 +86,45 @@ const MapMarkersDemo = ( { path = 'demo.maps.markers' } ) =>
                         ))
                     }
                 </Map>
+            </Section>
+
+            <Section
+                title       = { t.names.title }
+                description = { t.names.text }
+            >
+                <div className="flex flex-wrap items-center gap-4">
+                    <label className="label cursor-pointer gap-2 whitespace-nowrap">
+                        <input
+                            checked   = { named }
+                            className = "toggle toggle-primary"
+                            onChange  = { ( event ) => setNamed( event.target.checked ) }
+                            type      = "checkbox"
+                        />
+                        <span className="label-text">{ t.names.show }</span>
+                    </label>
+
+                    <p className="text-sm text-base-content/70">
+                        { chosen ? format( t.names.chosen , chosen ) : t.names.hint }
+                    </p>
+                </div>
+
+                <Map
+                    ariaLabel = { t.names.label }
+                    aspect    = "16/9"
+                    mapStyle  = { mapStyle }
+                    maxHeight = { 520 }
+                    zoom      = { 10.5 }
+                    { ...fromSchema( CENTRE ) }
+                >
+                    <MapMarkers
+                        items       = { few }
+                        labels      = { named }
+                        markerProps = { ( site ) => ({ ...BY_TYPE[ site[ '@type' ] ] , size : 'sm' , title : sites[ site._key ] ?? site.name }) }
+                        onSelect    = { ( site ) => setChosen( sites[ site._key ] ?? site.name ) }
+                    />
+                </Map>
+
+                <Note>{ t.names.note }</Note>
             </Section>
 
             <Section
@@ -155,6 +197,7 @@ const MapMarkersDemo = ( { path = 'demo.maps.markers' } ) =>
                         clusterLabel   = { ( count ) => format( t.crowd.cluster , count ) }
                         clusterPalette = { palette || undefined }
                         items          = { crowd }
+                        labels         = { clustered }
                         markerProps    = { ( site ) => ({ ...BY_TYPE[ site[ '@type' ] ] , size : 'sm' , title : site.name }) }
                         onSelect       = { ( site ) => setSelected( site.name ) }
                     />

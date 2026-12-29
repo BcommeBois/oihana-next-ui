@@ -9,6 +9,17 @@ const markers =
             label : 'Six sites autour de Paris' ,
         } ,
 
+        names :
+        {
+            title  : 'Les noms, à côté des marqueurs (`labels`)' ,
+            text   : 'Deux noms ne se chevauchent jamais : un nom se met à droite de son marqueur, sinon à gauche, sinon il n’est pas montré. Les premiers de la liste sont servis d’abord.' ,
+            show   : 'Afficher les noms' ,
+            hint   : 'Zoomez : les noms cachés reviennent. Cliquez un nom ou son marqueur.' ,
+            chosen : 'Choisi : {0}' ,
+            label  : 'Quarante sites, avec leur nom' ,
+            note   : 'Un nom caché reste lu par un lecteur d’écran, et se voit au survol du marqueur : seul le texte posé sur la carte attend d’avoir la place.' ,
+        } ,
+
         sizes :
         {
             title : 'Les tailles de marqueur' ,
@@ -69,6 +80,17 @@ const markers =
             text  : 'The colour and the icon come from the type the data carries (`Warehouse`, `CustomerSite`, `Office`), not from a choice made by hand in the view. The legend (`legend`) says what each one means.' ,
             label : 'Six sites around Paris' ,
         } ,
+        names :
+        {
+            title  : 'The names, beside the markers (`labels`)' ,
+            text   : 'Two names never overlap: a name goes to the right of its marker, or to the left, or is not shown. The first of the list are served first.' ,
+            show   : 'Show the names' ,
+            hint   : 'Zoom in: the hidden names come back. Click a name or its marker.' ,
+            chosen : 'Chosen: {0}' ,
+            label  : 'Forty sites, with their names' ,
+            note   : 'A hidden name is still read by a screen reader, and shown when the marker is pointed at: only the text on the map waits for its room.' ,
+        } ,
+
         sizes : { title : 'The marker sizes' , text : 'The five sizes, on one latitude.' , label : 'Marker sizes' } ,
 
         crowd :

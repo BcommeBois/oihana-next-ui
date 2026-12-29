@@ -23,6 +23,8 @@ import IconDrawing from '../icons/IconDrawing' ;
 
 import { Marker } from './engine' ;
 
+import MapMarkerLabel from './MapMarkerLabel' ;
+
 /**
  * A marker at a point.
  *
@@ -58,6 +60,11 @@ import { Marker } from './engine' ;
  * It is painted in the colour of the marker's text, or on a `background` in the
  * one `iconInkOn` gives, made for a drawing.
  *
+ * **A `label` is written beside the marker**, for a name that is read without
+ * pointing at anything. The names of a map never overlap : one that has no room
+ * is not shown, and comes back when the map zooms. It takes the click of the
+ * marker, and names it when there is no `title`.
+ *
  * @param {Object} props
  * @param {string} [props.background] - Fill as a colour value. Wins over `color`.
  * @param {React.ReactNode} [props.children] - Replaces the default pin entirely. Position and events still apply.
@@ -66,6 +73,8 @@ import { Marker } from './engine' ;
  * @param {React.ElementType} [props.Icon=MdPlace] - Icon drawn inside the pin.
  * @param {string} [props.iconClassName] - Additional classes on the icon.
  * @param {string} [props.iconSrc] - The address of a drawing (SVG, PNG or WebP), shown instead of `Icon`. See `IconDrawing`.
+ * @param {React.ReactNode} [props.label] - A name written beside the marker.
+ * @param {number} [props.labelOrder=0] - The lowest is shown first, when two names want the same place.
  * @param {number} props.latitude - Latitude in WGS 84.
  * @param {number} props.longitude - Longitude in WGS 84.
  * @param {Function} [props.onClick] - Makes the marker a button.
@@ -87,12 +96,14 @@ const MapMarker =
     Icon = MdPlace ,
     iconClassName ,
     iconSrc ,
+    label ,
+    labelOrder ,
     latitude ,
     longitude ,
     onClick ,
     showIcon = true ,
     size ,
-    title ,
+    title : givenTitle ,
     ...rest
 }) =>
 {
@@ -106,6 +117,8 @@ const MapMarker =
     // Same as `Map` : a spread point brings its elevation, its accuracy and its
     // source along, and none of them is a marker option.
     const domProps = withoutPointFields( rest ) ;
+
+    const title = givenTitle ?? ( typeof label === 'string' ? label : undefined ) ;
 
     const painted = !!background ;
 
@@ -150,7 +163,17 @@ const MapMarker =
             longitude = { longitude }
             { ...domProps }
         >
-            { pin }
+            { label
+                ? (
+                    <>
+                        { pin }
+                        <MapMarkerLabel clickRef={ onClick ? clickRef : undefined } latitude={ latitude } longitude={ longitude } order={ labelOrder }>
+                            { label }
+                        </MapMarkerLabel>
+                    </>
+                )
+                : pin
+            }
         </Marker>
     ) ;
 } ;
