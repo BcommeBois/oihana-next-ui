@@ -7,8 +7,14 @@
  * 🚨 **The whole URL, query included — that is the point.** A list keeps its
  * page and its criteria in the query string : remembering the pathname alone
  * would send a reader back to the first page of a list they had walked deep
- * into. It is also why the effect below declares **no dependency array** — a
- * query-only move does not change `pathname` and would otherwise go unseen.
+ * into. A query that changes alone does not change `pathname`, so the address is
+ * watched with `useSearchParams` too : in a built application, `usePathname` alone
+ * draws nothing then.
+ *
+ * **No `Suspense` is asked of the application** : on a page built ahead of time,
+ * `useSearchParams` leaves what is around it to the browser. It is read in a
+ * component that draws nothing, under a boundary of its own ; `children` stay in
+ * the HTML of the page.
  *
  * 🔑 **Published as state**, so a consumer knows its destination while
  * rendering. The cost is one re-render of the consumers per navigation, which
@@ -48,20 +54,28 @@
  * ```
  */
 
-import { useEffect , useMemo , useRef , useState } from 'react' ;
+import { Suspense , useEffect , useMemo , useRef , useState } from 'react' ;
 
-import { usePathname } from 'next/navigation' ;
+import { usePathname , useSearchParams } from 'next/navigation' ;
 
 import nextTrail from '../../helpers/routes/nextTrail' ;
 
 import PreviousPathContext , { EMPTY_TRAIL } from './context' ;
 
-const PreviousPathProvider = ( { children , trailLimit = 0 } ) =>
+/**
+ * Watches the address and tells the provider about each move. Draws nothing.
+ *
+ * @param {Object}   props
+ * @param {Function} props.onLeave - `( url ) => void`, the page that was left, query included.
+ * @param {Function} props.onTrail - A state setter for the trail.
+ * @param {number}   props.trailLimit
+ */
+const AddressWatcher = ( { onLeave , onTrail , trailLimit } ) =>
 {
     const pathname = usePathname() ;
 
-    const [ previousUrl , setPreviousUrl ] = useState( null ) ;
-    const [ trail       , setTrail       ] = useState( EMPTY_TRAIL ) ;
+    // Only to be drawn again when the query changes alone.
+    useSearchParams() ;
 
     const currentPathRef = useRef( pathname ) ;
     const currentUrlRef  = useRef( null ) ;
@@ -87,23 +101,23 @@ const PreviousPathProvider = ( { children , trailLimit = 0 } ) =>
         return () => window.removeEventListener( 'popstate' , onPop ) ;
     } , [ trailLimit ] ) ;
 
-    // 🚨 No dependency array : see the note above. The URL of the page being
-    // LEFT cannot be read here — `window.location` already shows the new one —
-    // so it is carried forward from the previous run.
+    // No dependency array : each move is seen. The URL of the page being LEFT
+    // cannot be read here — `window.location` already shows the new one — so it
+    // is carried forward from the previous run.
     useEffect( () =>
     {
         const url = `${ window.location.pathname }${ window.location.search }` ;
 
         if ( currentPathRef.current !== pathname )
         {
-            setPreviousUrl( currentUrlRef.current ) ;
+            onLeave( currentUrlRef.current ) ;
             currentPathRef.current = pathname ;
         }
 
         if ( trailLimit > 0 && url !== currentUrlRef.current )
         {
             const pop = popRef.current ;
-            setTrail( current => nextTrail( current , url , trailLimit , { pop } ) ) ;
+            onTrail( current => nextTrail( current , url , trailLimit , { pop } ) ) ;
         }
 
         popRef.current = false ;
@@ -111,11 +125,22 @@ const PreviousPathProvider = ( { children , trailLimit = 0 } ) =>
         currentUrlRef.current = url ;
     } ) ;
 
+    return null ;
+} ;
+
+const PreviousPathProvider = ( { children , trailLimit = 0 } ) =>
+{
+    const [ previousUrl , setPreviousUrl ] = useState( null ) ;
+    const [ trail       , setTrail       ] = useState( EMPTY_TRAIL ) ;
+
     const value = useMemo( () => ( { previousUrl , trail } ) , [ previousUrl , trail ] ) ;
 
     return (
         <PreviousPathContext value={ value }>
             { children }
+            <Suspense fallback={ null }>
+                <AddressWatcher onLeave={ setPreviousUrl } onTrail={ setTrail } trailLimit={ trailLimit } />
+            </Suspense>
         </PreviousPathContext>
     ) ;
 } ;

@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The query of the page that was left, once the application is built (2026-12-29)
+
+- `PreviousPathProvider` : in a built application, a list paged, searched or filtered after it was opened was remembered without its last query. The link of `BackLink smart` and the trail then led to the list as it was opened. It was only seen in production : `next dev` hid it.
+- No `Suspense` to add around the provider or in the pages, and nothing to change in your code.
+
 ### Added - Two images compared (2026-12-29)
 
 - New component `images/ImageCompare` : two images one over the other, `before` and `after`, and a handle that uncovers one or the other. It is dragged with the mouse or the finger, which still scrolls the page, and moved with the arrows, `Home` and `End`.

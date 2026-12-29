@@ -1,0 +1,135 @@
+import '../../support/react' ;
+
+import { afterEach , describe , expect , test } from 'bun:test' ;
+
+import PreviousPathProvider from '../../../src/contexts/previousPath/provider' ;
+import usePreviousPath      from '../../../src/contexts/previousPath/usePreviousPath' ;
+
+import { openNext } from '../../support/nextRoot' ;
+
+let tab ;
+
+afterEach( () => tab?.close() ) ;
+
+const Reader = ( { onRead } ) =>
+{
+    onRead( usePreviousPath() ) ;
+    return null ;
+} ;
+
+/** A tab on `start`, and what a page of it reads. */
+const open = async ( start , props ) =>
+{
+    const page = { draws : 0 } ;
+
+    const onRead = path =>
+    {
+        page.path   = path ;
+        page.draws += 1 ;
+    } ;
+
+    tab = await openNext( <PreviousPathProvider { ...props }><Reader onRead={ onRead } /></PreviousPathProvider> , start ) ;
+
+    return page ;
+} ;
+
+describe( 'the page that was left' , () =>
+{
+    test( 'nothing on a fresh entry' , async () =>
+    {
+        const page = await open( '/articles' ) ;
+
+        expect( page.path.previousUrl ).toBeNull() ;
+        expect( page.path.trail ).toEqual( [] ) ;
+    } ) ;
+
+    test( 'the query it was opened with' , async () =>
+    {
+        const page = await open( '/articles?offset=48' ) ;
+
+        await tab.go( '/articles/12' ) ;
+
+        expect( page.path.previousUrl ).toBe( '/articles?offset=48' ) ;
+    } ) ;
+
+    test( 'the query that changed alone, and its last value' , async () =>
+    {
+        const page = await open( '/articles' ) ;
+
+        await tab.go( '/articles?offset=48' ) ;
+        await tab.go( '/articles?search=comm' ) ;
+        await tab.go( '/articles/12' ) ;
+
+        expect( page.path.previousUrl ).toBe( '/articles?search=comm' ) ;
+    } ) ;
+
+    test( 'a query taken away is not remembered' , async () =>
+    {
+        const page = await open( '/articles?search=comm' ) ;
+
+        await tab.go( '/articles' ) ;
+        await tab.go( '/articles/12' ) ;
+
+        expect( page.path.previousUrl ).toBe( '/articles' ) ;
+    } ) ;
+
+    test( 'the path and the query that change together' , async () =>
+    {
+        const page = await open( '/articles?offset=48' ) ;
+
+        await tab.go( '/team?tab=all' ) ;
+        expect( page.path.previousUrl ).toBe( '/articles?offset=48' ) ;
+
+        await tab.go( '/articles/12' ) ;
+        expect( page.path.previousUrl ).toBe( '/team?tab=all' ) ;
+    } ) ;
+
+    test( 'a query that changes draws nothing again, without a trail' , async () =>
+    {
+        const page = await open( '/articles' ) ;
+
+        const { draws } = page ;
+
+        await tab.go( '/articles?offset=48' ) ;
+
+        expect( page.draws ).toBe( draws ) ;
+    } ) ;
+} ) ;
+
+describe( 'the trail' , () =>
+{
+    test( 'holds each page as it was last seen' , async () =>
+    {
+        const page = await open( '/articles' , { trailLimit : 20 } ) ;
+
+        await tab.go( '/articles?offset=48' ) ;
+        expect( page.path.trail ).toEqual( [ '/articles?offset=48' ] ) ;
+
+        await tab.go( '/articles/12' ) ;
+        expect( page.path.trail ).toEqual( [ '/articles?offset=48' , '/articles/12' ] ) ;
+        expect( page.path.previousUrl ).toBe( '/articles?offset=48' ) ;
+    } ) ;
+
+    test( 'the browser’s back button cuts it' , async () =>
+    {
+        const page = await open( '/articles?offset=48' , { trailLimit : 20 } ) ;
+
+        await tab.go( '/articles/12' ) ;
+        await tab.go( '/articles?offset=48' , { pop : true } ) ;
+
+        expect( page.path.trail ).toEqual( [ '/articles?offset=48' ] ) ;
+        expect( page.path.previousUrl ).toBe( '/articles/12' ) ;
+    } ) ;
+
+    test( 'a return that only changes the query leaves the next link a step forward' , async () =>
+    {
+        const page = await open( '/home' , { trailLimit : 20 } ) ;
+
+        await tab.go( '/articles' ) ;
+        await tab.go( '/articles?offset=48' ) ;
+        await tab.go( '/articles' , { pop : true } ) ;
+        await tab.go( '/home' ) ;
+
+        expect( page.path.trail ).toEqual( [ '/home' , '/articles' , '/home' ] ) ;
+    } ) ;
+} ) ;
