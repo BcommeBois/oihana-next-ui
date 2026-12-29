@@ -21,6 +21,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `FlagMenu`, and the fields in several languages that use it (`I18nInput`, `I18nTextArea`, `I18nTextAreaMarkdown`) : the flags could not be reached with the keyboard, so the text in another language could not be either. Each one is now a button, reached with Tab.
 - A screen reader hears the name of the language, « English » rather than « en », and which one is chosen. New helper `helpers/i18n/languageName`.
 
+### Fixed - The place of the keyboard, once a menu closes (2026-12-29)
+
+- `Dropdown`, `DisplayDropDown`, and what is built on them (`LinkTabs`, the menus of the players) : after a choice, or Escape, the keyboard started the page again. The focus is back on the button of the menu, unless what was chosen has taken it.
+- `DisplayDropDown` says whether its list is open, and which mode is the current one.
+- `LangDropDown` and `DisplayDropDown` : the current row was dark on dark with some themes. It is in the colour of the text, on a light tint.
+
 ### Fixed - `LangDropDown`, with the keyboard (2026-12-29)
 
 - Enter and Space open the list of languages, in the bar of `Navbar` too : the button took the focus and did nothing. Once a language is chosen, or the list closed with Escape, the focus is back on the button.

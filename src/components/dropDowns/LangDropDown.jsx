@@ -29,6 +29,8 @@ import Tooltip from '../Tooltip'
 
 import useLang from '../../contexts/lang/useLang'
 
+import useFocusTrigger from './useFocusTrigger'
+
 /**
  * Resolves a localized language display name.
  * @param {string} code - ISO 639-1 language code.
@@ -63,25 +65,23 @@ const LangDropDown =
     const { lang , languages , setLang } = useLang() ;
     const [ open , setOpen ] = useState( false ) ;
     const dropdownRef = useRef( null ) ;
-    const triggerRef  = useRef( null ) ;
 
     const hasMultiple = languages?.length > 1 ;
 
     const toggle = () => setOpen( prev => !prev ) ;
 
-    const close = () => setOpen( false ) ;
+    const focusTrigger = useFocusTrigger( dropdownRef ) ;
 
-    // The list goes away with the button that had the focus : without this, the keyboard starts the page again.
-    const closeToTrigger = () =>
+    const close = () =>
     {
-        close() ;
-        triggerRef.current?.focus() ;
+        focusTrigger() ;
+        setOpen( false ) ;
     } ;
 
     const select = ( code ) => () =>
     {
         setLang( code ) ;
-        closeToTrigger() ;
+        close() ;
     } ;
 
     // Close on click outside
@@ -109,16 +109,7 @@ const LangDropDown =
 
         const handleEscape = ( e ) =>
         {
-            if ( e.key !== 'Escape' ) return ;
-
-            if ( dropdownRef.current?.contains( document.activeElement ) )
-            {
-                closeToTrigger() ;
-            }
-            else
-            {
-                close() ;
-            }
+            if ( e.key === 'Escape' ) close() ;
         } ;
 
         document.addEventListener( 'keydown' , handleEscape ) ;
@@ -146,7 +137,6 @@ const LangDropDown =
                     className     = "btn btn-ghost btn-square"
                     disabled      = { !hasMultiple }
                     onClick       = { toggle }
-                    ref           = { triggerRef }
                     type          = "button"
                 >
                     <Flag lang={ lang } />
@@ -166,7 +156,7 @@ const LangDropDown =
                                     disabled     = { isCurrent }
                                     className    = { cn(
                                         'btn btn-block capitalize font-medium justify-start gap-3 transition-all' ,
-                                        isCurrent ? 'btn-neutral text-neutral-content pointer-events-none' : 'btn-ghost hover:bg-base-200 active:scale-95'
+                                        isCurrent ? 'bg-base-content/15 text-base-content pointer-events-none' : 'btn-ghost hover:bg-base-200 active:scale-95'
                                     ) }
                                     lang         = { code }
                                     onClick      = { select( code ) }

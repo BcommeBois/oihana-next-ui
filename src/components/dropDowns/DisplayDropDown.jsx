@@ -66,6 +66,8 @@ import useDisplayPreference  from '../../hooks/useDisplayPreference' ;
 import useDropdownPosition   from '../../themes/hooks/useDropdownPosition' ;
 import useI18n               from '../../contexts/locale/useI18n' ;
 
+import useFocusTrigger from './useFocusTrigger' ;
+
 /**
  * @typedef {'flex'|'grid'|'masonry'} DisplayMode
  *
@@ -157,6 +159,14 @@ const DisplayDropDownView =
     const resolvedDirection = autoPosition ? auto.direction : direction ;
     const resolvedPlacement = autoPosition ? auto.placement : placement ;
 
+    const focusTrigger = useFocusTrigger( containerRef ) ;
+
+    const close = () =>
+    {
+        focusTrigger() ;
+        setOpen( false ) ;
+    } ;
+
     // -------- Close on click outside
 
     useEffect( () =>
@@ -170,7 +180,7 @@ const DisplayDropDownView =
         {
             if ( containerRef.current && !containerRef.current.contains( e.target ) )
             {
-                setOpen( false ) ;
+                close() ;
             }
         } ;
 
@@ -192,7 +202,7 @@ const DisplayDropDownView =
         {
             if ( e.key === 'Escape' )
             {
-                setOpen( false ) ;
+                close() ;
             }
         } ;
 
@@ -248,7 +258,7 @@ const DisplayDropDownView =
     const select = mode => () =>
     {
         onChange?.( mode ) ;
-        setOpen( false ) ;
+        close() ;
     } ;
 
     // -------- Class names
@@ -275,11 +285,12 @@ const DisplayDropDownView =
             ref       = { containerRef }
         >
             <button
-                type      = "button"
-                aria-label = { current.label }
-                className = "btn btn-ghost btn-square btn-sm"
-                title     = { current.label }
-                onClick   = { toggle }
+                type          = "button"
+                aria-expanded = { open }
+                aria-label    = { current.label }
+                className     = "btn btn-ghost btn-square btn-sm"
+                title         = { current.label }
+                onClick       = { toggle }
             >
                 <CurrentIcon className="size-5" />
             </button>
@@ -292,16 +303,17 @@ const DisplayDropDownView =
                             const isActive = mode === value ;
                             return (
                                 <button
-                                    key       = { mode }
-                                    type      = "button"
-                                    disabled  = { isActive }
-                                    className = { cn(
+                                    key          = { mode }
+                                    type         = "button"
+                                    aria-current = { isActive ? 'true' : undefined }
+                                    disabled     = { isActive }
+                                    className    = { cn(
                                         'btn btn-block btn-sm justify-start gap-3 font-medium transition-all' ,
                                         isActive
-                                            ? 'btn-neutral text-neutral-content pointer-events-none'
+                                            ? 'bg-base-content/15 text-base-content pointer-events-none'
                                             : 'btn-ghost hover:bg-base-200 active:scale-95'
                                     ) }
-                                    onClick   = { select( mode ) }
+                                    onClick      = { select( mode ) }
                                 >
                                     <Icon className="size-4" />
                                     { label }

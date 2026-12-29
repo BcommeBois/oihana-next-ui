@@ -64,8 +64,13 @@ describe( 'LangDropDown' , () =>
         const trigger = () => findElement( tree() , ( { props } ) => props[ 'aria-expanded' ] !== undefined ) ;
         const row     = code => findElement( tree() , ( { props , type } ) => type === 'button' && props.lang === code ) ;
 
-        trigger().props.ref.current = { focus : () => { focused++ ; } } ;
-        tree().props.ref.current    = { contains : node => node === 'a language' } ;
+        tree().props.ref.current =
+        {
+            contains      : () => false ,
+            querySelector : selector => selector === '.dropdown-content'
+                ? { contains : node => node === 'a language' }
+                : { focus : () => { focused++ ; } } ,
+        } ;
 
         const tooltip = () => findElement( tree() , ( { type } ) => type === Tooltip ).props ;
 
@@ -87,6 +92,7 @@ describe( 'LangDropDown' , () =>
         expect( focused ).toBe( 2 ) ;
 
         trigger().props.onClick() ;
+        document.activeElement = 'the page' ;
         listeners.click( { target : 'the page' } ) ;
         expect( trigger().props[ 'aria-expanded' ] ).toBe( false ) ;
         expect( focused ).toBe( 2 ) ;

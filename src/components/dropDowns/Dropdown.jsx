@@ -71,6 +71,8 @@ import getDropdownClassNames from '../../themes/components/dropdown' ;
 import getMenuClasses        from '../../themes/navigation/menu' ;
 import useDropdownPosition   from '../../themes/hooks/useDropdownPosition' ;
 
+import useFocusTrigger from './useFocusTrigger' ;
+
 /**
  * Content offset classes based on dropdown opening direction.
  * @type {Object.<string, string>}
@@ -176,7 +178,13 @@ const Dropdown =
         onOpenChange?.( next ) ;
     } ;
 
-    const close  = () => requestOpen( false ) ;
+    const focusTrigger = useFocusTrigger( containerRef ) ;
+
+    const close = () =>
+    {
+        focusTrigger() ;
+        requestOpen( false ) ;
+    } ;
 
     const toggle = () =>
     {
