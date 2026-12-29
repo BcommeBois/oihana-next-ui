@@ -9,8 +9,9 @@ import scrollFadeMask , { FADE , X , Y } from '../helpers/gestures/scrollFadeMas
  *
  * @param {?HTMLElement} node
  * @param {'x'|'y'} axis
+ * @param {number} [tolerance]
  */
-const paint = ( node , axis ) =>
+const paint = ( node , axis , tolerance ) =>
 {
     if ( !node )
     {
@@ -32,6 +33,7 @@ const paint = ( node , axis ) =>
         scrollLeft   : node.scrollLeft ,
         scrollTop    : node.scrollTop ,
         scrollWidth  : node.scrollWidth ,
+        tolerance ,
     } ) ;
 
     node.style.maskImage       = mask ;
@@ -55,6 +57,7 @@ const paint = ( node , axis ) =>
  * @param {Object}  [options]
  * @param {'x'|'y'} [options.axis='x'] - The way it scrolls.
  * @param {boolean} [options.content=false] - Also follows the size of its first child, for a content that grows with no render : a group that opens little by little.
+ * @param {number}  [options.tolerance=1] - What it may hide without a fade, in pixels : its own padding, for instance.
  *
  * @example
  * ```jsx
@@ -65,10 +68,10 @@ const paint = ( node , axis ) =>
  * return <div className="flex overflow-x-auto" ref={ strip }>…</div> ;
  * ```
  */
-const useScrollFade = ( ref , { axis = X , content = false } = {} ) =>
+const useScrollFade = ( ref , { axis = X , content = false , tolerance } = {} ) =>
 {
     // After every render : its content may have changed.
-    useLayoutEffect( () => paint( ref.current , axis ) ) ;
+    useLayoutEffect( () => paint( ref.current , axis , tolerance ) ) ;
 
     useEffect( () =>
     {
@@ -79,7 +82,7 @@ const useScrollFade = ( ref , { axis = X , content = false } = {} ) =>
             return undefined ;
         }
 
-        const repaint = () => paint( node , axis ) ;
+        const repaint = () => paint( node , axis , tolerance ) ;
 
         node.addEventListener( 'scroll' , repaint , { passive : true } ) ;
 
@@ -98,7 +101,7 @@ const useScrollFade = ( ref , { axis = X , content = false } = {} ) =>
             observer?.disconnect() ;
         } ;
     }
-    , [ axis , content , ref ] ) ;
+    , [ axis , content , ref , tolerance ] ) ;
 } ;
 
 export default useScrollFade ;

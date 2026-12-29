@@ -12,15 +12,18 @@
  *
  * ### Reading and keyboard
  *
- * It is a list, in a region that has the name of `title` or `label`. Every card stays
- * in reach : the Tab key goes from one to the next, and brings it into view.
+ * It is a list, in a region that has the name of `title` or `label`. The Tab key goes
+ * from one card that holds a link or a button to the next, and brings it into view ;
+ * the two buttons reach the others.
+ *
+ * Leave 12 px above and under it : the row keeps that much for the shadow of its cards.
  *
  * For the images of one thing, one at a time, see `MediaGallery`.
  *
  * @module components/layouts/Carousel
  */
 
-import { Children , useCallback , useEffect , useId , useLayoutEffect , useRef , useState } from 'react' ;
+import { Children , Fragment , isValidElement , useCallback , useEffect , useId , useLayoutEffect , useRef , useState } from 'react' ;
 
 import { MdChevronLeft , MdChevronRight } from 'react-icons/md' ;
 
@@ -43,7 +46,7 @@ import Button from '../Button' ;
 const MOST = '85%' ;
 
 /**
- * What may be hidden and not count, in pixels : browsers round.
+ * How far from its target a scroll has arrived, in pixels : browsers round.
  * @type {number}
  */
 const TOLERANCE = 1 ;
@@ -53,6 +56,21 @@ const TOLERANCE = 1 ;
  * @type {number}
  */
 const PADDING = 4 ;
+
+/**
+ * The cards of the row, with their keys. A fragment is opened : each of its children is a card.
+ *
+ * @param {React.ReactNode} children
+ * @returns {Array<{ card : React.ReactNode , key : string }>}
+ */
+const cardsOf = children => Children.toArray( children ).flatMap( ( card , rank ) =>
+{
+    const key = `${ card.key ?? rank }` ;
+
+    return isValidElement( card ) && card.type === Fragment
+        ? cardsOf( card.props.children ).map( inner => ( { ...inner , key : `${ key }/${ inner.key }` } ) )
+        : { card , key } ;
+} ) ;
 
 /**
  * What is scrolled, from the start of the row. A row read from right to left counts down from 0.
@@ -114,7 +132,8 @@ const CarouselRow =
     // The server does not know the width : it is most often too small for every card.
     const [ hidden , setHidden ] = useState( { after : true , before : false } ) ;
 
-    useScrollFade( row ) ;
+    // Its padding hides nothing.
+    useScrollFade( row , { tolerance : PADDING } ) ;
 
     const look = useCallback( () =>
     {
@@ -126,8 +145,8 @@ const CarouselRow =
         }
 
         const place  = placeOf( node ) ;
-        const after  = endOf( node ) - place > TOLERANCE ;
-        const before = place > TOLERANCE ;
+        const after  = endOf( node ) - place > PADDING ;
+        const before = place > PADDING ;
 
         setHidden( last => ( last.after === after && last.before === before ? last : { after , before } ) ) ;
     }
@@ -264,10 +283,10 @@ const CarouselRow =
                 // biome-ignore lint/a11y/noRedundantRoles: Safari forgets the list once its marks are off.
                 role          = "list"
             >
-                { cards.map( card => (
+                { cards.map( ( { card , key } ) => (
                     <li
                         className = "grid flex-none snap-start scroll-ms-1 grid-cols-[minmax(0,1fr)]"
-                        key       = { card.key }
+                        key       = { key }
                         style     = { { width : `min( ${ typeof itemWidth === 'number' ? `${ itemWidth }px` : itemWidth } , ${ MOST } )` } }
                     >
                         { card }
@@ -289,7 +308,7 @@ CarouselRow.displayName = 'CarouselRow' ;
  * @param {number|string} [props.itemWidth='16rem'] - The width of a card, a number being pixels. Never more than 85 % of the frame : the start of the next one shows.
  * @param {string} [props.label] - The name read aloud, when no `title` is shown.
  * @param {string} [props.path='components.carousel'] - i18n path the labels are read from.
- * @param {boolean} [props.showButtons=true] - The two buttons. Without them, a mouse only has Shift and the wheel.
+ * @param {boolean} [props.showButtons=true] - The two buttons. Without them, a mouse only has Shift and the wheel, and some browsers do not reach with the keyboard a card that holds no link.
  * @param {React.ReactNode} [props.title] - The title above the row. It names it too.
  * @param {React.ElementType} [props.titleAs='h2'] - Heading level of the title.
  * @returns {?React.JSX.Element}
@@ -311,7 +330,7 @@ CarouselRow.displayName = 'CarouselRow' ;
  */
 const Carousel = ( { children , gap = 4 , itemWidth = '16rem' , path = 'components.carousel' , showButtons = true , titleAs = 'h2' , ...rest } ) =>
 {
-    const cards = Children.toArray( children ) ;
+    const cards = cardsOf( children ) ;
 
     return cards.length > 0
         ? <CarouselRow { ...rest } cards={ cards } gap={ gap } itemWidth={ itemWidth } path={ path } showButtons={ showButtons } titleAs={ titleAs } />

@@ -47,10 +47,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added - A row of cards that scrolls (2026-12-29)
 
-- New component `layouts/Carousel` : a row of cards of any kind, wider than its frame. A finger, a trackpad or two buttons scroll it, and it stops at the edge of a card. A button goes on by as many whole cards as are seen.
+- New component `layouts/Carousel` : a row of cards of any kind, wider than its frame. A finger, a trackpad or two buttons scroll it, and it stops at the edge of a card. The buttons are hidden from a finger. A button goes on by as many whole cards as are seen.
 - `title` and `action` above the row, or `label` for a name that is only read aloud ; `itemWidth` and `gap` for the cards ; `showButtons={ false }` without the buttons. When every card fits, there is no button and no fade.
-- It never moves by itself, the Tab key brings each card into view, and a screen reader hears a list with a name.
-- New texts in `components.carousel`, in French and in English. New helper `helpers/gestures/pagePlace`, where such a row goes for its next page. Nothing to install.
+- It never moves by itself, the Tab key brings into view each card that holds a link or a button, and a screen reader hears a list, in a region that has the name of `title` or `label`.
+- New texts in `components.carousel`, in French and in English. New helper `helpers/gestures/pagePlace`, where such a row goes for its next page. `useScrollFade` takes a `tolerance`. Nothing to install.
 
 ### Fixed - The line of a label left out of a `PieChart` (2026-12-29)
 

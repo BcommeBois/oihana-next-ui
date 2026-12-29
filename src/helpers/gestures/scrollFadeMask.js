@@ -34,6 +34,7 @@ export const Y = 'y' ;
  * @param {number}    [strip.scrollLeft]
  * @param {number}    [strip.scrollTop]
  * @param {number}    [strip.scrollWidth]
+ * @param {number}    [strip.tolerance=1]  - What it may hide without a fade, in pixels.
  * @param {number}  [fade] - How much fades, in pixels.
  * @returns {string} A `mask-image`, empty when nothing is hidden.
  *
@@ -43,7 +44,7 @@ export const Y = 'y' ;
  * // → 'linear-gradient(to right,black 0,black calc(100% - 20px),transparent)'
  * ```
  */
-const scrollFadeMask = ( { axis = X , clientHeight , clientWidth , rtl = false , scrollHeight , scrollLeft , scrollTop , scrollWidth } , fade = FADE ) =>
+const scrollFadeMask = ( { axis = X , clientHeight , clientWidth , rtl = false , scrollHeight , scrollLeft , scrollTop , scrollWidth , tolerance = TOLERANCE } , fade = FADE ) =>
 {
     const down = axis === Y ;
 
@@ -51,8 +52,8 @@ const scrollFadeMask = ( { axis = X , clientHeight , clientWidth , rtl = false ,
     const before = down ? scrollTop : ( rtl ? hidden + scrollLeft : scrollLeft ) ;
     const after  = hidden - before ;
 
-    const fadesBefore = hidden > TOLERANCE && before > TOLERANCE ;
-    const fadesAfter  = hidden > TOLERANCE && after  > TOLERANCE ;
+    const fadesBefore = hidden > tolerance && before > tolerance ;
+    const fadesAfter  = hidden > tolerance && after  > tolerance ;
 
     if ( !fadesBefore && !fadesAfter )
     {

@@ -41,6 +41,7 @@ describe( 'scrollFadeMask' , () =>
     {
         expect( scrollFadeMask( { clientWidth : 200 , scrollLeft : 0 , scrollWidth : 200 } ) ).toBe( '' ) ;
         expect( scrollFadeMask( { clientWidth : 200 , scrollLeft : 0 , scrollWidth : 201 } ) ).toBe( '' ) ;
+        expect( scrollFadeMask( { clientWidth : 200 , scrollLeft : 0 , scrollWidth : 204 , tolerance : 4 } ) ).toBe( '' ) ;
         expect( sides( at( 299.5 ) ) ).toEqual( [ true , false ] ) ;
     } ) ;
 } ) ;

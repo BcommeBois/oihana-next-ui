@@ -2,6 +2,8 @@ import '../support/react' ;
 
 import { afterAll , describe , expect , test } from 'bun:test' ;
 
+import { Fragment } from 'react' ;
+
 import { renderToStaticMarkup } from 'react-dom/server' ;
 
 import Carousel from '../../src/components/layouts/Carousel' ;
@@ -15,7 +17,7 @@ const markup = props => renderToStaticMarkup( <Carousel { ...props } /> ) ;
 const kept = [ 'getComputedStyle' , 'requestAnimationFrame' ].map( name => [ name , Object.getOwnPropertyDescriptor( globalThis , name ) ] ) ;
 
 /** A row in a frame of `width`, its cards 100 wide with 10 between them, and its padding of 4. */
-const open = ( { count = 10 , direction = 'ltr' , width = 340 , ...props } = {} ) =>
+const open = ( { count = 10 , direction = 'ltr' , over = 0 , width = 340 , ...props } = {} ) =>
 {
     const { props : given , type : Row } = Carousel( { children : cardsOf( count ) , ...props } ) ;
 
@@ -28,7 +30,7 @@ const open = ( { count = 10 , direction = 'ltr' , width = 340 , ...props } = {} 
         getBoundingClientRect : () => ( { left : 0 , right : width } ) ,
         removeEventListener   : () => {} ,
         scrollLeft            : 0 ,
-        scrollWidth           : count * 110 - 2 ,
+        scrollWidth           : count * 110 - 2 + over ,
         style                 : {} ,
     } ;
 
@@ -195,5 +197,27 @@ describe( 'Carousel' , () =>
         expect( open( { count : 3 } ).button( 'Next' ) ).toBeNull() ;
         expect( open( { showButtons : false } ).button( 'Next' ) ).toBeNull() ;
         expect( open().button( 'Next' ) ).not.toBeNull() ;
+    } ) ;
+
+    test( 'its padding hides no card' , () =>
+    {
+        // 328 px of cards and padding, in a frame of 324.
+        const exact = open( { count : 3 , width : 324 } ) ;
+
+        expect( exact.button( 'Next' ) ).toBeNull() ;
+        expect( exact.strip().props.ref.current.style.maskImage ).toBe( '' ) ;
+
+        expect( open( { count : 3 , over : 1 , width : 324 } ).button( 'Next' ) ).not.toBeNull() ;
+    } ) ;
+
+    test( 'opens a fragment, and takes a text for a card' , () =>
+    {
+        const html = markup( { children : [ <p key="a">a</p> , <Fragment key="b"><p>b</p>{ null }<Fragment><p>c</p></Fragment></Fragment> , 'd' ] } ) ;
+
+        expect( html.match( /<li/g ) ).toHaveLength( 4 ) ;
+
+        const keys = Carousel( { children : [ 'a' , <Fragment key="b">{ 'b' }<p key="c">c</p></Fragment> , 'd' ] } ).props.cards.map( ( { key } ) => key ) ;
+
+        expect( new Set( keys ).size ).toBe( 4 ) ;
     } ) ;
 } ) ;
