@@ -7,12 +7,7 @@ import { usePathname } from 'next/navigation' ;
 import LocaleContext from '../locale/context' ;
 import useI18n       from '../locale/useI18n' ;
 
-import
-{
-    loadCollapseState ,
-    persistCollapseState ,
-}
-from './helpers/collapseStorage' ;
+import { loadCollapseState } from './helpers/collapseStorage' ;
 
 import {
     COLLAPSE_MODES        ,
@@ -21,6 +16,7 @@ import {
 }
 from './helpers/constants' ;
 
+import applyChoices          from './helpers/applyChoices' ;
 import closeSiblings         from './helpers/closeSiblings' ;
 import findActiveAncestorIds from './helpers/findActiveAncestorIds' ;
 import findActiveLinkPath    from './helpers/findActiveLinkPath' ;
@@ -31,28 +27,6 @@ import resolveCollapseOpen   from './helpers/resolveCollapseOpen' ;
 import NavigationContext from './context' ;
 
 const translate = ( items , locale ) => Array.isArray( items ) && items.length > 0 ? items.map( item => mapI18nItem( item , locale ) ) : null ;
-
-/**
- * Opens and closes groups, and keeps the result on the device. The same object when nothing changes.
- *
- * @param {Object<string, boolean>} previous
- * @param {Object<string, boolean>} wanted - The groups to change.
- * @param {string} [storageKey]
- * @returns {Object<string, boolean>}
- */
-const applyChoices = ( previous , wanted , storageKey ) =>
-{
-    if ( Object.entries( wanted ).every( ( [ id , open ] ) => previous[ id ] === open ) )
-    {
-        return previous ;
-    }
-
-    const next = { ...previous , ...wanted } ;
-
-    persistCollapseState( storageKey , next ) ;
-
-    return next ;
-} ;
 
 /**
  * Provides navigation context with i18n support and optional collapse

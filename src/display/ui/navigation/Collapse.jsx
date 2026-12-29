@@ -37,7 +37,8 @@ const PLAIN_CURRENT_CLASSNAME = cn
 /**
  * Renders a collapsible navigation group with nested items.
  *
- * The component supports three usage modes:
+ * Inside a `PagedMenu`, the group reads and tells the level of that menu.
+ * Elsewhere, the component supports three usage modes:
  *
  * 1. **Legacy / uncontrolled** — when no `id`, `open`, `defaultOpen` or
  *    `onToggle` is provided, renders `<details open>` exactly as before.
@@ -92,7 +93,11 @@ const Collapse =
     const paged      = use( PagedContext ) ;
 
     const isControlled       = typeof openProp === 'boolean' ;
-    const isProviderManaged  = !isControlled && navigation !== null && typeof id === 'string' && id.length > 0 ;
+    const hasId              = typeof id === 'string' && id.length > 0 ;
+
+    // A paged menu keeps its own level : the choices of the provider belong to the other menus.
+    const isPagedManaged     = !isControlled && hasId && !!paged?.setOpen ;
+    const isProviderManaged  = !isControlled && hasId && !paged && navigation !== null ;
 
     const item = useMemo( () => ({ id , defaultOpen , items , path : undefined })
                         , [ id , defaultOpen , items ] ) ;
@@ -102,13 +107,17 @@ const Collapse =
     {
         open = openProp ;
     }
+    else if ( isPagedManaged )
+    {
+        open = !!paged.opened[ id ] ;
+    }
     else if ( isProviderManaged )
     {
         open = navigation.getCollapseOpen( id , item ) ;
     }
     else if ( paged )
     {
-        // Paged (menu-paged) drill-down: leave the <details> native and
+        // Paged (menu-paged) group without an id: leave the <details> native and
         // uncontrolled (undefined → starts closed, toggled by the browser
         // on summary click). The CSS `:has(details[open])` handles the
         // one-level-at-a-time reveal and the Back button.
@@ -151,11 +160,18 @@ const Collapse =
         {
             navigation.setCollapse( id , next ) ;
         }
+
+        if ( isPagedManaged )
+        {
+            paged.setOpen( id , next ) ;
+        }
     }
-    , [ id , isControlled , isProviderManaged , navigation , onToggle ] ) ;
+    , [ id , isControlled , isPagedManaged , isProviderManaged , navigation , onToggle , paged ] ) ;
+
+    const isOpen = open ?? unfolded ;
 
     // The entry of the page is in this group, which hides it.
-    const isCurrent = isActiveAncestor && !( open ?? unfolded ) ;
+    const isCurrent = isActiveAncestor && !isOpen ;
 
     const summaryClassName = cn
     (
@@ -173,6 +189,8 @@ const Collapse =
             >
                 <summary
                     aria-current = { isCurrent || undefined }
+                    // daisyUI writes it on the Back button, in place of its own English word.
+                    aria-label   = { isOpen ? paged?.getBackLabel?.( label ) : undefined }
                     className    = { summaryClassName }
                 >
                     { Icon && <Icon size={ iconSize } /> }

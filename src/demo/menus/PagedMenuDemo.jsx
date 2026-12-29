@@ -3,7 +3,7 @@
 /**
  * PagedMenuDemo — a multi-level drill-down menu using `PagedMenu`
  * (DaisyUI `menu-paged`). Click a group to descend one level; the open
- * group's header becomes a Back button.
+ * group's header becomes a Back button. The level is kept after a reload.
  *
  * @module demo/menus/PagedMenuDemo
  */
@@ -71,9 +71,10 @@ const PagedMenuDemo = ( { path = 'demo.menus.pagedMenu' } ) =>
     return (
         <ExampleCard text={ t.text } title={ t.title }>
             <PagedMenu
-                className = "w-64 bg-base-100 rounded-box border border-base-300"
-                items     = { ITEMS.map( item => mapI18nItem( item , t.items ) ) }
-                size      = "md"
+                className  = "w-64 bg-base-100 rounded-box border border-base-300"
+                items      = { ITEMS.map( item => mapI18nItem( item , t.items ) ) }
+                size       = "md"
+                storageKey = "oihana-next-ui:demo:paged-menu"
             />
         </ExampleCard>
     ) ;

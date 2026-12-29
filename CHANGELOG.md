@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - `PagedMenu` keeps a level of its own (2026-12-29)
+
+- `storageKey` keeps the open level on the device, and brings it back after a reload. Off by default ; every group needs an `id`.
+- The menu starts at its first level and no longer shares its groups with the menus of a `NavigationProvider` : a group of the same `id` in the sidebar opened and closed with it, and the group of the current page opened by itself. **To check when upgrading :** under a provider with a `storageKey`, the level was kept without asking ; give the menu a `storageKey` of its own.
+- The button that goes back is in the language of the page and names the level it leaves, « Back: Electronics » ; it said « Back » in every language. `backLabel` writes another text. New texts in `components.pagedMenu`, in French and in English.
+- Fixed : a divider of a level stayed in sight under the next ones.
+
 ### Added - The names of the markers, on the map (2026-12-29)
 
 - `MapMarkers` and `MapRoute` : `labels` writes a name beside each marker, off by default. `true` takes the title of the marker, or the `name` of the item ; a function writes another. `MapMarker` takes a `label`, and a `labelOrder` to be served before the others.
