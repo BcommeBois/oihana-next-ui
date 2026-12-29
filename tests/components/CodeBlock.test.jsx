@@ -93,4 +93,29 @@ describe( 'The copy button of a code block' , () =>
         expect( button( <MockupCodeBlock>x</MockupCodeBlock> , codeBlock.fr ) ).toContain( 'aria-label="Copier le code"' ) ;
         expect( button( <MockupCodeBlock>x</MockupCodeBlock> ) ).toContain( 'aria-label="Copy code"' ) ;
     } ) ;
+
+    test( 'is the one asked for without a theme too' , () =>
+    {
+        const html = render( <CodeBlock bgColor="bg-neutral" language="js">const x = 1 ;</CodeBlock> ) ;
+
+        expect( html.match( /<pre[^>]*>/ )[ 0 ] ).not.toContain( 'background' ) ;
+        expect( html ).toMatch( /<span class="token" style="color:#07a">const</ ) ;
+    } ) ;
+
+    test( 'an empty block is empty' , () =>
+    {
+        for ( const mockup of [ false , true ] )
+        {
+            expect( render( <Markdown mockup={ mockup }>{ '```js\n```' }</Markdown> ) ).not.toContain( 'undefined' ) ;
+        }
+    } ) ;
+
+    test( 'a very long run of spaces does not hold the page' , () =>
+    {
+        const start = performance.now() ;
+
+        render( <MockupCodeBlock>{ `a${ ' '.repeat( 100_000 ) }b` }</MockupCodeBlock> ) ;
+
+        expect( performance.now() - start ).toBeLessThan( 1000 ) ;
+    } ) ;
 } ) ;

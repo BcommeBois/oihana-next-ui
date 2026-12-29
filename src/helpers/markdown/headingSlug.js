@@ -15,7 +15,7 @@
  */
 const headingSlug = ( text , isTaken ) =>
 {
-    const slug = String( text ?? '' ).toLowerCase().replace( /[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu , '' ).replaceAll( ' ' , '-' ) ;
+    const slug = String( text ?? '' ).toLowerCase().replace( /[^\p{L}\p{M}\p{Nd}\p{Nl}\p{Pc}\- ]/gu , '' ).replaceAll( ' ' , '-' ) ;
 
     let name = slug ;
 

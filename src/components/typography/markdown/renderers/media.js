@@ -7,7 +7,7 @@
 import Image from 'next/image' ;
 
 /** A size written in the HTML of the text : pixels, or a percentage. */
-const toSize = value => /^\d+(\.\d+)?%?$/.test( value ?? '' ) ? ( String( value ).endsWith( '%' ) ? value : `${ value }px` ) : null ;
+const toSize = value => /^\d+(\.\d+)?(%|px)?$/.test( value ?? '' ) ? ( /\d$/.test( value ) ? `${ value }px` : value ) : null ;
 
 /** One side is enough : the other follows, and the image keeps its shape. */
 const getStyle = ( { height , width } ) =>
@@ -33,6 +33,7 @@ export const img = props =>
     {
         return (
             <img
+                id        = { props.id }
                 src       = { props.src }
                 alt       = { props.alt || '' }
                 className = { className }
@@ -44,6 +45,7 @@ export const img = props =>
 
     return (
         <Image
+            id        = { props.id }
             src       = { props.src }
             alt       = { props.alt || '' }
             width     = { 800 }
@@ -58,13 +60,13 @@ export const img = props =>
 export const table = props =>
 (
     <div className="overflow-x-auto my-4">
-        <table className="table table-zebra">
+        <table id={ props.id } className="table table-zebra">
             { props.children }
         </table>
     </div>
 ) ;
 
-export const hr = () =>
+export const hr = props =>
 (
-    <hr className="my-8 border-base-300" />
+    <hr id={ props.id } className="my-8 border-base-300" />
 ) ;

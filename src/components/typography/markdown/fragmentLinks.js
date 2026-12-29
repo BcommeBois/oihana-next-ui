@@ -1,7 +1,7 @@
 /**
  * Rehype plugin : the links to a place of the text (`#a-heading`) lead there. Each heading takes
  * the `id` GitHub would give it, and a link follows an `id` that the cleaning renamed
- * (`user-content-note`). To put after `rehype-sanitize`.
+ * (`user-content-note`), or the name of an anchor (`<a name="note">`). To put after `rehype-sanitize`.
  *
  * @module components/typography/markdown/fragmentLinks
  */
@@ -14,13 +14,17 @@ const HEADING = /^h[1-6]$/ ;
 // The one of `rehype-sanitize` : an `id` of the text never takes the place of one of the page.
 const PREFIX = 'user-content-' ;
 
+// The title of the footnotes, whose `id` is the same in every text.
+const NOTES = `${ PREFIX }footnote-label` ;
+
 const textOf = node => node.value ?? node.children?.map( textOf ).join( '' ) ?? '' ;
 
 /**
  * @param {Object} [options]
- * @param {string} [options.headingPrefix=''] - Put before the name of a heading, in its `id`.
+ * @param {string} [options.headingPrefix] - Put before the name of a heading, in its `id`.
+ * @param {string} [options.notes] - What the `id` of the title of the footnotes ends with, for several texts in a page.
  */
-const fragmentLinks = ( { headingPrefix = '' } = {} ) => tree =>
+const fragmentLinks = ( { headingPrefix , notes } = {} ) => tree =>
 {
     const headings = [] ;
     const links    = [] ;
@@ -28,7 +32,21 @@ const fragmentLinks = ( { headingPrefix = '' } = {} ) => tree =>
 
     const read = node =>
     {
-        const { href , id } = node.properties ?? {} ;
+        const properties = node.properties ?? {} ;
+
+        if ( notes && properties.id === NOTES )
+        {
+            properties.id = NOTES + notes ;
+        }
+
+        if ( notes && properties.ariaDescribedBy?.includes( NOTES ) )
+        {
+            properties.ariaDescribedBy = [ NOTES + notes ] ;
+        }
+
+        const { href } = properties ;
+
+        const id = properties.id || ( node.tagName === 'a' && properties.name ) ;
 
         if ( id )
         {
@@ -60,7 +78,7 @@ const fragmentLinks = ( { headingPrefix = '' } = {} ) => tree =>
 
         if ( name )
         {
-            heading.properties = { ...heading.properties , id : PREFIX + headingPrefix + name } ;
+            heading.properties = { ...heading.properties , id : PREFIX + ( headingPrefix ?? '' ) + name } ;
             places.set( name , heading.properties.id ) ;
         }
     }

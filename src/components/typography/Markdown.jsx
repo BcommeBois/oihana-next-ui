@@ -59,11 +59,11 @@ import sanitize , { defaultSchema } from 'rehype-sanitize' ;
 
 const defaultRemarkPlugins = [ gfm , breaks ] ;
 
-// Without `style` here, the rules of a `<style>` would be left as a text.
-const SCHEMA = { ...defaultSchema , strip : [ ...defaultSchema.strip , 'style' ] } ;
+// An element left out of here leaves its text : the rules of a `<style>`, the options of a `<select>`.
+const SCHEMA = { ...defaultSchema , strip : [ ...defaultSchema.strip , 'button' , 'select' , 'style' , 'textarea' ] } ;
 
 // `sanitize` after `raw`, which makes the elements, and before the plugins we trust.
-const getRehypePlugins = headingPrefix => [ raw , dropFields , [ sanitize , SCHEMA ] , [ fragmentLinks , { headingPrefix } ] , [ externalLinks , { rel : [ 'noopener' , 'noreferrer' ] , target : '_blank' } ] ] ;
+const getRehypePlugins = ( headingPrefix , notes ) => [ raw , dropFields , [ sanitize , SCHEMA ] , [ fragmentLinks , { headingPrefix , notes } ] , [ externalLinks , { rel : [ 'noopener' , 'noreferrer' ] , target : '_blank' } ] ] ;
 
 /**
  * Markdown component with syntax highlighting, copy functionality, and customizable rendering.
@@ -117,7 +117,7 @@ const getRehypePlugins = headingPrefix => [ raw , dropFields , [ sanitize , SCHE
  *
  * @example
  * // Mockup style code blocks
- * <Markdown mockup showCopyButton codeBgColor="bg-neutral">
+ * <Markdown mockup showCopyButton codeBgColor="bg-neutral text-neutral-content">
  *     ```bash
  *     npm install
  *     npm run dev
@@ -200,7 +200,7 @@ const Markdown =
     linkHover = !!linkColor ,
     mockup ,
     path = 'components.markdown' ,
-    rehypePlugins = getRehypePlugins( headingPrefix ) ,
+    rehypePlugins ,
     remarkPlugins = defaultRemarkPlugins ,
     remarkRehypeOptions ,
     showCopyButton = true ,
@@ -258,7 +258,7 @@ const Markdown =
         <div className={ cn( styles.markdown , 'max-w-none' , className ) }>
             <ReactMarkdown
                 components    = { components    }
-                rehypePlugins = { rehypePlugins }
+                rehypePlugins = { rehypePlugins === undefined ? getRehypePlugins( headingPrefix , `-${ notes }` ) : rehypePlugins }
                 remarkPlugins = { remarkPlugins }
                 remarkRehypeOptions = { footnotes }
                 { ...rest }

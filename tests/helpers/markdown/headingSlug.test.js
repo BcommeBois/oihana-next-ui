@@ -23,6 +23,7 @@ describe( 'headingSlug' , () =>
             expect( headingSlug( text ) ).toBe( slug ) ;
         }
 
+        expect( headingSlug( 'Surface en m²' ) ).toBe( 'surface-en-m' ) ;
         expect( headingSlug( null ) ).toBe( '' ) ;
     } ) ;
 

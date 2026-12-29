@@ -179,4 +179,47 @@ describe( 'Markdown' , () =>
         expect( render( '![A](photo.png) ![B](//example.com/b.png)' ) ).toContain( 'src="photo.png"' ) ;
         expect( render( '![C](/c.png)' ) ).toContain( '/_next/image' ) ;
     } ) ;
+
+    test( 'gives a link only what a link needs' , () =>
+    {
+        const html = render( '<a href="/a" accesskey="s" tabindex="5" title="T">A</a>' ) ;
+
+        expect( html ).toContain( 'title="T"' ) ;
+        expect( html ).not.toMatch( /accesskey|tabindex/i ) ;
+        expect( render( '<a href="/a" onclick="go()" style="color:red">A</a>' , { rehypePlugins : [ raw ] } ) ).toMatch( /^(?!.*onclick).*style="color:red"/s ) ;
+    } ) ;
+
+    test( 'leads to an anchor, and to any element that has an `id`' , () =>
+    {
+        const html = render( '[a](#install) [b](#sizes)\n\n<a name="install"></a>\n\n<table id="sizes"><tr><td>1</td></tr></table>' ) ;
+
+        expect( html ).toContain( 'href="#user-content-install"' ) ;
+        expect( html ).toContain( 'name="user-content-install"' ) ;
+        expect( html ).toContain( 'href="#user-content-sizes"' ) ;
+        expect( html ).toContain( '<table id="user-content-sizes"' ) ;
+    } ) ;
+
+    test( 'has no `id` twice when two texts have footnotes' , () =>
+    {
+        const text = 'A[^1]\n\n[^1]: Note' ;
+        const html = renderToStaticMarkup( withLocale( {} , <><Markdown>{ text }</Markdown><Markdown>{ text }</Markdown></> ) ) ;
+        const ids  = [ ...html.matchAll( / id="([^"]+)"/g ) ].map( ( [ , id ] ) => id ) ;
+
+        expect( ids ).toHaveLength( 6 ) ;
+        expect( new Set( ids ).size ).toBe( 6 ) ;
+
+        for ( const [ , id ] of html.matchAll( /aria-describedby="([^"]+)"/g ) )
+        {
+            expect( ids ).toContain( id ) ;
+        }
+    } ) ;
+
+    test( 'leaves nothing of a list of choices, a long field or a button' , () =>
+        expect( render( 'A<select><option>B</option></select><textarea>C</textarea><button>D</button>' ) ).toMatch( />\s*A\s*<\/p>/ ) ) ;
+
+    test( 'takes a size in pixels, and a prefix that is nothing' , () =>
+    {
+        expect( render( '<img alt="" src="https://example.com/a.png" width="160px">' ) ).toContain( 'width:160px' ) ;
+        expect( render( '# A' , { headingPrefix : null } ) ).toContain( 'id="user-content-a"' ) ;
+    } ) ;
 } ) ;

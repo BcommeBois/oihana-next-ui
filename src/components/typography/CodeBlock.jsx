@@ -11,6 +11,8 @@ import { useState } from 'react' ;
 
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter' ;
 
+import { prism } from 'react-syntax-highlighter/dist/esm/styles/prism' ;
+
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
@@ -19,7 +21,7 @@ import useClipboard from '../../hooks/useClipboard' ;
 import useToast , { ERROR, SUCCESS } from '../../contexts/toasts/useToast' ;
 
 /** A theme writes its background in the page itself, on two elements : no class can change it. */
-const withoutBackground = theme => Object.fromEntries( Object.entries( theme ?? {} ).map( ( [ key , rules ] ) =>
+const withoutBackground = theme => Object.fromEntries( Object.entries( theme ?? prism ).map( ( [ key , rules ] ) =>
 {
     if ( !/^(?:code|pre)\[class\*="language-"\]$/.test( key ) )
     {
@@ -40,7 +42,7 @@ const withoutBackground = theme => Object.fromEntries( Object.entries( theme ?? 
  * @param {string} [props.path='components.codeBlock'] - i18n path the texts below are read from ; in English otherwise.
  * @param {boolean} [props.showCopyButton=true] - Show copy button.
  * @param {boolean} [props.showLineNumbers=false] - Show line numbers.
- * @param {Object} props.style - Syntax highlighting theme.
+ * @param {Object} [props.style] - Syntax highlighting theme. The light one of `react-syntax-highlighter` by default.
  * @param {boolean} [props.showToast=false] - Show toast notifications on copy.
  * @param {number} [props.toastDelay=4000] - Toast notification duration.
  * @param {string} [props.successMessage] - Success toast message.
@@ -75,7 +77,7 @@ const CodeBlock =
 
     const handleCopy = async () =>
     {
-        const text = String( children ).replace( /\n$/, '' ).trim() ;
+        const text = String( children ?? '' ).replace( /\n$/, '' ).trim() ;
 
         if ( !text ) return ;
 
@@ -128,7 +130,7 @@ const CodeBlock =
                     paddingTop   : showCopyButton ? '2.5rem' : '1rem',
                 }}
             >
-                { String( children ).replace( /\n$/, '' ).trim() }
+                { String( children ?? '' ).replace( /\n$/, '' ).trim() }
             </SyntaxHighlighter>
         </div>
     ) ;

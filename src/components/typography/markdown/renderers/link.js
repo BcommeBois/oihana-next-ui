@@ -6,10 +6,15 @@
 
 import MarkdownLink from '../MarkdownLink' ;
 
-const link = ( linkClassName , linkColor , linkHover ) => ( { children , node , ...props } ) =>
+// With the HTML of a text, an attribute may be anything : `onclick`, `accesskey`.
+const ATTRIBUTE = /^(?:aria-.+|data-.+|download|href|hrefLang|id|lang|name|rel|style|target|title)$/ ;
+
+const keep = props => Object.fromEntries( Object.entries( props ).filter( ( [ name ] ) => ATTRIBUTE.test( name ) ) ) ;
+
+const link = ( linkClassName , linkColor , linkHover ) => ( { children , ...props } ) =>
 (
     <MarkdownLink
-        { ...props }
+        { ...keep( props ) }
         className = { linkClassName }
         color     = { linkColor }
         hover     = { linkHover }

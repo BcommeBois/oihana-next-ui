@@ -34,7 +34,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `Markdown`, and the preview of `TextAreaMarkdown` and `I18nTextAreaMarkdown` : the number of a footnote leads to its text, and the arrow back to the number. They led nowhere. Two texts of a page
   may have the same notes.
 - A link to a heading, `[go](#a-heading)`, leads there : each heading has the name GitHub gives it, as `user-content-a-heading`. `headingPrefix` is for several texts in a page that have the same
-  headings. A place named in HTML (`<h2 id="part">`) works too.
+  headings. A place named in HTML (`<h2 id="part">`, `<a name="part">`) works too.
 - The place stops 6rem below the top, for a bar fixed there. `--markdown-scroll-margin` changes it.
 - In a list whose items are apart, the text of an item went under its number or its bullet. It is now beside it.
 - A link without `linkColor` is underlined. It looked like the text until the mouse was over it. `linkHover` puts it back as it was.
@@ -46,13 +46,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `Markdown` : a list that starts at 3 shows 3. It showed 1.
 - A task has its box only, without a bullet beside it.
 - An image keeps its title, and the size given in HTML (`width="160"`, `width="50%"`).
-- The fields of a form that is cleaned leave nothing. Since 0.77.0, they left an empty box.
+- The fields of a form that is cleaned leave nothing. Since 0.77.0, they left an empty box, or their text.
 
 ### Fixed - The background and the lines of a code block (2026-12-29)
 
 - `Markdown` and `MockupCodeBlock` : the code kept the colour of the page, whatever the background. It now takes the one you give : `codeBgColor="bg-primary text-primary-content"`.
 - `codeBgColor` of `Markdown` did nothing without `mockup`. It now replaces the background of the code theme, whose colours stay. `CodeBlock` has `bgColor` for the same use.
 - With `mockup`, the blank lines inside the code are kept.
+- An empty block showed the word « undefined ». It is now empty.
 
 ## [0.77.0] — 2026-12-29
 

@@ -16,7 +16,7 @@ const blockquote =
     blockquoteSpacing = 'my-4'
 ) => props =>
 (
-    <div className={ cn( blockquoteSpacing , 'first:mt-0' ) }>
+    <div id={ props.id } className={ cn( blockquoteSpacing , 'first:mt-0' ) }>
         <Blockquote
             className = { blockquoteClassName }
             html      = { blockquoteHtml      }

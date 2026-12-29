@@ -15,14 +15,14 @@ export const p = props =>
 
 export const ul = props =>
 (
-    <ul className="list-disc list-inside my-2! space-y-1! [&::marker]:text-base-content">
+    <ul id={ props.id } className="list-disc list-inside my-2! space-y-1! [&::marker]:text-base-content">
         { props.children }
     </ul>
 ) ;
 
 export const ol = props =>
 (
-    <ol start={ props.start } className="list-decimal list-inside my-2! space-y-1! [&::marker]:text-base-content">
+    <ol id={ props.id } start={ props.start } className="list-decimal list-inside my-2! space-y-1! [&::marker]:text-base-content">
         { props.children }
     </ol>
 ) ;

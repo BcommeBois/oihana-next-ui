@@ -35,13 +35,13 @@ const MockupCodeBlock =
 
     const handleCopy = async () =>
     {
-        await navigator.clipboard.writeText( String( children ) ) ;
+        await navigator.clipboard.writeText( String( children ?? '' ) ) ;
         setCopied( true ) ;
         setTimeout( () => setCopied( false ) , 2000 ) ;
     } ;
 
     // The blank lines around the code go, those inside stay.
-    const lines = String( children ).replace( /^(?:[^\S\n]*\n)+|\s+$/g , '' ).split( '\n' ) ;
+    const lines = String( children ?? '' ).trimEnd().replace( /^(?:[^\S\n]*\n)+/ , '' ).split( '\n' ) ;
 
     return (
         <div className={ cn( 'mockup-code bg-base-100 relative group my-1! sm:my-4 text-base-content' , className ) }>
