@@ -178,7 +178,7 @@ const Dropdown =
         onOpenChange?.( next ) ;
     } ;
 
-    const keepFocus = useFocusTrigger( containerRef , open , !controlled ) ;
+    const keepFocus = useFocusTrigger( containerRef , open ) ;
 
     const close = () =>
     {

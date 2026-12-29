@@ -103,7 +103,7 @@ const Choice = props =>
 
     return (
         <div className="flex items-center gap-4">
-            <DisplayDropDown { ...props } onChange={ setValue } value={ value } />
+            <DisplayDropDown placement="start" { ...props } onChange={ setValue } value={ value } />
             <span className="badge badge-neutral font-mono text-xs">{ value }</span>
         </div>
     ) ;

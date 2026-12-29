@@ -59,11 +59,13 @@ describe( 'the focus, once a menu closes' , () =>
             view.current.keepFocus() ;
             document.activeElement = then ;
             view.current.setShown( false ) ;
+            page.frame() ;
 
             return document.activeElement ;
         } ;
 
         expect( closed( ROW ) ).toBe( button ) ;
+        expect( button.options ).toEqual( { preventScroll : true } ) ;
         expect( closed( ROW , 'a dialog' ) ).toBe( 'a dialog' ) ;
         expect( closed( 'a field' ) ).toBe( 'a field' ) ;
         expect( closed( page.page ) ).toBe( page.page ) ;
@@ -108,6 +110,8 @@ describe( 'the focus, once a menu closes' , () =>
 
         rowOf( view ).props.onClick( {} ) ;
         expect( asked.at( -1 ) ).toBe( false ) ;
+
+        page.frame() ;
         expect( document.activeElement ).toBe( ROW ) ;
     } ) ;
 

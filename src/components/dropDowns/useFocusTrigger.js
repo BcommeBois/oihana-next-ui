@@ -2,10 +2,13 @@
 
 import { useLayoutEffect , useRef } from 'react' ;
 
-/** The button of a dropdown, never something of its list. It may hold two : the one that opens the list says so. */
+/** A list may be long, or its row scroll the page : the page stays where it is. */
+const STILL = { preventScroll : true } ;
+
+/** The button of a dropdown that is seen, never something of its list. It may hold two : the one that opens the list says so. */
 const triggerOf = ( node , list ) =>
 {
-    const first = selector => Array.from( node?.querySelectorAll( selector ) ?? [] ).find( item => !list?.contains( item ) ) ;
+    const first = selector => Array.from( node?.querySelectorAll( selector ) ?? [] ).find( item => !list?.contains( item ) && item.getClientRects().length > 0 ) ;
 
     return first( '[aria-expanded]' ) ?? first( 'button, a[href], input, select, summary, [tabindex]' ) ;
 } ;
@@ -14,27 +17,28 @@ const triggerOf = ( node , list ) =>
  * Gives the focus back to the button of a dropdown, when its list closes.
  *
  * The list goes away with the row that had the focus : without this, the keyboard
- * starts the page again. It does nothing when the focus is elsewhere, on a dialog
- * a row has just opened for one, nor when the owner of the dropdown keeps it open.
+ * starts the page again. The focus moves before the list closes, so that a dialog
+ * the row opens gives it back to the button. It returns to the row when the owner
+ * of the dropdown keeps it open.
  *
  * @module components/dropDowns/useFocusTrigger
  *
  * @param {React.RefObject<?HTMLElement>} container - The dropdown, its list in a `dropdown-content`.
  * @param {boolean} open - Whether the list is shown.
- * @param {boolean} [sure=true] - A list asked to close does close. Otherwise, the focus waits for it.
- * @returns {() => void} To call when the list is asked to close, while its row still has the focus. A dialog opened next then gives the focus back to the button.
+ * @returns {() => void} To call when the list is asked to close, while its row still has the focus.
  */
-const useFocusTrigger = ( container , open , sure = true ) =>
+const useFocusTrigger = ( container , open ) =>
 {
     const lost = useRef( false ) ;
 
+    // An owner may close the list later, once the row has the focus again.
     useLayoutEffect( () =>
     {
         const { activeElement , body } = document ;
 
         if ( !open && lost.current && ( !activeElement || activeElement === body ) )
         {
-            triggerOf( container.current )?.focus() ;
+            triggerOf( container.current )?.focus( STILL ) ;
         }
 
         lost.current = false ;
@@ -43,15 +47,29 @@ const useFocusTrigger = ( container , open , sure = true ) =>
 
     return () =>
     {
-        const node = container.current ;
-        const list = node?.querySelector( '.dropdown-content' ) ;
+        const node    = container.current ;
+        const list    = node?.querySelector( '.dropdown-content' ) ;
+        const row     = document.activeElement ;
+        const trigger = triggerOf( node , list ) ;
 
-        lost.current = !!list?.contains( document.activeElement ) ;
-
-        if ( sure && lost.current )
+        if ( !list?.contains( row ) )
         {
-            triggerOf( node , list )?.focus() ;
+            // Asked twice for the same row, the first time has moved the focus.
+            lost.current = lost.current && row === trigger ;
+            return ;
         }
+
+        lost.current = true ;
+
+        trigger?.focus( STILL ) ;
+
+        requestAnimationFrame( () =>
+        {
+            if ( row.isConnected && document.activeElement === trigger )
+            {
+                row.focus( STILL ) ;
+            }
+        } ) ;
     } ;
 } ;
 
