@@ -20,7 +20,7 @@ describe( 'Server render of a controlled field' , () =>
     test( 'the helper and the error under a field may take several lines' , () =>
     {
         expect( renderToStaticMarkup( <Input helper="A long sentence" /> ) ).toMatch( /class="label[^"]*whitespace-normal[^"]*">A long sentence/ ) ;
-        expect( renderToStaticMarkup( <TextArea error="A long refusal" /> ) ).toMatch( /class="label[^"]*whitespace-normal[^"]*">A long refusal/ ) ;
+        expect( renderToStaticMarkup( <TextArea error="A long refusal" /> ) ).toMatch( /class="label[^"]*whitespace-normal[^"]*"[^>]*>A long refusal/ ) ;
     } ) ;
 
     test( 'format applies from the first render' , () =>

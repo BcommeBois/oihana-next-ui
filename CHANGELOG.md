@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - `insertText`, a text where the caret is (2026-12-30)
+
+- New helper `helpers/inputs/insertText` : puts a text in a field, in place of what is selected, as if it had been typed. `onChange` is called and Ctrl+Z takes it out. `select` leaves a part of it selected, to write over.
+- `TextArea` takes `header`, a content between its title and its field : a row of buttons, for one.
+
+### Fixed - The help of a `TextArea`, read aloud (2026-12-30)
+
+- The help and the error under the field are tied to it, and so is its title when no `id` is given.
+
 ### Added - A long text cut after a few lines (2026-12-30)
 
 - New component `typography/ReadMore` : a text longer than `lines` (4) is cut, with a button to read it whole, then to fold it. A text that is short enough has no button.

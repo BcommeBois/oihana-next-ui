@@ -26,6 +26,7 @@ import useMergeRefs       from '../../hooks/useMergeRefs'
  * @param {string} [props.validatorHint] - Validation hint text
  * @param {string} [props.label] - Label text
  * @param {string} [props.legend] - Legend text
+ * @param {React.ReactNode} [props.header] - What is shown between the title and the field, a bar of buttons for one.
  * @param {string} [props.id] - Textarea ID
  * @param {string} [props.placeholder] - Textarea placeholder
  * @param {boolean} [props.useFieldset=false] - Use fieldset/legend
@@ -71,6 +72,7 @@ const TextArea =
     className,
     color,
     cols,
+    header,
     helper,
     error,
     id,
@@ -216,6 +218,7 @@ const TextArea =
 
     const textareaGroup = (
         <>
+            { header }
             <textarea
                 aria-invalid     = { hasError }
                 aria-describedby = { error || helper ? helperId : undefined }
@@ -238,11 +241,11 @@ const TextArea =
 
             {
                 error ? (
-                    <p className={ FIELD_ERROR_CLASS }>
+                    <p className={ FIELD_ERROR_CLASS } id={ helperId }>
                         { error }
                     </p>
                 ) : helper ? (
-                    <p className={ FIELD_HELPER_CLASS }>
+                    <p className={ FIELD_HELPER_CLASS } id={ helperId }>
                         { helper }
                     </p>
                 ) : null
@@ -271,7 +274,7 @@ const TextArea =
     return (
         <div className={ cn( 'flex flex-col gap-2', className ) }>
             { label && (
-                <FieldTitle htmlFor={ id }>
+                <FieldTitle htmlFor={ textareaId }>
                     { label }
                 </FieldTitle>
             )}
