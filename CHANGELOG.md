@@ -45,7 +45,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - What sticks in the frame of the application (2026-12-30)
 
-- `contexts/application/provider` : `rootClassName` made of the content a box that scrolls, though the frame around it is what scrolls. A `sticky` element in a page never stuck. From `lg`, the box no longer scrolls ; a content that is too wide scrolls the frame. Below, it still does sideways, for a content wider than a phone : put after the box what has to stick there, as the JSDoc of `BackToTopButton` shows.
+- `contexts/application/provider` : `rootClassName` made of the content a box that scrolls, though the frame of `Dashboard` or `Drawer` around it is what scrolls. A `sticky` element in a page never stuck. From `lg`, a box put straight in that frame no longer scrolls ; a content that is too wide scrolls the frame. Below, it still does sideways, for a content wider than a phone : put after the box what has to stick there, as the JSDoc of `BackToTopButton` shows.
+- Anywhere else, the box scrolls as before. An `overflow-*` in the `className` of the provider is kept at every width.
+- What was `sticky` without effect now sticks. The list of `GroupBrowser` does, for one : give its `stickyTop` the height of the bar over your page.
 
 ### Added - A button that goes back to the top of a page (2026-12-30)
 
