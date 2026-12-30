@@ -118,8 +118,12 @@ describe( 'IndexRail' , () =>
             point( view , 'Move' , 300 ) ;
             expect( [ frame.scrollTop , bubbles( view ) ] ).toEqual( [ 900 , [ 'The D' ] ] ) ;
 
+            // The mouse is still over it, then leaves.
             point( view , 'Up' , 300 , { buttons : 0 } ) ;
-            expect( [ at( view ) , bubbles( view ) ] ).toEqual( [ 'The D' , [] ] ) ;
+            expect( [ at( view ) , bubbles( view ) ] ).toEqual( [ 'The D' , [ 'The D' ] ] ) ;
+
+            point( view , 'Leave' , 300 , { buttons : 0 } ) ;
+            expect( bubbles( view ) ).toEqual( [] ) ;
             expect( frame.asked.every( ( { behavior } ) => behavior === 'instant' ) ).toBe( true ) ;
         } ) ;
 
@@ -142,7 +146,42 @@ describe( 'IndexRail' , () =>
 
             point( view , 'Down' , 45 ) ;
             point( view , 'Move' , 70 , { buttons : 0 } ) ;
+            expect( [ bubbles( view ) , frame.scrollTop ] ).toEqual( [ [ 'The D' ] , 500 ] ) ;
+
+            // It was only passing.
+            point( view , 'Move' , 45 , { buttons : 0 } ) ;
             expect( [ bubbles( view ) , frame.scrollTop ] ).toEqual( [ [] , 500 ] ) ;
+        } ) ;
+
+        test( 'forgets the mark the mouse was over before a slide' , () =>
+        {
+            const view = draw( { items : ITEMS.map( item => ( { ...item , hint : `The ${ item.label }` } ) ) } ) ;
+
+            point( view , 'Move' , 5 , { buttons : 0 } ) ;
+            point( view , 'Down' , 5 ) ;
+            point( view , 'Move' , 70 ) ;
+            point( view , 'Up' , 70 , { buttons : 0 } ) ;
+            expect( bubbles( view ) ).toEqual( [ 'The D' ] ) ;
+        } ) ;
+
+        test( 'lets go when the list is emptied under the finger' , () =>
+        {
+            let items = ITEMS ;
+
+            const view = draw( { get items() { return items ; } , wave : true } ) ;
+            const hold = findElement( view.current , ( { props : { ref } } ) => ref !== undefined ).props.ref ;
+
+            point( view , 'Down' , 70 , { pointerType : 'touch' } ) ;
+
+            // React says that the marks are gone.
+            items = [] ;
+            hold( null ) ;
+            expect( view.current ).toBeNull() ;
+
+            items = ITEMS ;
+            hold( { clientHeight : 80 , getBoundingClientRect : () => ( { height : 80 , top : 0 } ) } ) ;
+            frame.go( 0 ) ;
+            expect( [ at( view ) , bubbles( view ) ] ).toEqual( [ 'A' , [] ] ) ;
         } ) ;
 
         test( 'is not taken by a second finger' , () =>
@@ -303,6 +342,44 @@ describe( 'IndexRail' , () =>
                 frame.fire( type ) ;
                 expect( [ type , at( view ) ] ).toEqual( [ type , 'A' ] ) ;
             }
+        } ) ;
+
+        test( 'gives up when a key scrolls the page from the rail' , () =>
+        {
+            for ( const [ event , place ] of [ [ { key : 'ArrowUp' } , 'The D' ] , [ { key : 'Meta' , metaKey : true } , 'The D' ] , [ { key : 'PageDown' } , 'A' ] , [ { key : ' ' } , 'A' ] , [ { key : 'ArrowDown' , metaKey : true } , 'A' ] ] )
+            {
+                const view   = draw( { onJump : () => {} } ) ;
+                const column = findElement( view.current , ( { props : { ref } } ) => ref !== undefined ) ;
+
+                column.props.ref( { clientHeight : 80 , getBoundingClientRect : () => ( { height : 80 , top : 0 } ) , parentElement : { contains : () => true } } ) ;
+
+                point( view , 'Down' , 70 ) ;
+                point( view , 'Up' , 70 ) ;
+                frame.fire( 'keydown' , event ) ;
+                expect( [ event , at( view ) ] ).toEqual( [ event , place ] ) ;
+            }
+        } ) ;
+
+        test( 'gives up a part that is not in the next list, not in an empty one' , () =>
+        {
+            let items = ITEMS ;
+
+            const view = draw( { get items() { return items ; } , onJump : () => {} } ) ;
+
+            const show = next => { items = next ; view.render() ; } ;
+
+            point( view , 'Down' , 70 ) ;
+            point( view , 'Up' , 70 ) ;
+
+            show( [] ) ;
+            show( ITEMS ) ;
+            expect( view.current.props[ 'aria-busy' ] ).toBe( true ) ;
+
+            show( ITEMS.slice( 0 , 3 ) ) ;
+            expect( view.current.props[ 'aria-busy' ] ).toBeUndefined() ;
+
+            show( ITEMS ) ;
+            expect( at( view ) ).toBe( 'A' ) ;
         } ) ;
 
         test( 'goes to a part that came before it was looked for' , () =>

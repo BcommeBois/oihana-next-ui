@@ -48,6 +48,11 @@ describe( 'entries under their first letter' , () =>
         expect( groupByLetter( of( 'Жук' , 'Ωμέγα' , 'Анна' , 'Άλφα' ) , { full : false } ).map( ( { label } ) => label ) ).toEqual( [ 'Α' , 'Ω' , 'А' , 'Ж' ] ) ;
     } ) ;
 
+    test( 'keep a Georgian letter as a name starts with it' , () =>
+    {
+        expect( groupByLetter( of( 'ანა' , 'éa' ) , { full : false } ).map( ( { label } ) => label ) ).toEqual( [ 'E' , 'ა' ] ) ;
+    } ) ;
+
     test( 'read any text' , () =>
     {
         expect( groupByLetter( [ { name : 'Bob' } ] , { full : false , read : ( { name } ) => name } )[ 0 ].label ).toBe( 'B' ) ;

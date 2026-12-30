@@ -4,6 +4,11 @@ const ALPHABET = [ ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ' ] ;
 
 const LETTER = /\p{L}/u ;
 
+/** The Georgian letters of today : their capitals are for whole words, never for a first letter. */
+const GEORGIAN = /[\u10D0-\u10FF]/ ;
+
+const capitalOf = letter => GEORGIAN.test( letter ) ? letter : letter.toUpperCase() ;
+
 /** What starts with something else than a letter. */
 const OTHER = '#' ;
 
@@ -43,7 +48,7 @@ const groupByLetter = ( entries , { full = true , otherHint , prefix = 'letter' 
         // « ﬁ » written in one character, or a wide « Ａ », is under its plain letter.
         const [ start = '' ] = foldText( String( read( entry ) ?? '' ).trim().normalize( 'NFKD' ) ) ;
 
-        const letter = LETTER.test( start ) ? start.toUpperCase() : OTHER ;
+        const letter = LETTER.test( start ) ? capitalOf( start ) : OTHER ;
 
         if ( !groups.has( letter ) )
         {

@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useEffect , useRef , useState } from 'react' ;
+import { useCallback , useEffect , useRef , useState } from 'react' ;
 
 import useI18n from '../../contexts/locale/useI18n' ;
 
@@ -36,6 +36,12 @@ const SHORT = 2 ;
 /** What says that the reader uses the list. */
 const BEGINNINGS = [ 'keydown' , 'pointerdown' , 'touchmove' , 'wheel' ] ;
 
+/** What scrolls the page from the rail, which has other keys. */
+const PAGING = [ ' ' , 'PageDown' , 'PageUp' ] ;
+
+/** With `Ctrl` or `Cmd`, these scroll it too. */
+const EDGES = /^(Arrow|End|Home)/ ;
+
 const NO_LOCALE = {} ;
 
 const NO_ITEMS = [] ;
@@ -43,8 +49,8 @@ const NO_ITEMS = [] ;
 /** What each side changes. The bubble opens over the list, further from the letters of a wave. */
 const SIDES =
 {
-    [ LEFT  ] : { bubble : 'left-full ml-2'  , far : 'left-full ml-10'  , origin : 'origin-left'  , slot : 'justify-start' , way :  1 } ,
-    [ RIGHT ] : { bubble : 'right-full mr-2' , far : 'right-full mr-10' , origin : 'origin-right' , slot : 'justify-end'   , way : -1 } ,
+    [ LEFT  ] : { bubble : 'left-full ml-2'  , far : 'left-full ml-10'  , origin : 'origin-left'  , slot : 'justify-start rtl:justify-end' , way :  1 } ,
+    [ RIGHT ] : { bubble : 'right-full mr-2' , far : 'right-full mr-10' , origin : 'origin-right' , slot : 'justify-end rtl:justify-start' , way : -1 } ,
 } ;
 
 /** The mark of the part being read : its ground, and what is written on it. */
@@ -228,6 +234,33 @@ const IndexRail =
 
     useEffect( () => () => clearTimeout( pause.current ) , [] ) ;
 
+    // A list that is emptied takes the marks away, and no one hears the pointer leave.
+    const hold = useCallback( element =>
+    {
+        setColumn( element ) ;
+
+        if ( !element )
+        {
+            setHeld( null ) ;
+            setOver( null ) ;
+            setCrest( null ) ;
+        }
+    }
+    , [] ) ;
+
+    // An empty list may be on its way : one that comes without the part does not have it.
+    const isLost = pending !== null && count > 0 && !items.some( ( { disabled , id } ) => id === pending && !disabled ) ;
+
+    useEffect( () =>
+    {
+        if ( isLost )
+        {
+            clearTimeout( pause.current ) ;
+            setPending( null ) ;
+        }
+    }
+    , [ isLost ] ) ;
+
     // Goes to the part that was asked for as it comes, unless the reader has scrolled.
     useEffect( () =>
     {
@@ -247,10 +280,12 @@ const IndexRail =
             }
         } ;
 
-        const giveUp = ( { target , type } ) =>
+        const giveUp = ( { altKey , ctrlKey , key , metaKey , target , type } ) =>
         {
+            const scrolls = type === 'wheel' || PAGING.includes( key ) || ( ( altKey || ctrlKey || metaKey ) && EDGES.test( key ) ) ;
+
             // In a page that scrolls, the rail is in the frame : its own keys and fingers ask for a part.
-            if ( type !== 'wheel' && column?.parentElement?.contains( target ) )
+            if ( !scrolls && column?.parentElement?.contains( target ) )
             {
                 return ;
             }
@@ -422,14 +457,11 @@ const IndexRail =
             swell( event ) ;
         }
 
-        if ( held === null )
+        if ( held === null || event.buttons === 0 )
         {
-            setOver( event.pointerType === 'mouse' ? next : null ) ;
-        }
-        else if ( event.buttons === 0 )
-        {
-            // Released where nobody heard it.
+            // It may have been released where nobody heard it.
             setHeld( null ) ;
+            setOver( event.pointerType === 'mouse' ? next : null ) ;
         }
         else if ( next !== held )
         {
@@ -442,10 +474,14 @@ const IndexRail =
     {
         if ( held !== null && event.isPrimary )
         {
-            setHeld( null ) ;
-            jump( rankAt( event ) ) ;
+            const next    = rankAt( event ) ;
+            const isMouse = event.pointerType === 'mouse' ;
 
-            if ( event.pointerType !== 'mouse' )
+            setHeld( null ) ;
+            setOver( isMouse ? next : null ) ;
+            jump( next ) ;
+
+            if ( !isMouse )
             {
                 setCrest( null ) ;
             }
@@ -689,7 +725,7 @@ const IndexRail =
             role                 = "slider"
             tabIndex             = { 0 }
         >
-            <div aria-hidden className={ cn( 'relative flex min-h-0 flex-col' , track && 'my-1.5' , pending !== null && 'motion-safe:animate-pulse' ) } ref={ setColumn }>
+            <div aria-hidden className={ cn( 'relative flex min-h-0 flex-col' , track && 'my-1.5' , pending !== null && 'motion-safe:animate-pulse' ) } ref={ hold }>
                 { track && (
                     <span className={ cn( 'absolute -inset-y-1.5 rounded-full bg-base-content/5' , short && !ticks ? 'left-1/2 w-7 -translate-x-1/2' : 'inset-x-0' ) } />
                 ) }

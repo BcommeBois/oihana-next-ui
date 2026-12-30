@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - The mark of the part being read slides from one to the next, in the `color` you give. `separator` draws a dot or a line in the place of a mark that is not written, `track` a soft ground behind them all, and `wave` makes them grow under the mouse or the finger. All three are off by default, and nothing moves for a reader who asked for less motion.
 - With the keyboard, it is one stop : the arrows, Home, End, or the letter itself. Enter goes on in the list.
 - `onJump( mark )` asks for a part that is not in the page yet, once the finger is lifted or the keys rest. The rail goes there as the part is drawn, unless the reader scrolls first.
+- A list that is replaced while a part is on its way gives it up, when the part is not among its marks.
 - New helpers `helpers/lists/groupByLetter` (« Écran » is under the E, digits under « # ») and `helpers/lists/groupByMonth`, in the language of the page : the groups of a list, and the marks of its rail.
 - New text `components.indexRail`, in French and in English. Nothing to install.
 
