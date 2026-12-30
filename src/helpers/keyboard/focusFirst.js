@@ -13,7 +13,8 @@
  * ```
  */
 
-const FOCUSABLE =
+/** What takes the focus with the Tab key. */
+export const FOCUSABLE =
 [
     'a[href]' ,
     'button:not([disabled])' ,

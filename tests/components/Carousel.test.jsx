@@ -14,10 +14,10 @@ const cardsOf = count => Array.from( { length : count } , ( _ , rank ) => <p key
 
 const markup = props => renderToStaticMarkup( <Carousel { ...props } /> ) ;
 
-const kept = [ 'getComputedStyle' , 'requestAnimationFrame' ].map( name => [ name , Object.getOwnPropertyDescriptor( globalThis , name ) ] ) ;
+const kept = [ 'document' , 'getComputedStyle' , 'requestAnimationFrame' ].map( name => [ name , Object.getOwnPropertyDescriptor( globalThis , name ) ] ) ;
 
 /** A row in a frame of `width`, its cards 100 wide with 10 between them, and its padding of 4. */
-const open = ( { count = 10 , direction = 'ltr' , over = 0 , width = 340 , ...props } = {} ) =>
+const open = ( { count = 10 , direction = 'ltr' , links = true , over = 0 , width = 340 , ...props } = {} ) =>
 {
     const { props : given , type : Row } = Carousel( { children : cardsOf( count ) , ...props } ) ;
 
@@ -28,11 +28,14 @@ const open = ( { count = 10 , direction = 'ltr' , over = 0 , width = 340 , ...pr
         addEventListener      : ( _ , run ) => listeners.push( run ) ,
         clientWidth           : width ,
         getBoundingClientRect : () => ( { left : 0 , right : width } ) ,
+        querySelector         : () => links ? {} : null ,
         removeEventListener   : () => {} ,
         scrollLeft            : 0 ,
         scrollWidth           : count * 110 - 2 + over ,
         style                 : {} ,
     } ;
+
+    const focused = [] ;
 
     const sign = direction === 'rtl' ? -1 : 1 ;
 
@@ -44,7 +47,13 @@ const open = ( { count = 10 , direction = 'ltr' , over = 0 , width = 340 , ...pr
             const left = sign > 0 ? near : width - near - 100 ;
             return { left , right : left + 100 , width : 100 } ;
         } ,
-        contains : target => target.rank === rank ,
+        addEventListener : () => {} ,
+        contains         : target => target.rank === rank ,
+        focus            : () => focused.push( rank ) ,
+        hasAttribute     : () => false ,
+        removeAttribute  : () => {} ,
+        style            : {} ,
+        tabIndex         : -1 ,
     } ) ) ;
 
     const asked = [] ;
@@ -74,6 +83,9 @@ const open = ( { count = 10 , direction = 'ltr' , over = 0 , width = 340 , ...pr
         focus : ( rank , seen = true ) => strip.props.onFocus( { target : { matches : () => seen , rank } } ) ,
         /** The browser gets there. */
         land  : ( left = asked.at( -1 ) ) => { node.scrollLeft = left ; strip.props.onScroll() ; } ,
+        focused ,
+        /** A key pressed on a button. */
+        key   : ( name , event ) => button( name ).props.onKeyDown?.( event ) ,
         press : name => button( name ).props.onClick?.() ,
         strip : () => strip ,
     } ;
@@ -179,6 +191,33 @@ describe( 'Carousel' , () =>
         row.land() ;
         row.focus( 2 ) ;
         expect( row.asked ).toEqual( [ 330 , 220 ] ) ;
+    } ) ;
+
+    test.each( [ 'ltr' , 'rtl' ] )( 'after « Next », the Tab key goes on from the first card that is shown (%s)' , direction =>
+    {
+        globalThis.document = { activeElement : null } ;
+
+        const row = open( { direction } ) ;
+
+        row.key( 'Next' , { key : 'Tab' } ) ;
+        expect( row.focused ).toEqual( [] ) ;
+
+        // On its way there already.
+        row.press( 'Next' ) ;
+        row.key( 'Next' , { key : 'Tab' } ) ;
+        expect( row.focused ).toEqual( [ 3 ] ) ;
+
+        row.land() ;
+        row.key( 'Next' , { key : 'Tab' , shiftKey : true } ) ;
+        row.key( 'Next' , { key : 'Enter' } ) ;
+        row.key( 'Previous' , { key : 'Tab' } ) ;
+        expect( row.focused ).toEqual( [ 3 ] ) ;
+
+        const plain = open( { direction , links : false } ) ;
+
+        plain.press( 'Next' ) ;
+        plain.key( 'Next' , { key : 'Tab' } ) ;
+        expect( plain.focused ).toEqual( [] ) ;
     } ) ;
 
     test( 'read from right to left, it goes the other way' , () =>

@@ -14,7 +14,8 @@
  *
  * It is a list, in a region that has the name of `title` or `label`. The Tab key goes
  * from one card that holds a link or a button to the next, and brings it into view ;
- * the two buttons reach the others.
+ * the two buttons reach the others, and after « Next » the Tab key goes on from the
+ * first card that is shown.
  *
  * Leave 12 px above and under it : the row keeps that much for the shadow of its cards.
  *
@@ -30,7 +31,9 @@ import { MdChevronLeft , MdChevronRight } from 'react-icons/md' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
-import pagePlace from '../../helpers/gestures/pagePlace' ;
+import pagePlace         from '../../helpers/gestures/pagePlace' ;
+import { FOCUSABLE }     from '../../helpers/keyboard/focusFirst' ;
+import focusWithoutTrace from '../../helpers/scroll/focusWithoutTrace' ;
 
 import useScrollFade from '../../hooks/useScrollFade' ;
 
@@ -214,6 +217,26 @@ const CarouselRow =
 
     const turn = back => go( seen => pagePlace( { ...seen , back } ) ) ;
 
+    // The first card may be far behind. The focus is put on the one that is shown, and the key goes on from there.
+    const onNextKeyDown = ( { ctrlKey , key , metaKey , shiftKey } ) =>
+    {
+        if ( key !== 'Tab' || shiftKey || ctrlKey || metaKey )
+        {
+            return ;
+        }
+
+        const node  = row.current ;
+        const place = target.current ?? placeOf( node ) ;
+
+        // Without a link in the cards, the browser stops at the row itself.
+        if ( place > PADDING && node.querySelector( FOCUSABLE ) )
+        {
+            const items = measureCards( node , getComputedStyle( node ).direction === 'rtl' ) ;
+
+            focusWithoutTrace( node.children[ items.findIndex( ( { start } ) => start >= place - TOLERANCE ) ] ) ;
+        }
+    } ;
+
     // The browser brings the link into view, and may leave its card cut. Not under a pointer : the card would move away from the press.
     const onFocus = ( { target : focused } ) =>
     {
@@ -242,6 +265,7 @@ const CarouselRow =
             icon          = { Icon }
             iconClassName = "rtl:rotate-180"
             onClick       = { there ? () => turn( back ) : undefined }
+            onKeyDown     = { back ? undefined : onNextKeyDown }
             shape         = "circle"
             size          = "sm"
             style         = "ghost"

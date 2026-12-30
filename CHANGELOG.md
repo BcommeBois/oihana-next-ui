@@ -27,6 +27,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - A thin line shows its shape on the themes where `neutral` is close to the color of the page. With a `style`, the button keeps the edge of that style.
 
+### Fixed - The Tab key after « Next » in a `Carousel` (2026-12-30)
+
+- It goes on from the first card that is shown, instead of the first of the row, which brought the row back to its start.
+
 ### Fixed - A long word beside a star in the title of a field (2026-12-30)
 
 - A word longer than its field wraps beside a star too, instead of leaving the field. One that fits is still kept whole.
