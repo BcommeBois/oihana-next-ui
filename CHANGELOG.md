@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A long text cut after a few lines (2026-12-30)
+
+- New component `typography/ReadMore` : a text longer than `lines` (4) is cut, with a button to read it whole, then to fold it. A text that is short enough has no button.
+- It takes a plain text or any content, a `Markdown` for one, and follows the width it is given.
+- Folding a long text from further down leaves the button where the reader pressed it. The Tab key on a link that is cut unfolds the text. A screen reader has the whole of it, and so has a printed page.
+- `subject` says what the text is about, read aloud after the button : in a list, all the buttons say the same.
+- New texts `components.readMore`, in French and in English.
+
 ### Added - Links to the content and to the menu, for the keyboard (2026-12-30)
 
 - New component `links/SkipLinks` : the first stops of the Tab key, that jump over what every page repeats. Nothing shows until the keyboard reaches them.

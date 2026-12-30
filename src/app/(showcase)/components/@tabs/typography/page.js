@@ -22,6 +22,7 @@ import useI18n   from '@/contexts/locale/useI18n' ;
 
 import I18nTextDemo from '@/demo/typography/I18nTextDemo';
 import KbdDemo      from '@/demo/typography/KbdDemo' ;
+import ReadMoreDemo from '@/demo/typography/ReadMoreDemo' ;
 import SanitizeDemo from '@/demo/typography/SanitizeDemo' ;
 
 // The heading components, in level order : the locale lists one entry per level.
@@ -155,6 +156,9 @@ const TypographyShowcase = ( { path = 'app.lab.typography' } = {} ) =>
                         </div>
                     </div>
                 </section>
+
+                {/* ReadMore — a long text that is cut */}
+                <ReadMoreDemo />
 
                 {/* With a HTML string variable */}
                 <section className="card bg-base-200 shadow-xl">

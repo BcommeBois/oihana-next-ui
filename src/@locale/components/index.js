@@ -52,6 +52,7 @@ import radio      from './radio'
 import railSidebar from './railSidebar'
 import range      from './range'
 import rating     from './rating'
+import readMore   from './readMore'
 import recent     from './recent'
 import removeAction from './removeAction'
 import retry      from './retry'
@@ -123,6 +124,7 @@ const components =
     railSidebar ,
     range ,
     rating ,
+    readMore ,
     recent ,
     removeAction ,
     retry ,

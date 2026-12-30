@@ -16,7 +16,7 @@ export const ROOM = 16 ;
 const FIRST = 3 ;
 
 /** The height of the bar that stays at the top of a frame, over its content. */
-const barOf = frame =>
+export const barOf = frame =>
 {
     const surface = frame === document.scrollingElement ? document.body : frame ;
 
