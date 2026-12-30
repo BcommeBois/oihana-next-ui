@@ -6,6 +6,8 @@
 
 import Image from 'next/image' ;
 
+import cn from '../../../../themes/helpers/cn' ;
+
 import ZoomButton from '../ZoomButton' ;
 
 /** A size written in the HTML of the text : pixels, or a percentage. */
@@ -73,9 +75,9 @@ export const img = props =>
     ) ;
 } ;
 
-export const figure = props => <figure id={ props.id } className="my-4 flex flex-col items-start gap-2">{ props.children }</figure> ;
+export const figure = props => <figure id={ props.id } className={ cn( 'my-4 flex flex-col items-start gap-2' , props.className ) } style={ props.style }>{ props.children }</figure> ;
 
-export const figcaption = props => <figcaption id={ props.id } className="text-sm text-base-content/70">{ props.children }</figcaption> ;
+export const figcaption = props => <figcaption id={ props.id } className={ cn( 'text-sm text-base-content/70' , props.className ) } style={ props.style }>{ props.children }</figcaption> ;
 
 export const table = props =>
 (

@@ -245,3 +245,17 @@ test( 'an alert has its colour and its title in a PDF' , () =>
 
     expect( text( named ) ).toBe( 'À noterOne' ) ;
 } ) ;
+
+test( 'an alert is read at once in a long line, and after the sign some files start with' , () =>
+{
+    const start = performance.now() ;
+
+    parseMarkdown( `> [!TIP] a${ ' '.repeat( 40000 ) }b` ) ;
+
+    expect( performance.now() - start ).toBeLessThan( 1000 ) ;
+
+    const { children } = parseMarkdown( '\uFEFF> [!NOTE]\n> a\n\n> \\[!TIP]\n> b' ) ;
+
+    expect( children[ 0 ].data?.alert.type ).toBe( 'note' ) ;
+    expect( children[ 1 ].data?.alert ).toBeUndefined() ;
+} ) ;

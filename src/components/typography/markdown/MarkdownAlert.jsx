@@ -38,13 +38,15 @@ const MarkdownAlert = ( { children , className , title , type , ...rest } ) =>
 
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const { border , Icon , label , text } = ALERTS[ Object.hasOwn( ALERTS , type ) ? type : 'note' ] ;
+    const known = Object.hasOwn( ALERTS , type ) ? type : 'note' ;
+
+    const { border , Icon , label , text } = ALERTS[ known ] ;
 
     return (
         <div { ...rest } className={ cn( 'rounded-lg border-s-4 bg-base-200 px-4 py-3 [&>:last-child]:mb-0' , border , className ) }>
             <p className="flex items-start gap-2 font-semibold">
                 <Icon aria-hidden="true" className={ cn( 'h-lh w-5 shrink-0' , text ) } />
-                <span className="min-w-0 wrap-break-word">{ title || ( labels.alerts?.[ type ] ?? label ) }</span>
+                <span className="min-w-0 wrap-break-word">{ title || ( labels.alerts?.[ known ] ?? label ) }</span>
             </p>
             <div className="[&>:first-child]:mt-1 [&>:last-child]:mb-0">
                 { children }

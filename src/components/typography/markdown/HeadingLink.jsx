@@ -1,6 +1,6 @@
 'use client' ;
 
-import { use } from 'react' ;
+import { use , useId } from 'react' ;
 
 import { MdCheck , MdErrorOutline , MdLink } from 'react-icons/md' ;
 
@@ -31,6 +31,8 @@ const HeadingLink = ( { as : Tag , children , className , id } ) =>
 {
     const { path } = use( MarkdownContext ) ;
 
+    const textId = useId() ;
+
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
     const [ state , copy ] = useClipboard() ;
@@ -42,8 +44,8 @@ const HeadingLink = ( { as : Tag , children , className , id } ) =>
 
     return (
         <>
-            <Tag aria-labelledby={ `text-${ id }` } className={ cn( 'group/heading' , className ) } id={ id }>
-                <span id={ `text-${ id }` }>{ children }</span>
+            <Tag aria-labelledby={ textId } className={ cn( 'group/heading' , className ) } id={ id }>
+                <span id={ textId }>{ children }</span>
                 <button
                     aria-label = { label }
                     className  = { cn( 'btn btn-square btn-ghost btn-xs ms-1 align-middle opacity-0 transition-opacity focus-visible:opacity-100 group-hover/heading:opacity-100 pointer-coarse:opacity-100 print:hidden' , said && 'opacity-100' ) }

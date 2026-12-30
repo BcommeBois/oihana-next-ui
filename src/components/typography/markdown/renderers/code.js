@@ -11,6 +11,9 @@ import MockupCodeBlock from '../MockupCodeBlock'
 
 const textOf = node => ( node.children ?? [] ).map( child => child.tagName === 'br' ? '\n' : child.value ?? textOf( child ) ).join( '' ) ;
 
+/** Whether a plugin of the host has coloured the code already. */
+const isDressed = node => ( node.children ?? [] ).some( child => child.properties?.style || child.properties?.className || isDressed( child ) ) ;
+
 const code =
 (
     codeBgColor ,
@@ -33,6 +36,11 @@ const code =
         ) ;
     }
 
+    if ( isDressed( props.node ) )
+    {
+        return <code className={ cn( 'font-mono' , codeClassName , props.className ) } style={ props.style }>{ props.children }</code> ;
+    }
+
     // The HTML of the text may put tags in a block.
     const children = typeof props.children === 'string' ? props.children : textOf( props.node ) ;
 
@@ -48,6 +56,8 @@ const code =
                 showCopyButton  = { showCopyButton    }
                 showLineNumbers = { showLineNumbers   }
                 className       = { combinedClassName }
+                showToast       = { showToast         }
+                toastDelay      = { toastDelay        }
             >
                 { children }
             </MockupCodeBlock>

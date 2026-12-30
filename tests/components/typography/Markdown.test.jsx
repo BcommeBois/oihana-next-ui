@@ -257,10 +257,11 @@ describe( 'Markdown' , () =>
         expect( html ).not.toMatch( /blockquote|\[!/ ) ;
 
         expect( words( '> [!warning]\n> a' , markdown.fr ) ).toContain( '>Attention</span>' ) ;
-        expect( words( '> [!TIP] Good <b>to\n> a' ) ).toContain( '<blockquote' ) ;
+        expect( words( '> [!TIP] Good <b>to</b>\n> a' ) ).toMatch( />Tip<[\s\S]*Good <b>to<\/b>/ ) ;
         expect( words( '> [!TIP] Good to know\n> a' ) ).toContain( '>Good to know</span>' ) ;
         expect( words( '> [!TIP] Good to know' ) ).toContain( '>Good to know</span>' ) ;
-        expect( words( '> [!TIP] Good **to** know' ) ).toContain( '<blockquote' ) ;
+        expect( words( '> [!TIP] Good **to** know' ) ).toMatch( />Tip<[\s\S]*Good <strong>to<\/strong> know/ ) ;
+        expect( words( '> [!TIP] [Here](/a)\n> b' ) ).toMatch( />Tip<[\s\S]*href="\/a"/ ) ;
         expect( words( '> [!OTHER]\n> a' ) ).toContain( '[!OTHER]' ) ;
         expect( words( '> a [!NOTE]\n> b' ) ).toContain( '<blockquote' ) ;
         expect( words( '<blockquote data-alert="other">a</blockquote>' ) ).toContain( '<blockquote' ) ;
@@ -304,8 +305,9 @@ describe( 'Markdown' , () =>
         const html = render( '# One\n\n## Two' , { headingLinks : true } ) ;
 
         expect( html.match( /<button/g ) ).toHaveLength( 2 ) ;
-        expect( html ).toContain( '<h1 aria-labelledby="text-user-content-one"' ) ;
-        expect( html ).toContain( '<span id="text-user-content-one">One</span>' ) ;
+        const name = /<h1 aria-labelledby="([^" ]+)"/.exec( html )[ 1 ] ;
+
+        expect( html ).toContain( `<span id="${ name }">One</span>` ) ;
         expect( render( '# One' ) ).not.toContain( '<button' ) ;
     } ) ;
 } ) ;
@@ -350,4 +352,27 @@ describe( 'Markdown, at the edges' , () =>
     } ) ;
 
     test( 'keys pressed together are not a key in a key' , () => expect( render( '<kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd>' ) ).toMatch( /<kbd><kbd class[^>]*>Ctrl<\/kbd>\+<kbd class[^>]*>K<\/kbd><\/kbd>/ ) ) ;
+} ) ;
+
+describe( 'Markdown, with the plugins of an application' , () =>
+{
+    const own = { rehypePlugins : [ raw ] } ;
+
+    test( 'keeps the colours a plugin has put in a code' , () =>
+    {
+        expect( render( '<pre><code><span style="color:red">a</span></code></pre>' , own ) ).toMatch( /<pre><code class="font-mono"><span style="color:red">a<\/span><\/code><\/pre>/ ) ;
+    } ) ;
+
+    test( 'keeps the classes and the styles of a figure, a key and a highlighted text' , () =>
+    {
+        expect( render( '<figure class="mine" style="float:right"><figcaption class="c">a</figcaption></figure> <kbd class="k">b</kbd> <mark class="m">c</mark>' , own ) ).toMatch( /mine" style="float:right"[\s\S]* c"[\s\S]* k"[\s\S]* m"/ ) ;
+    } ) ;
+
+    test( 'has no caption without its image' , () =>
+    {
+        expect( render( '![A](data:image/png;base64,AA "T")' , { ...own , imageCaptions : true } ) ).not.toContain( '<figure' ) ;
+        expect( render( '<img src="/a.png" title="T">\nSome text' , { imageCaptions : true } ) ).not.toContain( '<figure' ) ;
+    } ) ;
+
+    test( 'draws two codes of one block in its line' , () => expect( render( '<pre>Run <code>a</code> then <code>b</code></pre>' ) ).not.toContain( '<button' ) ) ;
 } ) ;

@@ -10,9 +10,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added - Alerts in a Markdown text (2026-12-30)
 
-- A quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` is drawn as an alert, as on GitHub, with its icon and its title. Words after the mark are its title : `> [!NOTE] Good to know`.
+- A quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` is drawn as an alert, as on GitHub, with its icon and its title. Words after the mark are its title : `> [!NOTE] Good to know`. With a link or a bold word, they are the start of its text.
 - In `Markdown`, in the preview of the editor, in the viewer of text files, and in the PDF documents, where `alertLabels` gives the titles.
-- With `rehypePlugins` of your own, they are left out : see the documentation of `Markdown` to add them.
+- With `rehypePlugins` or `remarkPlugins` of your own, they are left out : see the documentation of `Markdown` to add them.
 
 ### Added - Drawings of your own in a `Markdown` (2026-12-30)
 
@@ -71,11 +71,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - Small defects of `Markdown` (2026-12-30)
 
-- A block of code without a language is drawn as the others : its text could hardly be read on some themes. So could a code in a sentence, on one of them.
+- A block of code without a language is drawn as the others : its text could hardly be read on some themes. So could a code in a sentence, on one of them : it is now on a light tint of the text.
 - The lines of a list are aligned with its first one, no longer with its number, and a list has a little more room on its left.
 - A `<code>` in a sentence stays in it when it has a line break or a language.
 - `<kbd>` is drawn as a key, and `<mark>` as a highlighted text.
-- `showToast` shows its message : nothing ever showed. It needs a `ToastProvider`, and a block of code without `showToast` no longer does.
+- `showToast` shows its message, with `mockup` too : nothing ever showed. It needs a `ToastProvider`, and a block of code without `showToast` no longer does.
 - `copyButtonProps` reaches the copy button.
 - The first line of a block of code keeps its indent.
 

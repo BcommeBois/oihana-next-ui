@@ -119,7 +119,7 @@ const getRehypePlugins = ( headingPrefix , notes ) => [ raw , dropFields , [ san
  * @param {boolean} [props.showCopyButton=true] - Show copy button on code blocks.
  * @param {Object} [props.copyButtonProps] - Attributes of the copy button : a `className` for one.
  * @param {boolean} [props.showLineNumbers=false] - Show line numbers in code blocks.
- * @param {boolean} [props.showToast=false] - Show toast notification on code copy. Not with `mockup`. The page needs a `ToastProvider`.
+ * @param {boolean} [props.showToast=false] - Show toast notification on code copy. The page needs a `ToastProvider`.
  * @param {number} [props.toastDelay=4000] - Toast notification duration in milliseconds.
  * @param {boolean} [props.mockup=false] - Use DaisyUI mockup-code style for code blocks.
  *
@@ -322,7 +322,7 @@ const Markdown =
     const text = (
         <ReactMarkdown
             components          = { components }
-            rehypePlugins       = { [ ...plugins , markBlocks , [ readImages , { captions : imageCaptions , zoom : imageZoom } ] ] }
+            rehypePlugins       = { [ ...plugins , markBlocks , [ readImages , { captions : imageCaptions , urlTransform : rest.urlTransform , zoom : imageZoom } ] ] }
             remarkPlugins       = { remarkPlugins }
             remarkRehypeOptions = { footnotes }
             { ...rest }

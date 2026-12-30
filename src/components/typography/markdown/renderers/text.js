@@ -38,6 +38,6 @@ export const li = props =>
 ) ;
 
 // `<kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd>` : each key is drawn, not what holds them.
-export const kbd = ( { children , id , node } ) => node?.children.some( ( { tagName } ) => tagName === 'kbd' ) ? <kbd id={ id }>{ children }</kbd> : <Kbd id={ id } size="sm">{ children }</Kbd> ;
+export const kbd = ( { children , className , id , node , style } ) => node?.children.some( ( { tagName } ) => tagName === 'kbd' ) ? <kbd className={ className } id={ id } style={ style }>{ children }</kbd> : <Kbd className={ className } id={ id } size="sm" style={ style }>{ children }</Kbd> ;
 
-export const mark = props => <mark id={ props.id } className="rounded-sm bg-warning px-0.5 text-warning-content [&_code]:text-inherit">{ props.children }</mark> ;
+export const mark = props => <mark id={ props.id } className={ cn( 'rounded-sm bg-warning px-0.5 text-warning-content [&_code]:text-inherit' , props.className ) } style={ props.style }>{ props.children }</mark> ;
