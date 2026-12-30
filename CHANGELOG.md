@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - Ctrl+Z after an image in the Markdown editor (2026-12-31)
+
+- One Ctrl+Z takes the image out. It brought back the text that held its place while it was sent, and a second one was needed. The words typed meanwhile stay.
+
 ## [0.82.1] — 2026-12-30
 
 **The Markdown editor, corrected.** Its buttons leave the lists, the titles, the tables and the blocks of code as they are, and an image goes in its own language.

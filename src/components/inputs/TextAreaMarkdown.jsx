@@ -109,7 +109,7 @@ const TextAreaMarkdown =
 
     const locked = Boolean( rest.disabled || rest.readOnly ) ;
 
-    const { add , failed , onCompositionEnd , onCompositionStart } = useImageUpload( { field , sending : words.sending ?? 'Sending {0}…' , setValue , upload : uploadImage , value , writeElsewhere } ) ;
+    const { add , failed , onCompositionEnd , onCompositionStart , onInput } = useImageUpload( { field , sending : words.sending ?? 'Sending {0}…' , setValue , upload : uploadImage , value , writeElsewhere } ) ;
 
     const { dragging , dropProps , fits } = useFileDrop( { accept : IMAGES , disabled : !uploadImage || locked , onDrop : add } ) ;
 
@@ -188,6 +188,7 @@ const TextAreaMarkdown =
                 onChange  = { setValue }
                 onCompositionEnd   = { event => { rest.onCompositionEnd?.( event ) ; onCompositionEnd() ; } }
                 onCompositionStart = { event => { rest.onCompositionStart?.( event ) ; onCompositionStart() ; } }
+                onInput   = { event => { rest.onInput?.( event ) ; onInput( event ) ; } }
                 onKeyDown = { onKeyDown }
                 onPaste   = { onPaste }
                 ref       = { merged }

@@ -14,7 +14,7 @@
  * @param {string} options.value - The text, as the host has it.
  * @param {( change : ( text : ?string ) => ?string ) => boolean} [options.writeElsewhere] - Tries the texts that are not shown, one by one. `change` gives the new text, or `null` when the image is not in this one.
  *
- * @returns {{ add : ( files : File[] ) => void , failed : string[] , onCompositionEnd : () => void , onCompositionStart : () => void }}
+ * @returns {{ add : ( files : File[] ) => void , failed : string[] , onCompositionEnd : () => void , onCompositionStart : () => void , onInput : ( event : React.InputEvent ) => void }}
  */
 
 import { useEffect , useRef , useState } from 'react' ;
@@ -22,7 +22,7 @@ import { useEffect , useRef , useState } from 'react' ;
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
 import matchAccept   from '../../../helpers/files/matchAccept' ;
-import insertText    from '../../../helpers/inputs/insertText' ;
+import insertText , { isFocused } from '../../../helpers/inputs/insertText' ;
 import replaceText   from '../../../helpers/inputs/replaceText' ;
 import imageMarkdown from '../../../helpers/markdown/imageMarkdown' ;
 
@@ -69,6 +69,11 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
     const ready = useRef( new Map() ) ;
 
     const rank = useRef( 0 ) ;
+
+    // The places whose image has come, and whether one was taken out by hand since.
+    const past = useRef( new Map() ) ;
+
+    const stepping = useRef( false ) ;
 
     const composing = useRef( false ) ;
 
@@ -159,6 +164,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
             if ( put( place , image ) )
             {
                 ready.current.delete( place ) ;
+                past.current.set( place , false ) ;
 
                 // One change at a time : the next one reads the text this one gives.
                 return ;
@@ -187,6 +193,62 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
 
         // Once the field has what was composed.
         setTimeout( write ) ;
+    } ;
+
+    /**
+     * Ctrl+Z on an image gives back the text that held its place, which waits for nothing any more : it goes on
+     * to the step before, or after with a redo. When other words were typed between the two, they stay, and
+     * that text alone goes.
+     */
+    const settle = command =>
+    {
+        const input = field.current ;
+
+        const left = () => input ? [ ...past.current.keys() ].filter( place => input.value.includes( place ) ) : [] ;
+
+        if ( left().length === 0 || input.readOnly || !isFocused( input ) )
+        {
+            return ;
+        }
+
+        const step = way =>
+        {
+            const { value : before } = input ;
+
+            document.execCommand( way ) ;
+
+            return input.value !== before ;
+        } ;
+
+        stepping.current = true ;
+
+        if ( command === 'redo' || left().every( place => past.current.get( place ) ) )
+        {
+            while ( left().length > 0 && step( command ) ) {}
+        }
+        else if ( step( 'undo' ) && left().length > 0 )
+        {
+            step( 'redo' ) ;
+        }
+
+        for ( const place of left() )
+        {
+            past.current.set( place , true ) ;
+            replaceText( input , place , '' ) ;
+        }
+
+        stepping.current = false ;
+    } ;
+
+    const onInput = ( { nativeEvent : { inputType } } ) =>
+    {
+        const command = { historyRedo : 'redo' , historyUndo : 'undo' }[ inputType ] ;
+
+        if ( command && !stepping.current && past.current.size > 0 )
+        {
+            // Not within the change React is reading : it would miss the next one.
+            setTimeout( settle , 0 , command ) ;
+        }
     } ;
 
     const send = async ( file , place , number ) =>
@@ -238,7 +300,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
         }
     } ;
 
-    return { add , failed , onCompositionEnd , onCompositionStart } ;
+    return { add , failed , onCompositionEnd , onCompositionStart , onInput } ;
 } ;
 
 export default useImageUpload ;
