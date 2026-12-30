@@ -73,6 +73,7 @@ const DrawerScrollReset = ( { options , target } ) =>
  * @param {string} [props.className] - Additional class on root.
  * @param {string} [props.closeAriaLabel] - Aria label for overlay. Defaults to the i18n `close` key read at `path`, then `'Close sidebar'`.
  * @param {string} [props.contentClassName] - Additional class on drawer-content.
+ * @param {string} [props.mainId] - The `id` of the `main` of the page.
  * @param {React.ReactNode} [props.navBar] - Navbar element.
  * @param {Function} [props.onClose] - Called when overlay is clicked.
  * @param {boolean} [props.open=false] - Drawer open state (mobile only).
@@ -81,6 +82,7 @@ const DrawerScrollReset = ( { options , target } ) =>
  * @param {Object|boolean} [props.scrollReset] - How the content scrolls back to the top on a route change — `{ behavior , disabled , ignore }`, or `false` to turn it off. `ignore` names the query parameters that do not move the page : a control swapping one card in place writes one, and sending the reader back to the top is the one thing nobody asked for. See `useResetScroll`.
  * @param {React.ReactNode} [props.sideBar] - Sidebar content.
  * @param {string} [props.sideBarClassName] - Additional class on drawer-side.
+ * @param {string} [props.sideBarId] - The `id` of drawer-side.
  */
 const Drawer =
 ({
@@ -90,6 +92,7 @@ const Drawer =
     className ,
     closeAriaLabel ,
     contentClassName ,
+    mainId ,
     navBar ,
     onClose ,
     open = false ,
@@ -98,6 +101,7 @@ const Drawer =
     scrollReset ,
     sideBar ,
     sideBarClassName ,
+    sideBarId ,
 }) =>
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
@@ -193,12 +197,12 @@ const Drawer =
 
             <div className={ contentClassNames } ref={ contentRef }>
                 { navBar }
-                <main className="flex flex-1 flex-col *:min-w-0">
+                <main className="flex flex-1 flex-col *:min-w-0" id={ mainId }>
                     { children }
                 </main>
             </div>
 
-            <div className={ sideBarClassNames } ref={ sideRef }>
+            <div className={ sideBarClassNames } id={ sideBarId } ref={ sideRef }>
                 { /* A label cannot be reached nor pressed by the keyboard. A button would be, even with the menu beside the page. */ }
                 { open
                     ? <button aria-label={ closeLabel } className="drawer-overlay" onClick={ close } type="button" />

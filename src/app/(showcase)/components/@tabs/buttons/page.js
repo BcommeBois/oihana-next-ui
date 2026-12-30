@@ -9,6 +9,7 @@ import I18nMetas  from '@/components/i18n/I18nMetas';
 import Page       from '@/display/Page' ;
 import LinkDemo   from '@/demo/links/LinkDemo' ;
 import ActiveLinkDemo from '@/demo/links/ActiveLinkDemo' ;
+import SkipLinksDemo from '@/demo/links/SkipLinksDemo' ;
 import SmartBackLinkDemo from '@/demo/links/SmartBackLinkDemo' ;
 import useI18n    from '@/contexts/locale/useI18n';
 
@@ -44,6 +45,11 @@ export default function ButtonsPage( { path = 'app.lab.buttons' })
             {/* Smart back link */}
             <Container maxWidth="max-w-6xl">
                 <SmartBackLinkDemo />
+            </Container>
+
+            {/* The first links of a page, for the keyboard */}
+            <Container maxWidth="max-w-6xl">
+                <SkipLinksDemo />
             </Container>
 
             {/* Buttons Showcase */}

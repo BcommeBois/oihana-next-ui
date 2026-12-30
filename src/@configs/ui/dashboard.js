@@ -9,6 +9,7 @@
  * @property {boolean|import('../../display/ui/Dashboard').DashboardRail} [rail=false] - A side menu that folds into icons.
  * @property {Object|boolean} [scrollReset] - How the shell scrolls back to the top on a route change — `{ behavior , disabled , ignore }`, or `false`.
  * @property {boolean|{ menu ?: boolean , palette ?: boolean }} [search=false] - Finding a page of the menu : a field above it, a dialog opened by `⌘K`.
+ * @property {boolean} [skipLinks=true] - The links to the content and to the menu, first for the Tab key.
  * @property {SwipeConfig} [swipe] - Swipe gesture configuration for mobile drawer.
  * @property {string} [titleClassName] - Additional title class names for Navbar.
  */

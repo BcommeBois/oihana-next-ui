@@ -58,6 +58,7 @@ import retry      from './retry'
 import scheduler  from './scheduler'
 import searchPalette from './searchPalette'
 import selectionBar from './selectionBar'
+import skipLinks  from './skipLinks'
 import sortable   from './sortable'
 import splashScreen from './splashScreen'
 import splitPanel from './splitPanel'
@@ -128,6 +129,7 @@ const components =
     scheduler ,
     searchPalette ,
     selectionBar ,
+    skipLinks ,
     sortable ,
     splashScreen ,
     splitPanel ,

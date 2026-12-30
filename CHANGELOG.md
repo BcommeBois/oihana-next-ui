@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Links to the content and to the menu, for the keyboard (2026-12-30)
+
+- New component `links/SkipLinks` : the first stops of the Tab key, that jump over what every page repeats. Nothing shows until the keyboard reaches them.
+- `Dashboard` has them by default : one link to the content, and one to the entry of the open page in the menu, when the menu is beside the page. Turn them off with `skipLinks={ false }`, or `skipLinks : false` in `ui.dashboard`.
+- New texts `components.skipLinks`, in French and in English.
+- `Drawer` takes `mainId` and `sideBarId`, the `id` of the content and the one of the menu.
+
 ### Changed - An edge around `BackToTopButton` (2026-12-30)
 
 - A thin line shows its shape on the themes where `neutral` is close to the color of the page. With a `style`, the button keeps the edge of that style.
