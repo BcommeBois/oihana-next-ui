@@ -1,5 +1,6 @@
-import basic    from './basic' ;
-import sortable from './sortable' ;
+import basic     from './basic' ;
+import indexRail from './indexRail' ;
+import sortable  from './sortable' ;
 
 /**
  * Labels of the list demos.
@@ -7,6 +8,7 @@ import sortable from './sortable' ;
 const lists =
 {
     basic ,
+    indexRail ,
 
     gestures :
     {

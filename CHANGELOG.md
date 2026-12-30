@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A rail of letters, dates or graduations beside a long list (2026-12-30)
+
+- New component `lists/IndexRail` : a press goes to a mark, a slide of the finger or of the mouse scrolls the list, and a bubble says where it is. The mark of the part being read is always shown. On the right by default, or on the left with `side`.
+- It takes the height it is given : when the marks do not all fit, one out of two or three is written and the others are dots, that a slide still reaches. `ticks` draws graduations, their labels in the bubble only.
+- With the keyboard, it is one stop : the arrows, Home, End, or the letter itself. Enter goes on in the list.
+- `onJump( mark )` asks for a part that is not in the page yet, once the finger is lifted or the keys rest. The rail goes there as the part is drawn, unless the reader scrolls first.
+- New helpers `helpers/lists/groupByLetter` (« Écran » is under the E, digits under « # ») and `helpers/lists/groupByMonth`, in the language of the page : the groups of a list, and the marks of its rail.
+- New text `components.indexRail`, in French and in English. Nothing to install.
+
 ### Added - The outline of a long page (2026-12-30)
 
 - New component `menus/PageOutline` : the titles of a long page, the one being read, and a click to go to another. It reads the titles of the page by itself, or of `contentRef`, and follows a content that changes ; a title without an `id` receives one. `items` gives them, from the first render.

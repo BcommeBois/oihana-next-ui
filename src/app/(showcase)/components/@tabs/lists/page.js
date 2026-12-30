@@ -5,6 +5,7 @@ import useI18n from '@/contexts/locale/useI18n' ;
 import Container from '@/display/Container' ;
 
 import GesturesDemo     from '@/demo/lists/GesturesDemo' ;
+import IndexRailDemo    from '@/demo/lists/IndexRailDemo' ;
 import ListDemo         from '@/demo/lists/ListDemo' ;
 import RecentListDemo   from '@/demo/lists/RecentListDemo' ;
 import SelectionDemo    from '@/demo/lists/SelectionDemo' ;
@@ -27,6 +28,12 @@ const ListsPage = ( { path = 'app.lab.lists' } ) =>
         <ShowcasePage path={ path }>
 
             <ListDemo />
+
+            <Container className="text-center" maxWidth="max-w-4xl">
+                <h2 className="text-3xl font-bold"><RichText>{ t.rail }</RichText></h2>
+            </Container>
+
+            <IndexRailDemo />
 
             <Container className="text-center" maxWidth="max-w-4xl">
                 <h2 className="text-3xl font-bold"><RichText>{ t.gestures }</RichText></h2>

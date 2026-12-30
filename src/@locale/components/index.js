@@ -32,6 +32,7 @@ import imageCompare from './imageCompare'
 import imageCropper from './imageCropper'
 import imageViewer from './imageViewer'
 import filter     from './filter'
+import indexRail  from './indexRail'
 import input      from './input'
 import linkTabs   from './linkTabs' ;
 import map        from './map'
@@ -101,6 +102,7 @@ const components =
     imageCropper ,
     imageViewer ,
     filter ,
+    indexRail ,
     input ,
     linkTabs ,
     map ,
