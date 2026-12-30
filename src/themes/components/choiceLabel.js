@@ -8,6 +8,10 @@
  * let a long label wrap, inside a word when it has to. Being utilities, they win over the `label` class, and
  * a `labelClassName` given after them wins over them.
  *
+ * The element that holds the text takes `min-w-0`, without which a word longer than the
+ * line would not wrap. Not `wrap-anywhere` : in a row that is tight, it lets a label
+ * shrink to a letter a line.
+ *
  * @module themes/components/choiceLabel
  */
 
@@ -36,9 +40,9 @@ export const CHOICE_LABEL_SIZES = Object.freeze(
  *
  * @example
  * ```js
- * getChoiceLabelClasses( 'sm' ) ; // 'text-sm text-base-content whitespace-normal wrap-anywhere'
+ * getChoiceLabelClasses( 'sm' ) ; // 'text-sm text-base-content whitespace-normal wrap-break-word'
  * ```
  */
-const getChoiceLabelClasses = ( size = MD ) => `${ CHOICE_LABEL_SIZES[ size ] ?? CHOICE_LABEL_SIZES[ MD ] } text-base-content whitespace-normal wrap-anywhere` ;
+const getChoiceLabelClasses = ( size = MD ) => `${ CHOICE_LABEL_SIZES[ size ] ?? CHOICE_LABEL_SIZES[ MD ] } text-base-content whitespace-normal wrap-break-word` ;
 
 export default getChoiceLabelClasses ;

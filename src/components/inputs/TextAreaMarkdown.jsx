@@ -8,9 +8,10 @@ import Tabs     from '../tabs/Tabs' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
+import FieldTitle from '../labels/FieldTitle' ;
+
 import cn       from '../../themes/helpers/cn' ;
 
-import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
 import useValue from '../../hooks/useValue' ;
 
 /**
@@ -118,9 +119,9 @@ const TextAreaMarkdown =
             { showPreview && (
                 <div>
                     { rest.label && (
-                        <span className={ FIELD_TITLE_CLASS }>
-                            <span>{ title }</span>
-                        </span>
+                        <FieldTitle as="span">
+                            { title }
+                        </FieldTitle>
                     )}
                     <div className="border border-base-300 rounded-box p-4 min-h-50 overflow-auto">
                         <Markdown { ...markdownProps }>

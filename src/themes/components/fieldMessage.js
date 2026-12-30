@@ -21,8 +21,9 @@ export const FIELD_ERROR_CLASS = 'label text-xs text-error whitespace-normal' ;
 export const FIELD_HELPER_CLASS = 'label text-xs text-base-content/70 whitespace-normal' ;
 
 /**
- * The classes of the title of a field. A word longer than the field is cut at its
- * edge : `label` is a flex box, which `wrap-break-word` would let grow with the word.
+ * The classes of the title of a field. See {@link module:components/labels/FieldTitle}.
+ *
+ * Not `wrap-anywhere` : in a row that is tight, it lets a title shrink to a letter a line.
  * @type {string}
  */
-export const FIELD_TITLE_CLASS = 'label whitespace-normal wrap-anywhere' ;
+export const FIELD_TITLE_CLASS = 'label max-w-full whitespace-normal wrap-break-word' ;

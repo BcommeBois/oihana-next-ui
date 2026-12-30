@@ -10,9 +10,9 @@ import {
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
-import cn from '../../themes/helpers/cn' ;
+import FieldTitle from '../labels/FieldTitle' ;
 
-import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+import cn from '../../themes/helpers/cn' ;
 
 import getButtonClassNames , { CIRCLE , GHOST } from '../../themes/components/button' ;
 
@@ -792,7 +792,7 @@ const FileDropzone =
     return (
         <div className={ cn( 'flex flex-col gap-3' , className ) } ref={ pasteRef }>
 
-            { label && <span className={ FIELD_TITLE_CLASS } id={ labelId }>{ label }</span> }
+            { label && <FieldTitle as="span" id={ labelId }>{ label }</FieldTitle> }
 
             <button
                 aria-busy        = { pending || undefined }

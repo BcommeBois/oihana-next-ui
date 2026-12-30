@@ -4,9 +4,9 @@ import { useState } from 'react' ;
 
 import Radio from './Radio' ;
 
-import cn from '../../themes/helpers/cn' ;
+import FieldTitle from '../labels/FieldTitle' ;
 
-import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+import cn from '../../themes/helpers/cn' ;
 
 /**
  * RadioGroup component - Manages a group of radio buttons.
@@ -100,7 +100,7 @@ const RadioGroup = ({
 
     const layoutClasses = {
         vertical   : 'flex flex-col gap-2',
-        horizontal : 'flex flex-row gap-4',
+        horizontal : 'flex flex-row flex-wrap gap-x-4 gap-y-2',
         grid       : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3',
     } ;
 
@@ -152,9 +152,9 @@ const RadioGroup = ({
     return (
         <div className={ cn( 'flex flex-col gap-2', className ) }>
             { label && (
-                <label className={ FIELD_TITLE_CLASS }>
+                <FieldTitle>
                     { label }
-                </label>
+                </FieldTitle>
             )}
             { radioGroup }
         </div>

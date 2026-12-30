@@ -40,14 +40,20 @@ describe( 'the title of a field' , () =>
 
         const classes = [ ...html.matchAll( /<(?:label|span)[^>]*class="(label[^"]*)"/g ) ].map( ( [ , names ] ) => names ) ;
 
-        expect( html ).toContain( `>${ TITLE }<` ) ;
+        // Without `min-w-0`, a word longer than the field would not wrap.
+        expect( html ).toContain( `<span class="min-w-0">${ TITLE }</span>` ) ;
         expect( classes.length ).toBeGreaterThan( 0 ) ;
 
         for ( const names of classes )
         {
             expect( names ).toContain( 'whitespace-normal' ) ;
-            expect( names ).toContain( 'wrap-anywhere' ) ;
+            expect( names ).toContain( 'wrap-break-word' ) ;
         }
+    } ) ;
+
+    test( 'keeps an icon and its text side by side' , () =>
+    {
+        expect( renderToStaticMarkup( <Input label={ <><i>€</i>Price</> } /> ) ).toContain( '<i>€</i>Price</label>' ) ;
     } ) ;
 
     test( 'leaves what is before or after the text of a field on one line' , () =>

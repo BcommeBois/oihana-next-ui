@@ -118,7 +118,7 @@ const Checkbox =
     }, [ indeterminate ]) ;
 
     const labelText = label && (
-        <span className={ cn( disabled && 'opacity-60' ) }>
+        <span className={ cn( 'min-w-0' , disabled && 'opacity-60' ) }>
             { label }
         </span>
     ) ;

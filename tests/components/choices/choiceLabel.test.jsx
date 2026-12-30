@@ -17,9 +17,9 @@ describe( 'getChoiceLabelClasses' , () =>
     test( 'the text size follows the control' , () =>
     {
         expect( CHOICE_LABEL_SIZES ).toEqual( { xs : 'text-xs' , sm : 'text-sm' , md : 'text-sm' , lg : 'text-base' , xl : 'text-lg' } ) ;
-        expect( getChoiceLabelClasses( 'lg' ) ).toBe( 'text-base text-base-content whitespace-normal wrap-anywhere' ) ;
-        expect( getChoiceLabelClasses() ).toBe( 'text-sm text-base-content whitespace-normal wrap-anywhere' ) ;
-        expect( getChoiceLabelClasses( 'huge' ) ).toBe( 'text-sm text-base-content whitespace-normal wrap-anywhere' ) ;
+        expect( getChoiceLabelClasses( 'lg' ) ).toBe( 'text-base text-base-content whitespace-normal wrap-break-word' ) ;
+        expect( getChoiceLabelClasses() ).toBe( 'text-sm text-base-content whitespace-normal wrap-break-word' ) ;
+        expect( getChoiceLabelClasses( 'huge' ) ).toBe( 'text-sm text-base-content whitespace-normal wrap-break-word' ) ;
     } ) ;
 } ) ;
 

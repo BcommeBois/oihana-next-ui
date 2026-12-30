@@ -6,9 +6,9 @@ import { MdClose , MdPhotoCamera , MdPhotoLibrary } from 'react-icons/md' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
-import cn from '../../themes/helpers/cn' ;
+import FieldTitle from '../labels/FieldTitle' ;
 
-import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+import cn from '../../themes/helpers/cn' ;
 
 import getButtonClassNames , { CIRCLE , OUTLINE } from '../../themes/components/button' ;
 
@@ -376,9 +376,9 @@ const PhotoCapture =
         >
             { label && (
                 <div className="flex items-baseline justify-between gap-2">
-                    <span className={ FIELD_TITLE_CLASS } id={ labelId }>{ label }</span>
+                    <FieldTitle as="span" className="min-w-0" id={ labelId }>{ label }</FieldTitle>
                     { max > 1 && (
-                        <span className="text-xs text-base-content/60">{ format( labels.count ?? '{0} / {1}' , list.length , max ) }</span>
+                        <span className="shrink-0 text-xs whitespace-nowrap text-base-content/60">{ format( labels.count ?? '{0} / {1}' , list.length , max ) }</span>
                     ) }
                 </div>
             ) }

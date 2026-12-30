@@ -9,9 +9,9 @@ import CodeBlock from '../typography/CodeBlock'
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
-import cn from '../../themes/helpers/cn'
+import FieldTitle from '../labels/FieldTitle' ;
 
-import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+import cn from '../../themes/helpers/cn'
 
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 
@@ -121,9 +121,9 @@ const TextAreaCode =
             {/* Preview */}
             <div>
                 { rest.label && (
-                    <label className={ FIELD_TITLE_CLASS }>
-                        <span>{ labels.title ?? 'Preview' }</span>
-                    </label>
+                    <FieldTitle>
+                        { labels.title ?? 'Preview' }
+                    </FieldTitle>
                 )}
                 <CodeBlock
                     language        = { language }

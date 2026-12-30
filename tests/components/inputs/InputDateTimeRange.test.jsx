@@ -24,8 +24,8 @@ describe( 'InputDateTimeRange' , () =>
 
         expect( markup ).toStartWith( '<fieldset' ) ;
         expect( markup ).toContain( `id="${ labelId }">Slot</span>` ) ;
-        expect( markup ).toContain( '>Start</label>' ) ;
-        expect( markup ).toContain( '>End</label>' ) ;
+        expect( markup ).toContain( '>Start</span></label>' ) ;
+        expect( markup ).toContain( '>End</span></label>' ) ;
         expect( attribute( markup , 'value' ) ).toEqual( [ '28/12/2026 14:00' , '28/12/2026 15:00' ] ) ;
         expect( attribute( markup , 'aria-label' ) ).toEqual( [ 'Clear the start' , 'Clear the end' ] ) ;
     } ) ;

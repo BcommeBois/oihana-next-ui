@@ -43,9 +43,9 @@ import { useEffect , useId , useRef , useState } from 'react' ;
 
 import { MdContentCut , MdMic , MdMicOff , MdPause , MdStop } from 'react-icons/md' ;
 
-import cn from '../../themes/helpers/cn' ;
+import FieldTitle from '../labels/FieldTitle' ;
 
-import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+import cn from '../../themes/helpers/cn' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
@@ -315,7 +315,7 @@ const AudioRecorder =
             data-status     = { status }
             role            = "group"
         >
-            { label && <span className={ FIELD_TITLE_CLASS } id={ labelId }>{ label }</span> }
+            { label && <FieldTitle as="span" id={ labelId }>{ label }</FieldTitle> }
 
             { idle && !note && (
                 <div>

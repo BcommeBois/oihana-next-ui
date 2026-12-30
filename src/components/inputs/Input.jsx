@@ -2,13 +2,15 @@
 
 import { useId , useLayoutEffect , useRef } from 'react'
 
+import FieldTitle from '../labels/FieldTitle' ;
+
 import cn                from '../../themes/helpers/cn'
 import getActionElements from '../../components/helpers/getActionElements'
 import useMergeRefs      from '../../hooks/useMergeRefs'
 import useTransformValue from '../../hooks/useTransformValue'
 import getInputClasses   from '../../themes/components/input'
 
-import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS , FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage'
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
 
 /** Left to the browser and to the password managers, unless the caller says otherwise. */
 const BROWSER_TYPES = [ 'email' , 'password' , 'tel' ] ;
@@ -244,12 +246,11 @@ const Input =
             className = { cn( 'flex flex-col gap-2', className ) }
         >
             { label && (
-                <label
+                <FieldTitle
                     htmlFor   = { inputId }
-                    className = { FIELD_TITLE_CLASS }
                 >
                     { label }
-                </label>
+                </FieldTitle>
             )}
             { inputGroup }
         </div>

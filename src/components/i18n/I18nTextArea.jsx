@@ -40,12 +40,12 @@
  * ```
  */
 
+import FieldTitle from '../labels/FieldTitle' ;
+
 import FlagMenu from '../menus/FlagMenu' ;
 import TextArea from '../inputs/TextArea' ;
 
 import useI18nField from '../../hooks/useI18nField' ;
-
-import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
 
 /**
  * @typedef {Object<string,string>} I18nValue
@@ -90,9 +90,9 @@ const I18nTextArea =
         <div className="flex flex-col gap-1.5">
 
             { label && (
-                <span className={ `${ FIELD_TITLE_CLASS } px-0 py-1 text-sm font-medium` }>
+                <FieldTitle as="span" className="px-0 py-1 text-sm font-medium">
                     { label }
-                </span>
+                </FieldTitle>
             ) }
 
             <FlagMenu

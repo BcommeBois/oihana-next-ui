@@ -651,7 +651,7 @@ describe( 'what a screen reader hears of InputPin' , () =>
         const html = markup( { id : 'code' , label : 'Code' , legend : 'Safety' , useFieldset : true } ) ;
 
         expect( html ).toContain( 'aria-labelledby="code-label"' ) ;
-        expect( html ).toContain( '>Code</label>' ) ;
+        expect( html ).toContain( '>Code</span></label>' ) ;
         expect( html ).toContain( 'Safety' ) ;
     } ) ;
 } ) ;
