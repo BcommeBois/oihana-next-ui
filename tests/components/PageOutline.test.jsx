@@ -290,7 +290,7 @@ describe( 'the parts of a page' , () =>
             const GO = { behavior : 'instant' , top : 284 } ;
 
             /** What a page opened on `b`, 300 down, is asked when the reader is there. */
-            const askedAt = ( scrollTop , kind , { isPage = true , late = false } = {} ) =>
+            const askedAt = ( scrollTop , kind , { isPage = true , late = false , offset } = {} ) =>
             {
                 host.location.hash = '#b' ;
 
@@ -310,7 +310,7 @@ describe( 'the parts of a page' , () =>
 
                 if ( late ) { host.parts.delete( 'b' ) ; }
 
-                const view = draw( { get items() { return items ; } } ) ;
+                const view = draw( { get items() { return items ; } , offset } ) ;
 
                 items = ITEMS ;
                 host.parts.set( 'b' , part ) ;
@@ -329,6 +329,26 @@ describe( 'the parts of a page' , () =>
                 expect( [ askedAt( 700 , 'reloaded' ) , askedAt( 0 , 'reloaded' ) , askedAt( 700 , 'returned' ) , askedAt( 700 , 'loaded' ) ] ).toEqual( [ [] , [] , [] , [] ] ) ;
             } ) ;
 
+            test( 'waits for a page that scrolls to the title by itself' , async () =>
+            {
+                expect( askedAt( 120 , 'loaded' ) ).toEqual( [] ) ;
+
+                frame.scrollTop = 300 ;
+                await settle() ;
+                expect( frame.asked ).toEqual( [ GO ] ) ;
+            } ) ;
+
+            test( 'judges once the place of a page that does not move' , async () =>
+            {
+                expect( askedAt( 700 , 'loaded' ) ).toEqual( [] ) ;
+                await settle() ;
+
+                // They have gone to the title since.
+                frame.scrollTop = 300 ;
+                await settle() ;
+                expect( frame.asked ).toEqual( [] ) ;
+            } ) ;
+
             test( 'goes to a title that came too late for the browser' , () =>
             {
                 expect( [ askedAt( 0 , 'reloaded' , { late : true } ) , askedAt( 0 , 'returned' ) , askedAt( 0 , 'loaded' ) ] ).toEqual( [ [ GO ] , [ GO ] , [ GO ] ] ) ;
@@ -342,6 +362,11 @@ describe( 'the parts of a page' , () =>
             test( 'gives its room to a title the browser has put at the top' , () =>
             {
                 expect( [ askedAt( 300 , 'returned' ) , askedAt( 300 , 'loaded' ) ] ).toEqual( [ [ GO ] , [ GO ] ] ) ;
+            } ) ;
+
+            test( 'gives its offset to a title that `useResetScroll` has put in its place' , () =>
+            {
+                expect( [ 'loaded' , 'reloaded' ].map( kind => askedAt( 284 , kind , { isPage : false , offset : 60 } ).map( ( { top } ) => top ) ) ).toEqual( [ [ 224 ] , [ 224 ] ] ) ;
             } ) ;
         } ) ;
 

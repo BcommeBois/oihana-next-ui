@@ -46,6 +46,7 @@ export const makeFrame = ( { children = [] , clientHeight = 100 , scrollHeight =
     {
         addEventListener      : ( type , run ) => { listeners[ type ] = new Set( [ ...( listeners[ type ] ?? [] ) , run ] ) ; } ,
         asked                 : [] ,
+        contains              : () => true ,
         children ,
         clientHeight ,
         clientTop             : 0 ,

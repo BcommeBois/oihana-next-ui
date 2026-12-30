@@ -41,7 +41,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - A page opened with the address of a title stays there (2026-12-30)
 
-- `hooks/useResetScroll`, in the frame of the application : an address that names a part of the page (`/guide#usage`) was sent back to the top once the page was ready. It stays on that part, when it is in the page, and goes there when the Back button returns to it. A closed `<details>` opens for the part it holds.
+- `hooks/useResetScroll`, in the frame of the application : an address that names a part of the page (`/guide#usage`) was sent back to the top once the page was ready. It stays on that part, when it is in the page, and goes there when the Back button returns to it, under the bar that stays at the top. A closed `<details>` opens for the part it holds.
 - `hooks/useResetScroll`, `paginations/UrlPagination` : a panel that bears the class of the frame without scrolling, the one of `SplitPanel`, was taken for it. The page did not go back to the top.
 
 ### Fixed - What sticks in the frame of the application (2026-12-30)

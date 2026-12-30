@@ -14,16 +14,13 @@ import readHeadings      from '../../helpers/scroll/readHeadings' ;
 
 import readVisit , { BEGINNINGS , BEGUN , NEW , RELOADED , RETURNED } from '../../helpers/routes/readVisit' ;
 
-import { isAtLink } from '../../helpers/scroll/sectionPlaces' ;
+import { isAtLink , ROOM } from '../../helpers/scroll/sectionPlaces' ;
 
 import { SCROLL_CONTAINER_CLASS } from '../../hooks/useResetScroll' ;
 
 import useSections from '../../hooks/useSections' ;
 
 import cn from '../../themes/helpers/cn' ;
-
-/** Room left over a title, in pixels. */
-const GAP = 16 ;
 
 /** With one title, there is nothing to choose. */
 const FEWEST = 2 ;
@@ -41,6 +38,9 @@ const COMPACT =
 const PADDINGS = [ 'ps-3' , 'ps-6' , 'ps-9' , 'ps-12' , 'ps-15' ] ;
 
 const LEVELS = [ 2 , 3 ] ;
+
+/** Between two looks at a page that may still be scrolling, in milliseconds. */
+const LOOK = 100 ;
 
 const NO_LOCALE = {} ;
 
@@ -175,7 +175,7 @@ const PageOutline =
 
     const titles = items ?? found ;
 
-    const { current , goTo } = useSections( titles.map( ( { id } ) => id ) , { gap : GAP , offset , scrollClassName , scrollRef } ) ;
+    const { current , goTo } = useSections( titles.map( ( { id } ) => id ) , { gap : ROOM , offset , scrollClassName , scrollRef } ) ;
 
     const given = Boolean( items ) ;
     const read  = levels.join( ' ' ) ;
@@ -241,20 +241,49 @@ const PageOutline =
             return ;
         }
 
-        // After the frame of the application, which starts a page at its top.
-        const drawn = requestAnimationFrame( () =>
+        let timer ;
+
+        const look = () =>
         {
             const id = readFragment() ;
 
-            if ( !titles.some( title => title.id === id ) )
+            if ( arrived.current || !titles.some( title => title.id === id ) )
             {
                 return ;
             }
 
-            arrived.current = keepsPlace( id , getScroller( scrollRef , scrollClassName ) , early.current ) || goTo( id , { focus : false , instant : true } ) ;
-        } ) ;
+            const frame = getScroller( scrollRef , scrollClassName ) ;
 
-        return () => cancelAnimationFrame( drawn ) ;
+            if ( !keepsPlace( id , frame , early.current ) )
+            {
+                arrived.current = goTo( id , { focus : false , instant : true } ) ;
+                return ;
+            }
+
+            // Not at the title yet, a page with `scroll-behavior : smooth` may be on its way to it.
+            const { scrollTop } = frame ;
+
+            timer = setTimeout( () =>
+            {
+                if ( frame.scrollTop === scrollTop )
+                {
+                    arrived.current = true ;
+                    return ;
+                }
+
+                look() ;
+            }
+            , LOOK ) ;
+        } ;
+
+        // After the frame of the application, which starts a page at its top.
+        const drawn = requestAnimationFrame( look ) ;
+
+        return () =>
+        {
+            cancelAnimationFrame( drawn ) ;
+            clearTimeout( timer ) ;
+        } ;
     }
     , [ goTo , scrollClassName , scrollRef , titles ] ) ;
 

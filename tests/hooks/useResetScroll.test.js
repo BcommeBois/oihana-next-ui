@@ -9,6 +9,9 @@ import { install , makeFrame , makePart } from '../support/scroller' ;
 
 describe( 'useResetScroll' , () =>
 {
+    /** The browser goes to a part 300 down, then the room over it is made. */
+    const THERE = [ { behavior : 'auto' , part : 'été' } , { behavior : 'auto' , top : 284 } ] ;
+
     let frame , host ;
 
     const open = pathname => runHook( () => useResetScroll( { current : frame } ) , new Map( [ [ PathnameContext , pathname ] , [ SearchParamsContext , new URLSearchParams() ] ] ) ) ;
@@ -32,7 +35,23 @@ describe( 'useResetScroll' , () =>
     {
         host.location.hash = '#%C3%A9t%C3%A9' ;
         open( '/guide' ) ;
-        expect( frame.asked ).toEqual( [ { behavior : 'auto' , part : 'été' } ] ) ;
+        expect( frame.asked ).toEqual( THERE ) ;
+    } ) ;
+
+    test( 'does not leave that part under the bar of the frame' , () =>
+    {
+        frame.children = [ { css : { position : 'sticky' , top : '0px' } , getBoundingClientRect : () => ( { height : 40 } ) } ] ;
+        host.location.hash = '#%C3%A9t%C3%A9' ;
+        open( '/guide' ) ;
+        expect( frame.asked.at( -1 ) ).toEqual( { behavior : 'auto' , top : 244 } ) ;
+    } ) ;
+
+    test( 'leaves the frame where it is for an address that names it' , () =>
+    {
+        host.location.hash = '#%C3%A9t%C3%A9' ;
+        frame.contains     = () => false ;
+        open( '/guide' ) ;
+        expect( frame.asked ).toEqual( [ THERE[ 0 ] ] ) ;
     } ) ;
 
     test( 'leaves the page itself to the browser' , () =>
@@ -58,13 +77,14 @@ describe( 'useResetScroll' , () =>
         host.location.hash = '#%C3%A9t%C3%A9' ;
         host.parts.get( 'été' ).block = block ;
         open( '/guide' ) ;
-        expect( [ block.open , frame.asked ] ).toEqual( [ true , [ { behavior : 'auto' , part : 'été' } ] ] ) ;
+        expect( [ block.open , frame.asked ] ).toEqual( [ true , THERE ] ) ;
 
         // The page itself did not go there : the block was closed.
         block.open                = false ;
+        document.body             = { children : [] } ;
         document.scrollingElement = frame ;
         open( '/guide' ) ;
-        expect( [ block.open , frame.asked.length ] ).toEqual( [ true , 2 ] ) ;
+        expect( [ block.open , frame.asked.length ] ).toEqual( [ true , 2 * THERE.length ] ) ;
     } ) ;
 
     test( 'starts at the top when that part is hidden' , () =>

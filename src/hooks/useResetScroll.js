@@ -18,6 +18,8 @@ import reveal             from '../helpers/scroll/reveal' ;
 import readVisit   , { NEW }     from '../helpers/routes/readVisit' ;
 import getScroller , { scrolls } from '../helpers/scroll/getScroller' ;
 
+import { placeSection , ROOM } from '../helpers/scroll/sectionPlaces' ;
+
 /**
  * Where the reset lands when no ref is given.
  * @type {string}
@@ -166,6 +168,12 @@ const useResetScroll = ( ref , options , legacyScrollClassName , legacyBehavior 
             if ( isLate || ( element !== document.scrollingElement && scrolls( element ) ) )
             {
                 part.scrollIntoView( { behavior } ) ;
+
+                // The browser knows nothing of the bar that covers the top.
+                if ( part !== element && element.contains( part ) )
+                {
+                    element.scrollTo( { behavior , top : placeSection( part.id , element , { gap : ROOM } ).top } ) ;
+                }
             }
 
             return ;

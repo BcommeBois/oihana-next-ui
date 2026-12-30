@@ -9,6 +9,9 @@ import isShown from './isShown' ;
 /** A browser rounds where it scrolls : two pixels away is there. */
 export const NEAR = 2 ;
 
+/** Room left over a part one arrives at, in pixels. */
+export const ROOM = 16 ;
+
 /** How many children of a frame are looked at, to find the bar that stays at its top. */
 const FIRST = 3 ;
 
@@ -52,7 +55,7 @@ const distanceOfLink = ( element , frame ) =>
 const distanceOf = ( element , frame , bar , gap ) =>
     Math.min( element.getBoundingClientRect().top - topOf( frame ) - bar - gap , distanceOfLink( element , frame ) ) ;
 
-/** @returns {boolean} Whether a frame is where a link to this part puts it, or as near as it can. */
+/** @returns {boolean} Whether a frame is where a link to this part puts it, or `useResetScroll` after it, or as near as it can. */
 export const isAtLink = ( id , frame ) =>
 {
     const element = partOf( id ) ;
@@ -64,9 +67,12 @@ export const isAtLink = ( id , frame ) =>
 
     const { clientHeight , scrollHeight , scrollTop } = frame ;
 
-    const top = Math.max( 0 , Math.min( scrollTop + distanceOfLink( element , frame ) , scrollHeight - clientHeight ) ) ;
+    return [ distanceOfLink( element , frame ) , distanceOf( element , frame , barOf( frame ) , ROOM ) ].some( distance =>
+    {
+        const top = Math.max( 0 , Math.min( scrollTop + distance , scrollHeight - clientHeight ) ) ;
 
-    return Math.abs( top - scrollTop ) <= NEAR ;
+        return Math.abs( top - scrollTop ) <= NEAR ;
+    } ) ;
 } ;
 
 /**
