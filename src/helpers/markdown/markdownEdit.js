@@ -1,4 +1,4 @@
-import openFence from './openFence' ;
+import openFence , { createFenceReader } from './openFence' ;
 
 /**
  * What a button of a Markdown editor does to a text : the part to replace, by what, and what is
@@ -36,6 +36,10 @@ export const MARKDOWN_ACTIONS = Object.freeze(
     TASKS   : 'tasks' ,
 } ) ;
 
+/** What a line is to a block of code : in it, or its first one. */
+const INSIDE = 'inside' ;
+const OPENS  = 'opens' ;
+
 const { BOLD , BULLETS , CODE , HEADING , ITALIC , LINK , NUMBERS , QUOTE , TASKS } = MARKDOWN_ACTIONS ;
 
 const ADDRESS = /^(?:https?:\/\/|mailto:|\/)\S+$/ ;
@@ -54,9 +58,15 @@ const START = /^\s*(?:> ?)*(?:[-*+] (?:\[[ xX]\] )?|\d{1,9}[.)] |#{1,6} +)?/ ;
 /** A line across the page, and the edge of a block of code. */
 const NO_TEXT = /^\s*(?:([-*_])(?: *\1){2,}\s*|(?:`{3,}|~{3,}).*)$/ ;
 
+/** A line of a table, and the one under its titles. */
+const ROW      = /^\s*(?:> ?)*\s*\|/ ;
+const ROW_LINE = /^\s*(?:> ?)*\s*\|[\s:|-]+$/ ;
+
+const CELLS = /(?<!\\)(\|)/ ;
+
 const WORD = /[\p{L}\p{N}_'’-]/u ;
 
-const LINKS = /(?<!!)\[((?:\\.|!\[[^\]]*\]\([^)]*\)|[^[\]\\])*)\]\(((?:[^()\s]|\([^()\s]*\))*)(?:\s+"[^"]*")?\)/g ;
+const LINKS = /(?<!!)\[((?:\\.|!\[[^\]]*\]\([^()]*\)|\[[^[\]]*\](?!\()|[^[\]\\])*)\]\(((?:[^()\s]|\([^()\s]*\))*)(?:\s+"[^"]*")?\)/g ;
 
 const EMPTY_ADDRESS = 'https://' ;
 
@@ -98,7 +108,44 @@ const pick = ( { end , start , value } ) =>
 /** Both signs make a text bold or italic : ours is the star, which works inside a word too. */
 const SIGNS = [ '*' , '_' ] ;
 
-const PAIRS = { 1 : /(?<![*\w])([*_])(?=[^\s*_])([^*_\n]+)(?<=\S)\1(?![*\w])/g , 2 : /(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g } ;
+/** The marks of a line that go by two, whatever is between them. In a code, or after a `\\`, a sign is a sign. */
+const pairsOf = ( line , size ) =>
+{
+    const text = line.replace( /\\.|`[^`]+`/g , ( { length } ) => '.'.repeat( length ) ) ;
+
+    return SIGNS.flatMap( sign =>
+    {
+        // `2*3*4` and `a_b_c` are words.
+        const strict = sign === '_' || size === 1 ;
+        const pairs  = [] ;
+
+        let open = null ;
+
+        for ( const { 0 : run , index } of text.matchAll( sign === '*' ? /\*+/g : /_+/g ) )
+        {
+            const next  = index + run.length ;
+            const after = text[ next ] ?? ' ' ;
+            const last  = text[ index - 1 ] ?? ' ' ;
+
+            if ( size === 2 ? run.length < 2 : run.length % 2 === 0 )
+            {
+                continue ;
+            }
+
+            if ( open !== null && last.trim() && !( strict && /\w/.test( after ) ) )
+            {
+                pairs.push( { close : index , open } ) ;
+                open = null ;
+            }
+            else if ( open === null && after.trim() && !( strict && /\w/.test( last ) ) )
+            {
+                open = next ;
+            }
+        }
+
+        return pairs ;
+    } ) ;
+} ;
 
 const countBefore = ( text , sign ) => text.length - text.replace( sign === '*' ? /\*+$/ : /_+$/ , '' ).length ;
 
@@ -133,35 +180,76 @@ const unwrapped = ( text , size ) =>
 const wrapped = ( text , size ) =>
 {
     const mark = '*'.repeat( size ) ;
+    const cuts = pairsOf( text , size ).flatMap( ( { close , open } ) => [ open - size , close ] ).sort( ( a , b ) => a - b ) ;
 
-    return mark + text.replace( PAIRS[ size ] , '$2' ) + mark ;
+    let bare = '' ;
+    let from = 0 ;
+
+    for ( const at of cuts )
+    {
+        bare += text.slice( from , at ) ;
+        from  = at + size ;
+    }
+
+    return mark + bare + text.slice( from ) + mark ;
+} ;
+
+/** The words of a line that take a mark, without what must stay out of it. */
+const partOf = ( line , [ before ] ) =>
+{
+    const rest = line.slice( before.length ).trimEnd() ;
+
+    // Two spaces at the end are a line break.
+    return { after : line.slice( before.length + rest.length ) , before , rest } ;
 } ;
 
 const wrap = ( field , size , placeholder ) =>
 {
     const { value } = field ;
 
-    const { end , start } = pick( field ) ;
+    const picked = pick( field ) ;
+
+    const { code , from , lines } = linesOf( { ...picked , value } ) ;
+
+    const { end , start } = code[ 0 ] ? picked : afterMark( picked , from , lines[ 0 ] ) ;
 
     const text = value.slice( start , end ) ;
 
-    if ( text.includes( '\n' ) )
+    if ( text.includes( '\n' ) || ( ROW.test( lines[ 0 ] ) && CELLS.test( text ) ) )
     {
-        // A mark does not go from one block to the next : each line has its own.
-        const lines = text.split( '\n' ).map( line =>
+        // A mark does not go from one block to the next : each line, or each cell of a table, has its own.
+        const parts = value.slice( picked.start , end ).split( '\n' ).map( ( line , index ) =>
         {
-            const before = NO_TEXT.test( line ) ? line : START.exec( line )[ 0 ] ;
-            const rest   = line.slice( before.length ).trimEnd() ;
+            const whole = lines[ index ] ;
 
-            // Two spaces at the end are a line break.
-            return { after : line.slice( before.length + rest.length ) , before , rest } ;
+            if ( code[ index ] || NO_TEXT.test( whole ) || ROW_LINE.test( whole ) )
+            {
+                return [ { after : '' , before : line , rest : '' } ] ;
+            }
+
+            return ROW.test( whole )
+                 ? line.split( CELLS ).map( cell => cell === '|' ? { after : '' , before : cell , rest : '' } : partOf( cell , /^\s*(?:> ?)*\s*/.exec( cell ) ) )
+                 : [ partOf( line , index === 0 ? [ line.slice( 0 , start - picked.start ) ] : START.exec( line ) ) ] ;
         } ) ;
 
-        const off = lines.every( ( { rest } ) => !rest || unwrapped( rest , size ) !== null ) ;
+        const full = parts.flat().filter( ( { rest } ) => rest ) ;
+        const off  = full.every( ( { rest } ) => unwrapped( rest , size ) !== null ) ;
 
-        const marked = lines.map( ( { after , before , rest } ) => before + ( !rest ? '' : off ? unwrapped( rest , size ) : unwrapped( rest , size ) === null ? wrapped( rest , size ) : rest ) + after ).join( '\n' ) ;
+        if ( full.length === 0 )
+        {
+            return null ;
+        }
 
-        return { end , select : [ 0 , marked.length ] , start , text : marked } ;
+        const mark = rest => !rest ? '' : off ? unwrapped( rest , size ) : unwrapped( rest , size ) === null ? wrapped( rest , size ) : rest ;
+
+        const marked = parts.map( line => line.map( ( { after , before , rest } ) => before + mark( rest ) + after ).join( '' ) ).join( '\n' ) ;
+
+        return { end , select : [ 0 , marked.length ] , start : picked.start , text : marked } ;
+    }
+
+    if ( code[ 0 ] )
+    {
+        return null ;
     }
 
     const outside = SIGNS.some( sign => isOn( Math.min( countBefore( value.slice( 0 , start ) , sign ) , countAfter( value.slice( end ) , sign ) ) , size ) ) ;
@@ -169,6 +257,23 @@ const wrap = ( field , size , placeholder ) =>
     if ( outside )
     {
         return { end : end + size , select : [ 0 , text.length ] , start : start - size , text } ;
+    }
+
+    // Within a longer text that is marked : all of it loses its marks.
+    const around = pairsOf( lines[ 0 ] , size ).find( ( { close , open } ) => from + open <= start && end <= from + close ) ;
+
+    if ( around )
+    {
+        const { close , open } = around ;
+
+        const place = at => Math.min( Math.max( at - from - open , 0 ) , close - open ) ;
+
+        return { end : from + close + size , select : [ place( field.start ) , place( field.end ) ] , start : from + open - size , text : lines[ 0 ].slice( open , close ) } ;
+    }
+
+    if ( NO_TEXT.test( lines[ 0 ] ) || ROW_LINE.test( lines[ 0 ] ) )
+    {
+        return null ;
     }
 
     const bare = unwrapped( text , size ) ;
@@ -219,7 +324,7 @@ const wrapCode = ( field , placeholder ) =>
     return { end , select : [ from , from + inside.length ] , start , text : sign + gap + inside + gap + sign } ;
 } ;
 
-/** The lines the selection touches. */
+/** The lines the selection touches, and which are in a block of code, or open one. */
 const linesOf = ( { end , start , value } ) =>
 {
     const from = start === 0 ? 0 : value.lastIndexOf( '\n' , start - 1 ) + 1 ;
@@ -227,18 +332,45 @@ const linesOf = ( { end , start , value } ) =>
     const next = value.indexOf( '\n' , last ) ;
     const to   = next < 0 ? value.length : next ;
 
-    return { from , lines : value.slice( from , to ).split( '\n' ) , to } ;
+    const lines = value.slice( from , to ).split( '\n' ) ;
+    const read  = createFenceReader() ;
+
+    if ( from > 0 )
+    {
+        value.slice( 0 , from - 1 ).split( '\n' ).forEach( line => { read( line ) ; } ) ;
+    }
+
+    const code = lines.map( line =>
+    {
+        const { inside , open } = read( line ) ;
+
+        return inside ? INSIDE : open ? OPENS : null ;
+    } ) ;
+
+    return { code , from , lines , to } ;
+} ;
+
+/** A selection that starts with the mark of its line, a list or a title : the mark stays out of it. */
+const afterMark = ( { end , start } , from , line ) =>
+{
+    const first = from + START.exec( line )[ 0 ].length ;
+
+    return { end : Math.max( end , first ) , start : Math.max( start , first ) } ;
 } ;
 
 const changeLines = ( field , change ) =>
 {
-    const { from , lines , to } = linesOf( field ) ;
+    const { code , from , lines , to } = linesOf( field ) ;
 
-    const changed = change( lines ) ;
-    const text    = changed.join( '\n' ) ;
+    const text = change( lines , code ).join( '\n' ) ;
 
-    // The caret stays on its letter.
-    const caret = Math.max( 0 , field.end - from + text.length - ( to - from ) ) ;
+    if ( text === lines.join( '\n' ) )
+    {
+        return null ;
+    }
+
+    // The caret stays on its letter, and out of the mark.
+    const caret = Math.max( START.exec( text )[ 0 ].length , field.end - from + text.length - ( to - from ) ) ;
 
     return { end : to , select : field.start === field.end ? [ caret , caret ] : [ 0 , text.length ] , start : from , text } ;
 } ;
@@ -254,6 +386,40 @@ const splitQuote = line =>
 } ;
 
 const EDGE = /^\s*(?:`{3,}|~{3,})/ ;
+
+const widthOf = indent => indent.replaceAll( '\t' , '    ' ).length ;
+
+const sizeOf = mark => /^[-*+]/.test( mark ) ? 2 : mark.length ;
+
+/** The spaces a line needs to stay in the item of a list above it. */
+const marginOf = ( before , line ) =>
+{
+    let at = widthOf( /^\s*/.exec( line )[ 0 ] ) ;
+
+    for ( const above of at === 0 ? [] : before.split( '\n' ).reverse() )
+    {
+        const [ , indent , mark ] = ANY_ITEM.exec( above ) ;
+
+        const width = widthOf( indent ) ;
+
+        if ( mark && width + sizeOf( mark ) <= at )
+        {
+            return ' '.repeat( width + sizeOf( mark ) ) ;
+        }
+
+        if ( isFull( above ) )
+        {
+            at = Math.min( at , width ) ;
+        }
+
+        if ( at === 0 )
+        {
+            break ;
+        }
+    }
+
+    return '' ;
+} ;
 
 /** Several lines of code : between two marks of their own, or out of them. */
 const fence = field =>
@@ -280,26 +446,35 @@ const fence = field =>
         return { end : below , select : [ 0 , code.length ] , start : above , text : code } ;
     }
 
-    const mark = '`'.repeat( Math.max( 3 , longest( code , /^\s*`+/gm ) + 1 ) ) ;
+    const margin = marginOf( before , lines.find( isFull ) ?? '' ) ;
+    const inItem = lines.every( line => !isFull( line ) || line.startsWith( margin ) ) ;
+
+    const mark = ( inItem ? margin : '' ) + '`'.repeat( Math.max( 3 , ...( code.match( /^\s*`+/gm ) ?? [] ).map( run => run.trim().length + 1 ) ) ) ;
 
     return { end : to , select : [ mark.length + 1 , mark.length + 1 + code.length ] , start : from , text : `${ mark }\n${ code }\n${ mark }` } ;
 } ;
 
-/** The items of a list, each under its own : a mark of another size moves what is under it. */
-const toItems = ( lines , markOf ) =>
+/** What each line is to a list : an item, or a text that is in one, or out of any. */
+const readItems = ( lines , code ) =>
 {
-    const top = { rank : 0 } ;
-
+    let holder = null ;
     let levels = [] ;
     let quoted = '' ;
 
-    return lines.map( line =>
+    return lines.map( ( line , index ) =>
     {
-        const [ quote , words ] = splitQuote( line ) ;
+        const inside = code[ index ] === INSIDE ;
+
+        const [ quote , words ] = inside && !quoted ? [ '' , line ] : splitQuote( line ) ;
+
+        if ( inside )
+        {
+            return { holder , quote , words } ;
+        }
 
         if ( lines.length > 1 && !isFull( words ) )
         {
-            return line ;
+            return { holder : null , quote , words } ;
         }
 
         if ( quote.trim() !== quoted )
@@ -308,36 +483,69 @@ const toItems = ( lines , markOf ) =>
             quoted = quote.trim() ;
         }
 
-        const [ all , indent , was ] = ANY_ITEM.exec( words ) ;
+        const [ all , indent , mark ] = ANY_ITEM.exec( words ) ;
 
-        const at = indent.replaceAll( '\t' , '    ' ).length ;
+        const at = widthOf( indent ) ;
 
         while ( levels.length > 0 && at - levels.at( -1 ).at < ( levels.at( -1 ).was || 2 ) )
         {
             levels.pop() ;
         }
 
-        const parent = levels.at( -1 ) ;
-        const mark   = markOf( ++( parent ?? top ).rank ) ;
+        const parent = levels.at( -1 ) ?? null ;
+
+        // The next paragraph of an item, its code, or a table.
+        if ( !mark && ( parent?.was || code[ index ] || ROW.test( words ) ) )
+        {
+            holder = parent ;
+
+            return { holder , quote , words } ;
+        }
 
         // The box of a task is in the text of the item : it does not move what is under it.
-        const size = mark.startsWith( '-' ) ? 2 : mark.length ;
-        const old  = /^[-*+]/.test( was ) ? 2 : was.length ;
-        const to   = !parent ? at : parent.was ? parent.to + at - parent.at + parent.size - parent.was : parent.to + parent.size ;
+        const item = { at , indent , parent , rank : 0 , size : 0 , text : words.slice( all.length ) , to : at , was : sizeOf( mark ) } ;
 
-        levels.push( { at , rank : 0 , size , to , was : old } ) ;
+        levels.push( item ) ;
+        holder = item ;
 
-        return quote + ( to === at ? indent : ' '.repeat( to ) ) + mark + words.slice( all.length ) ;
+        return { item , quote , words } ;
     } ) ;
 } ;
 
-const toggleItems = ( field , own , markOf ) => changeLines( field , lines =>
-{
-    const full = lines.filter( line => isFull( splitQuote( line )[ 1 ] ) ) ;
+const moved = ( words , shift ) => !isFull( words ) ? words : shift > 0 ? ' '.repeat( shift ) + words : words.replace( new RegExp( `^ {0,${ -shift }}` ) , '' ) ;
 
-    return full.length > 0 && full.every( line => own.test( splitQuote( line )[ 1 ] ) )
-         ? lines.map( line => splitQuote( line )[ 0 ] + splitQuote( line )[ 1 ].replace( ANY_ITEM , '$1' ) )
-         : toItems( lines , markOf ) ;
+/** The items of a list, each under its own : a mark of another size moves what is under it. Without `markOf`, they lose their mark. */
+const writeItems = ( entries , markOf ) =>
+{
+    const top = { rank : 0 } ;
+
+    return entries.map( ( { holder , item , quote , words } ) =>
+    {
+        if ( !item )
+        {
+            return quote + moved( words , holder ? holder.to + holder.size - holder.at - holder.was : 0 ) ;
+        }
+
+        const { at , indent , parent , text } = item ;
+
+        const mark = markOf?.( ++( parent ?? top ).rank ) ?? '' ;
+
+        if ( markOf )
+        {
+            item.size = sizeOf( mark ) ;
+            item.to   = !parent ? at : parent.was ? parent.to + at - parent.at + parent.size - parent.was : parent.to + parent.size ;
+        }
+
+        return quote + ( item.to === at ? indent : ' '.repeat( item.to ) ) + mark + text ;
+    } ) ;
+} ;
+
+const toggleItems = ( field , own , markOf ) => changeLines( field , ( lines , code ) =>
+{
+    const entries = readItems( lines , code ) ;
+    const items   = entries.filter( ( { item } ) => item ) ;
+
+    return writeItems( entries , items.every( ( { words } ) => own.test( words ) ) ? undefined : markOf ) ;
 } ) ;
 
 /** Without one, a large title ; then a small one ; then none. */
@@ -356,9 +564,16 @@ const toLink = ( field , placeholder ) =>
 {
     const { value } = field ;
 
-    const { end , start } = pick( field ) ;
+    const picked = pick( field ) ;
 
-    const { from , lines } = linesOf( { end , start , value } ) ;
+    const { code , from , lines } = linesOf( { ...picked , value } ) ;
+
+    if ( code[ 0 ] )
+    {
+        return null ;
+    }
+
+    const { end , start } = afterMark( picked , from , lines[ 0 ] ) ;
 
     for ( const match of lines.join( '\n' ).matchAll( LINKS ) )
     {
@@ -374,24 +589,24 @@ const toLink = ( field , placeholder ) =>
         }
     }
 
-    const picked = value.slice( start , end ) ;
+    const words = value.slice( start , end ) ;
 
     // A link holds in a line, and not another link.
-    if ( picked.includes( '\n' ) )
+    if ( words.includes( '\n' ) )
     {
         return null ;
     }
 
-    const address = ADDRESS.test( picked ) ;
+    const address = ADDRESS.test( words ) ;
 
-    let text = address || !picked.trim() ? placeholder : picked.replace( LINKS , '$1' ) ;
+    let text = address || !words.trim() ? placeholder : words.replace( LINKS , '$1' ) ;
 
     if ( text.replace( /\\./g , '' ).replace( /\[[^[\]]*\]/g , '' ).match( /[[\]]/ ) )
     {
         text = text.replace( /\\.|[[\]]/g , sign => sign.length > 1 ? sign : `\\${ sign }` ) ;
     }
 
-    const url = address ? picked.replace( /[()]/g , sign => sign === '(' ? '%28' : '%29' ) : EMPTY_ADDRESS ;
+    const url = address ? words.replace( /[()]/g , sign => sign === '(' ? '%28' : '%29' ) : EMPTY_ADDRESS ;
 
     return {
         end ,
@@ -422,13 +637,19 @@ const markdownEdit = ( action , field , { placeholder = 'text' } = {} ) =>
             } ) ;
 
         case HEADING :
-            return changeLines( field , lines =>
+            return changeLines( field , ( lines , code ) =>
             {
-                const first = lines.map( line => splitItem( line )[ 1 ] ).find( isFull ) ?? '' ;
+                const isOut = index => code[ index ] || ROW.test( lines[ index ] ) ;
+                const first = lines.filter( ( _ , index ) => !isOut( index ) ).map( line => splitItem( line )[ 1 ] ).find( isFull ) ?? '' ;
                 const mark  = nextTitle( TITLE.exec( first )?.[ 1 ].length ?? 0 ) ;
 
-                return lines.map( line =>
+                return lines.map( ( line , index ) =>
                 {
+                    if ( isOut( index ) )
+                    {
+                        return line ;
+                    }
+
                     const [ before , words ] = splitItem( line ) ;
 
                     return isFull( words ) || lines.length === 1 ? before + mark + words.replace( TITLE , '' ) : line ;

@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server' ;
 import markdownToolbar from '../../../src/@locale/components/markdownToolbar' ;
 
 import I18nTextAreaMarkdown from '../../../src/components/i18n/I18nTextAreaMarkdown' ;
+import MarkdownToolbar      from '../../../src/components/inputs/markdown/MarkdownToolbar' ;
 import TextAreaMarkdown     from '../../../src/components/inputs/TextAreaMarkdown' ;
 
 import { withLocale } from '../../support/locale' ;
@@ -32,6 +33,14 @@ describe( 'The bar of the Markdown editor' , () =>
 
         expect( html ).toContain( `aria-controls="${ id }"` ) ;
         expect( html ).toContain( `for="${ id }"` ) ;
+    } ) ;
+
+    test( 'names its keys where the field runs them' , () =>
+    {
+        const field = { current : null } ;
+
+        expect( render( { toolbar : [ 'bold' ] } ) ).toContain( 'aria-keyshortcuts="Control+B"' ) ;
+        expect( render( { field , tools : [ 'bold' ] } , MarkdownToolbar ) ).not.toContain( 'aria-keyshortcuts' ) ;
     } ) ;
 
     test( 'has the image with a way to send it, and the buttons chosen' , () =>

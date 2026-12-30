@@ -19,12 +19,13 @@ const FENCE = /^\s*(?:(?:[-*+]|\d{1,9}[.)])\s+)?(`{3,}|~{3,})(.*)$/ ;
 
 const CLOSE = /^\s*(`{3,}|~{3,})\s*$/ ;
 
-const openFence = text =>
+/** Reads a text line by line, and says of each whether it was in a block, and the mark of the one still open. */
+export const createFenceReader = () =>
 {
     let open   = null ;
     let quoted = false ;
 
-    for ( const line of text.split( /\r?\n/ ) )
+    return line =>
     {
         const quote = QUOTE.exec( line )?.[ 0 ] ?? '' ;
 
@@ -34,9 +35,10 @@ const openFence = text =>
             open = null ;
         }
 
-        const words = open && !quoted ? line : line.slice( quote.length ) ;
+        const inside = open !== null ;
+        const words  = inside && !quoted ? line : line.slice( quote.length ) ;
 
-        if ( open )
+        if ( inside )
         {
             const close = CLOSE.exec( words )?.[ 1 ] ;
 
@@ -55,9 +57,16 @@ const openFence = text =>
                 quoted = quote !== '' ;
             }
         }
-    }
 
-    return open ;
+        return { inside , open } ;
+    } ;
+} ;
+
+const openFence = text =>
+{
+    const read = createFenceReader() ;
+
+    return text.split( /\r?\n/ ).reduce( ( _ , line ) => read( line ).open , null ) ;
 } ;
 
 export default openFence ;

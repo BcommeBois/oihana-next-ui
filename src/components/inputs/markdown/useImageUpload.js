@@ -12,6 +12,7 @@
  * @param {( value : string ) => void} options.setValue - Changes the text when the field does not show it yet.
  * @param {( file : File ) => Promise<string|{ alt? : string , src : string , title? : string }>} [options.upload]
  * @param {string} options.value - The text, as the host has it.
+ * @param {( change : ( text : ?string ) => ?string ) => boolean} [options.writeElsewhere] - Tries the texts that are not shown, one by one. `change` gives the new text, or `null` when the image is not in this one.
  *
  * @returns {{ add : ( files : File[] ) => void , failed : string[] , onCompositionEnd : () => void , onCompositionStart : () => void }}
  */
@@ -33,6 +34,17 @@ export const isImage = file => matchAccept( file , IMAGES ) ;
 /** The name of a file, as the text of its image. */
 const altOf = ( { name } ) => name.replace( /\.[^.]+$/ , '' ).replace( /[-_]+/g , ' ' ) ;
 
+/** The place an image is held in a text, even with some of its words changed by the reader or the host. */
+const findPlace = ( text , place , rank ) =>
+{
+    if ( !text || text.includes( place ) )
+    {
+        return text ? place : undefined ;
+    }
+
+    return new RegExp( `!\\[(?:(?:\\\\.|[^\\]\\\\\\n])*\\D)?${ rank }\\]\\(\\)` ).exec( text )?.[ 0 ] ;
+} ;
+
 /** The image once it is sent, or `null`. */
 const written = async ( upload , file ) =>
 {
@@ -49,7 +61,7 @@ const written = async ( upload , file ) =>
     }
 } ;
 
-const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
+const useImageUpload = ( { field , sending , setValue , upload , value , writeElsewhere } ) =>
 {
     const [ failed , setFailed ] = useState( [] ) ;
 
@@ -62,35 +74,74 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
 
     const latest = useRef( null ) ;
 
+    // The host has a new text, and has not given it back yet : the next image would be written in the old one.
+    const waiting = useRef( false ) ;
+
     const fail = name => setFailed( names => [ ...names , name ] ) ;
 
-    const put = ( place , { name , text } ) =>
+    const put = ( place , { name , number , text } ) =>
     {
-        const { setValue : change , value : current } = latest.current ;
+        const { setValue : change , value : current , writeElsewhere : other } = latest.current ;
 
         const { maxLength , value : shown } = field.current ;
 
-        if ( !current?.includes( place ) )
+        // Cut, an address leads nowhere : the image is left out.
+        const fit = ( whole , held ) =>
         {
-            return false ;
+            if ( maxLength >= 0 && whole.length - held.length + text.length > maxLength )
+            {
+                fail( name ) ;
+
+                return '' ;
+            }
+
+            return text ;
+        } ;
+
+        const write = whole =>
+        {
+            const held = findPlace( whole , place , number ) ;
+
+            return held ? whole.replace( held , () => fit( whole , held ) ) : null ;
+        } ;
+
+        const writeOther = text =>
+        {
+            waiting.current = true ;
+
+            const done = Boolean( other?.( text ) ) ;
+
+            if ( !done )
+            {
+                waiting.current = false ;
+            }
+
+            return done ;
+        } ;
+
+        // As it was written, it is in one text only. With other words, the one shown comes first.
+        if ( !current?.includes( place ) && writeOther( whole => whole?.includes( place ) ? write( whole ) : null ) )
+        {
+            return true ;
         }
 
-        // Cut, an address leads nowhere : the image is left out.
-        const fits = !( maxLength >= 0 && current.length - place.length + text.length > maxLength ) ;
-        const last = fits ? text : '' ;
+        const held = findPlace( current , place , number ) ;
 
-        if ( !fits )
+        if ( !held )
         {
-            fail( name ) ;
+            return writeOther( write ) ;
         }
 
         // What the field shows is the latest : the host may be late, or may change the text it shows.
-        if ( shown.includes( place ) )
+        const inField = findPlace( shown , place , number ) ;
+
+        if ( inField )
         {
-            return replaceText( field.current , place , last ) ;
+            return replaceText( field.current , inField , fit( shown , inField ) ) ;
         }
 
-        change( current.replace( place , () => last ) ) ;
+        waiting.current = true ;
+        change( write( current ) ) ;
 
         return true ;
     } ;
@@ -98,7 +149,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
     const write = () =>
     {
         // An accent or a word being composed would be cut.
-        if ( composing.current || !field.current )
+        if ( composing.current || waiting.current || !field.current )
         {
             return ;
         }
@@ -118,7 +169,8 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
     // The text may have been away when its image came : another language was shown.
     useEffect( () =>
     {
-        latest.current = { setValue , value } ;
+        latest.current  = { setValue , value , writeElsewhere } ;
+        waiting.current = false ;
 
         if ( ready.current.size > 0 )
         {
@@ -137,7 +189,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
         setTimeout( write ) ;
     } ;
 
-    const send = async ( file , place ) =>
+    const send = async ( file , place , number ) =>
     {
         const text = await written( upload , file ) ;
 
@@ -146,7 +198,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
             fail( file.name ) ;
         }
 
-        ready.current.set( place , { name : file.name , text : text ?? '' } ) ;
+        ready.current.set( place , { name : file.name , number , text : text ?? '' } ) ;
 
         write() ;
     } ;
@@ -156,7 +208,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
     {
         const place = imageMarkdown( { alt : `${ format( sending , name ) } ${ ++rank.current }` , src : '' } ) ;
 
-        return text.includes( place ) ? placeOf( { name } , text ) : place ;
+        return text.includes( place ) ? placeOf( { name } , text ) : [ place , rank.current ] ;
     } ;
 
     const add = files =>
@@ -169,7 +221,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
         const { maxLength , selectionEnd , selectionStart , value : current } = field.current ;
 
         const images = files.filter( isImage ) ;
-        const places = images.map( file => [ file , placeOf( file , current ) ] ) ;
+        const places = images.map( file => [ file , ...placeOf( file , current ) ] ) ;
         const text   = places.map( ( [ , place ] ) => place ).join( '\n\n' ) ;
 
         // Cut, a place would never be found again.
@@ -179,9 +231,9 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
 
         if ( fits && images.length > 0 && insertText( field.current , text ) )
         {
-            for ( const [ file , place ] of places )
+            for ( const [ file , place , number ] of places )
             {
-                send( file , place ) ;
+                send( file , place , number ) ;
             }
         }
     } ;

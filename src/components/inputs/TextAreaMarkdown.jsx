@@ -62,7 +62,8 @@ const COMPOSED = 229 ;
  * @param {string} [props.path='components.input.preview'] - i18n path the texts of the preview are read from ; in English otherwise.
  * @param {boolean|ReadonlyArray<string|import('./markdown/MarkdownToolbar').MarkdownTool>} [props.toolbar=false] - The bar, or its buttons : `[ 'bold' , '|' , { id , icon , label , onSelect } ]`.
  * @param {string} [props.toolbarPath='components.markdownToolbar'] - i18n path of the texts of the bar.
- * @param {( file : File ) => Promise<string|{ alt? : string , src : string , title? : string }>} [props.uploadImage] - Sends an image, and gives its address. Without a text of yours, the name of the file is its text. Until your promise ends, the value holds its place, an image without an address : wait for it before you save, or before you take the field away. With `I18nTextAreaMarkdown`, an image sent while another language is shown is written once its own language is shown again.
+ * @param {( file : File ) => Promise<string|{ alt? : string , src : string , title? : string }>} [props.uploadImage] - Sends an image, and gives its address. Without a text of yours, the name of the file is its text. Until your promise ends, the value holds its place, an image without an address : wait for it before you save, or before you take the field away.
+ * @param {( change : ( text : ?string ) => ?string ) => boolean} [props.writeElsewhere] - For a host that shows one text of several, as `I18nTextAreaMarkdown` : an image that ends while another text is shown. Call `change` with each of your texts until one gives a text, keep it, and return `true`.
  * @param {Object} props.rest - Other props passed to TextArea
  *
  * @example
@@ -85,6 +86,7 @@ const TextAreaMarkdown =
     toolbar = false ,
     toolbarPath = 'components.markdownToolbar' ,
     uploadImage ,
+    writeElsewhere ,
     ...rest
 }) =>
 {
@@ -107,7 +109,7 @@ const TextAreaMarkdown =
 
     const locked = Boolean( rest.disabled || rest.readOnly ) ;
 
-    const { add , failed , onCompositionEnd , onCompositionStart } = useImageUpload( { field , sending : words.sending ?? 'Sending {0}…' , setValue , upload : uploadImage , value } ) ;
+    const { add , failed , onCompositionEnd , onCompositionStart } = useImageUpload( { field , sending : words.sending ?? 'Sending {0}…' , setValue , upload : uploadImage , value , writeElsewhere } ) ;
 
     const { dragging , dropProps , fits } = useFileDrop( { accept : IMAGES , disabled : !uploadImage || locked , onDrop : add } ) ;
 
@@ -175,6 +177,7 @@ const TextAreaMarkdown =
                             disabled = { locked }
                             field    = { field }
                             fieldId  = { id }
+                            keys
                             onImages = { uploadImage ? add : undefined }
                             path     = { toolbarPath }
                             tools    = { Array.isArray( toolbar ) ? toolbar : undefined }

@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The buttons and the images of the Markdown editor (2026-12-30)
+
+- Bold, italic and link on a whole line leave its mark alone : a list stays a list, a title a title.
+- Bold and italic take the marks off from inside a phrase, and no longer only when all of it is selected.
+- Numbers, bullets and tasks leave the other paragraphs and the code of an item in it. Code inside an item stays in it too.
+- Nothing is written in a block of code, and a table stays a table : bold goes in each of its cells.
+- In `I18nTextAreaMarkdown`, an image goes in the language it was added in, even when another is shown. `writeElsewhere` does the same for a field of yours that shows one text of several.
+- An image is written even when some words of the text that holds its place were changed meanwhile.
+- `MarkdownToolbar` beside a plain `TextArea` no longer names keys that do nothing. With `keys`, it does.
+
 ## [0.82.0] — 2026-12-30
 
 **Markdown, read and written.** `Markdown` draws the alerts of GitHub, captions under the images and images that open, and takes drawings of your own beside those of the library. `TextAreaMarkdown` has a bar of buttons and takes an image that is pasted or dropped. `ReadMore` cuts a long text, `SkipLinks` takes the keyboard to the content, and the title of every field is tied to it.

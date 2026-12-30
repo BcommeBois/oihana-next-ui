@@ -91,11 +91,12 @@ const keyOf = action => Object.keys( MARKDOWN_KEYS ).find( key => MARKDOWN_KEYS[
  * @param {boolean} [props.disabled=false]
  * @param {React.RefObject<?HTMLTextAreaElement>} props.field - The field it writes in.
  * @param {string} [props.fieldId] - Its `id`, for screen readers.
+ * @param {boolean} [props.keys=false] - Whether the field runs Ctrl+B, Ctrl+I and Ctrl+K, as `TextAreaMarkdown` does : the names of the buttons say them.
  * @param {( files : File[] ) => void} [props.onImages] - The images chosen. Without it, no `image` button.
  * @param {string} [props.path='components.markdownToolbar'] - i18n path of the texts ; in English otherwise.
  * @param {ReadonlyArray<string|MarkdownTool>} [props.tools=DEFAULT_TOOLS] - The buttons, by name or your own, and `|` between two groups.
  */
-const MarkdownToolbar = ( { className , disabled = false , field , fieldId , onImages , path = 'components.markdownToolbar' , tools = DEFAULT_TOOLS } ) =>
+const MarkdownToolbar = ( { className , disabled = false , field , fieldId , keys : hasKeys = false , onImages , path = 'components.markdownToolbar' , tools = DEFAULT_TOOLS } ) =>
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
@@ -160,7 +161,7 @@ const MarkdownToolbar = ( { className , disabled = false , field , fieldId , onI
 
         const { icon , label } = own ? tool : TOOLS[ tool ] ;
 
-        const key   = own ? undefined : keyOf( tool ) ;
+        const key   = own || !hasKeys ? undefined : keyOf( tool ) ;
         const words = own ? label : labels[ tool ] ?? label ;
         const keys  = key && ( apple ? `⌘${ key.toUpperCase() }` : `Ctrl+${ key.toUpperCase() }` ) ;
 

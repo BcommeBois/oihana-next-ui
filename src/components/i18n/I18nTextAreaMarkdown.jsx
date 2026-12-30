@@ -94,6 +94,24 @@ const I18nTextAreaMarkdown =
         handleValueChange
     } = useI18nField( { value , onChange , languages : languagesFromProps , defaultLang } ) ;
 
+    // An image goes in the language it was added in, whichever is shown when it is sent.
+    const writeElsewhere = change =>
+    {
+        for ( const [ code , text ] of Object.entries( value ?? {} ) )
+        {
+            const next = code === activeLang ? null : change( text ) ;
+
+            if ( typeof next === 'string' )
+            {
+                onChange?.( { ...value , [ code ] : next } ) ;
+
+                return true ;
+            }
+        }
+
+        return false ;
+    } ;
+
     return (
         <div className="flex flex-col gap-1.5">
 
@@ -119,6 +137,7 @@ const I18nTextAreaMarkdown =
                 value    = { currentValue }
                 { ...textAreaMarkdownProps }
                 onChange = { handleValueChange }
+                writeElsewhere = { writeElsewhere }
             />
 
         </div>

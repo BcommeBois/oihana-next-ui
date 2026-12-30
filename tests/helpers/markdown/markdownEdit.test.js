@@ -7,7 +7,7 @@ import markdownEdit , { MARKDOWN_ACTIONS } from '../../../src/helpers/markdown/m
 /** `[` and `]` say what is selected, `|` where the caret is. */
 const read = text =>
 {
-    const caret = text.indexOf( '|' ) ;
+    const caret = text.includes( '«' ) ? -1 : text.indexOf( '|' ) ;
 
     return caret >= 0
          ? { end : caret , start : caret , value : text.replace( '|' , '' ) }
@@ -89,6 +89,33 @@ describe( 'markdownEdit' , () =>
         [ 'link'    , '|'                 , '[«texte»](https://)' ] ,
         [ 'bullets' , '\n|'               , '\n- |'               ] ,
         [ 'heading' , '|\na'              , '## |\na'             ] ,
+        [ 'bold'    , '«- item»'          , '- **«item»**'        ] ,
+        [ 'bold'    , '«## Title»'        , '## **«Title»**'      ] ,
+        [ 'italic'  , '«> 1. cited»'      , '> 1. *«cited»*'      ] ,
+        [ 'link'    , 'a\n«- item\n»- b'  , 'a\n- [item](«https://»)\n- b' ] ,
+        [ 'bold'    , '**hello wor|ld**'  , 'hello wor|ld'        ] ,
+        [ 'bold'    , 'a **hello «world»** b' , 'a hello «world» b' ] ,
+        [ 'bold'    , '**hello world|**'  , 'hello world|'        ] ,
+        [ 'italic'  , '*hello wor|ld*'    , 'hello wor|ld'        ] ,
+        [ 'italic'  , '**hello wor|ld**'  , '**hello *«world»***' ] ,
+        [ 'bold'    , '**a** wor|d **b**' , '**a** **«word»** **b**' ] ,
+        [ 'italic'  , '«2*3*4»'           , '*«2*3*4»*'           ] ,
+        [ 'bold'    , '«```\ncode\n```\ntext»' , '«```\ncode\n```\n**text**»' ] ,
+        [ 'bold'    , '«| a | b |\n| - | - |\n| c |  |»' , '«| **a** | **b** |\n| - | - |\n| **c** |  |»' ] ,
+        [ 'bold'    , '«| **a** | **b** |»' , '«| a | b |»'       ] ,
+        [ 'heading' , '«a\n```\nb\n```\n| c |»' , '«## a\n```\nb\n```\n| c |»' ] ,
+        [ 'numbers' , '«- a\n  para\n- b»' , '«1. a\n   para\n2. b»' ] ,
+        [ 'bullets' , '«1. a\n   para\n2. b»' , '«- a\n  para\n- b»' ] ,
+        [ 'bullets' , '«- a\n  para\n- b»' , '«a\npara\nb»'      ] ,
+        [ 'numbers' , '«- a\n  ```\n  x\n    - y\n  ```\n- b»' , '«1. a\n   ```\n   x\n     - y\n   ```\n2. b»' ] ,
+        [ 'numbers' , '«- ```\n  x\n  ```\n- b»' , '«1. ```\n   x\n   ```\n2. b»' ] ,
+        [ 'bullets' , '«a\n```\nx\n```\nb»' , '«- a\n```\nx\n```\n- b»' ] ,
+        [ 'code'    , '- x\n  «a\n  b»'   , '- x\n  ```\n«  a\n  b»\n  ```' ] ,
+        [ 'code'    , '- x\n  ```\n«  a\n  b»\n  ```' , '- x\n«  a\n  b»' ] ,
+        [ 'code'    , 'x\n«    a\n    b»' , 'x\n```\n«    a\n    b»\n```' ] ,
+        [ 'numbers' , '|- b'              , '1. |b'               ] ,
+        [ 'link'    , '«`a[0]`»'          , '[`a[0]`](«https://»)' ] ,
+        [ 'link'    , '[`a[0]`](«https://»)' , '«`a[0]`»'         ] ,
     ] )
     ( '%s : %j → %j' , ( action , before , after ) =>
     {
@@ -125,6 +152,31 @@ describe( 'markdownEdit' , () =>
                         throw new Error( JSON.stringify( { action , after , edit , end , start , value } ) ) ;
                     }
                 }
+            }
+        }
+    } ) ;
+
+    test( 'writes nothing in a block of code' , () =>
+    {
+        for ( const action of [ 'bold' , 'italic' , 'link' , 'heading' , 'bullets' ] )
+        {
+            expect( markdownEdit( action , read( '```\na wo|rd\n```' ) ) ).toBeNull() ;
+        }
+    } ) ;
+
+    test( 'is quick on a long line' , () =>
+    {
+        for ( const bit of [ '**a ' , '*a ' , '[![a](' , '[a] ' , '`a ' , '|a' ] )
+        {
+            const value = bit.repeat( 50000 / bit.length ) ;
+
+            for ( const action of Object.values( MARKDOWN_ACTIONS ) )
+            {
+                const start = performance.now() ;
+
+                markdownEdit( action , { end : value.length , start : 0 , value } ) ;
+
+                expect( performance.now() - start ).toBeLessThan( 1000 ) ;
             }
         }
     } ) ;
