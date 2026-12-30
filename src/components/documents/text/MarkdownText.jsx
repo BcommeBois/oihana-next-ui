@@ -3,6 +3,8 @@
 import ReactMarkdown from 'react-markdown' ;
 import gfm           from 'remark-gfm' ;
 
+import alerts from '../../../helpers/markdown/remarkAlerts' ;
+
 import getLinkClassName from '../../../themes/navigation/link' ;
 
 import { blockquote , h1 , h2 , h3 , h4 , h5 , h6 , hr , li , ol , p , table , ul } from '../../typography/markdown/renderers' ;
@@ -51,7 +53,7 @@ const pre = ( { node } ) =>
 
 const COMPONENTS = Object.freeze( { a : link , blockquote : blockquote( undefined , false ) , code , h1 , h2 , h3 , h4 , h5 , h6 , hr , img : image , li , ol , p , pre , table , ul } ) ;
 
-const REMARK_PLUGINS = Object.freeze( [ gfm ] ) ;
+const REMARK_PLUGINS = Object.freeze( [ gfm , alerts ] ) ;
 
 /**
  * The Markdown of a file somebody sent, laid out. Nothing in it acts on the

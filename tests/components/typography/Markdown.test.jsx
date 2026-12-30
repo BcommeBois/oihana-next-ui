@@ -2,12 +2,15 @@ import '../../support/react' ;
 
 import { describe , expect , test } from 'bun:test' ;
 
-import raw from 'rehype-raw' ;
+import raw      from 'rehype-raw' ;
+import sanitize from 'rehype-sanitize' ;
 
 import { renderToStaticMarkup } from 'react-dom/server' ;
 
 import markdown from '../../../src/@locale/components/markdown' ;
 import Markdown from '../../../src/components/typography/Markdown' ;
+
+import TextAreaMarkdown from '../../../src/components/inputs/TextAreaMarkdown' ;
 
 import { withLocale } from '../../support/locale' ;
 
@@ -222,4 +225,129 @@ describe( 'Markdown' , () =>
         expect( render( '<img alt="" src="https://example.com/a.png" width="160px">' ) ).toContain( 'width:160px' ) ;
         expect( render( '# A' , { headingPrefix : null } ) ).toContain( 'id="user-content-a"' ) ;
     } ) ;
+
+    test( 'changes the drawings it is given, and no other' , () =>
+    {
+        const text = '# T\n\n[a](/home) <a href="javascript:go()" onclick="go()" class="x">b</a>\n\n- c' ;
+
+        const Mine = ( { children , node , ...props } ) => <em { ...props }>{ children }</em> ;
+
+        const html = render( text , { components : { a : Mine , h1 : undefined } } ) ;
+
+        expect( html ).toContain( '<em href="/home">a</em>' ) ;
+        expect( html ).toMatch( /<em( class="")?>b<\/em>/ ) ;
+        expect( html ).toContain( '<h1 id="user-content-t" class="text-4xl' ) ;
+        expect( html ).toContain( 'class="list-disc' ) ;
+
+        const editor = renderToStaticMarkup( withLocale( {} , <TextAreaMarkdown defaultValue={ text } markdownProps={ { components : { a : Mine } } } /> ) ) ;
+
+        expect( editor ).toContain( '<em href="/home">a</em>' ) ;
+        expect( editor ).toContain( 'class="list-disc' ) ;
+    } ) ;
+
+    test( 'draws the alerts of GitHub' , () =>
+    {
+        const words = ( text , locale ) => renderToStaticMarkup( withLocale( { components : { markdown : locale } } , <Markdown>{ text }</Markdown> ) ) ;
+
+        const html = words( '> [!NOTE]\n> One **two**\n>\n> - three' , markdown.fr ) ;
+
+        expect( html ).toContain( 'border-s-info' ) ;
+        expect( html ).toContain( '>Note</span>' ) ;
+        expect( html ).toContain( 'One <strong>two</strong>' ) ;
+        expect( html ).not.toMatch( /blockquote|\[!/ ) ;
+
+        expect( words( '> [!warning]\n> a' , markdown.fr ) ).toContain( '>Attention</span>' ) ;
+        expect( words( '> [!TIP] Good <b>to\n> a' ) ).toContain( '<blockquote' ) ;
+        expect( words( '> [!TIP] Good to know\n> a' ) ).toContain( '>Good to know</span>' ) ;
+        expect( words( '> [!TIP] Good to know' ) ).toContain( '>Good to know</span>' ) ;
+        expect( words( '> [!TIP] Good **to** know' ) ).toContain( '<blockquote' ) ;
+        expect( words( '> [!OTHER]\n> a' ) ).toContain( '[!OTHER]' ) ;
+        expect( words( '> a [!NOTE]\n> b' ) ).toContain( '<blockquote' ) ;
+        expect( words( '<blockquote data-alert="other">a</blockquote>' ) ).toContain( '<blockquote' ) ;
+    } ) ;
+
+    test( 'shows a block of code without a language as the others' , () =>
+    {
+        expect( render( '```\n  a\nb\n```' ) ).toContain( '<pre' ) ;
+        expect( render( '```\n  a\nb\n```' ).replace( /<[^>]*>/g , '' ) ).toContain( '  a\nb' ) ;
+        expect( render( '```\na\n```' , { mockup : true } ) ).toContain( 'mockup-code' ) ;
+        expect( render( 'a `b` c <code>d<b>e</b></code>' ) ).not.toContain( '<pre' ) ;
+    } ) ;
+
+    test( 'has a key, and a highlighted text' , () =>
+    {
+        expect( render( '<kbd>Esc</kbd> <mark>new</mark>' ) ).toMatch( /<kbd class="kbd[^>]*>Esc<\/kbd> <mark class="[^"]*">new<\/mark>/ ) ;
+    } ) ;
+
+    test( 'writes the title of an image under it, once' , () =>
+    {
+        const text = '![A](/a.png "Title")\n\nText ![B](/b.png "Other")\n\n[![C](/c.png "Third")](/c)' ;
+        const html = render( text , { imageCaptions : true } ) ;
+
+        expect( html.match( /<figcaption[^>]*>[^<]*/g ).map( part => part.replace( /<[^>]*>/ , '' ) ) ).toEqual( [ 'Title' , 'Third' ] ) ;
+        expect( html ).not.toContain( 'title="Title"' ) ;
+        expect( html ).toContain( 'title="Other"' ) ;
+        expect( html ).not.toContain( '<p' + ' class="my-4 leading-relaxed"><figure' ) ;
+        expect( render( text ) ).not.toContain( '<figure' ) ;
+    } ) ;
+
+    test( 'opens an image, but not the one of a link' , () =>
+    {
+        const html = render( '![A](/a.png) [![B](/b.png)](/b) ![](/c.png) <img src="/d.png" alt="D" width="50%">' , { imageZoom : true } ) ;
+
+        expect( html.match( /aria-label="[^"]*"/g ) ).toEqual( [ 'aria-label="Enlarge: A"' , 'aria-label="Enlarge the image"' , 'aria-label="Enlarge: D"' ] ) ;
+        expect( html ).toContain( 'style="width:50%"' ) ;
+    } ) ;
+
+    test( 'has the address of a heading, that is not in its name' , () =>
+    {
+        const html = render( '# One\n\n## Two' , { headingLinks : true } ) ;
+
+        expect( html.match( /<button/g ) ).toHaveLength( 2 ) ;
+        expect( html ).toContain( '<h1 aria-labelledby="text-user-content-one"' ) ;
+        expect( html ).toContain( '<span id="text-user-content-one">One</span>' ) ;
+        expect( render( '# One' ) ).not.toContain( '<button' ) ;
+    } ) ;
+} ) ;
+
+describe( 'Markdown, at the edges' , () =>
+{
+    test( 'an alert with the line ends of Windows, and one written to be read' , () =>
+    {
+        expect( render( '> [!NOTE]\r\n> Hello' ) ).toContain( 'border-s-info' ) ;
+        expect( render( '> [!NOTE] Mine\r\n> Hello' ) ).toContain( '>Mine</span>' ) ;
+        expect( render( '> \\[!NOTE] keep' ) ).toMatch( /<blockquote[\s\S]*\[!NOTE\] keep/ ) ;
+    } ) ;
+
+    test( 'loses no word with a cleaning that is not ours' , () =>
+    {
+        expect( render( '> [!WARNING] The oven is hot' , { rehypePlugins : [ raw , sanitize ] } ) ).toContain( 'The oven is hot' ) ;
+        expect( render( '<blockquote data-alert="constructor">a</blockquote>' , { rehypePlugins : [ raw ] } ) ).toContain( 'border-s-info' ) ;
+    } ) ;
+
+    test( 'a code in a sentence is never a block' , () =>
+    {
+        expect( render( '<p>See <code>a\nb</code> and <code class="language-js">c</code></p>' ) ).not.toContain( '<pre' ) ;
+        expect( render( '<pre><code>a <b>b</b>\nc</code></pre>' ).replace( /<[^>]*>/g , '' ) ).toContain( 'a b\nc' ) ;
+        expect( render( '```c++\nint a = 1 ;\n```' ).match( /<span/g ).length ).toBeGreaterThan( 3 ) ;
+        expect( render( '```js\na\n```' , { copyButtonProps : { className : 'btn-primary' , 'data-a' : 'b' } } ) ).toMatch( /<button class="[^"]*btn-primary" data-a="b"/ ) ;
+    } ) ;
+
+    test( 'what is said of a copy is out of the heading' , () =>
+    {
+        const html = render( '# One\n\nA[^1]\n\n[^1]: b' , { headingLinks : true } ) ;
+
+        expect( /<h1[\s\S]*?<\/h1>/.exec( html )[ 0 ].replace( /<[^>]*>/g , '' ) ).toBe( 'One' ) ;
+        expect( html ).toMatch( /<\/h1><span class="sr-only" role="status">/ ) ;
+        expect( /<h2[\s\S]*?<\/h2>/.exec( html )[ 0 ] ).not.toContain( '<button' ) ;
+    } ) ;
+
+    test( 'images : a size, no address, a `picture`' , () =>
+    {
+        expect( render( '<img src="/a.png" width="50%" title="T">' , { imageCaptions : true } ) ).toMatch( /<figure[^>]*><img[\s\S]*<figcaption[^>]*>T</ ) ;
+        expect( render( '![A](data:image/png;base64,AA "T")' , { imageCaptions : true } ) ).not.toContain( '<figure' ) ;
+        expect( render( '<picture><source srcset="/b.png"><img src="/a.png" alt="A"></picture>' , { imageZoom : true } ) ).not.toContain( '<button' ) ;
+    } ) ;
+
+    test( 'keys pressed together are not a key in a key' , () => expect( render( '<kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd>' ) ).toMatch( /<kbd><kbd class[^>]*>Ctrl<\/kbd>\+<kbd class[^>]*>K<\/kbd><\/kbd>/ ) ) ;
 } ) ;

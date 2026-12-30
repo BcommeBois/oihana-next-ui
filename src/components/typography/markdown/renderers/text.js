@@ -1,10 +1,12 @@
 /**
- * Markdown text renderers (p, ul, ol, li).
+ * Markdown text renderers (p, ul, ol, li, kbd, mark).
  *
  * @module components/typography/markdown/renderers/text
  */
 
 import cn from '../../../../themes/helpers/cn' ;
+
+import Kbd from '../../../Kbd' ;
 
 export const p = props =>
 (
@@ -15,22 +17,27 @@ export const p = props =>
 
 export const ul = props =>
 (
-    <ul id={ props.id } className="list-disc list-inside my-2! space-y-1! [&::marker]:text-base-content">
+    <ul id={ props.id } className="list-disc ps-8 text-start my-2! space-y-1! [&::marker]:text-base-content">
         { props.children }
     </ul>
 ) ;
 
 export const ol = props =>
 (
-    <ol id={ props.id } start={ props.start } className="list-decimal list-inside my-2! space-y-1! [&::marker]:text-base-content">
+    <ol id={ props.id } start={ props.start } className="list-decimal ps-8 text-start my-2! space-y-1! [&::marker]:text-base-content">
         { props.children }
     </ol>
 ) ;
 
-// The box of a task is its marker.
+// The box of a task is its marker, and hangs where a marker does.
 export const li = props =>
 (
-    <li id={ props.id } className={ cn( 'ml-4! leading-normal!' , props.className?.includes( 'task-list-item' ) && 'list-none' ) }>
+    <li id={ props.id } className={ cn( 'leading-normal!' , props.className?.includes( 'task-list-item' ) && 'list-none [&>input]:-ms-5 [&>input]:me-2 [&>p>input]:-ms-5 [&>p>input]:me-2' ) }>
         { props.children }
     </li>
 ) ;
+
+// `<kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd>` : each key is drawn, not what holds them.
+export const kbd = ( { children , id , node } ) => node?.children.some( ( { tagName } ) => tagName === 'kbd' ) ? <kbd id={ id }>{ children }</kbd> : <Kbd id={ id } size="sm">{ children }</Kbd> ;
+
+export const mark = props => <mark id={ props.id } className="rounded-sm bg-warning px-0.5 text-warning-content [&_code]:text-inherit">{ props.children }</mark> ;

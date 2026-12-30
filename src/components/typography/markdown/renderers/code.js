@@ -6,9 +6,10 @@
 
 import cn from '../../../../themes/helpers/cn' ;
 
-import CodeBlock          from '../../CodeBlock'
-import CodeBlockWithToast from '../../CodeBlockWithToast'
-import MockupCodeBlock    from '../MockupCodeBlock'
+import CodeBlock       from '../../CodeBlock'
+import MockupCodeBlock from '../MockupCodeBlock'
+
+const textOf = node => ( node.children ?? [] ).map( child => child.tagName === 'br' ? '\n' : child.value ?? textOf( child ) ).join( '' ) ;
 
 const code =
 (
@@ -23,74 +24,50 @@ const code =
     mockup = false
 ) => props =>
 {
-    const match = /language-(\w+)/.exec( props.className || '' ) ;
-    const language = match ? match[ 1 ] : '' ;
-
-    const isInline = !props.className && typeof props.children === 'string' && !props.children.includes( '\n' ) ;
-
-    if ( isInline )
+    if ( !props[ 'data-block' ] )
     {
         return (
-            <code className="badge badge-soft badge-neutral font-mono gap-0 font-semibold">
+            <code className="rounded-field bg-base-content/10 box-decoration-clone px-1.5 py-0.5 font-mono text-[0.875em] font-semibold text-base-content wrap-anywhere">
                 { props.children }
             </code>
         ) ;
     }
 
+    // The HTML of the text may put tags in a block.
+    const children = typeof props.children === 'string' ? props.children : textOf( props.node ) ;
+
+    const language = /language-([\w-]+)/.exec( props.className ?? '' )?.[ 1 ] ;
+
     const combinedClassName = cn( codeClassName , codeBgColor ) ;
 
-    if ( match )
+    if ( mockup )
     {
-        if ( mockup )
-        {
-            return (
-                <MockupCodeBlock
-                    showCopyButton  = { showCopyButton  }
-                    showLineNumbers = { showLineNumbers }
-                    className       = { combinedClassName   }
-                >
-                    { props.children }
-                </MockupCodeBlock>
-            ) ;
-        }
-
-        if ( showToast )
-        {
-            return (
-                <CodeBlockWithToast
-                    language        = { language        }
-                    style           = { codeTheme       }
-                    showLineNumbers = { showLineNumbers }
-                    showCopyButton  = { showCopyButton  }
-                    showToast       = { showToast       }
-                    toastDelay      = { toastDelay      }
-                    copyButtonProps = { copyButtonProps }
-                    bgColor         = { codeBgColor     }
-                    className       = { codeClassName   }
-                >
-                    { props.children }
-                </CodeBlockWithToast>
-            ) ;
-        }
-
         return (
-            <CodeBlock
-                language        = { language        }
-                style           = { codeTheme       }
-                showLineNumbers = { showLineNumbers }
-                showCopyButton  = { showCopyButton  }
-                bgColor         = { codeBgColor     }
-                className       = { codeClassName   }
+            <MockupCodeBlock
+                copyButtonProps = { copyButtonProps   }
+                showCopyButton  = { showCopyButton    }
+                showLineNumbers = { showLineNumbers   }
+                className       = { combinedClassName }
             >
-                { props.children }
-            </CodeBlock>
+                { children }
+            </MockupCodeBlock>
         ) ;
     }
 
     return (
-        <code className={ cn( 'bg-base-300 text-accent px-1.5 py-0.5 rounded text-sm font-mono' , combinedClassName ) }>
-            { props.children }
-        </code>
+        <CodeBlock
+            bgColor         = { codeBgColor        }
+            className       = { codeClassName      }
+            copyButtonProps = { copyButtonProps    }
+            language        = { language ?? 'text' }
+            showCopyButton  = { showCopyButton     }
+            showLineNumbers = { showLineNumbers    }
+            showToast       = { showToast          }
+            style           = { codeTheme          }
+            toastDelay      = { toastDelay         }
+        >
+            { children }
+        </CodeBlock>
     ) ;
 } ;
 

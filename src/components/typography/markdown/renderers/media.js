@@ -1,10 +1,12 @@
 /**
- * Markdown media renderers (img, table, hr).
+ * Markdown media renderers (img, figure, table, hr).
  *
  * @module components/typography/markdown/renderers/media
  */
 
 import Image from 'next/image' ;
+
+import ZoomButton from '../ZoomButton' ;
 
 /** A size written in the HTML of the text : pixels, or a percentage. */
 const toSize = value => /^\d+(\.\d+)?(%|px)?$/.test( value ?? '' ) ? ( /\d$/.test( value ) ? `${ value }px` : value ) : null ;
@@ -23,6 +25,20 @@ export const img = props =>
     if ( !props.src || props.src.trim() === '' )
     {
         return null ;
+    }
+
+    if ( props[ 'data-zoom' ] )
+    {
+        const { 'data-zoom' : _ , ...image } = props ;
+
+        // The button has the width asked for, and the image fills it.
+        const width = toSize( props.width ) ;
+
+        return (
+            <ZoomButton alt={ props.alt } src={ props.src } style={ width ? { width } : undefined } title={ props.title }>
+                { img( width ? { ...image , width : '100%' } : image ) }
+            </ZoomButton>
+        ) ;
     }
 
     const className = "rounded-lg max-w-full h-auto inline-block align-middle" ;
@@ -56,6 +72,10 @@ export const img = props =>
         />
     ) ;
 } ;
+
+export const figure = props => <figure id={ props.id } className="my-4 flex flex-col items-start gap-2">{ props.children }</figure> ;
+
+export const figcaption = props => <figcaption id={ props.id } className="text-sm text-base-content/70">{ props.children }</figcaption> ;
 
 export const table = props =>
 (

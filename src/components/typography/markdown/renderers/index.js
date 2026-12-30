@@ -8,6 +8,6 @@ export { default as link }       from './link' ;
 export { default as blockquote } from './blockquote' ;
 export { default as code }       from './code' ;
 
-export { h1 , h2 , h3 , h4 , h5 , h6 } from './headings' ;
-export { p , ul , ol , li }            from './text' ;
-export { img , table , hr }            from './media' ;
+export { h1 , h2 , h3 , h4 , h5 , h6 , linkedHeadings } from './headings' ;
+export { kbd , li , mark , ol , p , ul }                 from './text' ;
+export { figcaption , figure , hr , img , table }         from './media' ;

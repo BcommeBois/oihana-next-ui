@@ -22,6 +22,7 @@
  * @property {{ color : string }} link
  * @property {{ background : string , color : string , fontFamily : string , fontSize : number }} code
  * @property {{ borderColor : string , color : string }} quote
+ * @property {{ caution : string , important : string , note : string , tip : string , warning : string }} alert - The colour of each alert, for its edge and its title.
  * @property {{ color : string }} rule
  * @property {{ indent : number }} list - The width of the marker column.
  * @property {{ borderColor : string , cellPadding : number , headerBackground : string }} table
@@ -41,6 +42,7 @@ export const DEFAULT_THEME = Object.freeze(
     link       : { color : '#1d4ed8' } ,
     code       : { background : '#f3f4f6' , color : '#111827' , fontFamily : 'Courier' , fontSize : 9 } ,
     quote      : { borderColor : '#d1d5db' , color : '#4b5563' } ,
+    alert      : { caution : '#b91c1c' , important : '#6d28d9' , note : '#1d4ed8' , tip : '#15803d' , warning : '#a16207' } ,
     rule       : { color : '#d1d5db' } ,
     list       : { indent : 14 } ,
     table      : { borderColor : '#d1d5db' , cellPadding : 4 , headerBackground : '#f3f4f6' } ,

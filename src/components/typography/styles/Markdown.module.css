@@ -4,10 +4,10 @@
     line-height  : 1.5 !important ;
 }
 
-/* The marker is inside the item : a block would go under it. */
-.markdown :global(li > p:first-child)
+/* Two paragraphs of an item. */
+.markdown :global(li > p + p)
 {
-    display : inline ;
+    margin-top : 0.5rem !important ;
 }
 
 /* A link to a place of the text stops below a bar fixed at the top. */

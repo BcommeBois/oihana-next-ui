@@ -11,9 +11,13 @@ import ExampleCard  from '@/demo/ExampleCard' ;
 import Sample       from '@/demo/Sample' ;
 import ShowcasePage from '@/demo/ShowcasePage' ;
 
+import MarkdownDrawingsDemo from '@/demo/typography/MarkdownDrawingsDemo' ;
+
+import alertsFr     from './examples/alerts.md' ;
 import blockquoteFr from './examples/blockquote.md' ;
 import codeFr       from './examples/code.md' ;
 import complexFr    from './examples/complex.md' ;
+import imagesFr     from './examples/images.md' ;
 import linksFr      from './examples/links.md' ;
 import simpleFr     from './examples/simple.md' ;
 import listsFr      from './examples/lists.md' ;
@@ -21,9 +25,11 @@ import notesFr      from './examples/notes.md' ;
 import tableFr      from './examples/table.md' ;
 import unsafeFr     from './examples/unsafe.md' ;
 
+import alertsEn     from './examples/en/alerts.md' ;
 import blockquoteEn from './examples/en/blockquote.md' ;
 import codeEn       from './examples/en/code.md' ;
 import complexEn    from './examples/en/complex.md' ;
+import imagesEn     from './examples/en/images.md' ;
 import linksEn      from './examples/en/links.md' ;
 import simpleEn     from './examples/en/simple.md' ;
 import listsEn      from './examples/en/lists.md' ;
@@ -34,8 +40,8 @@ import unsafeEn     from './examples/en/unsafe.md' ;
 /** The texts shown, in each language. */
 const TEXTS =
 {
-    en : { blockquote : blockquoteEn , code : codeEn , complex : complexEn , links : linksEn , simple : simpleEn , lists : listsEn , notes : notesEn , table : tableEn , unsafe : unsafeEn } ,
-    fr : { blockquote : blockquoteFr , code : codeFr , complex : complexFr , links : linksFr , simple : simpleFr , lists : listsFr , notes : notesFr , table : tableFr , unsafe : unsafeFr } ,
+    en : { alerts : alertsEn , images : imagesEn , blockquote : blockquoteEn , code : codeEn , complex : complexEn , links : linksEn , simple : simpleEn , lists : listsEn , notes : notesEn , table : tableEn , unsafe : unsafeEn } ,
+    fr : { alerts : alertsFr , images : imagesFr , blockquote : blockquoteFr , code : codeFr , complex : complexFr , links : linksFr , simple : simpleFr , lists : listsFr , notes : notesFr , table : tableFr , unsafe : unsafeFr } ,
 } ;
 
 /**
@@ -75,6 +81,18 @@ const MarkdownPage = ( { demo = 'demo.display.markdown' , path = 'app.lab.markdo
 
                 <ExampleCard title={ t.table }>
                     <Markdown>{ texts.table }</Markdown>
+                </ExampleCard>
+
+                <ExampleCard title={ t.alerts }>
+                    <Markdown>{ texts.alerts }</Markdown>
+                </ExampleCard>
+
+                <ExampleCard title={ t.images }>
+                    <Markdown headingLinks headingPrefix="images-" imageCaptions imageZoom>{ texts.images }</Markdown>
+                </ExampleCard>
+
+                <ExampleCard text={ t.drawingsText } title={ t.drawings }>
+                    <MarkdownDrawingsDemo />
                 </ExampleCard>
 
                 <ExampleCard title={ t.quotes }>

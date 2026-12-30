@@ -17,6 +17,7 @@
  * @module components/documents/pdf/PdfMarkdown
  *
  * @param {Object} props
+ * @param {Object<string, string>} [props.alertLabels] - The titles of the alerts (`> [!NOTE]`), by type : `{ note : 'Good to know' }`. In English by default.
  * @param {boolean} [props.breaks=false] - A newline is a line break, as `remark-breaks` does on screen.
  * @param {string} [props.headingPrefix] - Put before the `id` of the headings. For several texts in a document that have the same headings, and links to them.
  * @param {( url : string ) => ?string} [props.resolveImage] - The address to read for an image, or `null` for its alternative text. ⚠️ On a server, needed for any image but a `data:` one : name the addresses you trust.
@@ -40,9 +41,9 @@ import renderMarkdown from './renderMarkdown' ;
 
 const PRIMITIVES = { Image , Link , Text , View } ;
 
-const PdfMarkdown = ( { breaks = false , headingPrefix , resolveImage , source , style , theme } ) => (
+const PdfMarkdown = ( { alertLabels , breaks = false , headingPrefix , resolveImage , source , style , theme } ) => (
     <View style={ style }>
-        { renderMarkdown( parseMarkdown( source , { breaks } ) , { headingPrefix , primitives : PRIMITIVES , resolveImage , theme } ) }
+        { renderMarkdown( parseMarkdown( source , { breaks } ) , { alertLabels , headingPrefix , primitives : PRIMITIVES , resolveImage , theme } ) }
     </View>
 ) ;
 

@@ -3,10 +3,12 @@ import remarkGfm    from 'remark-gfm' ;
 import remarkParse  from 'remark-parse' ;
 import { unified }  from 'unified' ;
 
+import remarkAlerts from './remarkAlerts' ;
+
 /**
  * Parses Markdown into its syntax tree — mdast —, with the grammar the
  * screen uses : GitHub Flavored Markdown (tables, strikethrough, task lists,
- * bare links), and optionally a line break at every newline, as
+ * bare links), its alerts (`> [!NOTE]`, in `data.alert` of the quote), and optionally a line break at every newline, as
  * `remark-breaks` does in `Markdown`.
  *
  * Pure : no DOM, no React — a route handler parses as the page does.
@@ -27,14 +29,16 @@ import { unified }  from 'unified' ;
  */
 const parseMarkdown = ( source , { breaks = false } = {} ) =>
 {
-    let processor = unified().use( remarkParse ).use( remarkGfm ) ;
+    let processor = unified().use( remarkParse ).use( remarkGfm ).use( remarkAlerts ) ;
 
     if ( breaks )
     {
         processor = processor.use( remarkBreaks ) ;
     }
 
-    return processor.runSync( processor.parse( String( source ?? '' ) ) ) ;
+    const text = String( source ?? '' ) ;
+
+    return processor.runSync( processor.parse( text ) , text ) ;
 } ;
 
 export default parseMarkdown ;

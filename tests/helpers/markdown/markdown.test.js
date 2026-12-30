@@ -231,3 +231,17 @@ describe( 'renderMarkdown' , () =>
         expect( textOf( parseMarkdown( 'a **b** c' ).children[ 0 ] ) ).toBe( 'a b c' ) ;
     } ) ;
 } ) ;
+
+test( 'an alert has its colour and its title in a PDF' , () =>
+{
+    const [ note , tip , quote ] = render( '> [!NOTE]\n> One\n\n> [!TIP] Mine\n> Two\n\n> Three' ) ;
+
+    expect( note.props.style.borderLeftColor ).toBe( DEFAULT_THEME.alert.note ) ;
+    expect( text( note ) ).toBe( 'NoteOne' ) ;
+    expect( text( tip ) ).toBe( 'MineTwo' ) ;
+    expect( text( quote ) ).toBe( 'Three' ) ;
+
+    const [ named ] = renderMarkdown( parseMarkdown( '> [!NOTE]\n> One' , { breaks : true } ) , { alertLabels : { note : 'À noter' } , primitives } ) ;
+
+    expect( text( named ) ).toBe( 'À noterOne' ) ;
+} ) ;

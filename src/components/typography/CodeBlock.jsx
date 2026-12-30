@@ -7,8 +7,6 @@
  * @module components/typography/CodeBlock
  */
 
-import { useState } from 'react' ;
-
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter' ;
 
 import { prism } from 'react-syntax-highlighter/dist/esm/styles/prism' ;
@@ -17,7 +15,7 @@ import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import cn           from '../../themes/helpers/cn' ;
-import useClipboard from '../../hooks/useClipboard' ;
+import useClipboard , { SUCCESS as COPIED } from '../../hooks/useClipboard' ;
 import useToast , { ERROR, SUCCESS } from '../../contexts/toasts/useToast' ;
 
 /** A theme writes its background in the page itself, on two elements : no class can change it. */
@@ -33,36 +31,19 @@ const withoutBackground = theme => Object.fromEntries( Object.entries( theme ?? 
     return [ key , others ] ;
 } ) ) ;
 
-/**
- * @param {Object} props
- * @param {string} [props.bgColor] - Classes of a background, `bg-neutral` for example, in place of the one of the theme. The colours of the code stay those of `style`.
- * @param {string} props.children - Code content.
- * @param {string} [props.className] - Additional classes.
- * @param {string} props.language - Programming language.
- * @param {string} [props.path='components.codeBlock'] - i18n path the texts below are read from ; in English otherwise.
- * @param {boolean} [props.showCopyButton=true] - Show copy button.
- * @param {boolean} [props.showLineNumbers=false] - Show line numbers.
- * @param {Object} [props.style] - Syntax highlighting theme. The light one of `react-syntax-highlighter` by default.
- * @param {boolean} [props.showToast=false] - Show toast notifications on copy.
- * @param {number} [props.toastDelay=4000] - Toast notification duration.
- * @param {string} [props.successMessage] - Success toast message.
- * @param {string} [props.errorMessage] - Error toast message.
- * @param {string} [props.copyButtonText] - Copy button text.
- * @param {string} [props.copiedButtonText] - Copied button text.
- * @returns {React.JSX.Element}
- */
-const CodeBlock =
+/** The block : `alert` says a message, when there is one to say. */
+const Block =
 ({
+    alert,
     bgColor,
     children,
     className,
+    copyButtonProps,
     language,
     path = 'components.codeBlock',
     showCopyButton = true,
     showLineNumbers = false,
     style,
-    showToast = false,
-    toastDelay = 4000,
     successMessage,
     errorMessage,
     copyButtonText,
@@ -71,46 +52,26 @@ const CodeBlock =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const [ copied, setCopied ] = useState( false ) ;
-    const { alert } = useToast( { delay: toastDelay, show: showToast } ) ;
-    const [ , copyToClipboard ] = useClipboard() ;
+    const [ state , copy ] = useClipboard
+    ( {
+        onError   : () => alert?.( errorMessage ?? labels.failure ?? 'Copy failed' , ERROR ) ,
+        onSuccess : () => alert?.( successMessage ?? labels.success ?? 'Code copied!' , SUCCESS ) ,
+        timeout   : 2000 ,
+    } ) ;
 
-    const handleCopy = async () =>
-    {
-        const text = String( children ?? '' ).replace( /\n$/, '' ).trim() ;
+    const copied = state === COPIED ;
 
-        if ( !text ) return ;
-
-        if ( showToast )
-        {
-            // Toast mode
-            const result = await copyToClipboard( text ) ;
-
-            if ( result === ERROR )
-            {
-                alert( errorMessage ?? labels.failure ?? 'Copy failed', ERROR ) ;
-            }
-            else if ( result === SUCCESS )
-            {
-                alert( successMessage ?? labels.success ?? 'Code copied!', SUCCESS ) ;
-            }
-        }
-        else
-        {
-            // Plain mode, with a copied state
-            await navigator.clipboard.writeText( text ) ;
-            setCopied( true ) ;
-            setTimeout( () => setCopied( false ), 2000 ) ;
-        }
-    } ;
+    // The blank lines around the code go, and its first line keeps its indent.
+    const code = String( children ?? '' ).trimEnd().replace( /^(?:[^\S\n]*\n)+/ , '' ) ;
 
     return (
         <div className="relative group">
             {
                 showCopyButton && (
                     <button
-                        onClick    = { handleCopy }
-                        className  = "absolute top-2 right-2 btn btn-xs opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity z-10"
+                        { ...copyButtonProps }
+                        onClick    = { () => code && copy( code ) }
+                        className  = { cn( 'absolute top-2 right-2 btn btn-xs opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity z-10' , copyButtonProps?.className ) }
                         aria-label = { labels.copyCode ?? 'Copy code' }
                         type       = "button"
                     >
@@ -130,11 +91,40 @@ const CodeBlock =
                     paddingTop   : showCopyButton ? '2.5rem' : '1rem',
                 }}
             >
-                { String( children ?? '' ).replace( /\n$/, '' ).trim() }
+                { code }
             </SyntaxHighlighter>
         </div>
     ) ;
 } ;
+
+/** Its messages need the `ToastProvider` of the page. */
+const BlockWithToast = ( { toastDelay , ...rest } ) =>
+{
+    const { alert } = useToast( { delay : toastDelay } ) ;
+
+    return <Block { ...rest } alert={ alert } /> ;
+} ;
+
+/**
+ * @param {Object} props
+ * @param {string} [props.bgColor] - Classes of a background, `bg-neutral` for example, in place of the one of the theme. The colours of the code stay those of `style`.
+ * @param {string} props.children - Code content.
+ * @param {string} [props.className] - Additional classes.
+ * @param {Object} [props.copyButtonProps] - Attributes of the copy button : a `className` for one.
+ * @param {string} props.language - Programming language.
+ * @param {string} [props.path='components.codeBlock'] - i18n path the texts below are read from ; in English otherwise.
+ * @param {boolean} [props.showCopyButton=true] - Show copy button.
+ * @param {boolean} [props.showLineNumbers=false] - Show line numbers.
+ * @param {Object} [props.style] - Syntax highlighting theme. The light one of `react-syntax-highlighter` by default.
+ * @param {boolean} [props.showToast=false] - Show toast notifications on copy. The page needs a `ToastProvider` then.
+ * @param {number} [props.toastDelay=4000] - Toast notification duration.
+ * @param {string} [props.successMessage] - Success toast message.
+ * @param {string} [props.errorMessage] - Error toast message.
+ * @param {string} [props.copyButtonText] - Copy button text.
+ * @param {string} [props.copiedButtonText] - Copied button text.
+ * @returns {React.JSX.Element}
+ */
+const CodeBlock = ( { showToast = false , toastDelay = 4000 , ...rest } ) => showToast ? <BlockWithToast { ...rest } toastDelay={ toastDelay } /> : <Block { ...rest } /> ;
 
 CodeBlock.displayName = 'CodeBlock' ;
 

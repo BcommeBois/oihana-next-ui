@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Alerts in a Markdown text (2026-12-30)
+
+- A quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` is drawn as an alert, as on GitHub, with its icon and its title. Words after the mark are its title : `> [!NOTE] Good to know`.
+- In `Markdown`, in the preview of the editor, in the viewer of text files, and in the PDF documents, where `alertLabels` gives the titles.
+- With `rehypePlugins` of your own, they are left out : see the documentation of `Markdown` to add them.
+
+### Added - Drawings of your own in a `Markdown` (2026-12-30)
+
+- `components` is added to the drawings of the library, by the name of the tag : `{ a : MyLink }` changes the links and nothing else. It used to take the place of all of them.
+- The same in the preview of `TextAreaMarkdown`, with `markdownProps`.
+
+### Added - Captions, images that open, and links to the headings in a `Markdown` (2026-12-30)
+
+- `imageCaptions` writes the title of an image under it. `imageZoom` opens an image in a viewer, with the others of the text. `headingLinks` puts beside each heading a button that copies its address. All three are off by default.
+- New texts in `components.markdown`, in French and in English.
+
 ### Added - `insertText`, a text where the caret is (2026-12-30)
 
 - New helper `helpers/inputs/insertText` : puts a text in a field, in place of what is selected, as if it had been typed. `onChange` is called and Ctrl+Z takes it out. `select` leaves a part of it selected, to write over.
@@ -39,6 +55,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Changed - `unified` 11.0.6 (2026-12-30)
 
 - The library that `Markdown` and the PDF documents read a text with : it no longer writes over the settings it was given. The range does not change.
+
+### Fixed - Small defects of `Markdown` (2026-12-30)
+
+- A block of code without a language is drawn as the others : its text could hardly be read on some themes. So could a code in a sentence, on one of them.
+- The lines of a list are aligned with its first one, no longer with its number, and a list has a little more room on its left.
+- A `<code>` in a sentence stays in it when it has a line break or a language.
+- `<kbd>` is drawn as a key, and `<mark>` as a highlighted text.
+- `showToast` shows its message : nothing ever showed. It needs a `ToastProvider`, and a block of code without `showToast` no longer does.
+- `copyButtonProps` reaches the copy button.
+- The first line of a block of code keeps its indent.
 
 ### Fixed - Hundreds of names on a map while it zooms (2026-12-30)
 

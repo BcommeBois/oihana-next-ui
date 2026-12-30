@@ -18,7 +18,7 @@ import mergeTheme from './markdownTheme' ;
  * and block code, lists — bulleted, numbered, nested, task lists —, quotes,
  * links, images (JPEG and PNG, the formats the engine reads ; any other
  * leaves its alternative text), rules and tables, whose columns are weighed
- * by what they hold. Raw HTML and footnotes are left out : a PDF has no DOM.
+ * by what they hold, and the alerts of GitHub (`> [!NOTE]`). Raw HTML and footnotes are left out : a PDF has no DOM.
  *
  * On a server, the engine reads the images from there : a file of the server,
  * or an address only it can reach. So without `resolveImage`, only the images
@@ -29,12 +29,15 @@ import mergeTheme from './markdownTheme' ;
  * @param {Object} tree - The mdast `root`.
  * @param {Object} options
  * @param {{ Image : *, Link : *, Text : *, View : * }} options.primitives - The engine's components.
+ * @param {Object<string, string>} [options.alertLabels] - The titles of the alerts, by type (`note`, `tip`, `important`, `warning`, `caution`). In English by default.
  * @param {string} [options.headingPrefix] - Put before the name of a heading, in its `id`.
  * @param {( url : string ) => ?string} [options.resolveImage] - The address to read for an image, or `null` for its alternative text. Not asked for a `data:` image. Without it, a browser reads every address, a server none.
  * @param {?Object} [options.theme] - Over {@link module:components/documents/pdf/markdownTheme}.
  *
  * @returns {React.ReactElement[]} The blocks, in order.
  */
+
+const ALERT_LABELS = { caution : 'Caution' , important : 'Important' , note : 'Note' , tip : 'Tip' , warning : 'Warning' } ;
 
 const IMAGE = /^data:image\/(?:png|jpe?g)[;,]|\.(?:png|jpe?g)(?:[?#].*)?$/i ;
 
@@ -99,7 +102,7 @@ const nameHeadings = ( tree , prefix ) =>
     return { ids , places } ;
 } ;
 
-const renderMarkdown = ( tree , { headingPrefix , primitives , resolveImage = readable , theme } ) =>
+const renderMarkdown = ( tree , { alertLabels , headingPrefix , primitives , resolveImage = readable , theme } ) =>
 {
     const { Image , Link , Text , View } = primitives ;
 
@@ -217,8 +220,22 @@ const renderMarkdown = ( tree , { headingPrefix , primitives , resolveImage = re
             }
 
             case 'blockquote' :
+            {
+                const alert = node.data?.alert ;
+
+                if ( alert )
+                {
+                    const color = t.alert[ alert.type ] ;
+                    const title = alert.title ?? alertLabels?.[ alert.type ] ?? ALERT_LABELS[ alert.type ] ;
+
+                    return h( View , { key , style : { borderLeftColor : color , borderLeftWidth : 2 , marginBottom : t.paragraph.marginBottom , paddingLeft : 8 } } ,
+                        h( Text , { minPresenceAhead : t.fontSize * 2 , style : { ...body , color , fontWeight : 700 , marginBottom : 2 } } , title ) ,
+                        h( View , {} , blocks( node.children , `${ key }q` , context ) ) ) ;
+                }
+
                 return h( View , { key , style : { borderLeftColor : t.quote.borderColor , borderLeftWidth : 2 , marginBottom : t.paragraph.marginBottom , paddingLeft : 8 } } ,
                     h( View , { style : { color : t.quote.color } } , blocks( node.children , `${ key }q` , context ) ) ) ;
+            }
 
             case 'code' :
                 return h( View , { key , style : { backgroundColor : t.code.background , borderRadius : 3 , marginBottom : t.paragraph.marginBottom , padding : 6 } } ,

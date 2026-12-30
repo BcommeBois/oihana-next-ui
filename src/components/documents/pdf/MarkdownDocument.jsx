@@ -13,6 +13,7 @@
  * @module components/documents/pdf/MarkdownDocument
  *
  * @param {Object} props
+ * @param {Object<string, string>} [props.alertLabels] - The titles of the alerts (`> [!NOTE]`), by type. In English by default.
  * @param {string} [props.author] - The document's author, in its properties.
  * @param {boolean} [props.breaks=false] - A newline is a line break.
  * @param {React.ReactNode} [props.footer] - Replaces the page numbers. `false` draws no footer.
@@ -40,6 +41,7 @@ import { mm } from '../../../helpers/pdf/units' ;
 
 const MarkdownDocument =
 ({
+    alertLabels ,
     author ,
     breaks = false ,
     footer ,
@@ -70,7 +72,7 @@ const MarkdownDocument =
     return (
         <Document author={ author } title={ title }>
             <Page size={ size } style={ { paddingBottom : margin , paddingHorizontal : margin , paddingTop : margin } }>
-                <PdfMarkdown breaks={ breaks } resolveImage={ resolveImage } source={ source } theme={ theme } />
+                <PdfMarkdown alertLabels={ alertLabels } breaks={ breaks } resolveImage={ resolveImage } source={ source } theme={ theme } />
                 { foot }
             </Page>
         </Document>
