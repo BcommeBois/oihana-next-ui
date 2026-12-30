@@ -12,6 +12,7 @@ import FlagMenuDemo            from '@/demo/menus/FlagMenuDemo' ;
 import MenuNavigationDemo      from '@/demo/menus/MenuNavigationDemo' ;
 import MenuTitleDemo           from '@/demo/menus/MenuTitleDemo' ;
 import PagedMenuDemo           from '@/demo/menus/PagedMenuDemo' ;
+import PageOutlineDemo         from '@/demo/menus/PageOutlineDemo' ;
 
 import RichText     from '@/demo/RichText' ;
 import ShowcasePage from '@/demo/ShowcasePage' ;
@@ -68,6 +69,11 @@ const MenusShowcase = ( { path = 'app.lab.menus' } ) =>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <PagedMenuDemo />
                 </div>
+            </Container>
+
+            <Container className="flex flex-col gap-4">
+                <h2 className="text-2xl font-bold"><RichText>{ t.outline }</RichText></h2>
+                <PageOutlineDemo />
             </Container>
 
             <Container className="flex flex-col gap-4">

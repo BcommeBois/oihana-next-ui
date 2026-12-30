@@ -1,0 +1,96 @@
+/**
+ * Where the parts of a page are, and where it scrolls to show one of them.
+ *
+ * @module helpers/scroll/sectionPlaces
+ */
+
+/** A browser rounds where it scrolls : two pixels away is there. */
+export const NEAR = 2 ;
+
+/** How many children of a frame are looked at, to find the bar that stays at its top. */
+const FIRST = 3 ;
+
+/** The height of the bar that stays at the top of a frame, over its content. */
+const barOf = frame =>
+{
+    const surface = frame === document.scrollingElement ? document.body : frame ;
+
+    const heights = Array.from( surface.children ).slice( 0 , FIRST ).map( element =>
+    {
+        const { position , top } = getComputedStyle( element ) ;
+
+        const { height } = element.getBoundingClientRect() ;
+
+        // As high as the page, it is a menu beside it.
+        return ( position === 'sticky' || position === 'fixed' ) && top === '0px' && height < frame.clientHeight / 2 ? height : 0 ;
+    } ) ;
+
+    return Math.max( 0 , ...heights ) ;
+} ;
+
+/** @returns {?HTMLElement} The part, or `null` when it is not drawn. */
+const partOf = id =>
+{
+    const element = document.getElementById( id ) ;
+
+    return element?.getClientRects().length ? element : null ;
+} ;
+
+/** How far a part is from where it is read, under the bar and its room, or the margin it asks for. Negative once it has passed. */
+const distanceOf = ( element , frame , bar , gap ) =>
+{
+    const top = frame === document.scrollingElement ? 0 : frame.getBoundingClientRect().top + frame.clientTop ;
+
+    const margin = Number.parseFloat( getComputedStyle( element ).scrollMarginTop ) || 0 ;
+
+    return element.getBoundingClientRect().top - top - Math.max( bar + gap , margin ) ;
+} ;
+
+/**
+ * The part one is reading : the last one whose start has reached the top, and the
+ * last of all at the end of the page.
+ *
+ * @param {string[]} ids - In the order of the page.
+ * @param {Element} frame - What scrolls.
+ * @param {{ gap? : number , offset? : number }} [options]
+ * @returns {?string} `null` before the first one.
+ */
+export const readSection = ( ids , frame , { gap = 0 , offset } = {} ) =>
+{
+    const { clientHeight , scrollHeight , scrollTop } = frame ;
+
+    const ended = scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - NEAR ;
+    const bar   = offset ?? barOf( frame ) ;
+
+    return ids.findLast( id =>
+    {
+        const element = partOf( id ) ;
+
+        return element && ( ended || distanceOf( element , frame , bar , gap ) <= NEAR ) ;
+    } ) ?? null ;
+} ;
+
+/**
+ * Where to scroll to read a part.
+ *
+ * @param {string} id
+ * @param {Element} frame - What scrolls.
+ * @param {{ gap? : number , offset? : number }} [options]
+ * @returns {?{ element : HTMLElement , top : number }} `null` when the part is not in the page.
+ */
+export const placeSection = ( id , frame , { gap = 0 , offset } = {} ) =>
+{
+    const element = partOf( id ) ;
+
+    if ( !element )
+    {
+        return null ;
+    }
+
+    const { clientHeight , scrollHeight , scrollTop } = frame ;
+
+    const top = scrollTop + distanceOf( element , frame , offset ?? barOf( frame ) , gap ) ;
+
+    // A short part at the end cannot reach the top.
+    return { element , top : Math.max( 0 , Math.min( top , scrollHeight - clientHeight ) ) } ;
+} ;

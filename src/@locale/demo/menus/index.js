@@ -10,6 +10,7 @@ import megamenu            from './megamenu' ;
 import menuNavigation      from './menuNavigation' ;
 import menuTitle           from './menuTitle' ;
 import pagedMenu           from './pagedMenu' ;
+import pageOutline         from './pageOutline' ;
 import railSidebar         from './railSidebar' ;
 
 const menus =
@@ -26,6 +27,7 @@ const menus =
     menuNavigation ,
     menuTitle ,
     pagedMenu ,
+    pageOutline ,
     railSidebar ,
 } ;
 

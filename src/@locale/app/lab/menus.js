@@ -10,6 +10,7 @@ const menus =
         dropdown    : 'Menu déroulant (`Dropdown`)' ,
         context     : 'Clic droit (`ContextMenu`)' ,
         paged       : 'Menu à plusieurs niveaux (`PagedMenu`)' ,
+        outline     : 'Sommaire d’une longue page (`PageOutline`)' ,
         persistence : 'Groupes ouverts ou fermés (`NavigationProvider`)' ,
     } ,
 
@@ -23,6 +24,7 @@ const menus =
         dropdown    : 'Dropdown (`Dropdown`)' ,
         context     : 'Right click (`ContextMenu`)' ,
         paged       : 'Menu with several levels (`PagedMenu`)' ,
+        outline     : 'Outline of a long page (`PageOutline`)' ,
         persistence : 'Open or closed groups (`NavigationProvider`)' ,
     } ,
 } ;
