@@ -87,6 +87,19 @@ describe( 'IndexRail' , () =>
         expect( [ at( view ) , view.current.props[ 'aria-valuenow' ] ] ).toEqual( [ 'The D' , 4 ] ) ;
     } ) ;
 
+    test( 'passes over a group that is drawn with nothing in it' , () =>
+    {
+        add( 'b' , 450 ) ;
+
+        const view = draw() ;
+
+        frame.go( 460 ) ;
+        expect( at( view ) ).toBe( 'A' ) ;
+        frame.go( 0 ) ;
+        frame.go( 520 ) ;
+        expect( at( view ) ).toBe( 'C' ) ;
+    } ) ;
+
     test( 'is not there with nothing to go to' , () =>
     {
         expect( draw( { items : [] } ).current ).toBeNull() ;
@@ -130,6 +143,32 @@ describe( 'IndexRail' , () =>
             point( view , 'Down' , 45 ) ;
             point( view , 'Move' , 70 , { buttons : 0 } ) ;
             expect( [ bubbles( view ) , frame.scrollTop ] ).toEqual( [ [] , 500 ] ) ;
+        } ) ;
+
+        test( 'is not taken by a second finger' , () =>
+        {
+            const view = draw() ;
+
+            point( view , 'Down' , 45 , { pointerType : 'touch' } ) ;
+            point( view , 'Move' , 70 , { isPrimary : false , pointerType : 'touch' } ) ;
+            view.current.props.onLostPointerCapture( { isPrimary : false } ) ;
+            view.current.props.onPointerCancel( { isPrimary : false } ) ;
+            expect( [ frame.scrollTop , bubbles( view ) ] ).toEqual( [ 500 , [ 'C' ] ] ) ;
+
+            view.current.props.onLostPointerCapture( { isPrimary : true } ) ;
+            expect( bubbles( view ) ).toEqual( [] ) ;
+        } ) ;
+
+        test( 'survives a list that gets shorter under the finger' , () =>
+        {
+            let items = ITEMS ;
+
+            const view = draw( { get items() { return items ; } } ) ;
+
+            point( view , 'Down' , 70 ) ;
+            items = ITEMS.slice( 0 , 1 ) ;
+            point( view , 'Move' , 45 ) ;
+            expect( at( view ) ).toBe( 'A' ) ;
         } ) ;
 
         test( 'says what the mouse passes over, when it is not written' , () =>
@@ -192,6 +231,9 @@ describe( 'IndexRail' , () =>
 
             expect( [ 'Tab' , ' ' , 'Escape' ].map( key => press( view , key ) ) ).toEqual( [ true , true , true ] ) ;
             expect( press( view , 'c' , { metaKey : true } ) ).toBe( true ) ;
+            // Not a letter of the rail, and one that folds to nothing.
+            expect( [ '?' , 'z' , '^' ].map( key => press( view , key ) ) ).toEqual( [ true , true , true ] ) ;
+            expect( [ at( view ) , press( view , 'c' ) ] ).toEqual( [ 'A' , false ] ) ;
         } ) ;
     } ) ;
 
@@ -248,6 +290,50 @@ describe( 'IndexRail' , () =>
 
             await rest( 0 ) ;
             expect( at( failed ) ).toBe( 'A' ) ;
+        } ) ;
+
+        test( 'gives up when the reader uses the list, not the rail' , () =>
+        {
+            for ( const type of [ 'keydown' , 'pointerdown' , 'touchmove' ] )
+            {
+                const view = draw( { onJump : () => {} } ) ;
+
+                point( view , 'Down' , 70 ) ;
+                point( view , 'Up' , 70 ) ;
+                frame.fire( type ) ;
+                expect( [ type , at( view ) ] ).toEqual( [ type , 'A' ] ) ;
+            }
+        } ) ;
+
+        test( 'goes to a part that came before it was looked for' , () =>
+        {
+            const view = draw( { onJump : () => {} } ) ;
+
+            host.changes.add = run => { add( 'd' , 900 ) ; return Set.prototype.add.call( host.changes , run ) ; } ;
+
+            point( view , 'Down' , 70 ) ;
+            point( view , 'Up' , 70 ) ;
+            expect( [ frame.scrollTop , view.current.props[ 'aria-busy' ] ] ).toEqual( [ 900 , undefined ] ) ;
+        } ) ;
+
+        test( 'goes on waiting when an older request fails' , async () =>
+        {
+            const fails = [] ;
+            const view  = draw( { onJump : () => new Promise( ( _ , reject ) => { fails.push( reject ) ; } ) } ) ;
+
+            for ( let time = 0 ; time < 2 ; time++ )
+            {
+                point( view , 'Down' , 70 ) ;
+                point( view , 'Up' , 70 ) ;
+            }
+
+            fails[ 0 ]( new Error( 'late' ) ) ;
+            await rest( 0 ) ;
+            expect( at( view ) ).toBe( 'The D' ) ;
+
+            fails[ 1 ]( new Error( 'offline' ) ) ;
+            await rest( 0 ) ;
+            expect( at( view ) ).toBe( 'A' ) ;
         } ) ;
 
         test( 'passes over it without `onJump`' , () =>
@@ -352,7 +438,7 @@ describe( 'IndexRail' , () =>
             expect( styleOf( view , 'C' ) ).toEqual( { scale : 1.9 , translate : '-22px' } ) ;
             expect( styleOf( view , 'A' ).scale ).toBeLessThan( styleOf( view , 'B' ).scale ) ;
 
-            view.current.props.onPointerLeave() ;
+            view.current.props.onPointerLeave( { isPrimary : true } ) ;
             expect( styleOf( view , 'C' ) ).toBeUndefined() ;
 
             point( view , 'Down' , 50 , { pointerType : 'touch' } ) ;
@@ -360,6 +446,17 @@ describe( 'IndexRail' , () =>
 
             point( view , 'Up' , 50 , { pointerType : 'touch' } ) ;
             expect( styleOf( view , 'C' ) ).toBeUndefined() ;
+        } ) ;
+
+        test( 'say where a press goes, when it is not the one that is pointed' , () =>
+        {
+            const view = draw( { wave : true } ) ;
+
+            point( view , 'Down' , 50 ) ;
+            expect( bubbles( view ) ).toEqual( [] ) ;
+
+            point( view , 'Move' , 30 ) ;
+            expect( [ at( view ) , bubbles( view ) ] ).toEqual( [ 'C' , [ 'C' ] ] ) ;
         } ) ;
 
         test( 'stay still for a reader who asked for less motion' , () =>

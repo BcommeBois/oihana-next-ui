@@ -12,7 +12,8 @@ const OTHER = '#' ;
  * are under the E, « 3D » and an empty text under « # », at the end.
  *
  * The letters from A to Z are all there, `disabled` when nothing is under them. A letter
- * of another alphabet comes after them, when there is one.
+ * of another alphabet comes after them, when there is one, in the order of Unicode : the
+ * same on the server and in every browser.
  *
  * Entries keep the order they came in : sort them first, with `sortByLabel` for one.
  *
@@ -39,7 +40,8 @@ const groupByLetter = ( entries , { full = true , otherHint , prefix = 'letter' 
 
     for ( const entry of entries ?? [] )
     {
-        const [ start = '' ] = foldText( String( read( entry ) ?? '' ).trim() ) ;
+        // « ﬁ » written in one character, or a wide « Ａ », is under its plain letter.
+        const [ start = '' ] = foldText( String( read( entry ) ?? '' ).trim().normalize( 'NFKD' ) ) ;
 
         const letter = LETTER.test( start ) ? start.toUpperCase() : OTHER ;
 
@@ -51,7 +53,7 @@ const groupByLetter = ( entries , { full = true , otherHint , prefix = 'letter' 
         groups.get( letter ).push( entry ) ;
     }
 
-    const others = [ ...groups.keys() ].filter( letter => letter !== OTHER && !ALPHABET.includes( letter ) ).sort( ( a , b ) => a.localeCompare( b ) ) ;
+    const others = [ ...groups.keys() ].filter( letter => letter !== OTHER && !ALPHABET.includes( letter ) ).sort() ;
 
     return [ ...ALPHABET , ...others , OTHER ]
         .map( letter =>

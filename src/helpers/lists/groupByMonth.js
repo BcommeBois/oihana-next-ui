@@ -5,7 +5,8 @@ import formatDate from '../date/formatDate' ;
  * and the bubble says the month and its year.
  *
  * Months come in the order they are met : sort the entries first. One without a date that
- * can be read is left out.
+ * can be read is left out. A day that does not exist is read as dayjs does : « 2026-02-31 »
+ * is in March.
  *
  * As for {@link module:helpers/date/formatDate}, name the time zone, and load the dayjs
  * locale of `lang`.

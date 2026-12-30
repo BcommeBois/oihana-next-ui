@@ -1,10 +1,10 @@
 import dayjs from './configureDayjs' ;
 
 /**
- * An ISO date, or date and time, carrying neither `Z` nor an offset.
+ * An ISO year, month, date, or date and time, carrying neither `Z` nor an offset.
  * @type {RegExp}
  */
-const ZONELESS = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$/ ;
+const ZONELESS = /^\d{4}(?:-\d{2}(?:-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?)?)?$/ ;
 
 /**
  * Writes an instant for a reader : a date, or a date and an hour, in a named

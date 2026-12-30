@@ -33,6 +33,9 @@ const MAJOR = 5 ;
 /** A label is a letter, or as short as one, up to that many characters. */
 const SHORT = 2 ;
 
+/** What says that the reader uses the list. */
+const BEGINNINGS = [ 'keydown' , 'pointerdown' , 'touchmove' , 'wheel' ] ;
+
 const NO_LOCALE = {} ;
 
 const NO_ITEMS = [] ;
@@ -59,9 +62,13 @@ const COLORS =
 
 const SEPARATORS =
 {
-    [ DOT  ] : 'size-1 bg-base-content/40' ,
-    [ LINE ] : 'h-px w-2 bg-base-content/50' ,
+    [ DOT  ] : 'size-1 bg-base-content/40 forced-colors:bg-[CanvasText]' ,
+    [ LINE ] : 'h-px w-2 bg-base-content/50 forced-colors:bg-[CanvasText]' ,
 } ;
+
+/** High contrast takes the grounds away : the current mark keeps one. */
+const CONTRAST_GROUND = 'forced-color-adjust-none forced-colors:bg-[Highlight]' ;
+const CONTRAST_INK    = 'forced-color-adjust-none forced-colors:text-[HighlightText]' ;
 
 /** A wave : how many marks it takes on each side, and how much the one under the pointer grows. */
 const REACH  = 4 ;
@@ -100,13 +107,19 @@ const PUSH_TOUCH = 44 ;
  *
  * A mark whose part is not in the page calls `onJump( mark )`, once the finger is lifted
  * or the keys rest. Load the part : the rail goes there as soon as it is drawn, unless the
- * reader scrolls first. Without `onJump`, nothing happens.
+ * reader scrolls or uses the list first. Without `onJump`, nothing happens. When the part
+ * cannot come, return a promise that fails : the rail would go on waiting.
+ *
+ * ### Around it
  *
  * It says nothing of its place : `className` holds it, beside the frame that scrolls, or
- * `sticky` with a height in a page that does.
+ * `sticky` with a height in a page that does. The pointer, the keys and `tabIndex` are its own.
+ *
+ * A frame that is drawn after the rail, or that is replaced, is not seen through a `ref`.
+ * Hold it in a state, and give the element : `scrollRef={ frame }`, with `ref={ setFrame }`.
  *
  * {@link module:helpers/lists/groupByLetter} and {@link module:helpers/lists/groupByMonth}
- * make the marks, and the groups under them.
+ * make the marks, and the groups under them. With two lists in a page, give each its `prefix`.
  *
  * @module components/lists/IndexRail
  *
@@ -116,7 +129,7 @@ const PUSH_TOUCH = 44 ;
  * @param {IndexMark[]} props.items - The marks, in the order of the list.
  * @param {string} [props.label] - Its name, for a screen reader. The one of `path` by default, « Go to ».
  * @param {number} [props.offset] - Height of the bar that covers the top of the list, in pixels. See {@link module:hooks/useSections}.
- * @param {( mark : IndexMark ) => (void|Promise<*>)} [props.onJump] - Asks for a part that is not in the page. A promise that fails gives it up.
+ * @param {( mark : IndexMark ) => (void|Promise<*>)} [props.onJump] - Asks for a part that is not in the page. A promise that fails gives it up : return one when the part may never come.
  * @param {string} [props.path='components.indexRail'] - i18n path of the name.
  * @param {string} [props.scrollClassName='drawer-content'] - Class of what scrolls, without a `scrollRef` ; the page when there is none.
  * @param {React.RefObject<HTMLElement>|HTMLElement} [props.scrollRef] - What scrolls.
@@ -164,7 +177,7 @@ const IndexRail =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const { current , goTo } = useSections( items.map( ( { id } ) => id ) , { offset , scrollClassName , scrollRef } ) ;
+    const { current , goTo } = useSections( items.filter( ( { disabled } ) => !disabled ).map( ( { id } ) => id ) , { offset , scrollClassName , scrollRef } ) ;
 
     /** The mark under the pointer that is down, and under the mouse that is not. */
     const [ held , setHeld ] = useState( null ) ;
@@ -183,6 +196,9 @@ const IndexRail =
     const [ column , setColumn ] = useState( null ) ;
 
     const pause = useRef( null ) ;
+
+    /** The number of the last request : one that fails late does not give up the next. */
+    const request = useRef( 0 ) ;
 
     const count = items.length ;
     const last  = count - 1 ;
@@ -226,12 +242,19 @@ const IndexRail =
         {
             if ( goTo( pending , { focus : false , instant : true } ) )
             {
+                clearTimeout( pause.current ) ;
                 setPending( null ) ;
             }
         } ;
 
-        const giveUp = () =>
+        const giveUp = ( { target , type } ) =>
         {
+            // In a page that scrolls, the rail is in the frame : its own keys and fingers ask for a part.
+            if ( type !== 'wheel' && column?.parentElement?.contains( target ) )
+            {
+                return ;
+            }
+
             clearTimeout( pause.current ) ;
             setPending( null ) ;
         } ;
@@ -239,17 +262,26 @@ const IndexRail =
         const changes = new MutationObserver( arrive ) ;
 
         changes.observe( frame , { childList : true , subtree : true } ) ;
-        frame.addEventListener( 'touchmove' , giveUp , { passive : true } ) ;
-        frame.addEventListener( 'wheel'     , giveUp , { passive : true } ) ;
+
+        for ( const type of BEGINNINGS )
+        {
+            frame.addEventListener( type , giveUp , { passive : true } ) ;
+        }
+
+        // It may have come before anyone looked.
+        arrive() ;
 
         return () =>
         {
             changes.disconnect() ;
-            frame.removeEventListener( 'touchmove' , giveUp ) ;
-            frame.removeEventListener( 'wheel'     , giveUp ) ;
+
+            for ( const type of BEGINNINGS )
+            {
+                frame.removeEventListener( type , giveUp ) ;
+            }
         } ;
     }
-    , [ goTo , pending , scrollClassName , scrollRef ] ) ;
+    , [ column , goTo , pending , scrollClassName , scrollRef ] ) ;
 
     const isOpen = rank => rank >= 0 && rank <= last && !items[ rank ].disabled ;
 
@@ -282,12 +314,13 @@ const IndexRail =
 
     const rankOf = id => items.findIndex( item => item.id === id ) ;
 
-    const rank = held ?? [ rankOf( pending ) , rankOf( current ) , first ].find( isOpen ) ;
+    // A list that gets shorter under the finger may have lost the one it holds.
+    const rank = [ held ?? -1 , rankOf( pending ) , rankOf( current ) , first ].find( isOpen ) ;
 
     const scrollTo = next => goTo( items[ next ].id , { focus : false , instant : true } ) ;
 
     /** Asks for a part that is not in the page. */
-    const ask = async mark =>
+    const ask = async ( mark , number ) =>
     {
         try
         {
@@ -295,7 +328,10 @@ const IndexRail =
         }
         catch
         {
-            setPending( before => before === mark.id ? null : before ) ;
+            if ( number === request.current )
+            {
+                setPending( null ) ;
+            }
         }
     } ;
 
@@ -315,17 +351,18 @@ const IndexRail =
             return false ;
         }
 
-        const mark = items[ next ] ;
+        const mark   = items[ next ] ;
+        const number = ++request.current ;
 
         setPending( mark.id ) ;
 
         if ( delay > 0 )
         {
-            pause.current = setTimeout( () => ask( mark ) , delay ) ;
+            pause.current = setTimeout( () => ask( mark , number ) , delay ) ;
         }
         else
         {
-            ask( mark ) ;
+            ask( mark , number ) ;
         }
 
         return true ;
@@ -373,6 +410,11 @@ const IndexRail =
 
     const move = event =>
     {
+        if ( !event.isPrimary )
+        {
+            return ;
+        }
+
         const next = rankAt( event ) ;
 
         if ( held !== null || event.pointerType === 'mouse' )
@@ -410,10 +452,22 @@ const IndexRail =
         }
     } ;
 
-    const leave = () =>
+    const leave = event =>
     {
-        setCrest( null ) ;
-        setOver( null ) ;
+        if ( event.isPrimary )
+        {
+            setCrest( null ) ;
+            setOver( null ) ;
+        }
+    } ;
+
+    /** The pointer is no longer the rail's. */
+    const drop = event =>
+    {
+        if ( event.isPrimary )
+        {
+            setHeld( null ) ;
+        }
     } ;
 
     // ---- the keyboard
@@ -430,9 +484,16 @@ const IndexRail =
         }
     } ;
 
+    /** Answers `false` when no mark starts with it. */
     const type = letter =>
     {
         const wanted = foldText( letter ) ;
+
+        // `^` folds to nothing, which every label starts with.
+        if ( !wanted )
+        {
+            return false ;
+        }
 
         for ( let far = 1 ; far <= count ; far++ )
         {
@@ -440,9 +501,11 @@ const IndexRail =
 
             if ( isOpen( next ) && foldText( items[ next ].label ).startsWith( wanted ) && jump( next , PAUSE ) )
             {
-                return ;
+                return true ;
             }
         }
+
+        return false ;
     } ;
 
     const onKeyDown = event =>
@@ -464,12 +527,10 @@ const IndexRail =
 
             default :
             {
-                if ( key.length !== 1 || key === ' ' )
+                if ( key.length !== 1 || key === ' ' || !type( key ) )
                 {
                     return ;
                 }
-
-                type( key ) ;
             }
         }
 
@@ -485,10 +546,13 @@ const IndexRail =
     // Letters are of any width : one under the other, they read better by their middle.
     const short = items.every( ( { label : text } ) => text.length <= SHORT ) ;
 
-    /** From 0 to 1, how much a wave lifts a mark. */
-    const liftOf = place => crest === null ? 0 : Math.max( 0 , 1 - Math.abs( place + 0.5 - crest.place ) / REACH ) ** 2 ;
+    /** `wave` may be turned off under the pointer. */
+    const swollen = wave && !ticks ? crest : null ;
 
-    const peak = crest === null ? null : Math.min( Math.floor( crest.place ) , last ) ;
+    /** From 0 to 1, how much a wave lifts a mark. */
+    const liftOf = place => swollen === null ? 0 : Math.max( 0 , 1 - Math.abs( place + 0.5 - swollen.place ) / REACH ) ** 2 ;
+
+    const peak = swollen === null ? null : Math.min( Math.floor( swollen.place ) , last ) ;
 
     /** The mark of the part being read, or one that it covers when they are tight. */
     const isCovered = place => place !== rank && Math.abs( place - rank ) < step ;
@@ -521,9 +585,9 @@ const IndexRail =
             { cn
             (
                 'mx-1 h-0.5 rounded-full' ,
-                place === rank          ? [ 'w-5' , ground ]
-                : place % MAJOR === 0 ? 'w-4 bg-base-content/60'
-                :                       'w-2 bg-base-content/40' ,
+                place === rank          ? [ 'w-5' , ground , CONTRAST_GROUND ]
+                : place % MAJOR === 0 ? 'w-4 bg-base-content/60 forced-colors:bg-[CanvasText]'
+                :                       'w-2 bg-base-content/40 forced-colors:bg-[CanvasText]' ,
             ) }
         />
     ) ;
@@ -543,16 +607,17 @@ const IndexRail =
                     className =
                     { cn
                     (
-                        'relative text-xs leading-none whitespace-nowrap motion-safe:transition-[color,scale,translate] motion-safe:duration-150' ,
+                        // A wave pushes it over the list, whose clicks it leaves.
+                        'pointer-events-none relative text-xs leading-none whitespace-nowrap motion-safe:transition-[color,scale,translate] motion-safe:duration-150' ,
                         short ? 'px-1' : [ 'px-2' , origin ] ,
                         !isShown                  ? 'invisible'
-                        : isCurrent && lift === 0 ? ink
+                        : isCurrent && lift === 0 ? [ ink , CONTRAST_INK ]
                         : disabled                ? 'text-base-content/35'
                         : isCurrent               ? 'text-base-content'
                         :                           'text-base-content/70' ,
                         short && isCurrent && 'font-semibold' ,
                     ) }
-                    style = { lift > 0 ? { scale : 1 + GROWTH * lift , translate : `${ way * crest.push * lift }px` } : undefined }
+                    style = { lift > 0 ? { scale : 1 + GROWTH * lift , translate : `${ way * swollen.push * lift }px` } : undefined }
                 >
                     { text }
                 </span>
@@ -569,8 +634,9 @@ const IndexRail =
 
         const pointed = place === ( held ?? over ) ;
 
-        // A mouse that passes over a letter already reads it, and a wave makes it large.
-        const useful = ( held !== null && crest === null ) || hint !== undefined || !isWritten( place ) ;
+        // A mouse that passes over a letter already reads it, and a wave makes it large. A press on
+        // a letter with nothing under it goes to another one.
+        const useful = ( held !== null && held !== peak ) || hint !== undefined || !isWritten( place ) ;
 
         // The keyboard sees where it is.
         if ( !( pointed && useful ) && place !== rank )
@@ -585,7 +651,7 @@ const IndexRail =
                 (
                     'pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 rounded-box bg-neutral px-3 py-1.5 font-semibold whitespace-nowrap text-neutral-content shadow-lg' ,
                     held === null ? 'text-sm' : 'text-lg' ,
-                    crest === null ? bubble : far ,
+                    swollen === null ? bubble : far ,
                     !( pointed && useful ) && 'hidden group-focus-visible:block' ,
                 ) }
             >
@@ -614,8 +680,8 @@ const IndexRail =
                 className ,
             ) }
             onKeyDown            = { onKeyDown }
-            onLostPointerCapture = { () => setHeld( null ) }
-            onPointerCancel      = { () => { leave() ; setHeld( null ) ; } }
+            onLostPointerCapture = { drop }
+            onPointerCancel      = { event => { leave( event ) ; drop( event ) ; } }
             onPointerDown        = { press }
             onPointerLeave       = { leave }
             onPointerMove        = { move }
@@ -635,7 +701,9 @@ const IndexRail =
                             'absolute h-5 -translate-y-1/2 rounded-full motion-safe:transition-[top,opacity] motion-safe:duration-150 motion-safe:ease-out' ,
                             short ? 'left-1/2 w-5 -translate-x-1/2' : 'inset-x-0' ,
                             ground ,
-                            liftOf( rank ) > 0 && 'opacity-0' ,
+                            CONTRAST_GROUND ,
+                            // Its letter has grown. One that is not written leaves it in its place.
+                            liftOf( rank ) > 0 && isWritten( rank ) && 'opacity-0' ,
                         ) }
                         style = { { top : `${ ( rank + 0.5 ) / count * 100 }%` } }
                     />

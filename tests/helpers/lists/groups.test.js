@@ -38,6 +38,16 @@ describe( 'entries under their first letter' , () =>
         ( [ [ 'x-A' , undefined , 1 ] , [ 'x-А' , undefined , 1 ] , [ 'x-Ж' , undefined , 1 ] , [ 'x-other' , 'Others' , 3 ] ] ) ;
     } ) ;
 
+    test( 'take a letter written in one character with another, or wide' , () =>
+    {
+        expect( groupByLetter( of( 'ﬁlm' , 'Ａda' ) , { full : false } ).map( ( { label } ) => label ) ).toEqual( [ 'A' , 'F' ] ) ;
+    } ) ;
+
+    test( 'put two other alphabets in the same order everywhere' , () =>
+    {
+        expect( groupByLetter( of( 'Жук' , 'Ωμέγα' , 'Анна' , 'Άλφα' ) , { full : false } ).map( ( { label } ) => label ) ).toEqual( [ 'Α' , 'Ω' , 'А' , 'Ж' ] ) ;
+    } ) ;
+
     test( 'read any text' , () =>
     {
         expect( groupByLetter( [ { name : 'Bob' } ] , { full : false , read : ( { name } ) => name } )[ 0 ].label ).toBe( 'B' ) ;
@@ -58,6 +68,16 @@ describe( 'entries under their month' , () =>
             [ 'month-2026-03' , 'mars' , 'mars 2026'  , 1 ] ,
             [ 'month-2025-03' , 'mars' , 'mars 2025'  , 1 ] ,
         ] ) ;
+    } ) ;
+
+    test( 'take a month without a day, on any server' , () =>
+    {
+        const months = zone => groupByMonth( [ { date : '2026-03' } , { date : '2026' } ] , { timeZone : zone } ).map( ( { id } ) => id ) ;
+
+        for ( const zone of [ 'America/New_York' , 'Asia/Tokyo' , 'Europe/Paris' ] )
+        {
+            expect( months( zone ) ).toEqual( [ 'month-2026-03' , 'month-2026-01' ] ) ;
+        }
     } ) ;
 
     test( 'are written with another pattern' , () =>

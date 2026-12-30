@@ -18,6 +18,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - New helpers `helpers/lists/groupByLetter` (« Écran » is under the E, digits under « # ») and `helpers/lists/groupByMonth`, in the language of the page : the groups of a list, and the marks of its rail.
 - New text `components.indexRail`, in French and in English. Nothing to install.
 
+### Fixed - A month without a day, in a time zone (2026-12-30)
+
+- `helpers/date/formatDate` with a `timeZone` : « 2026-03 », or « 2026 », was read in the zone of the machine, and could fall in the month before. It is read in the zone given, as a day already was.
+
 ### Added - The outline of a long page (2026-12-30)
 
 - New component `menus/PageOutline` : the titles of a long page, the one being read, and a click to go to another. It reads the titles of the page by itself, or of `contentRef`, and follows a content that changes ; a title without an `id` receives one, and those of a dialog are left out. `items` gives them, from the first render.
