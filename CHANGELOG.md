@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.81.0] — 2026-12-30
+
+**Long pages and long lists.** `BackToTopButton` goes back to the top of a page, `PageOutline` shows its titles and the one being read, and `IndexRail` goes through a long list by its letters, its dates or its graduations. A link to a part of a page now arrives on it, and the title of a field wraps instead of leaving its field.
+
+**To check when upgrading :**
+
+- `contexts/application/provider` : from `lg`, the box of `rootClassName` no longer scrolls in the frame of `Dashboard` or `Drawer`. An element that was `sticky` without effect now sticks : look at its `top`, under the bar of your page. `GroupBrowser` takes it from `stickyTop`. An `overflow-*` of your own in `className` keeps the box as it was.
+- `useResetScroll`, in `Dashboard` and `Drawer` : a link to a part of a page (`/guide#usage`) goes to that part instead of the top. If you went there yourself, stop doing so.
+- The fields with a `label` : a long title takes several lines, and its text is in a `<span>`. Look at the rows where fields stand side by side, and at your tests that aim at the text of the `<label>` itself.
+- `RadioGroup` with `layout="horizontal"` : the choices go to the next line when the row is full, instead of getting narrower.
+- Nothing to install.
+
 ### Added - A rail of letters, dates or graduations beside a long list (2026-12-30)
 
 - New component `lists/IndexRail` : a press goes to a mark, a slide of the finger or of the mouse scrolls the list, and a bubble says where it is. The mark of the part being read is always shown. On the right by default, or on the left with `side`.
