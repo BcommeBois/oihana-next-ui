@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A button that goes back to the top of a page (2026-12-30)
+
+- New component `buttons/BackToTopButton` : it rises and fades in once the reader is one screen and a half down, or `distance`, and leaves near the top. It only fades for a reader who asked for less motion, and the page then jumps.
+- Hidden, it is out of reach of the mouse, the keyboard and a screen reader, and keeps its room at the end of a long page. A page that gets shorter takes the room back. `className` holds its place, none by default.
+- A click takes the focus to the first `h1`, or to `focusRef`. The button does not leave while it has the focus, and is at least 44 px for a finger.
+- It scrolls the frame of the application, or the page without one ; `scrollRef` and `scrollClassName` give another. `showLabel={ false }` leaves the icon alone, `label` writes another text.
+- New hook `hooks/useFarFromTop` : whether the reader is far from the top, whether the page is long, and `scrollToTop`, without a button.
+- New text `components.buttons.backToTop`, in French and in English. Nothing to install.
+
 ## [0.80.0] — 2026-12-29
 
 **Cards that scroll, and a map that says its names.** `Carousel` puts cards of any kind in a row that a finger, a trackpad or two buttons scroll. A map writes the names of its markers without two of them over each other, and shows a legend. `PagedMenu` keeps a level of its own, and the same height on all of them. The menus that open under a button, the languages and the flags are now used with the keyboard from end to end.

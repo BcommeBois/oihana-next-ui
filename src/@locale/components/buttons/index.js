@@ -1,4 +1,5 @@
 import add        from './add'
+import backToTop  from './backToTop'
 import clear      from './clear'
 import copy       from './copy'
 import download   from './download'
@@ -16,6 +17,7 @@ import theme      from './theme'
 const buttons =
 {
     add ,
+    backToTop ,
     clear ,
     copy ,
     download ,
