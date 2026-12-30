@@ -12,6 +12,9 @@ import useI18n from '@/contexts/locale/useI18n' ;
 /** Long enough to go on typing meanwhile. */
 const DELAY = 2000 ;
 
+/** Both texts have the same heading, whose `id` is once in a page. */
+const CHOSEN = { headingPrefix : 'chosen-' } ;
+
 /** An upload that sends nothing : a real one gives the address of the image it was given. */
 const send = () => new Promise( resolve => { setTimeout( () => resolve( '/posters/hills.svg' ) , DELAY ) ; } ) ;
 
@@ -47,6 +50,7 @@ const MarkdownToolbarDemo = ( { path = 'demo.inputs.textAreaMarkdown.bar' } = {}
             <TextAreaMarkdown
                 defaultValue    = { t.text }
                 label           = { t.chosen }
+                markdownProps   = { CHOSEN }
                 previewPosition = "tab"
                 rows            = { 6 }
                 toolbar         = { [ 'bold' , 'italic' , '|' , 'bullets' , '|' , signature ] }

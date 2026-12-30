@@ -55,9 +55,9 @@ const TextAreaCodeDemo = ( { path = 'demo.inputs.textAreaCode' } = {} ) =>
                 <h3 className="text-xl font-semibold">{ t.sections?.block }</h3>
 
                 <div className="flex flex-col gap-2">
-                    <label className="label">
+                    <div className="label">
                         <span className="label-text">{ t.block?.label }</span>
-                    </label>
+                    </div>
 
                     <CodeBlock
                         language        = "jsx"
@@ -271,9 +271,9 @@ const TextAreaCodeDemo = ( { path = 'demo.inputs.textAreaCode' } = {} ) =>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="label">
+                        <div className="label">
                             <span className="label-text">{ t.comparison?.before }</span>
-                        </label>
+                        </div>
                         <CodeBlock
                             language        = "javascript"
                             showCopyButton
@@ -285,9 +285,9 @@ const TextAreaCodeDemo = ( { path = 'demo.inputs.textAreaCode' } = {} ) =>
                     </div>
 
                     <div>
-                        <label className="label">
+                        <div className="label">
                             <span className="label-text">{ t.comparison?.after }</span>
-                        </label>
+                        </div>
                         <CodeBlock
                             language        = "javascript"
                             showCopyButton

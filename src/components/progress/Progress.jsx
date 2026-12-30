@@ -1,5 +1,7 @@
 'use client' ;
 
+import { useId } from 'react' ;
+
 import getProgressClasses from '../../themes/components/progress' ;
 
 import cn from '../../themes/helpers/cn' ;
@@ -62,6 +64,10 @@ const Progress =
     ...progressProps
 }) =>
 {
+    const ownId    = useId() ;
+    const fieldId  = id || ownId ;
+    const helperId = `${ fieldId }-helper` ;
+
     const hasError = Boolean( error ) ;
     const isIndeterminate = value === undefined ;
 
@@ -78,7 +84,7 @@ const Progress =
             : `${Math.round(( value / max ) * 100 )}%` ;
 
     const helperOrError = ( error || helper ) && (
-        <p className={ cn(
+        <p id={ helperId } className={ cn(
             'text-xs mt-1',
             error ? 'text-error' : 'text-base-content/70'
         )}>
@@ -91,7 +97,7 @@ const Progress =
             { ( label || ( showValue && !isIndeterminate )) && (
                 <div className="flex items-baseline gap-4">
                     { label && (
-                        <label htmlFor={ id } className="text-sm font-medium">
+                        <label htmlFor={ fieldId } className="text-sm font-medium">
                             { label }
                         </label>
                     )}
@@ -104,7 +110,8 @@ const Progress =
             )}
 
             <progress
-                id={ id }
+                aria-describedby={ error || helper ? helperId : undefined }
+                id={ fieldId }
                 className={ cn( progressClasses, 'w-full' ) }
                 value={ value }
                 max={ max }

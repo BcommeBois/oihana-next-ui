@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useState } from 'react' ;
+import { useId , useState } from 'react' ;
 
 import Radio from './Radio' ;
 
@@ -98,6 +98,9 @@ const RadioGroup = ({
 
     const hasError = Boolean( error ) ;
 
+    const labelId  = useId() ;
+    const helperId = `${ labelId }-helper` ;
+
     const layoutClasses = {
         vertical   : 'flex flex-col gap-2',
         horizontal : 'flex flex-row flex-wrap gap-x-4 gap-y-2',
@@ -122,7 +125,7 @@ const RadioGroup = ({
     )) ;
 
     const helperOrError = ( error || helper ) && (
-        <p className={ cn(
+        <p id={ helperId } className={ cn(
             'text-xs mt-2',
             error ? 'text-error' : 'text-base-content/70'
         )}>
@@ -142,7 +145,7 @@ const RadioGroup = ({
     if ( useFieldset )
     {
         return (
-            <fieldset className={ cn( 'fieldset w-full', className ) }>
+            <fieldset aria-describedby={ error || helper ? helperId : undefined } className={ cn( 'fieldset w-full', className ) }>
                 { legend && <legend className="fieldset-legend">{ legend }</legend> }
                 { radioGroup }
             </fieldset>
@@ -150,9 +153,14 @@ const RadioGroup = ({
     }
 
     return (
-        <div className={ cn( 'flex flex-col gap-2', className ) }>
+        <div
+            aria-describedby = { error || helper ? helperId : undefined }
+            aria-labelledby  = { label ? labelId : undefined }
+            className        = { cn( 'flex flex-col gap-2', className ) }
+            role             = "radiogroup"
+        >
             { label && (
-                <FieldTitle>
+                <FieldTitle as="span" id={ labelId }>
                     { label }
                 </FieldTitle>
             )}

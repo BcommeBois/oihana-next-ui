@@ -1,5 +1,7 @@
 'use client' ;
 
+import { useId } from 'react' ;
+
 import FieldTitle from '../labels/FieldTitle' ;
 
 import cn                from '../../themes/helpers/cn' ;
@@ -82,6 +84,10 @@ const Select = ({
                     ...selectProps
                 }) =>
 {
+    const ownId    = useId() ;
+    const fieldId  = id || ownId ;
+    const helperId = `${ fieldId }-helper` ;
+
     const hasError = Boolean( error ) ;
     const validatorClass = useValidator ? 'validator' : '' ;
 
@@ -102,7 +108,8 @@ const Select = ({
         <>
             <div className="join">
                 <select
-                    id           = { id }
+                    aria-describedby = { error || helper ? helperId : undefined }
+                    id           = { fieldId }
                     className    = { selectClasses }
                     ref          = { selectRef }
                     required     = { required }
@@ -120,11 +127,11 @@ const Select = ({
 
             {
                 error ? (
-                    <p className={ FIELD_ERROR_CLASS }>
+                    <p className={ FIELD_ERROR_CLASS } id={ helperId }>
                         { error }
                     </p>
                 ) : helper ? (
-                    <p className={ FIELD_HELPER_CLASS }>
+                    <p className={ FIELD_HELPER_CLASS } id={ helperId }>
                         { helper }
                     </p>
                 ) : null
@@ -153,7 +160,7 @@ const Select = ({
     return (
         <div className={ cn( 'flex flex-col gap-2', className ) }>
             { label && (
-                <FieldTitle htmlFor={ id }>
+                <FieldTitle htmlFor={ fieldId }>
                     { label }
                 </FieldTitle>
             )}

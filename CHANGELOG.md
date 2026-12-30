@@ -40,6 +40,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - The help and the error under the field are tied to it, and so is its title when no `id` is given.
 
+### Fixed - The titles that were not tied to their field (2026-12-30)
+
+- `Select`, `SingleRange`, `DualRange` and `Progress` without an `id`, and `I18nInput`, `I18nTextArea` and `I18nTextAreaMarkdown` in all cases : a press on the title goes to the field, and a screen reader says it.
+- A `RadioGroup` is read aloud as a group, with its title.
+- The help and the error under a `Select`, a range, a `Progress` and a `RadioGroup` are read aloud with them.
+
 ### Added - A long text cut after a few lines (2026-12-30)
 
 - New component `typography/ReadMore` : a text longer than `lines` (4) is cut, with a button to read it whole, then to fold it. A text that is short enough has no button.

@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useEffect, useState } from 'react' ;
+import { useEffect, useId, useState } from 'react' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
@@ -134,6 +134,10 @@ const DualRange =
 
     const hasError = Boolean( error ) ;
 
+    const ownId    = useId() ;
+    const fieldId  = id || ownId ;
+    const helperId = `${ fieldId }-helper` ;
+
     const [ lo, hi ] = raw ;
 
     const span  = ( max - min ) || 1 ;
@@ -200,12 +204,13 @@ const DualRange =
         onTouchEnd         : handleEnd,
         disabled,
         style              : { zIndex : z },
+        'aria-describedby' : error || helper ? helperId : undefined,
         'aria-label'       : ariaLabel,
         'aria-valuetext'   : String( fmt( thumbValue ) ),
     }) ;
 
     const helperOrError = ( error || helper ) && (
-        <p className={ cn(
+        <p id={ helperId } className={ cn(
             'text-xs mt-1',
             error ? 'text-error' : 'text-base-content/70'
         )}>
@@ -217,7 +222,7 @@ const DualRange =
         <div className={ cn( 'flex flex-col gap-2', className ) }>
             { label && (
                 <div className="flex items-baseline gap-4">
-                    <label htmlFor={ id } className="text-sm font-medium">
+                    <label htmlFor={ fieldId } className="text-sm font-medium">
                         { label }
                     </label>
                     { showValue && valuePosition === 'top' && (
@@ -260,7 +265,7 @@ const DualRange =
                         }}
                     />
 
-                    <input id={ id } name={ name ? `${ name }-start` : undefined } { ...inputProps( lo, handleLow, lowZ, startName ) } />
+                    <input id={ fieldId } name={ name ? `${ name }-start` : undefined } { ...inputProps( lo, handleLow, lowZ, startName ) } />
                     <input name={ name ? `${ name }-end` : undefined } { ...inputProps( hi, handleHigh, 20, endName ) } />
                 </div>
             </div>

@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useState } from 'react' ;
+import { useId, useState } from 'react' ;
 
 import cn from '../../themes/helpers/cn' ;
 
@@ -49,6 +49,10 @@ const SingleRange =
     ...rangeProps
 }) =>
 {
+    const ownId    = useId() ;
+    const fieldId  = id || ownId ;
+    const helperId = `${ fieldId }-helper` ;
+
     const isVertical = orientation === 'vertical' ;
 
     const isControlled = controlledValue !== undefined ;
@@ -104,7 +108,7 @@ const SingleRange =
         : currentValue ;
 
     const helperOrError = ( error || helper ) && (
-        <p className={ cn(
+        <p id={ helperId } className={ cn(
             'text-xs mt-1',
             error ? 'text-error' : 'text-base-content/70'
         )}>
@@ -116,7 +120,7 @@ const SingleRange =
         <div className={ cn( 'flex flex-col gap-2', className ) }>
             { label && (
                 <div className="flex items-baseline gap-4">
-                    <label htmlFor={ id } className="text-sm font-medium">
+                    <label htmlFor={ fieldId } className="text-sm font-medium">
                         { label }
                     </label>
                     { showValue && valuePosition === 'top' && (
@@ -141,7 +145,8 @@ const SingleRange =
                 <div className={ cn( isVertical ? height : 'flex-1 max-w-full' ) }>
                     <input
                         type="range"
-                        id={ id }
+                        aria-describedby={ error || helper ? helperId : undefined }
+                        id={ fieldId }
                         name={ name }
                         className={ cn( rangeClasses, !isVertical && 'w-full' ) }
                         min={ min }

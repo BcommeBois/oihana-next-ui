@@ -40,6 +40,8 @@
  * ```
  */
 
+import { useId } from 'react' ;
+
 import FieldTitle from '../labels/FieldTitle' ;
 
 import FlagMenu from '../menus/FlagMenu' ;
@@ -74,9 +76,13 @@ const I18nTextArea =
     defaultLang ,
     disabled = false ,
     flagMenuClassName ,
+    id ,
     ...textAreaProps
 }) =>
 {
+    const ownId   = useId() ;
+    const fieldId = id || ownId ;
+
     const {
         languages ,
         activeLang ,
@@ -90,7 +96,7 @@ const I18nTextArea =
         <div className="flex flex-col gap-1.5">
 
             { label && (
-                <FieldTitle as="span" className="px-0 py-1 text-sm font-medium">
+                <FieldTitle className="px-0 py-1 text-sm font-medium" htmlFor={ fieldId }>
                     { label }
                 </FieldTitle>
             ) }
@@ -107,6 +113,7 @@ const I18nTextArea =
 
             <TextArea
                 disabled = { disabled }
+                id       = { fieldId }
                 value    = { currentValue }
                 { ...textAreaProps }
                 onChange = { handleValueChange }

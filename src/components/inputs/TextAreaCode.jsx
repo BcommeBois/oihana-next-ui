@@ -121,7 +121,7 @@ const TextAreaCode =
             {/* Preview */}
             <div>
                 { rest.label && (
-                    <FieldTitle>
+                    <FieldTitle as="span">
                         { labels.title ?? 'Preview' }
                     </FieldTitle>
                 )}
