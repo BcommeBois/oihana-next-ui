@@ -14,6 +14,7 @@ import SignaturePad         from '../../src/components/inputs/SignaturePad' ;
 import TextArea             from '../../src/components/inputs/TextArea' ;
 import TextAreaCode         from '../../src/components/inputs/TextAreaCode' ;
 import TextAreaMarkdown     from '../../src/components/inputs/TextAreaMarkdown' ;
+import FieldTitle           from '../../src/components/labels/FieldTitle' ;
 import AudioRecorder        from '../../src/components/media/AudioRecorder' ;
 import FileDropzone         from '../../src/components/media/FileDropzone' ;
 import PhotoCapture         from '../../src/components/media/PhotoCapture' ;
@@ -40,8 +41,8 @@ describe( 'the title of a field' , () =>
 
         const classes = [ ...html.matchAll( /<(?:label|span)[^>]*class="(label[^"]*)"/g ) ].map( ( [ , names ] ) => names ) ;
 
-        // Without `min-w-0`, a word longer than the field would not wrap.
-        expect( html ).toContain( `<span class="min-w-0">${ TITLE }</span>` ) ;
+        // Held in an element, a word longer than the field wraps.
+        expect( html ).toContain( `<span data-text="">${ TITLE }</span>` ) ;
         expect( classes.length ).toBeGreaterThan( 0 ) ;
 
         for ( const names of classes )
@@ -49,12 +50,24 @@ describe( 'the title of a field' , () =>
             expect( names ).toContain( 'whitespace-normal' ) ;
             expect( names ).toContain( 'wrap-break-word' ) ;
             expect( names ).toContain( ':is(img,svg)]:shrink-0' ) ;
+            expect( names ).toContain( '[data-text]]:min-w-0' ) ;
         }
     } ) ;
 
-    test( 'keeps an icon and its text side by side' , () =>
+    test( 'holds each text that is beside an element' , () =>
     {
-        expect( renderToStaticMarkup( <Input label={ <><i>€</i>Price</> } /> ) ).toContain( '<i>€</i>Price</label>' ) ;
+        const inside = title => renderToStaticMarkup( <FieldTitle>{ title }</FieldTitle> ).replace( /^<label[^>]*>|<\/label>$/g , '' ) ;
+
+        expect( inside( <><i>€</i>Price</> ) ).toBe( '<i>€</i><span data-text="">Price</span>' ) ;
+
+        // One text for the reader, though React has three. Spaces between two elements are nothing.
+        expect( inside( <>Photos ({ 3 }) <i>*</i> <b>+</b></> ) ).toBe( '<span data-text="">Photos (3) </span><i>*</i><b>+</b>' ) ;
+
+        // A space that does not break is drawn.
+        expect( inside( <><i>a</i>{ '\u00a0' }<i>b</i></> ) ).toContain( 'data-text' ) ;
+
+        expect( inside( <i>Price</i> ) ).toBe( '<i>Price</i>' ) ;
+        expect( inside( [ false , 'Price' , null ] ) ).toBe( '<span data-text="">Price</span>' ) ;
     } ) ;
 
     test( 'leaves what is before or after the text of a field on one line' , () =>
