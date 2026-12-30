@@ -43,6 +43,7 @@ const InputLongTitlesDemo = ( { path = 'demo.inputs.longTitles' } = {} ) =>
                         <option value={ 2 }>2</option>
                     </Select>
                     <Input label={ t.word } />
+                    <Input label={ <>{ t.word } <span className="text-error">*</span></> } />
                 </div>
             </div>
 

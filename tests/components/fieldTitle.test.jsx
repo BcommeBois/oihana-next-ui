@@ -70,6 +70,18 @@ describe( 'the title of a field' , () =>
         expect( inside( [ false , 'Price' , null ] ) ).toBe( '<span data-text="">Price</span>' ) ;
     } ) ;
 
+    test( 'lets a long word wrap beside a star, and no other' , () =>
+    {
+        const isBroken = text => renderToStaticMarkup( <FieldTitle>{ text }<b>*</b></FieldTitle> ).includes( 'max-w-[calc(' ) ;
+
+        expect( isBroken( 'Adresse électronique' ) ).toBe( false ) ;
+        expect( isBroken( 'Le anticonstitutionnellement' ) ).toBe( true ) ;
+        expect( isBroken( 'Saint-Germain-en-Laye' ) ).toBe( false ) ;
+
+        // Alone, it has the whole width.
+        expect( renderToStaticMarkup( <FieldTitle>Anticonstitutionnellement</FieldTitle> ) ).toContain( '<span data-text="">' ) ;
+    } ) ;
+
     test( 'leaves what is before or after the text of a field on one line' , () =>
     {
         const html = renderToStaticMarkup( <Input icon={ <i>€</i> } iconClassName="mark" /> ) ;
