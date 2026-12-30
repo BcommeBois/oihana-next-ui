@@ -70,7 +70,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
 
         const { maxLength , value : shown } = field.current ;
 
-        if ( !current.includes( place ) )
+        if ( !current?.includes( place ) )
         {
             return false ;
         }
@@ -84,8 +84,8 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
             fail( name ) ;
         }
 
-        // The field shows a text the host gives one moment later : the text of another language, for one.
-        if ( shown === current )
+        // What the field shows is the latest : the host may be late, or may change the text it shows.
+        if ( shown.includes( place ) )
         {
             return replaceText( field.current , place , last ) ;
         }
@@ -122,7 +122,8 @@ const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
 
         if ( ready.current.size > 0 )
         {
-            write() ;
+            // Not within the change React is reading : it would miss this one.
+            setTimeout( write ) ;
         }
     } ) ;
 

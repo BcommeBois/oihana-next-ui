@@ -34,7 +34,7 @@ const replaceText = ( field , from , to ) =>
     // Before the text, a place stays ; after it, it follows ; inside, it goes to its end.
     const follow = place => place <= at ? place : Math.max( place , last ) + to.length - from.length ;
 
-    if ( isFocused( field ) && !field.readOnly )
+    if ( isFocused( field ) && !field.readOnly && !field.matches( ':disabled' ) )
     {
         field.setSelectionRange( at , last ) ;
         insertText( field , to ) ;

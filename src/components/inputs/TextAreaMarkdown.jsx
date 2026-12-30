@@ -62,7 +62,7 @@ const COMPOSED = 229 ;
  * @param {string} [props.path='components.input.preview'] - i18n path the texts of the preview are read from ; in English otherwise.
  * @param {boolean|ReadonlyArray<string|import('./markdown/MarkdownToolbar').MarkdownTool>} [props.toolbar=false] - The bar, or its buttons : `[ 'bold' , '|' , { id , icon , label , onSelect } ]`.
  * @param {string} [props.toolbarPath='components.markdownToolbar'] - i18n path of the texts of the bar.
- * @param {( file : File ) => Promise<string|{ alt? : string , src : string , title? : string }>} [props.uploadImage] - Sends an image, and gives its address. Without a text of yours, the name of the file is its text. Until your promise ends, the value holds its place, an image without an address : wait for it before you save, or before you take the field away.
+ * @param {( file : File ) => Promise<string|{ alt? : string , src : string , title? : string }>} [props.uploadImage] - Sends an image, and gives its address. Without a text of yours, the name of the file is its text. Until your promise ends, the value holds its place, an image without an address : wait for it before you save, or before you take the field away. With `I18nTextAreaMarkdown`, an image sent while another language is shown is written once its own language is shown again.
  * @param {Object} props.rest - Other props passed to TextArea
  *
  * @example

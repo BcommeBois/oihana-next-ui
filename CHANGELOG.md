@@ -28,7 +28,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `TextAreaMarkdown` takes `toolbar` : heading, bold, italic, lists, tasks, quote, code and link. Give a list to choose the buttons, or to add yours : `[ 'bold' , '|' , { id , icon , label , onSelect } ]`.
 - With the bar, Ctrl+B, Ctrl+I and Ctrl+K (⌘ on a Mac), and Enter that goes on with a list, a list of tasks or a quote. Ctrl+Z undoes each of them.
-- `uploadImage` sends an image that is pasted, dropped or chosen, and writes it where the caret was. The reader can go on typing meanwhile. Until it is sent, the value holds its place, an image without an address.
+- `uploadImage` sends an image that is pasted, dropped or chosen, and writes it where the caret was. The reader can go on typing meanwhile. Until it is sent, the value holds its place, an image without an address. With `I18nTextAreaMarkdown`, an image sent while another language is shown is written once its own language is shown again.
 - New texts `components.markdownToolbar`, in French and in English.
 
 ### Added - `insertText`, a text where the caret is (2026-12-30)
