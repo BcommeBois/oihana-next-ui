@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.82.0] — 2026-12-30
+
+**Markdown, read and written.** `Markdown` draws the alerts of GitHub, captions under the images and images that open, and takes drawings of your own beside those of the library. `TextAreaMarkdown` has a bar of buttons and takes an image that is pasted or dropped. `ReadMore` cuts a long text, `SkipLinks` takes the keyboard to the content, and the title of every field is tied to it.
+
+**To check when upgrading :**
+
+- `Dashboard` : two links at the start of the page, for the Tab key. If your application has its own, remove it, or turn ours off with `skipLinks : false` in `ui.dashboard`. Look at your tests that count the Tab keys or take the first link of the page.
+- `Markdown` with `components` : yours are now added to those of the library. An element you left out was a plain tag, and has our drawing back.
+- `Markdown` with `showToast` : the page needs a `ToastProvider`, with `mockup` and for a block without a language too.
+- `Markdown`, the look : a block of code without a language has the frame and the copy button of the others, the lists have more room on their left, and a quote that starts with `[!NOTE]` is an alert, that `blockquoteClassName` does not reach.
+- Applications with their own texts, or in another language : add `components.skipLinks`, `components.readMore`, `components.markdownToolbar`, and the new ones of `components.markdown`. They are in English otherwise.
+- `Select`, the ranges, `Progress` and `TextArea` : they always have an `id`. Look at your snapshots.
+- Nothing to install.
+
 ### Added - Alerts in a Markdown text (2026-12-30)
 
 - A quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` is drawn as an alert, as on GitHub, with its icon and its title. Words after the mark are its title : `> [!NOTE] Good to know`. With a link or a bold word, they are the start of its text.
