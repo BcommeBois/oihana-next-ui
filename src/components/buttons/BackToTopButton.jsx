@@ -16,6 +16,9 @@ import Button from '../Button' ;
 /** It rises as it fades in, and leaves the same way. For a reader who asked for less motion, it only fades. */
 const MOTION = 'transition duration-300 ease-out inert:opacity-0 motion-safe:inert:translate-y-4 print:hidden' ;
 
+/** Seen on any theme : `neutral` may be the colour of the page. A `style` draws its own. */
+const EDGE = 'border-base-content/70' ;
+
 /** Wide enough for a finger. */
 const TOUCH = 'pointer-coarse:min-h-11 pointer-coarse:min-w-11' ;
 
@@ -53,6 +56,7 @@ const TOUCH = 'pointer-coarse:min-h-11 pointer-coarse:min-w-11' ;
  * @param {React.RefObject<HTMLElement>|HTMLElement} [props.scrollRef] - What scrolls.
  * @param {boolean} [props.showLabel=true] - Shows the text beside the icon. Without it, the text is in the tooltip, and still read aloud.
  * @param {import('../../themes/components/button').ButtonSize} [props.size='sm'] - Button size. At least 44 px for a finger.
+ * @param {import('../../themes/components/button').ButtonStyle} [props.style] - Button style : `soft` for a lighter ground.
  *
  * @returns {?React.ReactElement}
  *
@@ -108,7 +112,7 @@ const BackToTopButton =
         // biome-ignore lint/a11y/noStaticElementInteractions: it follows the focus of the button.
         <div className={ cn( MOTION , className ) } inert={ !isFar && !focused } onBlur={ handleBlur } onFocus={ () => setFocused( true ) }>
             <Button
-                className       = { cn( TOUCH , 'rounded-full shadow-lg' ) }
+                className       = { cn( TOUCH , 'rounded-full shadow-lg' , !rest.style && EDGE ) }
                 color           = { color }
                 icon            = { icon }
                 onClick         = { handleClick }

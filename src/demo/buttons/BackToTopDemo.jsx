@@ -19,6 +19,8 @@ import ExampleCard from '@/demo/ExampleCard' ;
 
 const DISTANCES = [ 0.5 , 1 , 1.5 , 3 ].map( key => ( { key , label : String( key ) } ) ) ;
 
+const COLORS = [ 'neutral' , 'primary' , 'secondary' , 'accent' , 'info' , 'success' , 'warning' , 'error' ] ;
+
 const FEW = 5 ;
 
 /** The number of each lighthouse. */
@@ -35,9 +37,11 @@ const BackToTopDemo = ( { path = 'demo.buttons.backToTop' } ) =>
     const frame = useRef( null ) ;
     const title = useRef( null ) ;
 
+    const [ color     , setColor     ] = useState( 'neutral' ) ;
     const [ distance  , setDistance  ] = useState( 1.5 ) ;
     const [ few       , setFew       ] = useState( false ) ;
     const [ showLabel , setShowLabel ] = useState( true ) ;
+    const [ soft      , setSoft      ] = useState( false ) ;
 
     return (
         <ExampleCard text={ t.text } title={ t.title }>
@@ -47,6 +51,16 @@ const BackToTopDemo = ( { path = 'demo.buttons.backToTop' } ) =>
                     <span>{ t.distance }</span>
                     <SegmentedControl ariaLabel={ t.distance } items={ DISTANCES } onChange={ setDistance } value={ distance } />
                 </div>
+                <label className="flex items-center gap-2">
+                    { t.color }
+                    <select className="select select-sm w-32" onChange={ event => setColor( event.target.value ) } value={ color }>
+                        { COLORS.map( name => <option key={ name } value={ name }>{ name }</option> ) }
+                    </select>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                    <input checked={ soft } className="toggle toggle-sm" onChange={ () => setSoft( !soft ) } type="checkbox" />
+                    { t.soft }
+                </label>
                 <label className="flex cursor-pointer items-center gap-2">
                     <input checked={ showLabel } className="toggle toggle-sm" onChange={ () => setShowLabel( !showLabel ) } type="checkbox" />
                     { t.label }
@@ -66,7 +80,15 @@ const BackToTopDemo = ( { path = 'demo.buttons.backToTop' } ) =>
                     { MANY.slice( 0 , few ? FEW : undefined ).map( number => <li className="py-2 text-sm" key={ number }>{ format( t.item , number ) }</li> ) }
                 </ul>
 
-                <BackToTopButton className="sticky bottom-0 mt-3 self-end" distance={ distance } focusRef={ title } scrollRef={ frame } showLabel={ showLabel } />
+                <BackToTopButton
+                    className = "sticky bottom-0 mt-3 self-end"
+                    color     = { color }
+                    distance  = { distance }
+                    focusRef  = { title }
+                    scrollRef = { frame }
+                    showLabel = { showLabel }
+                    style     = { soft ? 'soft' : undefined }
+                />
 
             </section>
 

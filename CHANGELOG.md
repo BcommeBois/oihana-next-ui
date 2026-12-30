@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - An edge around `BackToTopButton` (2026-12-30)
+
+- A thin line shows its shape on the themes where `neutral` is close to the color of the page. With a `style`, the button keeps the edge of that style.
+
 ## [0.81.0] — 2026-12-30
 
 **Long pages and long lists.** `BackToTopButton` goes back to the top of a page, `PageOutline` shows its titles and the one being read, and `IndexRail` goes through a long list by its letters, its dates or its graduations. A link to a part of a page now arrives on it, and the title of a field wraps instead of leaving its field.
