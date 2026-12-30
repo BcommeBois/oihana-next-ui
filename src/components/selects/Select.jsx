@@ -4,7 +4,7 @@ import cn                from '../../themes/helpers/cn' ;
 import getActionElements from '../helpers/getActionElements' ;
 import getSelectClasses  from '../../themes/components/select' ;
 
-import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage' ;
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS , FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
 
 /**
  * Select component with optional actions, error states, and HTML5 validation.
@@ -151,7 +151,7 @@ const Select = ({
     return (
         <div className={ cn( 'flex flex-col gap-2', className ) }>
             { label && (
-                <label htmlFor={ id } className="label">
+                <label htmlFor={ id } className={ FIELD_TITLE_CLASS }>
                     { label }
                 </label>
             )}

@@ -47,6 +47,8 @@ import Input    from '../inputs/Input' ;
 
 import useI18nField from '../../hooks/useI18nField' ;
 
+import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+
 /**
  * @typedef {Object<string,string>} I18nValue
  */
@@ -90,7 +92,7 @@ const I18nInput =
         <div className="flex flex-col gap-1.5">
 
             { label && (
-                <span className="label py-1 px-0 text-sm font-medium">
+                <span className={ `${ FIELD_TITLE_CLASS } px-0 py-1 text-sm font-medium` }>
                     { label }
                 </span>
             ) }

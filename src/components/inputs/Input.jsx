@@ -8,7 +8,7 @@ import useMergeRefs      from '../../hooks/useMergeRefs'
 import useTransformValue from '../../hooks/useTransformValue'
 import getInputClasses   from '../../themes/components/input'
 
-import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS , FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage'
 
 /** Left to the browser and to the password managers, unless the caller says otherwise. */
 const BROWSER_TYPES = [ 'email' , 'password' , 'tel' ] ;
@@ -246,7 +246,7 @@ const Input =
             { label && (
                 <label
                     htmlFor   = { inputId }
-                    className = "label"
+                    className = { FIELD_TITLE_CLASS }
                 >
                     { label }
                 </label>

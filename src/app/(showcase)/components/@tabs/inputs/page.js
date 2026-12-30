@@ -27,6 +27,7 @@ import InputDateRangeDemo  from '@/demo/inputs/InputDateRangeDemo' ;
 import InputHexColorDemo   from '@/demo/inputs/InputHexColorDemo' ;
 import InputPercentageDemo from '@/demo/inputs/InputPercentageDemo' ;
 import InputSearchDemo     from '@/demo/inputs/InputSearchDemo' ;
+import InputLongTitlesDemo from '@/demo/inputs/InputLongTitlesDemo' ;
 import InputSizesDemo      from '@/demo/inputs/InputSizesDemo' ;
 import InputTagsDemo       from '@/demo/inputs/InputTagsDemo' ;
 import InputPasswordDemo   from '@/demo/inputs/InputPasswordDemo' ;
@@ -72,6 +73,7 @@ import {
     MdShortText ,
     MdTune ,
     MdViewModule ,
+    MdWrapText ,
 } from 'react-icons/md' ;
 
 /**
@@ -122,6 +124,7 @@ const ROWS =
     { key : 'transform'         , icon : MdTextFields    , category : 'text'        , component : <InputTransformDemo /> } ,
     { key : 'clear'             , icon : MdClear         , category : 'text'        , component : <InputClearDemo /> } ,
     { key : 'search'            , icon : MdSearch        , category : 'text'        , component : <InputSearchDemo /> } ,
+    { key : 'long-titles'       , icon : MdWrapText      , category : 'text'        , component : <InputLongTitlesDemo /> } ,
     { key : 'sizes'             , icon : MdStraighten    , category : 'text'        , component : <InputSizesDemo /> } ,
     { key : 'suggestions'       , icon : MdSpeakerNotesOff , category : 'text'      , component : <InputAutoCompleteDemo /> } ,
     { key : 'action'            , icon : MdPlaylistAdd   , category : 'text'        , component : <InputActionDemo /> } ,

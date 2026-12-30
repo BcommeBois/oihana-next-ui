@@ -1,5 +1,5 @@
 /**
- * The line under a field : its helper text, or its error.
+ * The texts around a field : its title, and the line under it, helper text or error.
  *
  * daisyUI 5's `label` class keeps its text on one line : a sentence longer than
  * its field was cut. `whitespace-normal`, a utility, wins over it and lets the
@@ -19,3 +19,10 @@ export const FIELD_ERROR_CLASS = 'label text-xs text-error whitespace-normal' ;
  * @type {string}
  */
 export const FIELD_HELPER_CLASS = 'label text-xs text-base-content/70 whitespace-normal' ;
+
+/**
+ * The classes of the title of a field. A word longer than the field is cut at its
+ * edge : `label` is a flex box, which `wrap-break-word` would let grow with the word.
+ * @type {string}
+ */
+export const FIELD_TITLE_CLASS = 'label whitespace-normal wrap-anywhere' ;

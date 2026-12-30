@@ -19,6 +19,7 @@ import pin        from './pin' ;
 import scan       from './scan' ;
 import signature  from './signature' ;
 import search     from './search' ;
+import longTitles from './longTitles' ;
 import sizes      from './sizes' ;
 import tags       from './tags' ;
 import textArea   from './textArea' ;
@@ -53,6 +54,7 @@ const inputs =
     scan ,
     signature ,
     search ,
+    longTitles ,
     sizes ,
     tags ,
     textArea ,

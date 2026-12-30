@@ -4,6 +4,8 @@ import { useId } from 'react' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+
 import getButtonClassNames , { SQUARE } from '../../themes/components/button' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
@@ -165,7 +167,7 @@ const RadioFilter =
     return (
         <div className={ cn( 'flex flex-col gap-2' , className ) }>
             { label && (
-                <span className="label" id={ labelId }>{ label }</span>
+                <span className={ FIELD_TITLE_CLASS } id={ labelId }>{ label }</span>
             ) }
             { group }
             { helperOrError }

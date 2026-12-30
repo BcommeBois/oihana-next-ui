@@ -56,6 +56,11 @@ const inputs =
                 label       : 'Tailles' ,
                 description : 'Les boutons collés à un champ prennent sa taille.' ,
             } ,
+            'long-titles' :
+            {
+                label       : 'Titres longs' ,
+                description : 'Un titre plus large que son champ passe à la ligne.' ,
+            } ,
             'suggestions' :
             {
                 label       : 'Propositions' ,
@@ -207,6 +212,11 @@ const inputs =
             {
                 label       : 'Sizes' ,
                 description : 'The buttons attached to a field follow its size.' ,
+            } ,
+            'long-titles' :
+            {
+                label       : 'Long titles' ,
+                description : 'A title wider than its field wraps.' ,
             } ,
             'suggestions' :
             {

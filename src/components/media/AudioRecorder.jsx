@@ -45,6 +45,8 @@ import { MdContentCut , MdMic , MdMicOff , MdPause , MdStop } from 'react-icons/
 
 import cn from '../../themes/helpers/cn' ;
 
+import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
@@ -313,7 +315,7 @@ const AudioRecorder =
             data-status     = { status }
             role            = "group"
         >
-            { label && <span className="label" id={ labelId }>{ label }</span> }
+            { label && <span className={ FIELD_TITLE_CLASS } id={ labelId }>{ label }</span> }
 
             { idle && !note && (
                 <div>

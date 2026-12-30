@@ -6,7 +6,7 @@ import cn from '../../themes/helpers/cn' ;
 
 import getFileInputClasses from '../../themes/components/fileInput' ;
 
-import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage' ;
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS , FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
 
 /**
  * FileInput — the native file picker, styled by daisyUI.
@@ -160,7 +160,7 @@ const FileInput =
     return (
         <div className={ cn( 'flex flex-col gap-2' , className ) }>
             { label && (
-                <label htmlFor={ inputId } className="label">
+                <label htmlFor={ inputId } className={ FIELD_TITLE_CLASS }>
                     { label }
                 </label>
             ) }

@@ -6,6 +6,8 @@ import Radio from './Radio' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+
 /**
  * RadioGroup component - Manages a group of radio buttons.
  *
@@ -150,7 +152,7 @@ const RadioGroup = ({
     return (
         <div className={ cn( 'flex flex-col gap-2', className ) }>
             { label && (
-                <label className="label">
+                <label className={ FIELD_TITLE_CLASS }>
                     { label }
                 </label>
             )}

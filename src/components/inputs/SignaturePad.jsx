@@ -103,7 +103,7 @@ import cn from '../../themes/helpers/cn' ;
 
 import prefersReducedMotion from '../../themes/helpers/prefersReducedMotion' ;
 
-import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage' ;
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS , FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
 
 /** The pause a signature carries between a stored stroke and the next one drawn, in milliseconds. */
 const PAUSE = 400 ;
@@ -711,7 +711,7 @@ const SignaturePad =
 
     return (
         <div className={ cn( 'flex flex-col gap-2' , className ) }>
-            { label && <label className="label" htmlFor={ fieldId }>{ label }</label> }
+            { label && <label className={ FIELD_TITLE_CLASS } htmlFor={ fieldId }>{ label }</label> }
 
             <Surface
                 ariaLabel   = { nameOfPad }

@@ -11,7 +11,7 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import cn from '../../themes/helpers/cn'
 
-import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS , FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage'
 
 /** The keys that leave the order of the boxes : what comes next corrects the code. */
 const MOVES = [ 'ArrowLeft' , 'ArrowRight' , 'Backspace' , 'Delete' , 'Tab' ] ;
@@ -547,7 +547,7 @@ const InputPin =
     ) ;
 
     const labelElement = label && (
-        <label className={ cn( 'label font-medium', textAlignClass ) } htmlFor={ firstId } id={ labelId }>
+        <label className={ cn( FIELD_TITLE_CLASS , 'font-medium' , textAlignClass ) } htmlFor={ firstId } id={ labelId }>
             { label }
         </label>
     ) ;

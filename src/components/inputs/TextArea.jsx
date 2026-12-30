@@ -6,7 +6,7 @@ import cn from '../../themes/helpers/cn' ;
 
 import getTextareaClasses from '../../themes/components/textarea'
 
-import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage'
+import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS , FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage'
 import useTransformValue  from '../../hooks/useTransformValue'
 import useMergeRefs       from '../../hooks/useMergeRefs'
 
@@ -269,7 +269,7 @@ const TextArea =
     return (
         <div className={ cn( 'flex flex-col gap-2', className ) }>
             { label && (
-                <label htmlFor={ id } className="label">
+                <label htmlFor={ id } className={ FIELD_TITLE_CLASS }>
                     { label }
                 </label>
             )}

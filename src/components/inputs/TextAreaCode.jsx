@@ -11,6 +11,8 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import cn from '../../themes/helpers/cn'
 
+import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
+
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 
 /**
@@ -119,7 +121,7 @@ const TextAreaCode =
             {/* Preview */}
             <div>
                 { rest.label && (
-                    <label className="label">
+                    <label className={ FIELD_TITLE_CLASS }>
                         <span>{ labels.title ?? 'Preview' }</span>
                     </label>
                 )}

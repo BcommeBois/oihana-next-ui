@@ -25,6 +25,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - New hook `hooks/useSections` : which part of a page is being read, and `goTo( id )`, without a list. The focus goes along, and the page jumps for a reader who asked for less motion.
 - New text `components.pageOutline`, in French and in English. Nothing to install.
 
+### Fixed - The title of a field wraps when it is too long (2026-12-30)
+
+- The `label` of a field stayed on one line : wider than its field, on a phone for one, its end was out of sight. It now wraps, inside a word when it has to ; a short title does not change. In `Input` and every field made with it, `TextArea`, `TextAreaCode`, `TextAreaMarkdown`, `Select`, `FileInput`, `InputPin`, `SignaturePad`, `RadioGroup`, `RadioFilter`, `FileDropzone`, `PhotoCapture`, `AudioRecorder`, `I18nInput`, `I18nTextArea` and `I18nTextAreaMarkdown`.
+- `Checkbox`, `Radio` and `Toggle` already wrapped : a word longer than the line now wraps too.
+- New class list `FIELD_TITLE_CLASS`, in `themes/components/fieldMessage`.
+
 ### Fixed - A page opened with the address of a title stays there (2026-12-30)
 
 - `hooks/useResetScroll`, in the frame of the application : an address that names a part of the page (`/guide#usage`) was sent back to the top once the page was ready. It stays on that part, when it is in the page.

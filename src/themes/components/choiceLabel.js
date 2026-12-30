@@ -5,7 +5,7 @@
  * daisyUI 5's `label` class greys its text (60 % of the ink) and keeps it on
  * one line, and nothing follows the control's `size` : the classes below give
  * the label the size of the form fields of the same size, the full ink, and
- * let a long label wrap. Being utilities, they win over the `label` class, and
+ * let a long label wrap, inside a word when it has to. Being utilities, they win over the `label` class, and
  * a `labelClassName` given after them wins over them.
  *
  * @module themes/components/choiceLabel
@@ -36,9 +36,9 @@ export const CHOICE_LABEL_SIZES = Object.freeze(
  *
  * @example
  * ```js
- * getChoiceLabelClasses( 'sm' ) ; // 'text-sm text-base-content whitespace-normal'
+ * getChoiceLabelClasses( 'sm' ) ; // 'text-sm text-base-content whitespace-normal wrap-anywhere'
  * ```
  */
-const getChoiceLabelClasses = ( size = MD ) => `${ CHOICE_LABEL_SIZES[ size ] ?? CHOICE_LABEL_SIZES[ MD ] } text-base-content whitespace-normal` ;
+const getChoiceLabelClasses = ( size = MD ) => `${ CHOICE_LABEL_SIZES[ size ] ?? CHOICE_LABEL_SIZES[ MD ] } text-base-content whitespace-normal wrap-anywhere` ;
 
 export default getChoiceLabelClasses ;
