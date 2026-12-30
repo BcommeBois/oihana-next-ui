@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.82.1] — 2026-12-30
+
+**The Markdown editor, corrected.** Its buttons leave the lists, the titles, the tables and the blocks of code as they are, and an image goes in its own language.
+
+**To check when upgrading :**
+
+- `MarkdownToolbar` used beside a plain `TextArea` : give it `keys` if your field runs Ctrl+B, Ctrl+I and Ctrl+K itself.
+- Nothing to install.
+
 ### Fixed - The buttons and the images of the Markdown editor (2026-12-30)
 
 - Bold, italic and link on a whole line leave its mark alone : a list stays a list, a title a title.
