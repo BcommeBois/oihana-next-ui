@@ -24,6 +24,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `imageCaptions` writes the title of an image under it. `imageZoom` opens an image in a viewer, with the others of the text. `headingLinks` puts beside each heading a button that copies its address. All three are off by default.
 - New texts in `components.markdown`, in French and in English.
 
+### Added - A bar of buttons for the Markdown editor (2026-12-30)
+
+- `TextAreaMarkdown` takes `toolbar` : heading, bold, italic, lists, tasks, quote, code and link. Give a list to choose the buttons, or to add yours : `[ 'bold' , '|' , { id , icon , label , onSelect } ]`.
+- With the bar, Ctrl+B, Ctrl+I and Ctrl+K (⌘ on a Mac), and Enter that goes on with a list, a list of tasks or a quote. Ctrl+Z undoes each of them.
+- `uploadImage` sends an image that is pasted, dropped or chosen, and writes it where the caret was. The reader can go on typing meanwhile. Until it is sent, the value holds its place, an image without an address.
+- New texts `components.markdownToolbar`, in French and in English.
+
 ### Added - `insertText`, a text where the caret is (2026-12-30)
 
 - New helper `helpers/inputs/insertText` : puts a text in a field, in place of what is selected, as if it had been typed. `onChange` is called and Ctrl+Z takes it out. `select` leaves a part of it selected, to write over.

@@ -1,0 +1,191 @@
+'use client' ;
+
+/**
+ * Puts images in a Markdown field : each is sent by the host, and its place is held in the text
+ * meanwhile. One that fails leaves nothing but its name in `failed`.
+ *
+ * @module components/inputs/markdown/useImageUpload
+ *
+ * @param {Object} options
+ * @param {React.RefObject<?HTMLTextAreaElement>} options.field
+ * @param {string} options.sending - The text that holds the place, with `{0}` for the name of the file.
+ * @param {( value : string ) => void} options.setValue - Changes the text when the field does not show it yet.
+ * @param {( file : File ) => Promise<string|{ alt? : string , src : string , title? : string }>} [options.upload]
+ * @param {string} options.value - The text, as the host has it.
+ *
+ * @returns {{ add : ( files : File[] ) => void , failed : string[] , onCompositionEnd : () => void , onCompositionStart : () => void }}
+ */
+
+import { useEffect , useRef , useState } from 'react' ;
+
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
+import matchAccept   from '../../../helpers/files/matchAccept' ;
+import insertText    from '../../../helpers/inputs/insertText' ;
+import replaceText   from '../../../helpers/inputs/replaceText' ;
+import imageMarkdown from '../../../helpers/markdown/imageMarkdown' ;
+
+/** @type {string} */
+export const IMAGES = 'image/*' ;
+
+export const isImage = file => matchAccept( file , IMAGES ) ;
+
+/** The name of a file, as the text of its image. */
+const altOf = ( { name } ) => name.replace( /\.[^.]+$/ , '' ).replace( /[-_]+/g , ' ' ) ;
+
+/** The image once it is sent, or `null`. */
+const written = async ( upload , file ) =>
+{
+    try
+    {
+        const sent  = await upload( file ) ;
+        const image = typeof sent === 'string' ? { src : sent } : sent ;
+
+        return image.src ? imageMarkdown( { ...image , alt : image.alt ?? altOf( file ) } ) : null ;
+    }
+    catch
+    {
+        return null ;
+    }
+} ;
+
+const useImageUpload = ( { field , sending , setValue , upload , value } ) =>
+{
+    const [ failed , setFailed ] = useState( [] ) ;
+
+    // What is to be written in the text, by the text that holds its place.
+    const ready = useRef( new Map() ) ;
+
+    const rank = useRef( 0 ) ;
+
+    const composing = useRef( false ) ;
+
+    const latest = useRef( null ) ;
+
+    const fail = name => setFailed( names => [ ...names , name ] ) ;
+
+    const put = ( place , { name , text } ) =>
+    {
+        const { setValue : change , value : current } = latest.current ;
+
+        const { maxLength , value : shown } = field.current ;
+
+        if ( !current.includes( place ) )
+        {
+            return false ;
+        }
+
+        // Cut, an address leads nowhere : the image is left out.
+        const fits = !( maxLength >= 0 && current.length - place.length + text.length > maxLength ) ;
+        const last = fits ? text : '' ;
+
+        if ( !fits )
+        {
+            fail( name ) ;
+        }
+
+        // The field shows a text the host gives one moment later : the text of another language, for one.
+        if ( shown === current )
+        {
+            return replaceText( field.current , place , last ) ;
+        }
+
+        change( current.replace( place , () => last ) ) ;
+
+        return true ;
+    } ;
+
+    const write = () =>
+    {
+        // An accent or a word being composed would be cut.
+        if ( composing.current || !field.current )
+        {
+            return ;
+        }
+
+        for ( const [ place , image ] of [ ...ready.current ] )
+        {
+            if ( put( place , image ) )
+            {
+                ready.current.delete( place ) ;
+
+                // One change at a time : the next one reads the text this one gives.
+                return ;
+            }
+        }
+    } ;
+
+    // The text may have been away when its image came : another language was shown.
+    useEffect( () =>
+    {
+        latest.current = { setValue , value } ;
+
+        if ( ready.current.size > 0 )
+        {
+            write() ;
+        }
+    } ) ;
+
+    const onCompositionStart = () => { composing.current = true ; } ;
+
+    const onCompositionEnd = () =>
+    {
+        composing.current = false ;
+
+        // Once the field has what was composed.
+        setTimeout( write ) ;
+    } ;
+
+    const send = async ( file , place ) =>
+    {
+        const text = await written( upload , file ) ;
+
+        if ( text === null )
+        {
+            fail( file.name ) ;
+        }
+
+        ready.current.set( place , { name : file.name , text : text ?? '' } ) ;
+
+        write() ;
+    } ;
+
+    /** A name no other place has, one left by an earlier visit neither. */
+    const placeOf = ( { name } , text ) =>
+    {
+        const place = imageMarkdown( { alt : `${ format( sending , name ) } ${ ++rank.current }` , src : '' } ) ;
+
+        return text.includes( place ) ? placeOf( { name } , text ) : place ;
+    } ;
+
+    const add = files =>
+    {
+        if ( !upload || files.length === 0 )
+        {
+            return ;
+        }
+
+        const { maxLength , selectionEnd , selectionStart , value : current } = field.current ;
+
+        const images = files.filter( isImage ) ;
+        const places = images.map( file => [ file , placeOf( file , current ) ] ) ;
+        const text   = places.map( ( [ , place ] ) => place ).join( '\n\n' ) ;
+
+        // Cut, a place would never be found again.
+        const fits = !( maxLength >= 0 && current.length - selectionEnd + selectionStart + text.length > maxLength ) ;
+
+        setFailed( ( fits ? files.filter( file => !isImage( file ) ) : files ).map( ( { name } ) => name ) ) ;
+
+        if ( fits && images.length > 0 && insertText( field.current , text ) )
+        {
+            for ( const [ file , place ] of places )
+            {
+                send( file , place ) ;
+            }
+        }
+    } ;
+
+    return { add , failed , onCompositionEnd , onCompositionStart } ;
+} ;
+
+export default useImageUpload ;

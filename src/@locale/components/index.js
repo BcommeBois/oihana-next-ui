@@ -37,6 +37,7 @@ import input      from './input'
 import linkTabs   from './linkTabs' ;
 import map        from './map'
 import markdown   from './markdown'
+import markdownToolbar from './markdownToolbar'
 import media      from './media'
 import mediaGallery from './mediaGallery'
 import mediaViewer from './mediaViewer'
@@ -109,6 +110,7 @@ const components =
     linkTabs ,
     map ,
     markdown ,
+    markdownToolbar ,
     media ,
     mediaGallery ,
     mediaViewer ,

@@ -1,6 +1,14 @@
 'use client' ;
 
+import { useId , useRef } from 'react' ;
+
+import format from 'vegas-js-core/src/strings/fastformat' ;
+
 import TextArea from './TextArea' ;
+
+import editMarkdown , { applyEdit , MARKDOWN_KEYS } from './markdown/editMarkdown' ;
+import MarkdownToolbar from './markdown/MarkdownToolbar' ;
+import useImageUpload , { IMAGES , isImage } from './markdown/useImageUpload' ;
 
 import Markdown from '../typography/Markdown' ;
 import Tabs     from '../tabs/Tabs' ;
@@ -9,10 +17,28 @@ import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import FieldTitle from '../labels/FieldTitle' ;
+import ErrorLine  from '../media/ErrorLine' ;
 
 import cn       from '../../themes/helpers/cn' ;
 
-import useValue from '../../hooks/useValue' ;
+import useApplePlatform from '../../hooks/useApplePlatform' ;
+import useFileDrop      from '../../hooks/useFileDrop' ;
+import useMergeRefs     from '../../hooks/useMergeRefs' ;
+import useValue         from '../../hooks/useValue' ;
+
+import pastedFiles  from '../../helpers/files/pastedFiles' ;
+import continueList from '../../helpers/markdown/continueList' ;
+
+/** Whether a copy has a text that is more than the names of its files : a file copied from its folder gives its name too. */
+const hasText = ( clipboardData , files ) =>
+{
+    const names = new Set( files.map( ( { name } ) => name ) ) ;
+
+    return clipboardData.getData( 'text/plain' ).split( /\r?\n/ ).some( line => line.trim() && !names.has( line.trim().split( '/' ).at( -1 ) ) ) ;
+} ;
+
+/** The key of an Enter that ends a composition, in Safari. */
+const COMPOSED = 229 ;
 
 /**
  * TextArea with Markdown preview.
@@ -22,6 +48,10 @@ import useValue from '../../hooks/useValue' ;
  * drives the editor **and** the preview, so a wrapper can swap the
  * content externally (e.g. `I18nTextAreaMarkdown` switching languages).
  *
+ * With `toolbar`, a bar of buttons above the field, Ctrl+B, Ctrl+I and Ctrl+K (⌘ on a Mac), and
+ * Enter that goes on with a list. With `uploadImage`, an image pasted or dropped in the field is
+ * sent by you, and written where the caret was.
+ *
  * @param {Object} props
  * @param {boolean} [props.showPreview=true] - Show Markdown preview
  * @param {string} [props.previewPosition='right'] - 'right', 'bottom', 'tab'
@@ -30,7 +60,17 @@ import useValue from '../../hooks/useValue' ;
  * @param {string} [props.value] - Controlled value
  * @param {Function} [props.onChange] - Change handler (`(string) => void`)
  * @param {string} [props.path='components.input.preview'] - i18n path the texts of the preview are read from ; in English otherwise.
+ * @param {boolean|ReadonlyArray<string|import('./markdown/MarkdownToolbar').MarkdownTool>} [props.toolbar=false] - The bar, or its buttons : `[ 'bold' , '|' , { id , icon , label , onSelect } ]`.
+ * @param {string} [props.toolbarPath='components.markdownToolbar'] - i18n path of the texts of the bar.
+ * @param {( file : File ) => Promise<string|{ alt? : string , src : string , title? : string }>} [props.uploadImage] - Sends an image, and gives its address. Without a text of yours, the name of the file is its text. Until your promise ends, the value holds its place, an image without an address : wait for it before you save, or before you take the field away.
  * @param {Object} props.rest - Other props passed to TextArea
+ *
+ * @example
+ * ```jsx
+ * const step = { id : 'step' , icon : MdAdd , label : 'Step' , onSelect : ( { insert } ) => insert( '#### Title\n' , { select : 'Title' } ) } ;
+ *
+ * <TextAreaMarkdown toolbar={ [ 'bold' , 'italic' , '|' , step , 'image' ] } uploadImage={ send } />
+ * ```
  */
 const TextAreaMarkdown =
 ({
@@ -42,6 +82,9 @@ const TextAreaMarkdown =
     onChange : onChangeFromProps ,
     path = 'components.input.preview',
     ref,
+    toolbar = false ,
+    toolbarPath = 'components.markdownToolbar' ,
+    uploadImage ,
     ...rest
 }) =>
 {
@@ -52,10 +95,104 @@ const TextAreaMarkdown =
 
     const [ value, setValue ] = useValue( defaultValue || '' , valueFromProps , onChangeFromProps ) ;
 
-    const handleChange = newValue =>
+    const words = useI18n( toolbarPath , NO_LOCALE , false ) ?? NO_LOCALE ;
+
+    const ownId = useId() ;
+    const id    = rest.id ?? ownId ;
+
+    const apple = useApplePlatform() ;
+
+    const field  = useRef( null ) ;
+    const merged = useMergeRefs( field , ref ) ;
+
+    const locked = Boolean( rest.disabled || rest.readOnly ) ;
+
+    const { add , failed , onCompositionEnd , onCompositionStart } = useImageUpload( { field , sending : words.sending ?? 'Sending {0}…' , setValue , upload : uploadImage , value } ) ;
+
+    const { dragging , dropProps , fits } = useFileDrop( { accept : IMAGES , disabled : !uploadImage || locked , onDrop : add } ) ;
+
+    const onKeyDown = event =>
     {
-        setValue( newValue ) ;
+        rest.onKeyDown?.( event ) ;
+
+        const { altKey , ctrlKey , currentTarget , key , metaKey , nativeEvent , shiftKey } = event ;
+
+        if ( !toolbar || locked || event.defaultPrevented || nativeEvent.isComposing || nativeEvent.keyCode === COMPOSED || altKey || shiftKey )
+        {
+            return ;
+        }
+
+        const action = ( apple ? metaKey && !ctrlKey : ctrlKey && !metaKey ) && MARKDOWN_KEYS[ key.toLowerCase() ] ;
+
+        if ( action )
+        {
+            event.preventDefault() ;
+
+            // The palette of the page may wait for the same key, on the document as React does.
+            event.stopPropagation() ;
+            nativeEvent.stopImmediatePropagation() ;
+
+            editMarkdown( currentTarget , action , words.placeholder ) ;
+        }
+        else if ( key === 'Enter' && !ctrlKey && !metaKey )
+        {
+            const { selectionEnd : end , selectionStart : start , value : text } = currentTarget ;
+
+            if ( applyEdit( currentTarget , continueList( { end , start , value : text } ) ) )
+            {
+                event.preventDefault() ;
+            }
+        }
     } ;
+
+    const onPaste = event =>
+    {
+        rest.onPaste?.( event ) ;
+
+        // A copy from a word processor has its picture too : the text is what is meant.
+        if ( !uploadImage || locked || event.defaultPrevented || hasText( event.clipboardData , Array.from( event.clipboardData.files ) ) )
+        {
+            return ;
+        }
+
+        const images = pastedFiles( event.clipboardData ).files.filter( isImage ) ;
+
+        if ( images.length > 0 )
+        {
+            event.preventDefault() ;
+            add( images ) ;
+        }
+    } ;
+
+    const editor = (
+        <div { ...dropProps } className={ cn( 'flex flex-col gap-2' , dragging && fits && 'rounded-field outline-2 outline-dashed outline-offset-4 outline-primary' ) }>
+            <TextArea
+                { ...rest }
+                header    = { ( rest.header || toolbar ) && (
+                    <>
+                        { rest.header }
+                        { toolbar && <MarkdownToolbar
+                            disabled = { locked }
+                            field    = { field }
+                            fieldId  = { id }
+                            onImages = { uploadImage ? add : undefined }
+                            path     = { toolbarPath }
+                            tools    = { Array.isArray( toolbar ) ? toolbar : undefined }
+                        /> }
+                    </>
+                ) }
+                id        = { id }
+                onChange  = { setValue }
+                onCompositionEnd   = { event => { rest.onCompositionEnd?.( event ) ; onCompositionEnd() ; } }
+                onCompositionStart = { event => { rest.onCompositionStart?.( event ) ; onCompositionStart() ; } }
+                onKeyDown = { onKeyDown }
+                onPaste   = { onPaste }
+                ref       = { merged }
+                value     = { value }
+            />
+            { failed.length > 0 && <ErrorLine role="alert">{ format( words.failed ?? 'Image not added: {0}' , failed.join( ', ' ) ) }</ErrorLine> }
+        </div>
+    ) ;
 
     // Tab mode : Write | Preview
     //
@@ -72,14 +209,7 @@ const TextAreaMarkdown =
                     {
                         id      : 'write' ,
                         label   : labels.write ?? 'Write' ,
-                        content : (
-                            <TextArea
-                                { ...rest }
-                                ref      = { ref }
-                                value    = { value }
-                                onChange = { handleChange }
-                            />
-                        ) ,
+                        content : editor ,
                     } ,
                     {
                         id      : 'preview' ,
@@ -106,14 +236,7 @@ const TextAreaMarkdown =
             isHorizontal ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
         )}>
             {/* Editor */}
-            <div>
-                <TextArea
-                    { ...rest }
-                    ref      = { ref }
-                    value    = { value }
-                    onChange = { handleChange }
-                />
-            </div>
+            { editor }
 
             {/* Preview */}
             { showPreview && (

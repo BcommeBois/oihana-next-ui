@@ -8,6 +8,10 @@ import TextAreaMarkdown from '@/components/inputs/TextAreaMarkdown' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
+import RichText from '@/demo/RichText' ;
+
+import MarkdownToolbarDemo from './MarkdownToolbarDemo' ;
+
 // --- Constants (Content)
 
 const CONTENT_DEFAULT = `# Hello World
@@ -46,7 +50,7 @@ const CONTENT_TAB        = `# Tab Mode\n\nSwitch between **Write** and **Preview
 /**
  * TextAreaMarkdown demo component.
  *
- * Nine settings of the Markdown editor : where the preview sits, whether there
+ * Ten settings of the Markdown editor : where the preview sits, whether there
  * is one at all, what it is given, and how the editor grows.
  *
  * ⚠️ The `CONTENT_*` samples above are DOCUMENTS, not copy : they are what the
@@ -65,6 +69,12 @@ const TextAreaMarkdownDemo = ( { path = 'demo.inputs.textAreaMarkdown' } = {} ) 
         <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-8xl">
 
             <h2 className="text-3xl font-bold">{ t.title }</h2>
+
+            <div className="flex flex-col gap-4">
+                <h3 className="text-xl font-semibold"><RichText>{ t.sections?.toolbar }</RichText></h3>
+
+                <MarkdownToolbarDemo />
+            </div>
 
             <div className="flex flex-col gap-4">
                 <h3 className="text-xl font-semibold">{ t.sections?.right }</h3>
