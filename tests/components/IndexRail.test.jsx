@@ -2,7 +2,7 @@ import '../support/react' ;
 
 import { afterEach , beforeEach , describe , expect , test } from 'bun:test' ;
 
-import IndexRail , { LEFT } from '../../src/components/lists/IndexRail' ;
+import IndexRail , { DOT , LEFT , LINE } from '../../src/components/lists/IndexRail' ;
 
 import { findElement , runHook } from '../support/hook' ;
 import { install , makeFrame , makePart } from '../support/scroller' ;
@@ -269,7 +269,7 @@ describe( 'IndexRail' , () =>
 
             findElement( view.current , ( { props : { children , className } } ) =>
             {
-                if ( className?.includes( 'leading-none' ) ) { found.push( children ) ; }
+                if ( className?.includes( 'leading-none' ) && !className.includes( 'invisible' ) ) { found.push( children ) ; }
                 return false ;
             } ) ;
 
@@ -285,6 +285,100 @@ describe( 'IndexRail' , () =>
 
             for ( const run of [ ...host.sizes ] ) { run( [] ) ; }
             expect( written( view ) ).toBe( 'ACEGJ' ) ;
+        } ) ;
+
+        const LETTERS = [ ...'ABCDEFGHIJ' ].map( label => ( { id : label , label } ) ) ;
+
+        /** Ten letters where five fit. */
+        const drawTight = props =>
+        {
+            const view = draw( { items : LETTERS , ...props } ) ;
+
+            for ( const run of [ ...host.sizes ] ) { run( [] ) ; }
+
+            return view ;
+        } ;
+
+        const count = ( view , name ) =>
+        {
+            let found = 0 ;
+
+            findElement( view.current , ( { props : { className } } ) =>
+            {
+                if ( className?.split( ' ' ).includes( name ) ) { found++ ; }
+                return false ;
+            } ) ;
+
+            return found ;
+        } ;
+
+        const styleOf = ( view , text ) => findElement( view.current , ( { props : { children , className } } ) => className?.includes( 'leading-none' ) && children === text ).props.style ;
+
+        test( 'write the one that is reached, without those it covers' , () =>
+        {
+            for ( const { id } of LETTERS ) { add( id , LETTERS.findIndex( item => item.id === id ) * 100 ) ; }
+
+            const view = drawTight() ;
+
+            point( view , 'Down' , 28 ) ;
+            expect( [ at( view ) , written( view ) ] ).toEqual( [ 'D' , 'ADGJ' ] ) ;
+        } ) ;
+
+        test( 'leave an empty place, or a dot, or a line' , () =>
+        {
+            const places = props => { const view = drawTight( props ) ; return [ count( view , 'size-1' ) , count( view , 'h-px' ) ] ; } ;
+
+            // Five are not written, and the first of them is covered.
+            expect( [ places() , places( { separator : DOT } ) , places( { separator : LINE } ) , places( { separator : DOT , ticks : true } ) ] ).toEqual( [ [ 0 , 0 ] , [ 4 , 0 ] , [ 0 , 4 ] , [ 0 , 0 ] ] ) ;
+        } ) ;
+
+        test( 'take a colour, `primary` when it is unknown' , () =>
+        {
+            expect( [ count( draw() , 'bg-primary' ) , count( draw( { color : 'accent' } ) , 'bg-accent' ) , count( draw( { color : 'pink' } ) , 'bg-primary' ) ] ).toEqual( [ 1 , 1 , 1 ] ) ;
+        } ) ;
+
+        test( 'grow under the pointer with `wave`, and only then' , () =>
+        {
+            const still = draw() ;
+
+            point( still , 'Move' , 50 , { buttons : 0 } ) ;
+            expect( styleOf( still , 'C' ) ).toBeUndefined() ;
+
+            const view = draw( { wave : true } ) ;
+
+            expect( styleOf( view , 'C' ) ).toBeUndefined() ;
+
+            point( view , 'Move' , 50 , { buttons : 0 } ) ;
+            expect( styleOf( view , 'C' ) ).toEqual( { scale : 1.9 , translate : '-22px' } ) ;
+            expect( styleOf( view , 'A' ).scale ).toBeLessThan( styleOf( view , 'B' ).scale ) ;
+
+            view.current.props.onPointerLeave() ;
+            expect( styleOf( view , 'C' ) ).toBeUndefined() ;
+
+            point( view , 'Down' , 50 , { pointerType : 'touch' } ) ;
+            expect( styleOf( view , 'C' ).translate ).toBe( '-44px' ) ;
+
+            point( view , 'Up' , 50 , { pointerType : 'touch' } ) ;
+            expect( styleOf( view , 'C' ) ).toBeUndefined() ;
+        } ) ;
+
+        test( 'stay still for a reader who asked for less motion' , () =>
+        {
+            const before = window.matchMedia ;
+
+            window.matchMedia = () => ( { matches : true } ) ;
+
+            try
+            {
+                const view = draw( { wave : true } ) ;
+
+                point( view , 'Move' , 50 , { buttons : 0 } ) ;
+                expect( styleOf( view , 'C' ) ).toBeUndefined() ;
+            }
+            finally
+            {
+                window.matchMedia = before ;
+            }
         } ) ;
 
         test( 'are graduations, and the bubble opens over the list' , () =>

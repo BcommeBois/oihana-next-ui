@@ -10,6 +10,14 @@ const indexRail =
             other : 'Chiffres et autres' ,
         } ,
 
+        looks :
+        {
+            title   : 'Une grande zone, et les réglages' ,
+            text    : '`separator` se voit quand la place manque : choisissez la petite hauteur. `track` pose un fond doux. `wave` fait grossir les lettres sous la souris ou le doigt.' ,
+            height  : 'Hauteur' ,
+            heights : { small : 'Petite' , medium : 'Moyenne' , large : 'Grande' } ,
+        } ,
+
         months :
         {
             title : 'Par mois, à gauche' ,
@@ -46,6 +54,14 @@ const indexRail =
             text  : 'Click a letter, or slide along the rail. A pale letter has nobody. With the keyboard: the arrows, or the letter itself, then Enter to go on in the list.' ,
             list  : 'Contacts' ,
             other : 'Digits and others' ,
+        } ,
+
+        looks :
+        {
+            title   : 'A large area, and the settings' ,
+            text    : '`separator` shows when the room is short: choose the small height. `track` lays a soft ground. `wave` makes the letters grow under the mouse or the finger.' ,
+            height  : 'Height' ,
+            heights : { small : 'Small' , medium : 'Medium' , large : 'Large' } ,
         } ,
 
         months :

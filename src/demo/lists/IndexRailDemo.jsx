@@ -10,7 +10,11 @@ import { useEffect , useRef , useState } from 'react' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
-import IndexRail , { LEFT , RIGHT } from '@/components/lists/IndexRail' ;
+import Toggle from '@/components/checkboxes/Toggle' ;
+
+import IndexRail , { DOT , LEFT , LINE , NONE , RIGHT } from '@/components/lists/IndexRail' ;
+
+import Select from '@/components/selects/Select' ;
 
 import useLang from '@/contexts/lang/useLang' ;
 import useI18n from '@/contexts/locale/useI18n' ;
@@ -31,6 +35,10 @@ const PEOPLE = 'Adèle,Adrien,Alice,Amir,Anna,Bastien,Béatrice,Boris,Camille,Ca
 /** One entry every nine days, from the last one back. */
 const READINGS = Array.from( { length : 45 } , ( _ , rank ) => ( { date : new Date( Date.UTC( 2026 , 11 , 28 - rank * 9 ) ).toISOString() , rank : 45 - rank } ) ) ;
 
+const COLORS     = [ 'primary' , 'secondary' , 'accent' , 'neutral' , 'info' , 'success' , 'warning' , 'error' ] ;
+const HEIGHTS    = { small : 'h-80' , medium : 'h-120' , large : 'h-160' } ;
+const SEPARATORS = [ NONE , DOT , LINE ] ;
+
 const PLATES = 200 ;
 const TEN    = 10 ;
 
@@ -43,12 +51,12 @@ const EACH  = 7 ;
 const WAIT = 900 ;
 
 /** A frame with its groups, and the rail beside it. */
-const Railed = ( { children , groups , label , side = RIGHT , ...rail } ) =>
+const Railed = ( { children , groups , height = 'h-80' , label , side = RIGHT , ...rail } ) =>
 {
     const frame = useRef( null ) ;
 
     return (
-        <div className={ cn( 'flex h-80 gap-1 rounded-box bg-base-100 p-2' , side === LEFT && 'flex-row-reverse' ) }>
+        <div className={ cn( 'flex gap-1 rounded-box bg-base-100 p-2' , height , side === LEFT && 'flex-row-reverse' ) }>
             { /* biome-ignore lint/a11y/noNoninteractiveTabindex: the arrows of the keyboard scroll it. */ }
             <section aria-label={ label } className="min-w-0 flex-1 overflow-y-auto rounded-field px-2" ref={ frame } tabIndex={ 0 }>
                 { groups.map( group => (
@@ -71,16 +79,45 @@ const row = ( key , text , more ) => (
     </li>
 ) ;
 
-const Letters = ( { t } ) =>
+const Letters = ( { prefix = 'people' , t , ...rail } ) =>
 {
     const { lang } = useLang() ;
 
-    const groups = groupByLetter( sortByLabel( PEOPLE , lang ) , { otherHint : t.other , prefix : 'people' } ) ;
+    const groups = groupByLetter( sortByLabel( PEOPLE , lang ) , { otherHint : t.other , prefix } ) ;
 
     return (
-        <Railed groups={ groups.filter( ( { disabled } ) => !disabled ) } items={ groups } label={ t.list }>
+        <Railed groups={ groups.filter( ( { disabled } ) => !disabled ) } items={ groups } label={ t.list } { ...rail }>
             { ( { label } ) => row( label , label ) }
         </Railed>
+    ) ;
+} ;
+
+/** The same list in a large frame, with the settings of the rail. */
+const Looks = ( { letters , t } ) =>
+{
+    const [ color     , setColor     ] = useState( 'primary' ) ;
+    const [ height    , setHeight    ] = useState( 'large' ) ;
+    const [ separator , setSeparator ] = useState( NONE ) ;
+    const [ track     , setTrack     ] = useState( false ) ;
+    const [ wave      , setWave      ] = useState( false ) ;
+
+    return (
+        <>
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+                <Select className="w-36" label={ t.height } onChange={ ( { target } ) => setHeight( target.value ) } size="sm" value={ height }>
+                    { Object.keys( HEIGHTS ).map( name => <option key={ name } value={ name }>{ t.heights[ name ] }</option> ) }
+                </Select>
+                <Select className="w-36" label="separator" onChange={ ( { target } ) => setSeparator( target.value ) } size="sm" value={ separator }>
+                    { SEPARATORS.map( name => <option key={ name } value={ name }>{ name }</option> ) }
+                </Select>
+                <Select className="w-36" label="color" onChange={ ( { target } ) => setColor( target.value ) } size="sm" value={ color }>
+                    { COLORS.map( name => <option key={ name } value={ name }>{ name }</option> ) }
+                </Select>
+                <Toggle checked={ track } inline label="track" onChange={ ( { target } ) => setTrack( target.checked ) } size="sm" />
+                <Toggle checked={ wave } inline label="wave" onChange={ ( { target } ) => setWave( target.checked ) } size="sm" />
+            </div>
+            <Letters color={ color } height={ HEIGHTS[ height ] } prefix="look" separator={ separator } t={ letters } track={ track } wave={ wave } />
+        </>
     ) ;
 } ;
 
@@ -157,10 +194,11 @@ const Pieces = ( { t } ) =>
  */
 const IndexRailDemo = ( { path = 'demo.lists.indexRail' } ) =>
 {
-    const { letters , months , pieces , ticks } = useI18n( path ) ;
+    const { letters , looks , months , pieces , ticks } = useI18n( path ) ;
 
     return (
         <Container className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <ExampleCard className="lg:col-span-2" text={ looks.text } title={ looks.title }><Looks letters={ letters } t={ looks } /></ExampleCard>
             <ExampleCard text={ letters.text } title={ letters.title }><Letters t={ letters } /></ExampleCard>
             <ExampleCard text={ months.text } title={ months.title }><Months t={ months } /></ExampleCard>
             <ExampleCard text={ ticks.text } title={ ticks.title }><Ticks t={ ticks } /></ExampleCard>

@@ -11,7 +11,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Added - A rail of letters, dates or graduations beside a long list (2026-12-30)
 
 - New component `lists/IndexRail` : a press goes to a mark, a slide of the finger or of the mouse scrolls the list, and a bubble says where it is. The mark of the part being read is always shown. On the right by default, or on the left with `side`.
-- It takes the height it is given : when the marks do not all fit, one out of two or three is written and the others are dots, that a slide still reaches. `ticks` draws graduations, their labels in the bubble only.
+- It takes the height it is given : when the marks do not all fit, one out of two or three is written, and a slide still reaches the others. `ticks` draws graduations, their labels in the bubble only.
+- The mark of the part being read slides from one to the next, in the `color` you give. `separator` draws a dot or a line in the place of a mark that is not written, `track` a soft ground behind them all, and `wave` makes them grow under the mouse or the finger. All three are off by default, and nothing moves for a reader who asked for less motion.
 - With the keyboard, it is one stop : the arrows, Home, End, or the letter itself. Enter goes on in the list.
 - `onJump( mark )` asks for a part that is not in the page yet, once the finger is lifted or the keys rest. The rail goes there as the part is drawn, unless the reader scrolls first.
 - New helpers `helpers/lists/groupByLetter` (« Écran » is under the E, digits under « # ») and `helpers/lists/groupByMonth`, in the language of the page : the groups of a list, and the marks of its rail.
