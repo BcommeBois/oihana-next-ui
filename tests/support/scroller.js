@@ -17,9 +17,13 @@ export const makePart = ( frame , id , at , { hidden = false , ...rest } = {} ) 
     {
         addEventListener      : () => {} ,
         at ,
+        // The closed block that holds it.
+        block                 : null ,
+        closest               : () => ( part.block?.open === false ? part.block : null ) ,
         focus                 : () => { document.activeElement = part ; } ,
         scrollIntoView        : options => { frame.asked.push( { ...options , part : id } ) ; } ,
         getBoundingClientRect : () => ( { height : 20 , top : frame.place + part.at - frame.scrollTop } ) ,
+        checkVisibility       : () => part.block?.open !== false ,
         getClientRects        : () => ( part.hidden ? [] : [ 1 ] ) ,
         hasAttribute          : name => attributes.has( name ) ,
         hidden ,
@@ -45,7 +49,7 @@ export const makeFrame = ( { children = [] , clientHeight = 100 , scrollHeight =
         children ,
         clientHeight ,
         clientTop             : 0 ,
-        fire                  : type => { for ( const run of [ ...( listeners[ type ] ?? [] ) ] ) { run( { type } ) ; } } ,
+        fire                  : ( type , event ) => { for ( const run of [ ...( listeners[ type ] ?? [] ) ] ) { run( { type , ...event } ) ; } } ,
         getBoundingClientRect : () => ( { height : clientHeight , top : frame.place } ) ,
         place                 : 50 ,
         querySelector         : () => null ,
@@ -78,13 +82,13 @@ export const install = () =>
     } ;
 
     const history  = { replaceState : ( ...args ) => { host.written.push( args.at( -1 ) ) ; } } ;
-    const location = { hash : '' } ;
+    const location = { hash : '' , href : 'https://site.test/' } ;
 
     const values =
     {
         cancelAnimationFrame  : () => {} ,
         document              : { activeElement : null , getElementById : id => host.parts.get( id ) ?? null , querySelector : () => null , querySelectorAll : () => [] , scrollingElement : null } ,
-        getComputedStyle      : ( { css } ) => ( { position : 'static' , scrollMarginTop : '0px' , top : 'auto' , ...css } ) ,
+        getComputedStyle      : ( { css } ) => ( { overflowY : 'auto' , position : 'static' , scrollMarginTop : '0px' , top : 'auto' , ...css } ) ,
         history ,
         location ,
         matchMedia ,

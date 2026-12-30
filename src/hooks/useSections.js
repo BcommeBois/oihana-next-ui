@@ -3,8 +3,9 @@
 import { useCallback , useEffect , useRef , useState } from 'react' ;
 
 import focusWithoutTrace from '../helpers/scroll/focusWithoutTrace' ;
+import followScroller    from '../helpers/scroll/followScroller' ;
 import getScroller       from '../helpers/scroll/getScroller' ;
-import watchScroller     from '../helpers/scroll/watchScroller' ;
+import reveal            from '../helpers/scroll/reveal' ;
 
 import { NEAR , placeSection , readSection } from '../helpers/scroll/sectionPlaces' ;
 
@@ -28,8 +29,8 @@ const SETTLED = 150 ;
  * ⚠️ Give the `id` of a group, not of a title that stays at the top while its group
  * goes by (`sticky`) : such a title does not say where its group starts.
  *
- * ⚠️ What scrolls is looked for once. When it is drawn later, or replaced, hold it in a
- * state and give the element rather than a `ref`.
+ * ⚠️ What scrolls is looked for at first, then when the window changes size. When it is
+ * drawn later, or replaced, hold it in a state and give the element rather than a `ref`.
  *
  * @module hooks/useSections
  *
@@ -41,7 +42,7 @@ const SETTLED = 150 ;
  * @param {React.RefObject<HTMLElement>|HTMLElement} [options.scrollRef] - What scrolls.
  *
  * @returns {{ current : ?string , goTo : ( id : string , options? : { focus? : boolean , instant? : boolean } ) => boolean }}
- * `current` is `null` before the first part. `goTo` gives the focus to the part unless `focus` is `false`, jumps with `instant` or
+ * `current` is `null` before the first part. `goTo` gives the focus to the part unless `focus` is `false`, opens a closed `<details>` around it, jumps with `instant` or
  * for a reader who asked for less motion, and answers `false` when the part is not in the page.
  *
  * @example
@@ -116,7 +117,7 @@ const useSections = ( ids , { gap = 0 , offset , scrollClassName = SCROLL_CONTAI
 
         measure() ;
 
-        const stop = watchScroller( getScroller( scrollRef , scrollClassName ) , measure , { deep : true } ) ;
+        const stop = followScroller( () => getScroller( scrollRef , scrollClassName ) , measure , { deep : true } ) ;
 
         return () =>
         {
@@ -130,6 +131,9 @@ const useSections = ( ids , { gap = 0 , offset , scrollClassName = SCROLL_CONTAI
     const goTo = useCallback( ( id , { focus = true , instant = false } = {} ) =>
     {
         const frame = getScroller( scrollRef , scrollClassName ) ;
+
+        reveal( document.getElementById( id ) ) ;
+
         const place = placeSection( id , frame , { gap , offset } ) ;
 
         if ( !place )

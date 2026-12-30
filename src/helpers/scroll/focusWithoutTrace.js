@@ -19,24 +19,36 @@ const focusWithoutTrace = element =>
         return false ;
     }
 
-    if ( element.tabIndex < 0 && !element.hasAttribute( 'tabindex' ) )
-    {
-        const { outline } = element.style ;
+    const isHelped = element.tabIndex < 0 && !element.hasAttribute( 'tabindex' ) ;
 
+    const { outline } = element.style ;
+
+    const clean = () =>
+    {
+        element.style.outline = outline ;
+        element.removeAttribute( 'tabindex' ) ;
+    } ;
+
+    if ( isHelped )
+    {
         element.style.outline = 'none' ;
         element.tabIndex      = -1 ;
-
-        element.addEventListener( 'blur' , () =>
-        {
-            element.style.outline = outline ;
-            element.removeAttribute( 'tabindex' ) ;
-        }
-        , { once : true } ) ;
     }
 
     element.focus( { preventScroll : true } ) ;
 
-    return document.activeElement === element ;
+    const isTaken = document.activeElement === element ;
+
+    if ( isHelped && isTaken )
+    {
+        element.addEventListener( 'blur' , clean , { once : true } ) ;
+    }
+    else if ( isHelped )
+    {
+        clean() ;
+    }
+
+    return isTaken ;
 } ;
 
 export default focusWithoutTrace ;

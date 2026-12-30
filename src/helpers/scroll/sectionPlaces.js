@@ -1,3 +1,5 @@
+import isShown from './isShown' ;
+
 /**
  * Where the parts of a page are, and where it scrolls to show one of them.
  *
@@ -33,22 +35,39 @@ const partOf = id =>
 {
     const element = document.getElementById( id ) ;
 
-    return element?.getClientRects().length ? element : null ;
+    return isShown( element ) ? element : null ;
 } ;
 
-/** In pixels. `auto` is none. */
-const pixels = value => Number.parseFloat( value ) || 0 ;
+/** In pixels, a percentage being one of the height. `auto` is none. */
+const pixels = ( value , height ) => ( Number.parseFloat( value ) || 0 ) * ( value?.endsWith( '%' ) ? height / 100 : 1 ) ;
 
 /** The top of what is seen of a frame, in the window. */
 const topOf = frame => frame === document.scrollingElement ? 0 : frame.getBoundingClientRect().top + frame.clientTop ;
 
 /** How far a part is from where the browser puts it for a link : the margin it asks for, under the padding of its frame. */
-export const distanceOfLink = ( element , frame ) =>
-    element.getBoundingClientRect().top - topOf( frame ) - pixels( getComputedStyle( element ).scrollMarginTop ) - pixels( getComputedStyle( frame ).scrollPaddingTop ) ;
+const distanceOfLink = ( element , frame ) =>
+    element.getBoundingClientRect().top - topOf( frame ) - pixels( getComputedStyle( element ).scrollMarginTop ) - pixels( getComputedStyle( frame ).scrollPaddingTop , frame.clientHeight ) ;
 
 /** How far a part is from where it is read, under the bar and its room, or where a link puts it. Negative once it has passed. */
 const distanceOf = ( element , frame , bar , gap ) =>
     Math.min( element.getBoundingClientRect().top - topOf( frame ) - bar - gap , distanceOfLink( element , frame ) ) ;
+
+/** @returns {boolean} Whether a frame is where a link to this part puts it, or as near as it can. */
+export const isAtLink = ( id , frame ) =>
+{
+    const element = partOf( id ) ;
+
+    if ( !element )
+    {
+        return false ;
+    }
+
+    const { clientHeight , scrollHeight , scrollTop } = frame ;
+
+    const top = Math.max( 0 , Math.min( scrollTop + distanceOfLink( element , frame ) , scrollHeight - clientHeight ) ) ;
+
+    return Math.abs( top - scrollTop ) <= NEAR ;
+} ;
 
 /**
  * The part one is reading : the last one whose start has reached the top, and the

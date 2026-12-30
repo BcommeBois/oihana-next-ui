@@ -9,9 +9,14 @@
 import { useEffect , useMemo , useRef }     from 'react' ;
 import { usePathname , useSearchParams }    from 'next/navigation' ;
 
+import resolveRefElement  from '../helpers/react/resolveRefElement' ;
 import { consumeInPlace } from '../helpers/routes/inPlaceNavigation' ;
 import readFragment       from '../helpers/routes/readFragment' ;
-import getScroller        from '../helpers/scroll/getScroller' ;
+import isShown            from '../helpers/scroll/isShown' ;
+import reveal             from '../helpers/scroll/reveal' ;
+
+import readVisit   , { NEW }     from '../helpers/routes/readVisit' ;
+import getScroller , { scrolls } from '../helpers/scroll/getScroller' ;
 
 /**
  * Where the reset lands when no ref is given.
@@ -147,15 +152,18 @@ const useResetScroll = ( ref , options , legacyScrollClassName , legacyBehavior 
             return ;
         }
 
-        const element = getScroller( ref , scrollClassName ) ;
+        const element = resolveRefElement( ref ) ?? getScroller( null , scrollClassName ) ;
 
         // A link to a part of the page goes to that part, not to the top. The browser does it for the page itself,
         // and gives a reader who comes back their place ; in a frame, it may leave it where the last page was.
         const part = document.getElementById( readFragment() ) ;
 
-        if ( part?.getClientRects().length > 0 )
+        // Closed when a link was followed, its block kept the page from going there.
+        const isLate = part !== null && !isShown( part ) && readVisit() === NEW ;
+
+        if ( reveal( part ) )
         {
-            if ( element !== document.scrollingElement )
+            if ( isLate || ( element !== document.scrollingElement && scrolls( element ) ) )
             {
                 part.scrollIntoView( { behavior } ) ;
             }

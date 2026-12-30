@@ -43,6 +43,30 @@ describe( 'useResetScroll' , () =>
         expect( frame.asked ).toEqual( [] ) ;
     } ) ;
 
+    test( 'does not move the page around a frame that does not scroll' , () =>
+    {
+        host.location.hash = '#%C3%A9t%C3%A9' ;
+        frame.css = { overflowY : 'visible' } ;
+        open( '/guide' ) ;
+        expect( frame.asked ).toEqual( [] ) ;
+    } ) ;
+
+    test( 'opens the closed block that holds that part' , () =>
+    {
+        const block = { closest : () => null , open : false } ;
+
+        host.location.hash = '#%C3%A9t%C3%A9' ;
+        host.parts.get( 'été' ).block = block ;
+        open( '/guide' ) ;
+        expect( [ block.open , frame.asked ] ).toEqual( [ true , [ { behavior : 'auto' , part : 'été' } ] ] ) ;
+
+        // The page itself did not go there : the block was closed.
+        block.open                = false ;
+        document.scrollingElement = frame ;
+        open( '/guide' ) ;
+        expect( [ block.open , frame.asked.length ] ).toEqual( [ true , 2 ] ) ;
+    } ) ;
+
     test( 'starts at the top when that part is hidden' , () =>
     {
         host.location.hash = '#%C3%A9t%C3%A9' ;

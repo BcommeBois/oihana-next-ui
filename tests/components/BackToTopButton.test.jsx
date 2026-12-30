@@ -17,7 +17,7 @@ const texts = new Map( [ [ LocaleContext , { getLocale : ( path , otherwise ) =>
 
 describe( 'the way back to the top' , () =>
 {
-    let calm , kept , sizes , title ;
+    let calm , heard , kept , sizes , title ;
 
     /** An element that takes the focus, or refuses it as a hidden one. */
     const element = ( { hidden = false , ...rest } = {} ) =>
@@ -58,6 +58,7 @@ describe( 'the way back to the top' , () =>
     beforeEach( () =>
     {
         calm  = false ;
+        heard = {} ;
         kept  = NAMES.map( name => [ name , Object.getOwnPropertyDescriptor( globalThis , name ) ] ) ;
         sizes = [] ;
         title = element() ;
@@ -71,7 +72,7 @@ describe( 'the way back to the top' , () =>
             matchMedia ,
             MutationObserver : class { disconnect() {} observe() {} } ,
             ResizeObserver   : class { constructor( run ) { sizes.push( run ) ; } disconnect() {} observe() {} } ,
-            window           : { matchMedia } ,
+            window           : { addEventListener : ( type , run ) => { heard[ type ] = run ; } , matchMedia , removeEventListener : type => { delete heard[ type ] ; } } ,
         } ;
 
         for ( const [ name , value ] of Object.entries( values ) )
@@ -125,6 +126,32 @@ describe( 'the way back to the top' , () =>
         expect( view.current.isLong ).toBe( true ) ;
     } ) ;
 
+    test( 'follows what scrolls at another width' , () =>
+    {
+        const frame = frameOf() ;
+        const page  = frameOf() ;
+
+        let wide = false ;
+
+        document.querySelectorAll    = () => wide ? [ frame ] : [] ;
+        document.scrollingElement    = page ;
+        document.addEventListener    = ( type , run ) => { page.listeners[ type ] = run ; } ;
+        document.removeEventListener = type => { delete page.listeners[ type ] ; } ;
+
+        const view = far() ;
+
+        wide            = true ;
+        frame.scrollTop = 400 ;
+        heard.resize() ;
+        expect( [ view.current.isFar , page.listeners.scroll ] ).toEqual( [ true , undefined ] ) ;
+
+        frame.go( 0 ) ;
+        expect( view.current.isFar ).toBe( false ) ;
+
+        view.unmount() ;
+        expect( [ heard.resize , frame.listeners.scroll ] ).toEqual( [ undefined , undefined ] ) ;
+    } ) ;
+
     test( 'works without ResizeObserver' , () =>
     {
         delete globalThis.ResizeObserver ;
@@ -154,6 +181,23 @@ describe( 'the way back to the top' , () =>
         view.current.scrollToTop() ;
         expect( page.asked ).toHaveLength( 1 ) ;
         expect( document.activeElement ).toBe( document.body ) ;
+    } ) ;
+
+    test( 'scrolls the page when the element given does not scroll' , () =>
+    {
+        const page = frameOf() ;
+
+        document.scrollingElement = page ;
+        document.addEventListener = () => {} ;
+
+        far( { scrollRef : frameOf( { overflowY : 'visible' } ) } ).current.scrollToTop() ;
+        expect( page.asked ).toHaveLength( 1 ) ;
+
+        // One that hides what is too high still scrolls when it is asked.
+        const hidden = frameOf( { overflowY : 'hidden' } ) ;
+
+        far( { scrollRef : hidden } ).current.scrollToTop() ;
+        expect( hidden.asked ).toHaveLength( 1 ) ;
     } ) ;
 
     test( 'jumps for a reader who asked for less motion' , () =>
@@ -188,10 +232,12 @@ describe( 'the way back to the top' , () =>
         expect( document.activeElement ).toBe( search ) ;
         expect( search.style.outline ).toBe( '' ) ;
 
-        const frame = frameOf( { heading : element( { hidden : true } ) } ) ;
+        const refusing = element( { hidden : true } ) ;
+        const frame    = frameOf( { heading : refusing } ) ;
 
         far( { scrollRef : frame } ).current.scrollToTop() ;
         expect( document.activeElement ).toBe( frame ) ;
+        expect( [ refusing.hasAttribute( 'tabindex' ) , refusing.style.outline ] ).toEqual( [ false , '' ] ) ;
     } ) ;
 
     describe( 'its button' , () =>

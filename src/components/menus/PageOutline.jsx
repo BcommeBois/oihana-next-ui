@@ -12,7 +12,9 @@ import readFragment      from '../../helpers/routes/readFragment' ;
 import getScroller       from '../../helpers/scroll/getScroller' ;
 import readHeadings      from '../../helpers/scroll/readHeadings' ;
 
-import { distanceOfLink , NEAR } from '../../helpers/scroll/sectionPlaces' ;
+import readVisit , { BEGINNINGS , BEGUN , NEW , RELOADED , RETURNED } from '../../helpers/routes/readVisit' ;
+
+import { isAtLink } from '../../helpers/scroll/sectionPlaces' ;
 
 import { SCROLL_CONTAINER_CLASS } from '../../hooks/useResetScroll' ;
 
@@ -22,9 +24,6 @@ import cn from '../../themes/helpers/cn' ;
 
 /** Room left over a title, in pixels. */
 const GAP = 16 ;
-
-/** What says that the reader uses the page. */
-const BEGINNINGS = [ 'keydown' , 'pointerdown' , 'touchmove' , 'wheel' ] ;
 
 /** With one title, there is nothing to choose. */
 const FEWEST = 2 ;
@@ -47,12 +46,27 @@ const NO_LOCALE = {} ;
 
 const NONE = [] ;
 
-/** The browser gives a reader who comes back their place in the page, away from the title of its address. */
-const isElsewhere = ( id , frame ) =>
+/**
+ * Whether the reader stays where they are, away from the title of the address. `isEarly` : that title was there
+ * from the start, and the browser could give them their place, even at the top.
+ */
+const keepsPlace = ( id , frame , isEarly ) =>
 {
-    const title = frame === document.scrollingElement && frame.scrollTop > 0 ? document.getElementById( id ) : null ;
+    const visit  = readVisit() ;
+    const isPage = frame === document.scrollingElement ;
 
-    return title !== null && Math.abs( distanceOfLink( title , frame ) ) > NEAR ;
+    if ( visit === BEGUN )
+    {
+        return true ;
+    }
+
+    // Followed in the application, a link may leave the page where the last one was. So does Back, in a frame.
+    if ( visit === NEW || ( visit === RETURNED && !isPage ) || isAtLink( id , frame ) )
+    {
+        return false ;
+    }
+
+    return frame.scrollTop > 0 || ( isPage && isEarly && visit === RELOADED ) ;
 } ;
 
 /** The titles under the one they belong to, for a screen reader to say how many there are. */
@@ -196,8 +210,13 @@ const PageOutline =
     // later than the page, in the language of the reader for one. It is too late once the reader has begun.
     const arrived = useRef( false ) ;
 
+    /** Whether that title was there from the start. */
+    const early = useRef( false ) ;
+
     useEffect( () =>
     {
+        early.current = document.getElementById( readFragment() ) !== null ;
+
         const begin = () => { arrived.current = true ; } ;
 
         for ( const type of BEGINNINGS )
@@ -223,17 +242,19 @@ const PageOutline =
         }
 
         // After the frame of the application, which starts a page at its top.
-        const frame = requestAnimationFrame( () =>
+        const drawn = requestAnimationFrame( () =>
         {
             const id = readFragment() ;
 
-            if ( titles.some( title => title.id === id ) )
+            if ( !titles.some( title => title.id === id ) )
             {
-                arrived.current = isElsewhere( id , getScroller( scrollRef , scrollClassName ) ) || goTo( id , { focus : false , instant : true } ) ;
+                return ;
             }
+
+            arrived.current = keepsPlace( id , getScroller( scrollRef , scrollClassName ) , early.current ) || goTo( id , { focus : false , instant : true } ) ;
         } ) ;
 
-        return () => cancelAnimationFrame( frame ) ;
+        return () => cancelAnimationFrame( drawn ) ;
     }
     , [ goTo , scrollClassName , scrollRef , titles ] ) ;
 
@@ -281,7 +302,7 @@ const PageOutline =
             foldRef.current.open = false ;
         }
 
-        // A title that is hidden is left to the browser, which opens what it can.
+        // A title that is hidden is left to the browser.
         if ( goTo( id ) )
         {
             event.preventDefault() ;

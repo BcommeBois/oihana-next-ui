@@ -4,8 +4,8 @@ import { useCallback , useEffect , useState } from 'react' ;
 
 import resolveRefElement from '../helpers/react/resolveRefElement' ;
 import focusWithoutTrace from '../helpers/scroll/focusWithoutTrace' ;
+import followScroller    from '../helpers/scroll/followScroller' ;
 import getScroller       from '../helpers/scroll/getScroller' ;
-import watchScroller     from '../helpers/scroll/watchScroller' ;
 
 import prefersReducedMotion from '../themes/helpers/prefersReducedMotion' ;
 
@@ -48,11 +48,11 @@ const useFarFromTop = ( { distance = FAR , scrollClassName = SCROLL_CONTAINER_CL
 
     useEffect( () =>
     {
-        const frame = getScroller( scrollRef , scrollClassName ) ;
+        const find = () => getScroller( scrollRef , scrollClassName ) ;
 
         const measure = () =>
         {
-            const { clientHeight , scrollHeight , scrollTop } = frame ;
+            const { clientHeight , scrollHeight , scrollTop } = find() ;
 
             const limit = clientHeight * distance ;
 
@@ -62,7 +62,7 @@ const useFarFromTop = ( { distance = FAR , scrollClassName = SCROLL_CONTAINER_CL
 
         measure() ;
 
-        return watchScroller( frame , measure ) ;
+        return followScroller( find , measure ) ;
     }
     , [ distance , scrollClassName , scrollRef ] ) ;
 

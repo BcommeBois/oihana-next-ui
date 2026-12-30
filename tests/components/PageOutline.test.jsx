@@ -1,13 +1,19 @@
 import '../support/react' ;
 
-import { afterEach , beforeEach , describe , expect , test } from 'bun:test' ;
+import { afterEach , beforeEach , describe , expect , mock , test } from 'bun:test' ;
 
 import PageOutline  from '../../src/components/menus/PageOutline' ;
 import readHeadings from '../../src/helpers/scroll/readHeadings' ;
 import useSections  from '../../src/hooks/useSections' ;
 
+import * as VISITS from '../../src/helpers/routes/readVisit' ;
+
 import { findElement , runHook as run } from '../support/hook' ;
 import { install , makeFrame , makePart , settle } from '../support/scroller' ;
+
+let visit = 'new' ;
+
+mock.module( '../../src/helpers/routes/readVisit' , () => ( { ...VISITS , default : () => visit } ) ) ;
 
 describe( 'the parts of a page' , () =>
 {
@@ -38,6 +44,7 @@ describe( 'the parts of a page' , () =>
     {
         for ( const view of views ) { view.unmount() ; }
         host.restore() ;
+        visit = 'new' ;
     } ) ;
 
     const IDS = [ 'a' , 'b' , 'c' , 'd' ] ;
@@ -117,6 +124,23 @@ describe( 'the parts of a page' , () =>
             host.calm = true ;
             sections().current.goTo( 'b' ) ;
             expect( frame.asked[ 0 ].behavior ).toBe( 'instant' ) ;
+        } ) ;
+
+        test( 'counts the padding of the frame, a percentage too' , () =>
+        {
+            frame.css = { scrollPaddingTop : '20%' } ;
+            sections().current.goTo( 'b' ) ;
+            expect( frame.asked.at( -1 ).top ).toBe( 280 ) ;
+        } ) ;
+
+        test( 'opens the closed blocks around it' , () =>
+        {
+            const outer = { closest : () => null , open : false } ;
+            const inner = { closest : () => ( outer.open ? null : outer ) , open : false } ;
+
+            host.parts.get( 'b' ).block = inner ;
+            expect( sections().current.goTo( 'b' ) ).toBe( true ) ;
+            expect( [ inner.open , outer.open , frame.asked.length ] ).toEqual( [ true , true , 1 ] ) ;
         } ) ;
 
         test( 'says that a part is not there' , () =>
@@ -261,23 +285,64 @@ describe( 'the parts of a page' , () =>
             expect( [ frame.asked , host.written ] ).toEqual( [ [] , [] ] ) ;
         } ) ;
 
-        test( 'keeps the place a reader who comes back had in the page' , () =>
+        describe( 'with a reader who may have a place already' , () =>
         {
-            host.location.hash        = '#b' ;
-            document.scrollingElement = frame ;
-            document.body             = { children : [] } ;
-            document.addEventListener = () => {} ;
-            document.removeEventListener = () => {} ;
+            const GO = { behavior : 'instant' , top : 284 } ;
 
-            // The browser has put them elsewhere, then on the title, which goes under its room.
-            frame.place     = 0 ;
-            frame.scrollTop = 700 ;
-            draw() ;
-            expect( frame.asked ).toEqual( [] ) ;
+            /** What a page opened on `b`, 300 down, is asked when the reader is there. */
+            const askedAt = ( scrollTop , kind , { isPage = true , late = false } = {} ) =>
+            {
+                host.location.hash = '#b' ;
 
-            frame.scrollTop = 300 ;
-            draw() ;
-            expect( frame.asked ).toEqual( [ { behavior : 'instant' , top : 284 } ] ) ;
+                document.addEventListener    = () => {} ;
+                document.body                = { children : [] } ;
+                document.removeEventListener = () => {} ;
+                document.scrollingElement    = isPage ? frame : null ;
+
+                frame.asked     = [] ;
+                frame.place     = 0 ;
+                frame.scrollTop = scrollTop ;
+                visit           = kind ;
+
+                let items = late ? ITEMS.slice( 0 , 1 ) : ITEMS ;
+
+                const part = host.parts.get( 'b' ) ;
+
+                if ( late ) { host.parts.delete( 'b' ) ; }
+
+                const view = draw( { get items() { return items ; } } ) ;
+
+                items = ITEMS ;
+                host.parts.set( 'b' , part ) ;
+                view.render() ;
+
+                return frame.asked ;
+            } ;
+
+            test( 'leaves them there once they have used the page' , () =>
+            {
+                expect( [ askedAt( 700 , 'begun' ) , askedAt( 0 , 'begun' ) , askedAt( 700 , 'begun' , { isPage : false } ) ] ).toEqual( [ [] , [] , [] ] ) ;
+            } ) ;
+
+            test( 'leaves them where the browser has put them back' , () =>
+            {
+                expect( [ askedAt( 700 , 'reloaded' ) , askedAt( 0 , 'reloaded' ) , askedAt( 700 , 'returned' ) , askedAt( 700 , 'loaded' ) ] ).toEqual( [ [] , [] , [] , [] ] ) ;
+            } ) ;
+
+            test( 'goes to a title that came too late for the browser' , () =>
+            {
+                expect( [ askedAt( 0 , 'reloaded' , { late : true } ) , askedAt( 0 , 'returned' ) , askedAt( 0 , 'loaded' ) ] ).toEqual( [ [ GO ] , [ GO ] , [ GO ] ] ) ;
+            } ) ;
+
+            test( 'goes there from the place of another page' , () =>
+            {
+                expect( [ askedAt( 700 , 'new' ) , askedAt( 700 , 'returned' , { isPage : false } ) ] ).toEqual( [ [ GO ] , [ GO ] ] ) ;
+            } ) ;
+
+            test( 'gives its room to a title the browser has put at the top' , () =>
+            {
+                expect( [ askedAt( 300 , 'returned' ) , askedAt( 300 , 'loaded' ) ] ).toEqual( [ [ GO ] , [ GO ] ] ) ;
+            } ) ;
         } ) ;
 
         test( 'opens on the title of the address, once' , () =>
