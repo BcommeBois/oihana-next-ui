@@ -56,4 +56,48 @@ describe( 'placeLabels' , () =>
         expect( boxes.length ).toBeGreaterThan( 20 ) ;
         expect( boxes.filter( box => boxes.some( other => other !== box && meet( box , other ) ) || pins.some( pin => pin !== box.pin && meet( box , pin ) ) ) ).toEqual( [] ) ;
     } ) ;
+
+    test( 'looks at the neighbours only, and misses none' , () =>
+    {
+        let seed = 7 ;
+
+        const random = most => { seed = ( seed * 16807 ) % 2147483647 ; return ( seed / 2147483647 ) * most ; } ;
+
+        const meet = ( a , b ) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom ;
+
+        for ( let round = 0 ; round < 20 ; round++ )
+        {
+            // Some are out of the page, before its start, and some are larger than a cell.
+            const labels = Array.from( { length : 120 } , () =>
+            {
+                const left = random( 900 ) - 200 ;
+                const top  = random( 600 ) - 200 ;
+                const size = random( 40 ) < 1 ? 1e6 : 10 + random( round % 2 ? 20 : 150 ) ;
+
+                return { height : 10 + random( 20 ) , pin : { bottom : top + size , left , right : left + size , top } , width : 10 + random( 200 ) } ;
+            } ) ;
+
+            const pins   = labels.map( ( { pin } ) => pin ) ;
+            const placed = [] ;
+
+            // Every one against all the others.
+            const expected = labels.map( ( { height , pin , width } ) =>
+            {
+                const top = ( pin.top + pin.bottom - height ) / 2 ;
+
+                const box = [ [ 'right' , pin.right + 5 ] , [ 'left' , pin.left - 5 - width ] ]
+                    .map( ( [ side , left ] ) => ( { bottom : top + height , left , right : left + width , side , top } ) )
+                    .find( one => !pins.some( other => other !== pin && meet( one , other ) ) && !placed.some( other => meet( one , other ) ) ) ;
+
+                if ( box )
+                {
+                    placed.push( box ) ;
+                }
+
+                return box?.side ?? null ;
+            } ) ;
+
+            expect( placeLabels( { gap : 5 , labels , pins } ) ).toEqual( expected ) ;
+        }
+    } ) ;
 } ) ;

@@ -27,6 +27,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - A thin line shows its shape on the themes where `neutral` is close to the color of the page. With a `style`, the button keeps the edge of that style.
 
+### Fixed - Hundreds of names on a map while it zooms (2026-12-30)
+
+- `MapMarkers` with `labels`, and `MapRoute` : a name is compared with its neighbours, no longer with all the others. The names are at the same places, and 500 of them are placed in 2 ms instead of 12.
+
 ### Fixed - The Tab key after « Next » in a `Carousel` (2026-12-30)
 
 - It goes on from the first card that is shown, instead of the first of the row, which brought the row back to its start.

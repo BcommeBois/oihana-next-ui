@@ -33,9 +33,77 @@ const SIDES = [ 'right' , 'left' ] ;
 
 const overlaps = ( a , b ) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom ;
 
+/** The pixels of a cell : a name is looked for among its neighbours only, and a map may have hundreds of them. */
+const CELL = 64 ;
+
+/** More rows than a page can have : what makes the number of a cell its own. */
+const ROWS = 2 ** 20 ;
+
+const cellsOf = ( { bottom , left , right , top } ) =>
+{
+    const cells = [] ;
+
+    for ( let column = Math.floor( left / CELL ) ; column * CELL <= right ; column++ )
+    {
+        for ( let row = Math.floor( top / CELL ) ; row * CELL <= bottom ; row++ )
+        {
+            cells.push( column * ROWS + row ) ;
+        }
+    }
+
+    return cells ;
+} ;
+
+/** Farther than any page : a number that large cannot count cells. */
+const FAR = 1e9 ;
+
+/** A box over so many pixels is compared with all the others : its cells would take longer. */
+const LARGE = 1000 * CELL * CELL ;
+
+const isApart = ( { bottom , left , right , top } ) => !( ( right - left + CELL ) * ( bottom - top + CELL ) < LARGE && Math.abs( left ) < FAR && Math.abs( top ) < FAR ) ;
+
+const createGrid = () =>
+{
+    const all   = [] ;
+    const apart = [] ;
+    const grid  = new Map() ;
+
+    return {
+        add : box =>
+        {
+            all.push( box ) ;
+
+            if ( isApart( box ) )
+            {
+                apart.push( box ) ;
+                return ;
+            }
+
+            for ( const cell of cellsOf( box ) )
+            {
+                grid.get( cell )?.push( box ) ?? grid.set( cell , [ box ] ) ;
+            }
+        } ,
+        isTaken : ( box , own ) =>
+        {
+            const hides = other => other.pin !== own && overlaps( box , other ) ;
+
+            return isApart( box ) ? all.some( hides ) : apart.some( hides ) || cellsOf( box ).some( cell => grid.get( cell )?.some( hides ) ) ;
+        } ,
+    } ;
+} ;
+
 const placeLabels = ( { frame , gap = 0 , labels , pins } ) =>
 {
-    const placed = [] ;
+    const grid = createGrid() ;
+
+    // Copied : a value of a `DOMRect` takes long to read.
+    for ( const pin of pins )
+    {
+        const { bottom , left , right , top } = pin ;
+
+        grid.add( { bottom , left , pin , right , top } ) ;
+    }
 
     return labels.map( ( { height , pin , width } ) =>
     {
@@ -47,9 +115,7 @@ const placeLabels = ( { frame , gap = 0 , labels , pins } ) =>
 
             const box = { bottom : top + height , left , right : left + width , side , top } ;
 
-            const taken = pins.some( other => other !== pin && overlaps( box , other ) ) || placed.some( other => overlaps( box , other ) ) ;
-
-            return taken ? [] : [ box ] ;
+            return grid.isTaken( box , pin ) ? [] : [ box ] ;
         } ) ;
 
         const box = free.find( ( { left , right } ) => !frame || ( left >= frame.left && right <= frame.right ) ) ?? free[ 0 ] ;
@@ -59,7 +125,7 @@ const placeLabels = ( { frame , gap = 0 , labels , pins } ) =>
             return null ;
         }
 
-        placed.push( box ) ;
+        grid.add( box ) ;
 
         return box.side ;
     } ) ;
