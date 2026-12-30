@@ -4,7 +4,7 @@
  *
  * @module helpers/scroll/focusWithoutTrace
  *
- * @param {?HTMLElement} element
+ * @param {?HTMLElement} element - Anything else, the event of a click for one, is refused.
  * @returns {boolean} Whether it has taken it : a hidden element refuses.
  *
  * @example
@@ -14,7 +14,7 @@
  */
 const focusWithoutTrace = element =>
 {
-    if ( !element )
+    if ( typeof element?.focus !== 'function' )
     {
         return false ;
     }

@@ -1,8 +1,12 @@
 import headingSlug from '../markdown/headingSlug' ;
 
+/** What opens over the page. */
+const LAYERS = 'dialog,[popover],[role="dialog"]' ;
+
 /**
  * The titles of a content, for a page outline. One without an `id` receives one,
- * from its text, so that a link can lead there.
+ * from its text, so that a link can lead there. Those of a dialog or of a popover are left
+ * out : they are in the page even when they are closed.
  *
  * @module helpers/scroll/readHeadings
  *
@@ -22,8 +26,10 @@ const readHeadings = ( content , levels ) =>
     for ( const element of content.querySelectorAll( levels.map( level => `h${ level }` ).join( ',' ) ) )
     {
         const label = element.textContent.trim() ;
+        const layer = element.closest( LAYERS ) ;
 
-        if ( label )
+        // The content may be the one of a dialog.
+        if ( label && ( !layer || layer.contains( content ) ) )
         {
             // Without a letter or a digit in its text, it has no name of its own.
             element.id ||= headingSlug( label , name => document.getElementById( name ) !== null ) || `title-${ headings.length + 1 }` ;

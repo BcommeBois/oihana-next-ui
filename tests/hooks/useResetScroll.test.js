@@ -28,11 +28,27 @@ describe( 'useResetScroll' , () =>
         expect( frame.asked ).toEqual( [ { behavior : 'auto' , top : 0 } ] ) ;
     } ) ;
 
-    test( 'leaves a page on the part its address names' , () =>
+    test( 'goes to the part its address names' , () =>
     {
         host.location.hash = '#%C3%A9t%C3%A9' ;
         open( '/guide' ) ;
+        expect( frame.asked ).toEqual( [ { behavior : 'auto' , part : 'été' } ] ) ;
+    } ) ;
+
+    test( 'leaves the page itself to the browser' , () =>
+    {
+        host.location.hash = '#%C3%A9t%C3%A9' ;
+        document.scrollingElement = frame ;
+        open( '/guide' ) ;
         expect( frame.asked ).toEqual( [] ) ;
+    } ) ;
+
+    test( 'starts at the top when that part is hidden' , () =>
+    {
+        host.location.hash = '#%C3%A9t%C3%A9' ;
+        host.parts.get( 'été' ).hidden = true ;
+        open( '/guide' ) ;
+        expect( frame.asked ).toEqual( [ { behavior : 'auto' , top : 0 } ] ) ;
     } ) ;
 
     test( 'starts at the top when that part is not there' , () =>

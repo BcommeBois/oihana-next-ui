@@ -36,15 +36,19 @@ const partOf = id =>
     return element?.getClientRects().length ? element : null ;
 } ;
 
-/** How far a part is from where it is read, under the bar and its room, or the margin it asks for. Negative once it has passed. */
+/** In pixels. `auto` is none. */
+const pixels = value => Number.parseFloat( value ) || 0 ;
+
+/** The top of what is seen of a frame, in the window. */
+const topOf = frame => frame === document.scrollingElement ? 0 : frame.getBoundingClientRect().top + frame.clientTop ;
+
+/** How far a part is from where the browser puts it for a link : the margin it asks for, under the padding of its frame. */
+export const distanceOfLink = ( element , frame ) =>
+    element.getBoundingClientRect().top - topOf( frame ) - pixels( getComputedStyle( element ).scrollMarginTop ) - pixels( getComputedStyle( frame ).scrollPaddingTop ) ;
+
+/** How far a part is from where it is read, under the bar and its room, or where a link puts it. Negative once it has passed. */
 const distanceOf = ( element , frame , bar , gap ) =>
-{
-    const top = frame === document.scrollingElement ? 0 : frame.getBoundingClientRect().top + frame.clientTop ;
-
-    const margin = Number.parseFloat( getComputedStyle( element ).scrollMarginTop ) || 0 ;
-
-    return element.getBoundingClientRect().top - top - Math.max( bar + gap , margin ) ;
-} ;
+    Math.min( element.getBoundingClientRect().top - topOf( frame ) - bar - gap , distanceOfLink( element , frame ) ) ;
 
 /**
  * The part one is reading : the last one whose start has reached the top, and the

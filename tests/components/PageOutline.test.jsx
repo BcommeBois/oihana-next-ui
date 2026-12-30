@@ -105,6 +105,10 @@ describe( 'the parts of a page' , () =>
             host.parts.get( 'a' ).css = { scrollMarginTop : '24px' } ;
             view.current.goTo( 'a' , { focus : false , instant : true } ) ;
             expect( frame.asked.at( -1 ) ).toEqual( { behavior : 'instant' , top : 16 } ) ;
+
+            frame.css = { scrollPaddingTop : '10px' } ;
+            view.current.goTo( 'a' , { focus : false , instant : true } ) ;
+            expect( frame.asked.at( -1 ).top ).toBe( 6 ) ;
             expect( document.activeElement ).toBe( host.parts.get( 'b' ) ) ;
         } ) ;
 
@@ -173,7 +177,7 @@ describe( 'the parts of a page' , () =>
 
     describe( 'the titles of a content' , () =>
     {
-        const title = ( tagName , textContent , id = '' ) => ( { id , tagName , textContent } ) ;
+        const title = ( tagName , textContent , id = '' , layer = null ) => ( { closest : () => layer , id , tagName , textContent } ) ;
 
         test( 'are read in order, and named when they are not' , () =>
         {
@@ -191,6 +195,16 @@ describe( 'the parts of a page' , () =>
                 { id : 'a-1' , label : 'a' , level : 2 } ,
                 { id : 'title-4' , label : '★' , level : 2 } ,
             ] ) ;
+        } ) ;
+
+        test( 'are not those of a dialog, unless it holds the content' , () =>
+        {
+            const dialog = { contains : content => content.inside === true } ;
+
+            const querySelectorAll = () => [ title( 'H2' , 'Usage' , 'usage' ) , title( 'H3' , 'Delete?' , 'delete' , dialog ) ] ;
+
+            expect( readHeadings( { querySelectorAll } , [ 2 , 3 ] ).map( ( { id } ) => id ) ).toEqual( [ 'usage' ] ) ;
+            expect( readHeadings( { inside : true , querySelectorAll } , [ 2 , 3 ] ) ).toHaveLength( 2 ) ;
         } ) ;
     } ) ;
 
@@ -238,6 +252,34 @@ describe( 'the parts of a page' , () =>
             expect( [ frame.asked , host.written ] ).toEqual( [ [] , [] ] ) ;
         } ) ;
 
+        test( 'leaves a title that is hidden to the browser' , () =>
+        {
+            const view = draw() ;
+
+            host.parts.get( 'b' ).hidden = true ;
+            expect( click( linkOf( view , 'b' ) ) ).toBe( true ) ;
+            expect( [ frame.asked , host.written ] ).toEqual( [ [] , [] ] ) ;
+        } ) ;
+
+        test( 'keeps the place a reader who comes back had in the page' , () =>
+        {
+            host.location.hash        = '#b' ;
+            document.scrollingElement = frame ;
+            document.body             = { children : [] } ;
+            document.addEventListener = () => {} ;
+            document.removeEventListener = () => {} ;
+
+            // The browser has put them elsewhere, then on the title, which goes under its room.
+            frame.place     = 0 ;
+            frame.scrollTop = 700 ;
+            draw() ;
+            expect( frame.asked ).toEqual( [] ) ;
+
+            frame.scrollTop = 300 ;
+            draw() ;
+            expect( frame.asked ).toEqual( [ { behavior : 'instant' , top : 284 } ] ) ;
+        } ) ;
+
         test( 'opens on the title of the address, once' , () =>
         {
             host.location.hash = '#b' ;
@@ -256,7 +298,7 @@ describe( 'the parts of a page' , () =>
         {
             const come = () =>
             {
-                const all = [ { id : 'a' , tagName : 'H2' , textContent : 'A' } , { id : 'c' , tagName : 'H2' , textContent : 'C' } ] ;
+                const all = [ { closest : () => null , id : 'a' , tagName : 'H2' , textContent : 'A' } , { closest : () => null , id : 'c' , tagName : 'H2' , textContent : 'C' } ] ;
 
                 host.location.hash = '#b' ;
 
@@ -264,7 +306,7 @@ describe( 'the parts of a page' , () =>
 
                 return () =>
                 {
-                    all.splice( 1 , 0 , { id : 'b' , tagName : 'H2' , textContent : 'B' } ) ;
+                    all.splice( 1 , 0 , { closest : () => null , id : 'b' , tagName : 'H2' , textContent : 'B' } ) ;
                     [ ...host.changes ].forEach( change => { change() ; } ) ;
                 } ;
             } ;
@@ -307,7 +349,7 @@ describe( 'the parts of a page' , () =>
 
         test( 'reads the titles of the page, and follows them' , () =>
         {
-            const all     = [ { id : 'a' , tagName : 'H2' , textContent : 'A' } ] ;
+            const all     = [ { closest : () => null , id : 'a' , tagName : 'H2' , textContent : 'A' } ] ;
             const content = { querySelectorAll : () => all } ;
 
             document.querySelector = selector => selector === 'main' ? content : null ;
@@ -316,7 +358,7 @@ describe( 'the parts of a page' , () =>
 
             expect( view.current ).toBeNull() ;
 
-            all.push( { id : 'b' , tagName : 'H2' , textContent : 'B' } ) ;
+            all.push( { closest : () => null , id : 'b' , tagName : 'H2' , textContent : 'B' } ) ;
             [ ...host.changes ].forEach( change => { change() ; } ) ;
             expect( linkOf( view , 'b' ).children ).toBe( 'B' ) ;
         } ) ;

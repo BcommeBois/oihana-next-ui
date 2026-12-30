@@ -4,7 +4,8 @@ import { useState } from 'react' ;
 
 import { MdArrowUpward } from 'react-icons/md' ;
 
-import useI18n from '../../contexts/locale/useI18n' ;
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import useFarFromTop from '../../hooks/useFarFromTop' ;
 
@@ -20,7 +21,7 @@ const TOUCH = 'pointer-coarse:min-h-11 pointer-coarse:min-w-11' ;
 
 /**
  * Goes back to the top of a long page. It shows once the reader is far enough down
- * for it to help, and leaves near the top.
+ * for it to help, and leaves once they are back above that place.
  *
  * Hidden, it is out of reach of the mouse, the keyboard and a screen reader, and
  * keeps its room : it never lands on what ends the page. It does not leave while it
@@ -29,7 +30,11 @@ const TOUCH = 'pointer-coarse:min-h-11 pointer-coarse:min-w-11' ;
  * A click takes the focus to the main title of the page, or to `focusRef`.
  *
  * It says nothing of its place : `className` holds it, `sticky` in a corner, last in
- * the column that scrolls. Everything else goes to the `Button`.
+ * the column that scrolls. Everything else goes to the `Button` : `tooltipPosition` for one,
+ * `left` by default, to change where the page reads from right to left.
+ *
+ * In an application drawn with `rootClassName`, put it after that box, not in it : on a
+ * phone the box scrolls sideways, and nothing sticks in a box that scrolls.
  *
  * {@link module:hooks/useFarFromTop} does the same without a button.
  *
@@ -77,7 +82,7 @@ const BackToTopButton =
     ...rest
 }) =>
 {
-    const t = useI18n( path ) ;
+    const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
     const { isFar , isLong , scrollToTop } = useFarFromTop( { distance , scrollClassName , scrollRef } ) ;
 
@@ -88,7 +93,7 @@ const BackToTopButton =
         return null ;
     }
 
-    const text = label ?? t?.label ;
+    const text = label ?? labels.label ?? 'Back to top' ;
 
     // The window may lose the focus and give it back : the button still has its own.
     const handleBlur = ( { target } ) => setFocused( document.activeElement === target ) ;

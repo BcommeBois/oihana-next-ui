@@ -11,7 +11,7 @@ import useFarFromTop from '../../src/hooks/useFarFromTop' ;
 
 import { findElement , runHook } from '../support/hook' ;
 
-const NAMES = [ 'document' , 'matchMedia' , 'MutationObserver' , 'ResizeObserver' , 'window' ] ;
+const NAMES = [ 'document' , 'getComputedStyle' , 'matchMedia' , 'MutationObserver' , 'ResizeObserver' , 'window' ] ;
 
 const texts = new Map( [ [ LocaleContext , { getLocale : ( path , otherwise ) => path === 'components.buttons.backToTop' ? { label : 'Back to top' } : otherwise } ] ] ) ;
 
@@ -66,7 +66,8 @@ describe( 'the way back to the top' , () =>
 
         const values =
         {
-            document : { activeElement : null , body : element() , querySelector : () => null , scrollingElement : null } ,
+            document : { activeElement : null , body : element() , querySelector : () => null , querySelectorAll : () => [] , scrollingElement : null } ,
+            getComputedStyle : ( { overflowY = 'auto' } ) => ( { overflowY } ) ,
             matchMedia ,
             MutationObserver : class { disconnect() {} observe() {} } ,
             ResizeObserver   : class { constructor( run ) { sizes.push( run ) ; } disconnect() {} observe() {} } ,
@@ -134,13 +135,14 @@ describe( 'the way back to the top' , () =>
     {
         const frame = frameOf() ;
 
-        document.querySelector = selector => selector === '.drawer-content' ? frame : null ;
+        document.querySelectorAll = selector => selector === '.drawer-content' ? [ frame ] : [] ;
         far().current.scrollToTop() ;
         expect( frame.asked ).toEqual( [ { behavior : 'smooth' , top : 0 } ] ) ;
 
         const page = frameOf() ;
 
-        document.querySelector    = () => null ;
+        // A panel bears the class of the frame, and does not scroll.
+        document.querySelectorAll = () => [ element( { overflowY : 'visible' } ) ] ;
         document.scrollingElement = page ;
         document.addEventListener = ( type , run ) => { page.listeners[ type ] = run ; } ;
 
@@ -176,6 +178,10 @@ describe( 'the way back to the top' , () =>
 
     test( 'gives the focus to what is asked, or to the frame when its title is hidden' , () =>
     {
+        // Written `onClick={ scrollToTop }`, it receives the event.
+        far( { scrollRef : frameOf() } ).current.scrollToTop( { type : 'click' } ) ;
+        expect( document.activeElement ).toBe( title ) ;
+
         const search = element( { tabIndex : 0 } ) ;
 
         far( { scrollRef : frameOf() } ).current.scrollToTop( { current : search } ) ;
@@ -236,6 +242,10 @@ describe( 'the way back to the top' , () =>
             const shown = buttonOf( draw( frameOf() ) ) ;
 
             expect( [ shown.children , shown.title ] ).toEqual( [ 'Back to top' , undefined ] ) ;
+
+            const plain = runHook( () => BackToTopButton( { scrollRef : frameOf() } ) ) ;
+
+            expect( buttonOf( plain ).children ).toBe( 'Back to top' ) ;
 
             const alone = buttonOf( draw( frameOf() , { label : 'Up' , showLabel : false } ) ) ;
 

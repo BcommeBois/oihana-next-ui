@@ -28,12 +28,15 @@ const SETTLED = 150 ;
  * ⚠️ Give the `id` of a group, not of a title that stays at the top while its group
  * goes by (`sticky`) : such a title does not say where its group starts.
  *
+ * ⚠️ What scrolls is looked for once. When it is drawn later, or replaced, hold it in a
+ * state and give the element rather than a `ref`.
+ *
  * @module hooks/useSections
  *
  * @param {string[]} [ids] - The `id` of each part, in the order of the page. One that is not in the page is passed over.
  * @param {Object} [options]
  * @param {number} [options.gap=0] - Room left over a part, in pixels.
- * @param {number} [options.offset] - Height of the bar that covers the top, in pixels. By default the one of a first child that stays at the top of what scrolls. A `scroll-margin-top` on a part counts when it is higher than both.
+ * @param {number} [options.offset] - Height of the bar that covers the top, in pixels. By default the one of a first child that stays at the top of what scrolls. A `scroll-margin-top` on a part, with the `scroll-padding-top` of what scrolls, counts when it is higher.
  * @param {string} [options.scrollClassName='drawer-content'] - Class of what scrolls, without a `scrollRef` ; the page when there is none.
  * @param {React.RefObject<HTMLElement>|HTMLElement} [options.scrollRef] - What scrolls.
  *

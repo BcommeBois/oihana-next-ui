@@ -11,6 +11,7 @@ import { usePathname , useSearchParams }    from 'next/navigation' ;
 
 import { consumeInPlace } from '../helpers/routes/inPlaceNavigation' ;
 import readFragment       from '../helpers/routes/readFragment' ;
+import getScroller        from '../helpers/scroll/getScroller' ;
 
 /**
  * Where the reset lands when no ref is given.
@@ -74,7 +75,7 @@ const signatureOf = ( pathname , searchParams , ignored ) =>
  * shell — restoring a saved offset from there is a race that happens to work.
  * Not firing is the only stable answer.
  *
- * @param {React.RefObject} [ref] - The scroll container. Without one, the first `.drawer-content` on the page, then `window`.
+ * @param {React.RefObject} [ref] - The scroll container. Without one, the first `.drawer-content` on the page, then the page.
  * @param {Object|boolean} [options] - The options below. **A boolean is the deprecated form** — `useResetScroll( ref , true )` still means `disabled`, along with the third and fourth arguments, for one more minor.
  * @param {ScrollBehavior} [options.behavior='auto'] - Scroll behavior. An instant jump by default : on a route change the outgoing, longer page is still mounted while the incoming RSC arrives, so a `'smooth'` animation would reveal an unpainted band below the new content mid-scroll. Pass `'smooth'` only for an intra-page reset where the height does not change.
  * @param {boolean} [options.disabled=false] - Turns the reset off entirely. Coarse — prefer `ignore`.
@@ -141,15 +142,26 @@ const useResetScroll = ( ref , options , legacyScrollClassName , legacyBehavior 
         // so the mark is spent whether or not it matched.
         const inPlace = consumeInPlace( pathname , searchParams ) ;
 
-        // A link to a part of the page goes to that part, not to the top.
-        if ( disabled || inPlace || document.getElementById( readFragment() ) )
+        if ( disabled || inPlace )
         {
             return ;
         }
 
-        const element = ref?.current
-            ?? document.querySelector( `.${ scrollClassName }` )
-            ?? window ;
+        const element = getScroller( ref , scrollClassName ) ;
+
+        // A link to a part of the page goes to that part, not to the top. The browser does it for the page itself,
+        // and gives a reader who comes back their place ; in a frame, it may leave it where the last page was.
+        const part = document.getElementById( readFragment() ) ;
+
+        if ( part?.getClientRects().length > 0 )
+        {
+            if ( element !== document.scrollingElement )
+            {
+                part.scrollIntoView( { behavior } ) ;
+            }
+
+            return ;
+        }
 
         element.scrollTo( { top : 0 , behavior } ) ;
     }

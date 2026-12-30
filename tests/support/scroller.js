@@ -18,6 +18,7 @@ export const makePart = ( frame , id , at , { hidden = false , ...rest } = {} ) 
         addEventListener      : () => {} ,
         at ,
         focus                 : () => { document.activeElement = part ; } ,
+        scrollIntoView        : options => { frame.asked.push( { ...options , part : id } ) ; } ,
         getBoundingClientRect : () => ( { height : 20 , top : frame.place + part.at - frame.scrollTop } ) ,
         getClientRects        : () => ( part.hidden ? [] : [ 1 ] ) ,
         hasAttribute          : name => attributes.has( name ) ,
@@ -82,7 +83,7 @@ export const install = () =>
     const values =
     {
         cancelAnimationFrame  : () => {} ,
-        document              : { activeElement : null , getElementById : id => host.parts.get( id ) ?? null , querySelector : () => null } ,
+        document              : { activeElement : null , getElementById : id => host.parts.get( id ) ?? null , querySelector : () => null , querySelectorAll : () => [] , scrollingElement : null } ,
         getComputedStyle      : ( { css } ) => ( { position : 'static' , scrollMarginTop : '0px' , top : 'auto' , ...css } ) ,
         history ,
         location ,

@@ -54,6 +54,8 @@ import useI18n           from '../../contexts/locale/useI18n' ;
 
 import { markInPlace } from '../../helpers/routes/inPlaceNavigation' ;
 
+import getScroller from '../../helpers/scroll/getScroller' ;
+
 import { SCROLL_CONTAINER_CLASS } from '../../hooks/useResetScroll' ;
 
 import cn from '../../themes/helpers/cn' ;
@@ -161,7 +163,7 @@ const UrlPagination =
 
         if ( scrollToTop )
         {
-            const scrollTarget = document.querySelector( `.${ scrollClassName }` ) ?? document.documentElement ;
+            const scrollTarget = getScroller( null , scrollClassName ) ;
 
             scrollTarget.scrollTo( { top : 0 , behavior : scrollBehavior } ) ;
         }

@@ -186,8 +186,9 @@ its filters. Two ways to write it :
   copyable, the server is asked nothing. 🚨 Never on a parameter the server reads : the screen
   would show one thing while the URL claims another.
 
-The shell sends the page to the top when the route changes — except for the query parameters
-named in `ui.dashboard.scrollReset.ignore`, which a page changes in place.
+The shell sends the page to the top when the route changes, or to the part its address names
+(`/guide#usage`) — except for the query parameters named in `ui.dashboard.scrollReset.ignore`,
+which a page changes in place.
 
 ## The way back
 

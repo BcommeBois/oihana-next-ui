@@ -20,8 +20,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added - The outline of a long page (2026-12-30)
 
-- New component `menus/PageOutline` : the titles of a long page, the one being read, and a click to go to another. It reads the titles of the page by itself, or of `contentRef`, and follows a content that changes ; a title without an `id` receives one. `items` gives them, from the first render.
-- Each title is a true link. The address follows a click, not the scroll, and Back leaves the page. A page opened with the address of a title goes there, under the bar that stays at the top, even if the title comes later than the page.
+- New component `menus/PageOutline` : the titles of a long page, the one being read, and a click to go to another. It reads the titles of the page by itself, or of `contentRef`, and follows a content that changes ; a title without an `id` receives one, and those of a dialog are left out. `items` gives them, from the first render.
+- Each title is a true link. The address follows a click, not the scroll, and Back leaves the page. A page opened with the address of a title goes there, under the bar that stays at the top, even if the title comes later than the page. When the page itself scrolls, a reader who reloads it, or comes back, keeps their place.
 - Below `compactBelow` (`lg` by default), it is folded under a button. With less than two titles, it is not there. `className` holds its place, none by default.
 - New hook `hooks/useSections` : which part of a page is being read, and `goTo( id )`, without a list. The focus goes along, and the page jumps for a reader who asked for less motion.
 - New text `components.pageOutline`, in French and in English. Nothing to install.
@@ -36,7 +36,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - A page opened with the address of a title stays there (2026-12-30)
 
-- `hooks/useResetScroll`, in the frame of the application : an address that names a part of the page (`/guide#usage`) was sent back to the top once the page was ready. It stays on that part, when it is in the page.
+- `hooks/useResetScroll`, in the frame of the application : an address that names a part of the page (`/guide#usage`) was sent back to the top once the page was ready. It stays on that part, when it is in the page, and goes there when the Back button returns to it.
+- `hooks/useResetScroll`, `paginations/UrlPagination` : a panel that bears the class of the frame without scrolling, the one of `SplitPanel`, was taken for it. The page did not go back to the top.
 
 ### Fixed - What sticks in the frame of the application (2026-12-30)
 
@@ -44,7 +45,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added - A button that goes back to the top of a page (2026-12-30)
 
-- New component `buttons/BackToTopButton` : it rises and fades in once the reader is one screen and a half down, or `distance`, and leaves near the top. It only fades for a reader who asked for less motion, and the page then jumps.
+- New component `buttons/BackToTopButton` : it rises and fades in once the reader is one screen and a half down, or `distance`, and leaves once they are back above that place. It only fades for a reader who asked for less motion, and the page then jumps.
 - Hidden, it is out of reach of the mouse, the keyboard and a screen reader, and keeps its room at the end of a long page. A page that gets shorter takes the room back. `className` holds its place, none by default.
 - A click takes the focus to the first `h1`, or to `focusRef`. The button does not leave while it has the focus, and is at least 44 px for a finger.
 - It scrolls the frame of the application, or the page without one ; `scrollRef` and `scrollClassName` give another. `showLabel={ false }` leaves the icon alone, `label` writes another text.

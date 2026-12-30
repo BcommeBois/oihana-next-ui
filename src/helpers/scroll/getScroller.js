@@ -1,5 +1,8 @@
 import resolveRefElement from '../react/resolveRefElement' ;
 
+/** A panel may bear the class of the frame, and not scroll. */
+const scrolls = element => [ 'auto' , 'scroll' ].includes( getComputedStyle( element ).overflowY ) ;
+
 /**
  * What scrolls : the element given, the frame of the application, or the page.
  *
@@ -15,7 +18,7 @@ import resolveRefElement from '../react/resolveRefElement' ;
  * ```
  */
 const getScroller = ( scrollRef , scrollClassName ) => resolveRefElement( scrollRef )
-    ?? document.querySelector( `.${ scrollClassName }` )
+    ?? Array.from( document.querySelectorAll( `.${ scrollClassName }` ) ).find( scrolls )
     ?? document.scrollingElement ;
 
 export default getScroller ;

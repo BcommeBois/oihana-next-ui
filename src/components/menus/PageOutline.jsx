@@ -9,7 +9,12 @@ import useI18n from '../../contexts/locale/useI18n' ;
 import isModifiedClick   from '../../helpers/events/isModifiedClick' ;
 import resolveRefElement from '../../helpers/react/resolveRefElement' ;
 import readFragment      from '../../helpers/routes/readFragment' ;
+import getScroller       from '../../helpers/scroll/getScroller' ;
 import readHeadings      from '../../helpers/scroll/readHeadings' ;
+
+import { distanceOfLink , NEAR } from '../../helpers/scroll/sectionPlaces' ;
+
+import { SCROLL_CONTAINER_CLASS } from '../../hooks/useResetScroll' ;
 
 import useSections from '../../hooks/useSections' ;
 
@@ -41,6 +46,14 @@ const LEVELS = [ 2 , 3 ] ;
 const NO_LOCALE = {} ;
 
 const NONE = [] ;
+
+/** The browser gives a reader who comes back their place in the page, away from the title of its address. */
+const isElsewhere = ( id , frame ) =>
+{
+    const title = frame === document.scrollingElement && frame.scrollTop > 0 ? document.getElementById( id ) : null ;
+
+    return title !== null && Math.abs( distanceOfLink( title , frame ) ) > NEAR ;
+} ;
 
 /** The titles under the one they belong to, for a screen reader to say how many there are. */
 const groupByTitle = ( items , highest ) =>
@@ -74,7 +87,11 @@ const groupByTitle = ( items , highest ) =>
  *
  * It reads the titles of the page by itself, or of `contentRef`, and follows a content
  * that changes. It then shows once the page is in the browser. Give `items` to have it
- * from the first render.
+ * from the first render. The titles of a dialog are left out.
+ *
+ * A title without an `id` receives one. Write it yourself in a content that comes through
+ * `Suspense` : React would say that the page has changed. Two `Markdown` with the same
+ * title give it the same `id` : tell them apart with their `headingPrefix`.
  *
  * Each title is a true link : it can be copied, or opened in a tab. The address
  * follows a click, not the scroll, and the Back button leaves the page instead of going
@@ -130,7 +147,7 @@ const PageOutline =
     levels = LEVELS ,
     offset ,
     path = 'components.pageOutline' ,
-    scrollClassName ,
+    scrollClassName = SCROLL_CONTAINER_CLASS ,
     scrollRef ,
     ...rest
 }) =>
@@ -210,15 +227,15 @@ const PageOutline =
         {
             const id = readFragment() ;
 
-            if ( titles.some( title => title.id === id ) && goTo( id , { focus : false , instant : true } ) )
+            if ( titles.some( title => title.id === id ) )
             {
-                arrived.current = true ;
+                arrived.current = isElsewhere( id , getScroller( scrollRef , scrollClassName ) ) || goTo( id , { focus : false , instant : true } ) ;
             }
         } ) ;
 
         return () => cancelAnimationFrame( frame ) ;
     }
-    , [ goTo , titles ] ) ;
+    , [ goTo , scrollClassName , scrollRef , titles ] ) ;
 
     // The current title stays in sight in an outline that scrolls. Never with `scrollIntoView` : it would move the page too.
     useEffect( () =>
@@ -258,16 +275,16 @@ const PageOutline =
             return ;
         }
 
-        event.preventDefault() ;
-
         // Folded first : what is under it goes up.
         if ( foldRef.current )
         {
             foldRef.current.open = false ;
         }
 
+        // A title that is hidden is left to the browser, which opens what it can.
         if ( goTo( id ) )
         {
+            event.preventDefault() ;
             window.history.replaceState( null , '' , `#${ encodeURIComponent( id ) }` ) ;
         }
     } ;
