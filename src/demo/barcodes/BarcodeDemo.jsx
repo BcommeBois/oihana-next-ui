@@ -188,7 +188,7 @@ const BarcodeDemo = ( { path = 'demo.barcodes.barcode' } = {} ) =>
     const downloadPng = async () => download( await barcodeToPng( symbol , { ...typeface , scale } ) , `${ kind }@${ scale }.png` ) ;
 
     return (
-        <Container className="flex flex-col gap-8 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
+        <Container className="flex flex-col gap-8 bg-base-200/60 p-4 rounded-box sm:p-8" maxWidth="max-w-7xl">
 
             {/* Playground and export */}
             <section className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -208,7 +208,7 @@ const BarcodeDemo = ( { path = 'demo.barcodes.barcode' } = {} ) =>
 
                     <div className="flex flex-col gap-1">
                         <span className="label text-sm">{ t.playground?.format }</span>
-                        <SegmentedControl ariaLabel={ t.playground?.format } items={ FORMATS } onChange={ changeFormat } value={ kind } />
+                        <SegmentedControl ariaLabel={ t.playground?.format } className="flex-wrap" items={ FORMATS } onChange={ changeFormat } value={ kind } />
                     </div>
 
                     <Input
@@ -253,6 +253,7 @@ const BarcodeDemo = ( { path = 'demo.barcodes.barcode' } = {} ) =>
                                 <span className="label text-sm">{ t.typeface?.font }</span>
                                 <SegmentedControl
                                     ariaLabel = { t.typeface?.font }
+                                    className = "flex-wrap"
                                     items     = { Object.keys( FONTS ).map( key => ( { key , label : t.typeface?.fonts?.[ key ] ?? key } ) ) }
                                     onChange  = { setFont }
                                     value     = { font }
