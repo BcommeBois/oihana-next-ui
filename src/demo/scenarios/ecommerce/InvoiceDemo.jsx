@@ -210,19 +210,19 @@ const InvoiceDemo = ( { path = 'demo.scenarios.ecommerce.invoice' } = {} ) =>
             { missing && <Badge color="warning" style="soft">@react-pdf/renderer</Badge> }
 
             <SplitView
-                breakpoint     = "lg"
-                className      = "gap-6 lg:gap-0"
+                breakpoint     = "xl"
+                className      = "gap-6 xl:gap-0"
                 defaultSize    = { 40 }
                 end            = { (
                     <PdfPreview
-                        className    = "h-[70vh] rounded-box border border-base-300 lg:h-auto lg:min-h-[70vh] lg:flex-1"
+                        className    = "h-[70vh] rounded-box border border-base-300 xl:h-auto xl:min-h-[70vh] xl:flex-1"
                         document     = { element }
                         fileName     = { fileName }
                         onGenerated  = { ( { blob } ) => { generated.current = blob ; } }
                         toolbarProps = { { showRotate : false , showSearch : false } }
                     />
                 ) }
-                endClassName   = "flex flex-col lg:ps-2"
+                endClassName   = "flex flex-col xl:ps-2"
                 minEnd         = { 360 }
                 minStart       = { 300 }
                 start          = { ( <>
@@ -243,7 +243,7 @@ const InvoiceDemo = ( { path = 'demo.scenarios.ecommerce.invoice' } = {} ) =>
                         </div>
                     </Panel>
                 </> ) }
-                startClassName = "flex flex-col gap-6 lg:pe-2"
+                startClassName = "flex flex-col gap-6 xl:pe-2"
             />
 
             <PdfPanel

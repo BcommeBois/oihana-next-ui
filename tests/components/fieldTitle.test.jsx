@@ -48,6 +48,7 @@ describe( 'the title of a field' , () =>
         {
             expect( names ).toContain( 'whitespace-normal' ) ;
             expect( names ).toContain( 'wrap-break-word' ) ;
+            expect( names ).toContain( ':is(img,svg)]:shrink-0' ) ;
         }
     } ) ;
 

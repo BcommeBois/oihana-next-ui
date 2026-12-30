@@ -120,8 +120,9 @@ const describe = ( reasons , error ) =>
  * @param {string} [props.className]
  */
 const Cell = ({ caption , children , className }) => (
-    <div className={ `flex flex-col items-center gap-2 ${ className ?? '' }` }>
-        { children }
+    <div className={ `flex max-w-full flex-col items-center gap-2 ${ className ?? '' }` }>
+        { /* A long code keeps its size, or a reader could not take it : it scrolls. */ }
+        <div className="self-stretch overflow-x-auto *:mx-auto">{ children }</div>
         <span className="text-center text-xs font-mono text-base-content/60">{ caption }</span>
     </div>
 ) ;
@@ -190,7 +191,7 @@ const BarcodeDemo = ( { path = 'demo.barcodes.barcode' } = {} ) =>
         <Container className="flex flex-col gap-8 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
 
             {/* Playground and export */}
-            <section className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <section className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
 
                 <div className="flex flex-col items-center justify-center gap-2 overflow-x-auto">
                     <Barcode value={ value } format={ kind } bearer={ frame } gs1Text={ gs1 } showText={ showText } size="md" textLayout={ textLayout } textScale={ grow } { ...typeface } />

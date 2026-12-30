@@ -169,7 +169,7 @@ const DisplayDropdownDemo = ( { path = 'demo.layouts.displayDropdown' } ) =>
             </ExampleCard>
 
             <ExampleCard title={ t.direction.title }>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     { DIRECTIONS.map( ( { direction , placement } ) => (
                         <Framed direction={ direction } key={ direction } placement={ placement } title={ direction === 'bottom' ? t.direction.usual : `\`${ direction }\`` } />
                     ) ) }
@@ -185,7 +185,7 @@ const DisplayDropdownDemo = ( { path = 'demo.layouts.displayDropdown' } ) =>
             </ExampleCard>
 
             <ExampleCard title={ t.both.title }>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                     { BOTH.map( ( { direction , placement } ) => (
                         <Framed direction={ direction } key={ `${ direction }-${ placement }` } placement={ placement } title={ `\`${ direction }\` + \`${ placement }\`` } />
                     ) ) }

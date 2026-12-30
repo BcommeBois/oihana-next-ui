@@ -70,7 +70,7 @@ const NumberFormatDemo = ( { path = 'demo.metrics.numberFormat' } ) =>
     const hydrated = useIsHydrated() ;
 
     return (
-        <div className="card bg-base-200 shadow-xl">
+        <div className="card w-full max-w-4xl bg-base-200 shadow-xl">
             <div className="card-body gap-6">
 
                 <header className="flex flex-col gap-1">

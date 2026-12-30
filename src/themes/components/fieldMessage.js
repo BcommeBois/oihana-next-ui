@@ -24,6 +24,7 @@ export const FIELD_HELPER_CLASS = 'label text-xs text-base-content/70 whitespace
  * The classes of the title of a field. See {@link module:components/labels/FieldTitle}.
  *
  * Not `wrap-anywhere` : in a row that is tight, it lets a title shrink to a letter a line.
+ * An icon keeps its size beside a title that wraps.
  * @type {string}
  */
-export const FIELD_TITLE_CLASS = 'label max-w-full whitespace-normal wrap-break-word' ;
+export const FIELD_TITLE_CLASS = 'label max-w-full whitespace-normal wrap-break-word [&>:is(img,svg)]:shrink-0' ;

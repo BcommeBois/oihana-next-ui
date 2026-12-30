@@ -6,6 +6,9 @@ import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
  * The title above a field. Too long for its field, it wraps, inside a word when it has
  * to ; beside something else in a row, it never gets narrower than its longest word.
  *
+ * A title made of several elements wraps between its words only : a short word beside a
+ * long one would be cut. Give `min-w-0` to the one that may hold a word longer than the field.
+ *
  * @module components/labels/FieldTitle
  *
  * @param {Object} props - Whatever else is given goes to the element : `htmlFor`, `id`.

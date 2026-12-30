@@ -33,9 +33,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - The title of a field wraps when it is too long (2026-12-30)
 
-- The `label` of a field stayed on one line : wider than its field, on a phone for one, its end was out of sight. It now wraps, inside a word when it has to ; a short title does not change, and never gets narrower than its longest word in a row that is tight. In `Input` and every field made with it, `TextArea`, `TextAreaCode`, `TextAreaMarkdown`, `Select`, `FileInput`, `InputPin`, `SignaturePad`, `RadioGroup`, `RadioFilter`, `FileDropzone`, `PhotoCapture`, `AudioRecorder`, `I18nInput`, `I18nTextArea` and `I18nTextAreaMarkdown`.
+- The `label` of a field stayed on one line : wider than its field, on a phone for one, its end was out of sight. It now wraps, inside a word when it has to if it is a plain text, between its words if it holds elements ; a short title does not change, and never gets narrower than its longest word in a row that is tight. In `Input` and every field made with it, `TextArea`, `TextAreaCode`, `TextAreaMarkdown`, `Select`, `FileInput`, `InputPin`, `SignaturePad`, `RadioGroup`, `RadioFilter`, `FileDropzone`, `PhotoCapture`, `AudioRecorder`, `I18nInput`, `I18nTextArea` and `I18nTextAreaMarkdown`.
 - `Checkbox`, `Radio` and `Toggle` already wrapped : a word longer than the line now wraps too.
-- `RadioGroup` : with `layout="horizontal"`, the choices go to the next line when the row is full. They went past the edge of a phone.
+- `RadioGroup` : with `layout="horizontal"`, the choices go to the next line when the row is full. They went past the edge of a phone. Choices with a long `helper` shared the row by wrapping it : the last one now goes under.
 - `PhotoCapture` : the counter stays on one line beside a long title.
 - New component `labels/FieldTitle`, which draws them all, and its class list `FIELD_TITLE_CLASS` in `themes/components/fieldMessage`.
 
