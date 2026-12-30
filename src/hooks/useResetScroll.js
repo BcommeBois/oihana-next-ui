@@ -10,6 +10,7 @@ import { useEffect , useMemo , useRef }     from 'react' ;
 import { usePathname , useSearchParams }    from 'next/navigation' ;
 
 import { consumeInPlace } from '../helpers/routes/inPlaceNavigation' ;
+import readFragment       from '../helpers/routes/readFragment' ;
 
 /**
  * Where the reset lands when no ref is given.
@@ -65,7 +66,7 @@ const signatureOf = ( pathname , searchParams , ignored ) =>
  * it was on the list too.
  *
  * The hook still fires on mount, deliberately : a first paint at the top is
- * right.
+ * right. An address that names a part of the page (`/guide#usage`) stays on it.
  *
  * **This is not a save-and-restore, and it must not become one.** React
  * flushes every passive effect of one commit in a single task, children before
@@ -140,7 +141,8 @@ const useResetScroll = ( ref , options , legacyScrollClassName , legacyBehavior 
         // so the mark is spent whether or not it matched.
         const inPlace = consumeInPlace( pathname , searchParams ) ;
 
-        if ( disabled || inPlace )
+        // A link to a part of the page goes to that part, not to the top.
+        if ( disabled || inPlace || document.getElementById( readFragment() ) )
         {
             return ;
         }

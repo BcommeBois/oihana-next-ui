@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - A page opened with the address of a title stays there (2026-12-30)
+
+- `hooks/useResetScroll`, in the frame of the application : an address that names a part of the page (`/guide#usage`) was sent back to the top once the page was ready. It stays on that part, when it is in the page.
+
 ### Added - A button that goes back to the top of a page (2026-12-30)
 
 - New component `buttons/BackToTopButton` : it rises and fades in once the reader is one screen and a half down, or `distance`, and leaves near the top. It only fades for a reader who asked for less motion, and the page then jumps.
