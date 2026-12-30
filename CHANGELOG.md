@@ -27,6 +27,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - A thin line shows its shape on the themes where `neutral` is close to the color of the page. With a `style`, the button keeps the edge of that style.
 
+### Changed - `unified` 11.0.6 (2026-12-30)
+
+- The library that `Markdown` and the PDF documents read a text with : it no longer writes over the settings it was given. The range does not change.
+
 ### Fixed - Hundreds of names on a map while it zooms (2026-12-30)
 
 - `MapMarkers` with `labels`, and `MapRoute` : a name is compared with its neighbours, no longer with all the others. The names are at the same places, and 500 of them are placed in 2 ms instead of 12.
