@@ -1,6 +1,5 @@
 'use client' ;
 
-import BackToTopButton from '@/components/buttons/BackToTopButton' ;
 import BackToTopDemo from '@/demo/buttons/BackToTopDemo' ;
 import ButtonDemo from '@/demo/buttons/ButtonDemo' ;
 import ButtonFormDemo from '@/demo/buttons/ButtonFormDemo' ;
@@ -66,8 +65,6 @@ export default function ButtonsPage( { path = 'app.lab.buttons' })
             <Container maxWidth="max-w-6xl">
                 <BackToTopDemo />
             </Container>
-
-            <BackToTopButton className="sticky bottom-6 z-10 self-end" />
 
         </Page>
     ) ;

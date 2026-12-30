@@ -38,6 +38,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `hooks/useResetScroll`, in the frame of the application : an address that names a part of the page (`/guide#usage`) was sent back to the top once the page was ready. It stays on that part, when it is in the page.
 
+### Fixed - What sticks in the frame of the application (2026-12-30)
+
+- `contexts/application/provider` : `rootClassName` made of the content a box that scrolls, though the frame around it is what scrolls. A `sticky` element in a page never stuck. From `lg`, the box no longer scrolls ; a content that is too wide scrolls the frame. Below, it still does sideways, for a content wider than a phone : put after the box what has to stick there, as the JSDoc of `BackToTopButton` shows.
+
 ### Added - A button that goes back to the top of a page (2026-12-30)
 
 - New component `buttons/BackToTopButton` : it rises and fades in once the reader is one screen and a half down, or `distance`, and leaves near the top. It only fades for a reader who asked for less motion, and the page then jumps.

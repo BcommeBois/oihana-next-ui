@@ -6,7 +6,9 @@ import cn from '../../themes/helpers/cn' ;
 
 import ApplicationContext from './context' ;
 
-const DEFAULT_CLASSNAME = 'flex flex-col py-4 px-3 lg:p-8 space-y-2 lg:space-y-4 scroll-smooth overflow-y-scroll' ;
+// Below `lg`, a content wider than the screen scrolls sideways without the bar over it.
+// Nothing sticks in a box that scrolls : from `lg`, where a page has its room, it does not.
+const DEFAULT_CLASSNAME = 'flex flex-col py-4 px-3 lg:p-8 space-y-2 lg:space-y-4 scroll-smooth overflow-x-auto lg:overflow-visible' ;
 
 /**
  * Provides application-level context for layout and UI state.
