@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Capture the page (2026-12-31)
+
+- `FileDropzone` takes `screenCapture` (off) : a button that takes a picture of the page. The dialog the zone is in is not in the picture, and keeps what was typed. The picture opens over the whole page before it is taken, to be cropped, kept or given up. Chrome, Edge, Safari and Firefox on a computer.
+- `useScreenCapture` does it for a screen of your own, and `canCaptureScreen()` says whether the browser can, without asking anything.
+- `ImageCropperModal` takes `agree`, the words of its button.
+- In Chrome and Edge, a site that sends `Permissions-Policy: display-capture=()` forbids it. With a Content Security Policy, the picture needs `blob:` in `img-src`.
+- Applications with their own texts : add `capture`, `captureCheck`, `captureKeep` and `captureFailed` to `components.media.dropzone`. They are in English otherwise.
+
 ## [0.83.0] — 2026-12-31
 
 **Choose an icon, and move things with the keyboard.** `IconPickerModal` shows the icons of `react-icons`, with a search and twenty themes. `SortableTree` is moved with the keyboard, and every movable component tells a screen reader where the item goes, in the language of the page. In the Markdown editor, one Ctrl+Z takes an image out, and a redo brings it back.

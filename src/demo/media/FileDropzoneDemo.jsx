@@ -6,8 +6,14 @@ import Container from '@/display/Container' ;
 
 import Button       from '@/components/Button' ;
 import FileDropzone from '@/components/media/FileDropzone' ;
+import filesViewer  from '@/components/media/preview/filesViewer' ;
+import Modal        from '@/components/modals/Modal' ;
+import TextArea     from '@/components/inputs/TextArea' ;
 
-import useI18n from '@/contexts/locale/useI18n' ;
+import useModal from '@/components/modals/hooks/useModal' ;
+
+import useI18n          from '@/contexts/locale/useI18n' ;
+import useScreenCapture from '@/hooks/useScreenCapture' ;
 
 const MB = 1024 * 1024 ;
 
@@ -28,8 +34,8 @@ const wrongFiles = () => [ 'setup' , 'report-'.repeat( 24 ) , 'update' , 'player
  * FileDropzone demo.
  *
  * Documents under a type, weight and count ; images under minimum dimensions,
- * shrunk ; a zone that takes what is pasted and whole folders ; and a zone in a
- * form with a rule of its own. What `onChange` and
+ * shrunk ; a zone that takes what is pasted and whole folders ; a zone in a dialog
+ * that takes a picture of the page ; and a zone in a form with a rule of its own. What `onChange` and
  * `onReject` last received is printed.
  *
  * @param {Object} props
@@ -40,6 +46,10 @@ const FileDropzoneDemo = ( { path = 'demo.media.dropzone' } = {} ) =>
     const t = useI18n( path ) ?? {} ;
 
     const documentsRef = useRef( null ) ;
+
+    const { modalRef , open } = useModal() ;
+
+    const { supported } = useScreenCapture() ;
 
     const [ changed  , setChanged  ] = useState( null ) ;
     const [ rejected , setRejected ] = useState( null ) ;
@@ -133,6 +143,30 @@ const FileDropzoneDemo = ( { path = 'demo.media.dropzone' } = {} ) =>
                     paste
                 />
                 <textarea aria-label={ t.sources?.field } className="textarea w-full" placeholder={ t.sources?.field } rows={ 2 } />
+            </div>
+
+            <div className="flex max-w-2xl flex-col gap-3">
+                <h4 className="font-semibold">{ t.capture?.title }</h4>
+                <p className="text-sm text-base-content/70">{ t.capture?.note }</p>
+                <Button className="self-start" onClick={ open } style="outline">{ t.capture?.open }</Button>
+                { !supported && <p className="text-sm">{ t.capture?.unsupported }</p> }
+                <Modal agree={ t.capture?.send } ref={ modalRef } title={ t.capture?.dialog }>
+                    <div className="flex flex-col gap-4">
+                        <TextArea className="w-full" label={ t.capture?.message } rows={ 3 } />
+                        <FileDropzone
+                            accept        = "image/*"
+                            helper        = { t.capture?.helper }
+                            label         = { t.capture?.label }
+                            maxFiles      = { 2 }
+                            onChange      = { onChange }
+                            onReject      = { onReject }
+                            paste
+                            preview       = { filesViewer }
+                            resize        = { { maxSize : 2000 } }
+                            screenCapture
+                        />
+                    </div>
+                </Modal>
             </div>
 
             <form className="flex max-w-2xl flex-col gap-3" onSubmit={ onSubmit }>

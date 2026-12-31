@@ -20,6 +20,7 @@ keeping them while the network is away, and their upload progress are the applic
 |---|---|
 | A file field in a form, the native look | `FileInput` (daisyUI's `file-input`) — `onChange( files )` receives the files, not the event |
 | Files dragged from the desktop, checked before they are taken | `FileDropzone` |
+| A picture of the page, to report a problem | [`FileDropzone screenCapture`](#capturing-the-page) |
 | Several files to send, each with its progress | `UploadQueue`, with `useUploadQueue` |
 | The length, an image, the waveform of a file you hold | [`readMediaInfo`](#before-a-file-is-sent) |
 | The image that stands for a video, chosen by the reader | [`VideoFramePicker`](#choosing-an-image-of-a-video) |
@@ -380,6 +381,36 @@ under the same checks as a drop.
 
 For a screen of your own, `hooks/useFilePaste( { accept , disabled , onPaste } )` returns the `ref` to
 set on its element.
+
+### Capturing the page
+
+`screenCapture` (off) adds a button that takes a picture of the page, to report a problem for instance.
+
+```jsx
+<FileDropzone accept="image/*" onChange={ setImages } paste resize={ { maxSize : 2000 } } screenCapture />
+```
+
+`resize` makes it lighter, as any image of the zone : the largest side in pixels (`maxSize`), `quality`, and `type`,
+`image/webp` for instance. Without it, the picture has the real pixels of the page.
+
+- The browser asks each time what to share. Chrome and Edge put the page itself first ; Safari and Firefox
+  give a window or the whole screen, with the bar of the browser in the picture.
+- **The dialog the zone is in is not in the picture** : it goes out of sight for an instant, and keeps its focus
+  and what was typed.
+- 🔑 **The picture opens over the whole page before it is taken** : the reader crops it, keeps it or gives it up.
+  `crop={ { presentation : 'modal' } }` opens it in a smaller dialog. The shape of `crop` (`aspect`, `round`) is only
+  imposed on it with `required`. The whole
+  screen is left out of the choice in Chrome and Edge ; elsewhere a reader may share it without meaning to.
+  `screenCapture={ { wholeScreen : true } }` proposes it.
+- No button when the browser cannot do it (Android), when `accept` refuses a JPEG, nor on a touch screen :
+  Safari has it since iOS 27, `always` shows it there.
+
+It needs HTTPS. 🚨 In Chrome and Edge, a `Permissions-Policy` with `display-capture=()` forbids it : write
+`display-capture=(self)`, or leave it out. With a Content Security Policy, the picture needs `blob:` in `img-src`.
+
+For a screen of your own, `hooks/useScreenCapture` gives `{ capture , capturing , error , supported }` :
+`await capture( event )` is a JPEG `File`, or `null` when the reader refused. Show it before it is sent.
+Out of a component, `helpers/media/canCaptureScreen()` says `true` or `false`, and asks nothing.
 
 ### Folders
 

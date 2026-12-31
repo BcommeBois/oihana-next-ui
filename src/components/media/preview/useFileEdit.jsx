@@ -39,7 +39,7 @@ const Asked = ( { event , Modal , onDone , ...rest } ) =>
  * @param {Function} options.keep - `( result ) => Object`, what opens the dialog again as it was left : its `defaultValue`.
  * @param {Function} options.load - `() => Promise`, the dialog itself.
  * @param {Object} [options.settings] - Its props.
- * @returns {{ ask : Function , failed : boolean , follow : Function , modal : React.ReactNode }} `ask( file , known )` gives what the dialog gave, or `null` when it was given up ; `known` are the props that go with this file. `follow( from , to , first )`, where `first` says that `from` may be an original.
+ * @returns {{ ask : Function , failed : boolean , follow : Function , modal : React.ReactNode }} `ask( file , known , once )` gives what the dialog gave, or `null` when it was given up ; `known` are the props that go with this file, `once` those of this opening alone. `follow( from , to , first )`, where `first` says that `from` may be an original.
  */
 const useFileEdit = ( { event , keep , load , settings } ) =>
 {
@@ -64,7 +64,7 @@ const useFileEdit = ( { event , keep , load , settings } ) =>
     }
     , [] ) ;
 
-    const ask = async ( file , known ) =>
+    const ask = async ( file , known , once ) =>
     {
         setFailed( false ) ;
 
@@ -90,7 +90,7 @@ const useFileEdit = ( { event , keep , load , settings } ) =>
 
         rank.current += 1 ;
 
-        const result = await new Promise( resolve => setRequest( { ...origin , id : rank.current , resolve } ) ) ;
+        const result = await new Promise( resolve => setRequest( { ...origin , id : rank.current , once , resolve } ) ) ;
 
         if ( result )
         {
@@ -115,6 +115,7 @@ const useFileEdit = ( { event , keep , load , settings } ) =>
             <Asked
                 { ...settings }
                 { ...request.known }
+                { ...request.once }
                 defaultValue = { request.value ?? settings?.defaultValue }
                 event        = { event }
                 file         = { request.source }

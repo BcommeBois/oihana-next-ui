@@ -38,7 +38,7 @@ import ImageCropper from './ImageCropper' ;
 /**
  * What the dialog holds while it is open.
  */
-const Content = ( { className , cropperRef , dialog , labels , onCrop , ...rest } ) =>
+const Content = ( { agree , className , cropperRef , dialog , labels , onCrop , ...rest } ) =>
 {
     const [ busy   , setBusy   ] = useState( false ) ;
     const [ failed , setFailed ] = useState( false ) ;
@@ -96,7 +96,7 @@ const Content = ( { className , cropperRef , dialog , labels , onCrop , ...rest 
                 ref       = { ref }
             />
             <ModalFooter
-                agree          = { labels.crop ?? 'Crop' }
+                agree          = { agree ?? labels.crop ?? 'Crop' }
                 agreeBusyLabel = { labels.cropping ?? 'Cropping…' }
                 agreeDisabled  = { !ready }
                 busy           = { busy }
@@ -112,6 +112,7 @@ const Content = ( { className , cropperRef , dialog , labels , onCrop , ...rest 
 
 /**
  * @param {Object} props
+ * @param {string} [props.agree] - The words of the button that crops. Defaults to the i18n `crop`.
  * @param {string} [props.className] - Classes on the dialog.
  * @param {string} [props.cropperClassName] - Classes on the cropper.
  * @param {React.Ref} [props.cropperRef] - The handle of the cropper, `null` while the dialog is closed.
@@ -130,6 +131,7 @@ const Content = ( { className , cropperRef , dialog , labels , onCrop , ...rest 
  */
 const ImageCropperModal =
 ({
+    agree ,
     className ,
     cropperClassName ,
     cropperRef ,
@@ -173,7 +175,7 @@ const ImageCropperModal =
             width                = { width }
         >
             <div className="flex min-h-0 flex-1 flex-col" ref={ frame }>
-                { open && <Content { ...cropperProps } className={ cropperClassName } cropperRef={ cropperRef } dialog={ dialog } labels={ labels } onCrop={ onCrop } path={ path } /> }
+                { open && <Content { ...cropperProps } agree={ agree } className={ cropperClassName } cropperRef={ cropperRef } dialog={ dialog } labels={ labels } onCrop={ onCrop } path={ path } /> }
             </div>
         </ViewerDialog>
     ) ;

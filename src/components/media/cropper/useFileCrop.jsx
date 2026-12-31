@@ -24,7 +24,7 @@ const keep = ( { crop , flip , rotation } ) => ( { crop , flip , rotation } ) ;
  *
  * @param {boolean|Object} [crop=false] - The props of {@link module:components/media/ImageCropperModal}, and `required`.
  * @param {{ minHeight? : number , minWidth? : number }} [rules] - The least size, when `crop` says none.
- * @returns {{ ask : Function , can : Function , failed : boolean , follow : Function , mustAsk : Function , modal : React.ReactNode }} `ask( file )` gives what `onCrop` gets, or `null` when it was given up.
+ * @returns {{ ask : Function , can : Function , failed : boolean , follow : Function , mustAsk : Function , modal : React.ReactNode }} `ask( file , known , once )` gives what `onCrop` gets, or `null` when it was given up.
  */
 const useFileCrop = ( crop = false , { minHeight , minWidth } = {} ) =>
 {

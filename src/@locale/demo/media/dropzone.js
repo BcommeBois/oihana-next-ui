@@ -36,6 +36,19 @@ const dropzone =
             field  : 'Collez un texte ici' ,
         } ,
 
+        capture :
+        {
+            title       : 'Capturer la page' ,
+            note        : 'screenCapture : écrivez un message, puis appuyez sur « Capturer la page ». Le navigateur demande quoi partager, la fenêtre se cache un instant, et l’image s’ouvre en plein écran avant d’être prise. Le message reste écrit. preview : un appui sur l’image de la liste la rouvre en grand.' ,
+            open        : 'Signaler un problème' ,
+            unsupported : 'Ce navigateur ne sait pas capturer la page : le bouton n’est pas affiché.' ,
+            dialog      : 'Signaler un problème' ,
+            message     : 'Que s’est-il passé ?' ,
+            label       : 'Images' ,
+            helper      : 'Deux images au plus, réduites à 2000 px' ,
+            send        : 'Envoyer' ,
+        } ,
+
         form :
         {
             title    : 'Dans un formulaire, avec une règle à soi' ,
@@ -130,6 +143,19 @@ const dropzone =
             label  : 'Files of the folder' ,
             helper : 'Any type, 1000 files a folder at most' ,
             field  : 'Paste a text here' ,
+        } ,
+
+        capture :
+        {
+            title       : 'Capture the page' ,
+            note        : 'screenCapture : write a message, then press “Capture the page”. The browser asks what to share, the dialog goes out of sight for an instant, and the image opens over the whole page before it is taken. The message stays. preview : pressing the image in the list opens it in large again.' ,
+            open        : 'Report a problem' ,
+            unsupported : 'This browser cannot capture the page : the button is not shown.' ,
+            dialog      : 'Report a problem' ,
+            message     : 'What happened ?' ,
+            label       : 'Images' ,
+            helper      : 'Two images at most, shrunk to 2000 px' ,
+            send        : 'Send' ,
         } ,
 
         form :

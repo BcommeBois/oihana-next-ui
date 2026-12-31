@@ -6,6 +6,7 @@ import {
     MdClose ,
     MdCloudUpload ,
     MdFolderOpen ,
+    MdOutlineScreenshotMonitor ,
 } from 'react-icons/md' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
@@ -16,11 +17,13 @@ import cn from '../../themes/helpers/cn' ;
 
 import getButtonClassNames , { CIRCLE , GHOST } from '../../themes/components/button' ;
 
-import useI18n         from '../../contexts/locale/useI18n' ;
-import NO_LOCALE       from '../../contexts/locale/noLocale' ;
-import useFilePaste    from '../../hooks/useFilePaste' ;
-import useNumberFormat from '../../hooks/useNumberFormat' ;
-import useValue        from '../../hooks/useValue' ;
+import useI18n          from '../../contexts/locale/useI18n' ;
+import NO_LOCALE        from '../../contexts/locale/noLocale' ;
+import useFilePaste     from '../../hooks/useFilePaste' ;
+import useNumberFormat  from '../../hooks/useNumberFormat' ;
+import useScreenCapture from '../../hooks/useScreenCapture' ;
+import useValue         from '../../hooks/useValue' ;
+import useFinePointer   from '../../themes/hooks/useFinePointer' ;
 
 import pluralForm from '../../core/i18n/pluralForm' ;
 
@@ -70,6 +73,11 @@ const FOLDER_ERRORS =
  * The images `resize` shrinks : an animated GIF would lose its animation, an SVG its vectors.
  */
 const RESIZABLE = /^image\/(jpeg|png|webp|heic|heif)$/ ;
+
+/**
+ * What a picture of the page is, for `accept`.
+ */
+const PICTURE = { name : 'capture.jpg' , type : 'image/jpeg' } ;
 
 let lastId = 0 ;
 
@@ -145,6 +153,11 @@ const zoneLooks =
  * opens as soon as an image is chosen, one after the other, and an image given up is not
  * taken. The rules are checked on the file chosen, then on the file cropped.
  *
+ * With `screenCapture`, a button takes a picture of the page, without the dialog the zone
+ * may be in. It opens over the whole page (`crop.presentation` changes it) : the reader may
+ * crop it, and keeps it or not. Nothing is taken without that. The button is not there when the browser cannot do it, when `accept`
+ * refuses a JPEG, nor on a touch screen, unless `always`.
+ *
  * With `trim`, each sound of the list has a button to cut its start and its end, in the
  * same way. It needs the optional `mediabunny`.
  *
@@ -195,6 +208,7 @@ const zoneLooks =
  * @param {Function} [props.preview] - {@link module:components/media/preview/filesViewer}, for the files to be seen. It needs `react-pdf`, as `MediaViewer` does.
  * @param {React.ReactNode} [props.prompt] - The zone's sentence. Defaults to the i18n `prompt` (a mouse) and `touch` (a finger) keys.
  * @param {boolean|{ maxSize? : ?number , quality? : number , type? : string }} [props.resize=false] - Shrink the images ; `true` for the defaults of `resizeImage`.
+ * @param {boolean|{ always? : boolean , fileName? : string , wholeScreen? : boolean }} [props.screenCapture=false] - A button that takes a picture of the page ; an object for the options of {@link module:hooks/useScreenCapture}, and `always` to show it on a touch screen too.
  * @param {boolean} [props.showList=true] - Show the files taken, under the zone.
  * @param {boolean|Object} [props.trim=false] - A button to cut each sound ; an object for the props of {@link module:components/media/AudioTrimmerModal}.
  * @param {Function} [props.validate] - `( file ) => true | string`, a rule of the host's.
@@ -204,11 +218,11 @@ const FileDropzone =
 ({
     accept ,
     className ,
-    crop         = false ,
-    defaultValue = NO_FILES ,
-    disabled     = false ,
+    crop          = false ,
+    defaultValue  = NO_FILES ,
+    disabled      = false ,
     error ,
-    folders      = false ,
+    folders       = false ,
     helper ,
     label ,
     maxFiles ,
@@ -221,16 +235,17 @@ const FileDropzone =
     name ,
     onChange ,
     onReject ,
-    paste        = false ,
-    path         = 'components.media.dropzone' ,
+    paste         = false ,
+    path          = 'components.media.dropzone' ,
     prepare ,
     preview ,
     prompt ,
-    resize       = false ,
-    showList     = true ,
-    trim         = false ,
+    resize        = false ,
+    screenCapture = false ,
+    showList      = true ,
+    trim          = false ,
     validate ,
-    value : valueFromProps ,
+    value         : valueFromProps ,
 }) =>
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? {} ;
@@ -253,6 +268,16 @@ const FileDropzone =
     const [ hover   , setHover   ] = useState( 'idle' ) ;
     const [ pending , setPending ] = useState( false ) ;
     const [ refused , setRefused ] = useState( [] ) ;
+
+    // A picture of the page : `{ file , from }` until the zone is free, then looked at in large before it is taken.
+    const [ captured , setCaptured ] = useState( null ) ;
+    const [ checking , setChecking ] = useState( false ) ;
+
+    // The failure of a picture is no longer said once something else was taken.
+    const [ answered , setAnswered ] = useState( null ) ;
+
+    // An image of the list is being cropped, or a sound cut.
+    const [ changing , setChanging ] = useState( false ) ;
 
     // The files as they are now : a drop is checked across an await, the render it started from is gone by then.
     const itemsRef = useRef( items ) ;
@@ -346,6 +371,17 @@ const FileDropzone =
     const cropping = useFileCrop( crop , { minHeight , minWidth } ) ;
     const trimming = useFileTrim( trim ) ;
 
+    const { always = false , ...captureOptions } = typeof screenCapture === 'object' && screenCapture ? screenCapture : {} ;
+
+    const screen = useScreenCapture( captureOptions ) ;
+
+    const finePointer = useFinePointer() ;
+
+    // A phone takes a picture of its screen by itself.
+    const offersCapture = Boolean( screenCapture ) && screen.supported && ( always || finePointer ) && matchAccept( PICTURE , accept ) ;
+
+    const hasButtons = folders || offersCapture ;
+
     // `maxFiles` refuses the files in excess with its own sentence : fewer than it are never read.
     const folderFiles = Math.max( FOLDER_FILES , maxFiles ?? 0 ) ;
 
@@ -383,7 +419,7 @@ const FileDropzone =
     } ;
 
     // Reading and cropping take a while : files taken meanwhile would not count those on their way.
-    const reading = pending && Boolean( prepare || crop?.required ) ;
+    const reading = pending && Boolean( prepare || crop?.required || checking ) ;
 
     /**
      * Shrinks an image, when it is asked for.
@@ -464,8 +500,9 @@ const FileDropzone =
     /**
      * @param {Array<{ file : File , path? : string }>} entries
      * @param {Array<{ file : Object , reason : string }>} [refusedBefore] - What the folders refused.
+     * @param {Object} [review] - The dialog that shows each image in large before it is taken.
      */
-    const take = async ( entries , refusedBefore = [] ) =>
+    const take = async ( entries , refusedBefore = [] , review = null ) =>
     {
         if ( disabled || reading || entries.length + refusedBefore.length === 0 )
         {
@@ -473,6 +510,8 @@ const FileDropzone =
         }
 
         setPending( true ) ;
+        setChecking( Boolean( review ) ) ;
+        setAnswered( screen.error ) ;
         setRefused( [] ) ;
 
         const files = entries.map( ( { file } ) => file ) ;
@@ -506,7 +545,7 @@ const FileDropzone =
 
         for ( const file of accepted )
         {
-            const result = cropping.mustAsk( file ) ? await cropping.ask( file ) : undefined ;
+            const result = review || cropping.mustAsk( file ) ? await cropping.ask( file , undefined , review ?? undefined ) : undefined ;
 
             if ( leaving.current.aborted )
             {
@@ -657,7 +696,11 @@ const FileDropzone =
      */
     const change = async ( item , asked ) =>
     {
+        setChanging( true ) ;
+
         const result = await asked ;
+
+        setChanging( false ) ;
 
         if ( !result || result.file === item.file )
         {
@@ -785,6 +828,49 @@ const FileDropzone =
         take( files , rejected ) ;
     } ;
 
+    const onCapture = async event =>
+    {
+        // Full, the button is not `disabled` : it would lose the focus as the last image is taken.
+        if ( full || reading || screen.capturing )
+        {
+            return ;
+        }
+
+        const from = event.currentTarget ;
+        const file = await screen.capture( event ) ;
+
+        if ( file )
+        {
+            setCaptured( { file , from } ) ;
+        }
+    } ;
+
+    // The reader took their time to answer the browser : the picture is taken by the zone as it is now, once nothing else is on its way.
+    useEffect( () =>
+    {
+        if ( !captured || pending || changing )
+        {
+            return ;
+        }
+
+        setCaptured( null ) ;
+
+        // The dialog it was for was closed meanwhile, or its form sent.
+        if ( disabled || captured.from?.checkVisibility?.( { visibilityProperty : true } ) === false )
+        {
+            return ;
+        }
+
+        take( [ { file : captured.file } ] , [] ,
+        {
+            agree        : labels.captureKeep ?? 'Keep this image' ,
+            presentation : crop?.presentation ?? 'fullscreen' ,
+            title        : labels.captureCheck ?? 'Check the capture' ,
+            // The shape of an avatar is not the one of a page, unless it is imposed.
+            ...!crop?.required && { aspect : undefined , aspects : undefined , round : false } ,
+        } ) ;
+    } ) ;
+
     const sentenceOfMouse = ( paste && labels.promptPaste ) || labels.prompt ;
 
     const sentence = hover === 'accept' ? labels.accept : hover === 'reject' ? labels.reject : null ;
@@ -840,19 +926,39 @@ const FileDropzone =
                 type      = "file"
             />
 
+            { hasButtons && (
+                <div className="flex flex-wrap gap-2">
+                    { offersCapture && (
+                        <button
+                            aria-busy     = { screen.capturing || undefined }
+                            aria-disabled = { full || undefined }
+                            className     = { getButtonClassNames( { size : 'sm' , style : GHOST } ) }
+                            disabled      = { disabled }
+                            onClick       = { onCapture }
+                            type          = "button"
+                        >
+                            { screen.capturing
+                                ? <span aria-hidden="true" className="loading loading-spinner loading-xs" />
+                                : <MdOutlineScreenshotMonitor aria-hidden="true" className="size-4" /> }
+                            { labels.capture ?? 'Capture the page' }
+                        </button>
+                    ) }
+                    { folders && (
+                        <button
+                            className = { getButtonClassNames( { size : 'sm' , style : GHOST } ) }
+                            disabled  = { disabled || full || pending }
+                            onClick   = { () => folderRef.current?.click() }
+                            type      = "button"
+                        >
+                            <MdFolderOpen aria-hidden="true" className="size-4" />
+                            { labels.chooseFolder ?? 'Choose a folder' }
+                        </button>
+                    ) }
+                </div>
+            ) }
+
             { folders && (
-                <>
-                    <button
-                        className = { cn( 'self-start' , getButtonClassNames( { size : 'sm' , style : GHOST } ) ) }
-                        disabled  = { disabled || full || pending }
-                        onClick   = { () => folderRef.current?.click() }
-                        type      = "button"
-                    >
-                        <MdFolderOpen aria-hidden="true" className="size-4" />
-                        { labels.chooseFolder ?? 'Choose a folder' }
-                    </button>
-                    <input className="hidden" onChange={ onPickFolder } ref={ folderRef } tabIndex={ -1 } type="file" webkitdirectory="" />
-                </>
+                <input className="hidden" onChange={ onPickFolder } ref={ folderRef } tabIndex={ -1 } type="file" webkitdirectory="" />
             ) }
 
             { name && (
@@ -910,6 +1016,8 @@ const FileDropzone =
             { files.failed && <ErrorLine role="alert">{ labels.previewFailed ?? 'The viewer could not open. Try again.' }</ErrorLine> }
 
             { error && <ErrorLine>{ error }</ErrorLine> }
+
+            { screen.error && screen.error !== answered && <ErrorLine role="alert">{ labels.captureFailed ?? 'The page could not be captured. Try again, or choose an image.' }</ErrorLine> }
 
             { cropping.failed && <ErrorLine role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</ErrorLine> }
 
