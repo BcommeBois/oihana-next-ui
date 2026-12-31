@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.84.0] — 2026-12-31
+
+**Take a picture of the page, and draw on it.** `FileDropzone` can capture the page without its dialog, then the picture is cropped, annotated and kept. `ImageAnnotator` draws on any image : arrows, texts, shapes, a pen, a highlighter, stamps, and areas to hide that are gone from the file. Both are off by default in the drop zone.
+
+**To check when upgrading :**
+
+- To use `screenCapture` : a site that sends `Permissions-Policy: display-capture=()` has to allow it, with `display-capture=(self)`. With a Content Security Policy, `img-src` needs `blob:`.
+- To hide something private with `ImageAnnotator` : keep the file only. `annotations` with the original shows it again.
+- Applications with their own texts, or in another language : add `components.imageAnnotator`, and the new ones of `components.media.dropzone` (`annotate…` and `capture…`). They are in English otherwise.
+- Nothing to install, and nothing changes for what you already use.
+
 ### Fixed - `ImageCropper` on a photo that declares another size (2026-12-31)
 
 - A few JPEG declare in their EXIF a size that is not the one of their pixels. The frame was then cut elsewhere in the file, without a word. The size is now read from the pixels.
