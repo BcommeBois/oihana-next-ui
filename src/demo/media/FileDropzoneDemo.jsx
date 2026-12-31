@@ -155,6 +155,7 @@ const FileDropzoneDemo = ( { path = 'demo.media.dropzone' } = {} ) =>
                         <TextArea className="w-full" label={ t.capture?.message } rows={ 3 } />
                         <FileDropzone
                             accept        = "image/*"
+                            annotate
                             helper        = { t.capture?.helper }
                             label         = { t.capture?.label }
                             maxFiles      = { 2 }

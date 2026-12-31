@@ -2,14 +2,8 @@
 
 import { isCroppable } from '../../../helpers/images/cropImage' ;
 
+import isImageFile from '../preview/isImageFile' ;
 import useFileEdit from '../preview/useFileEdit' ;
-
-/**
- * Some systems give no type to the photo of a phone.
- */
-const PHOTO = /\.hei[cf]$/i ;
-
-const isImage = file => file?.type ? file.type.startsWith( 'image/' ) : PHOTO.test( file?.name ?? '' ) ;
 
 const load = () => import( '../ImageCropperModal' ).then( module => module.default ) ;
 
@@ -34,10 +28,10 @@ const useFileCrop = ( crop = false , { minHeight , minWidth } = {} ) =>
 
     return {
         ...edit ,
-        can     : file => Boolean( crop ) && isImage( file ) && isCroppable( file ) ,
-        follow  : ( from , to ) => follow( from , to , isImage( from ) && isCroppable( from ) ) ,
+        can     : file => Boolean( crop ) && isImageFile( file ) && isCroppable( file ) ,
+        follow  : ( from , to ) => follow( from , to , isImageFile( from ) && isCroppable( from ) ) ,
         // A GIF is asked for too : the dialog says why it is not taken.
-        mustAsk : file => required && isImage( file ) ,
+        mustAsk : file => required && isImageFile( file ) ,
     } ;
 } ;
 

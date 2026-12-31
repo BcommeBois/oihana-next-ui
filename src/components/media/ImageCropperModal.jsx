@@ -30,6 +30,8 @@ import useMergeRefs  from '../../hooks/useMergeRefs' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import Button from '../Button' ;
+
 import ModalFooter  from '../modals/ModalFooter' ;
 import ViewerDialog from '../modals/ViewerDialog' ;
 
@@ -38,7 +40,7 @@ import ImageCropper from './ImageCropper' ;
 /**
  * What the dialog holds while it is open.
  */
-const Content = ( { agree , className , cropperRef , dialog , labels , onCrop , ...rest } ) =>
+const Content = ( { agree , className , cropperRef , dialog , labels , next , onCrop , ...rest } ) =>
 {
     const [ busy   , setBusy   ] = useState( false ) ;
     const [ failed , setFailed ] = useState( false ) ;
@@ -60,7 +62,7 @@ const Content = ( { agree , className , cropperRef , dialog , labels , onCrop , 
     }
     , [] ) ;
 
-    const onAgree = async () =>
+    const keep = async goesOn =>
     {
         setBusy( true ) ;
         setFailed( false ) ;
@@ -71,7 +73,7 @@ const Content = ( { agree , className , cropperRef , dialog , labels , onCrop , 
 
             if ( open.current )
             {
-                onCrop?.( result ) ;
+                onCrop?.( goesOn ? { ...result , next : true } : result ) ;
                 dialog.close() ;
             }
         }
@@ -102,8 +104,9 @@ const Content = ( { agree , className , cropperRef , dialog , labels , onCrop , 
                 busy           = { busy }
                 className      = "border-t border-base-300"
                 disagree       = { labels.cancel ?? 'Cancel' }
-                onAgree        = { onAgree }
+                onAgree        = { () => keep( false ) }
                 onDisagree     = { () => dialog.close() }
+                start          = { next && <Button disabled={ !ready || busy } onClick={ () => keep( true ) } size="sm" style="outline">{ next }</Button> }
                 status         = { failed ? <span className="text-error" role="alert">{ labels.failed ?? 'The image could not be written. Try again.' }</span> : null }
             />
         </>
@@ -119,8 +122,9 @@ const Content = ( { agree , className , cropperRef , dialog , labels , onCrop , 
  * @param {string} [props.fullScreenBreakpoint='sm'] - Below this breakpoint the dialog covers the whole screen ; `null` never.
  * @param {React.ReactNode} [props.icon] - The icon of the title.
  * @param {string} [props.maxWidth='max-w-3xl'] - The width of the modal (`'modal'`).
+ * @param {string} [props.next] - The words of a second button, that keeps the image for another step : `onCrop` then gets `next : true` too.
  * @param {Function} [props.onClose] - Called when the dialog closes, cropped or not.
- * @param {Function} [props.onCrop] - `( { file , crop , rotation , flip , width , height } ) => void`.
+ * @param {Function} [props.onCrop] - `( { file , crop , rotation , flip , width , height , next? } ) => void`.
  * @param {string} [props.path='components.imageCropper'] - i18n path of the labels.
  * @param {'modal'|'panel'|'fullscreen'} [props.presentation='modal'] - How the dialog is shown.
  * @param {React.Ref} [props.ref] - The dialog — `modalRef` from `useModal`.
@@ -138,6 +142,7 @@ const ImageCropperModal =
     fullScreenBreakpoint ,
     icon ,
     maxWidth = 'max-w-3xl' ,
+    next ,
     onClose ,
     onCrop ,
     path     = 'components.imageCropper' ,
@@ -175,7 +180,7 @@ const ImageCropperModal =
             width                = { width }
         >
             <div className="flex min-h-0 flex-1 flex-col" ref={ frame }>
-                { open && <Content { ...cropperProps } agree={ agree } className={ cropperClassName } cropperRef={ cropperRef } dialog={ dialog } labels={ labels } onCrop={ onCrop } path={ path } /> }
+                { open && <Content { ...cropperProps } agree={ agree } className={ cropperClassName } cropperRef={ cropperRef } dialog={ dialog } labels={ labels } next={ next } onCrop={ onCrop } path={ path } /> }
             </div>
         </ViewerDialog>
     ) ;

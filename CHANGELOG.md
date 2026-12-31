@@ -16,9 +16,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `ImageAnnotator` and `ImageAnnotatorModal` : an arrow, a text, a rectangle, a circle, a line or an area to hide on an image, with a zoom, undo and redo. They give a new file, and what was drawn as plain data to open it again. No new dependency.
 - What is hidden is gone from the file, and its squares are drawn at random : they say nothing of what was under them. Keep the file only, not the original, for something private.
+- `FileDropzone` takes `annotate` (off) : a button on each image of its list, and one after a capture of the page, before it is kept.
+- `ImageCropperModal` takes `next`, the words of a second button : `onCrop` then gets `next : true`, for another step.
 - `annotateImage( file , annotations )` draws them without a screen, and `cropImage` takes `paint`, to draw over the image.
 - `ViewerDialog` takes `locked` : neither Escape nor a press beside it closes it.
-- Applications with their own texts : add `components.imageAnnotator`. It is in English otherwise.
+- Applications with their own texts : add `components.imageAnnotator`, and `annotate`, `annotateTip` and `annotateFailed` to `components.media.dropzone`. They are in English otherwise.
 
 ### Added - Capture the page (2026-12-31)
 

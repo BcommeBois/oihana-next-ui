@@ -388,7 +388,7 @@ set on its element.
 `screenCapture` (off) adds a button that takes a picture of the page, to report a problem for instance.
 
 ```jsx
-<FileDropzone accept="image/*" onChange={ setImages } paste resize={ { maxSize : 2000 } } screenCapture />
+<FileDropzone accept="image/*" onChange={ setImages } paste resize={ { maxSize : 2000 } } screenCapture annotate />
 ```
 
 `resize` makes it lighter, as any image of the zone : the largest side in pixels (`maxSize`), `quality`, and `type`,
@@ -399,6 +399,7 @@ set on its element.
 - **The dialog the zone is in is not in the picture** : it goes out of sight for an instant, and keeps its focus
   and what was typed.
 - 🔑 **The picture opens over the whole page before it is taken** : the reader crops it, keeps it or gives it up.
+  With `annotate`, a second button draws on it first : an arrow, a text, or an area to hide.
   `crop={ { presentation : 'modal' } }` opens it in a smaller dialog. The shape of `crop` (`aspect`, `round`) is only
   imposed on it with `required`. The whole
   screen is left out of the choice in Chrome and Edge ; elsewhere a reader may share it without meaning to.
@@ -667,6 +668,18 @@ gets.
 
 Keep `annotations` beside the original to open them again with `defaultValue`.
 `helpers/images/annotateImage( file , annotations , { maxSize , quality , type } )` draws them without a screen.
+
+### In the drop zone
+
+`FileDropzone` takes `annotate` (off) : each image of its list has a button to draw on it, and the new file takes its
+place. `true`, or the props of the dialog :
+
+```jsx
+<FileDropzone accept="image/*" annotate={ { tools : [ 'arrow' , 'hide' ] } } onChange={ setImages } />
+```
+
+An image annotated again opens with what was drawn, as long as the zone is there. Cropped after that, it is drawn for
+good.
 
 ### Hiding something
 

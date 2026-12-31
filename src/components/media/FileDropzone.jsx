@@ -41,6 +41,9 @@ import mapPool        from '../../helpers/promises/mapPool' ;
 import ErrorLine      from './ErrorLine' ;
 import fileTypeIcon   from './fileTypeIcon' ;
 
+import AnnotateButton  from './annotator/AnnotateButton' ;
+import useFileAnnotate from './annotator/useFileAnnotate' ;
+
 import CropButton  from './cropper/CropButton' ;
 import useFileCrop from './cropper/useFileCrop' ;
 
@@ -153,6 +156,10 @@ const zoneLooks =
  * opens as soon as an image is chosen, one after the other, and an image given up is not
  * taken. The rules are checked on the file chosen, then on the file cropped.
  *
+ * With `annotate`, each image of the list has a button to draw on it : an arrow, a text, a
+ * shape, or an area to hide. The new file takes its place, and what was drawn can be changed
+ * as long as the zone is there. A picture of the page can be annotated before it is taken.
+ *
  * With `screenCapture`, a button takes a picture of the page, without the dialog the zone
  * may be in. It opens over the whole page (`crop.presentation` changes it) : the reader may
  * crop it, and keeps it or not. Nothing is taken without that. The button is not there when the browser cannot do it, when `accept`
@@ -184,6 +191,7 @@ const zoneLooks =
  *
  * @param {Object} props
  * @param {string|string[]} [props.accept] - The types taken : MIME types, wildcards (`image/*`), extensions (`.pdf`).
+ * @param {boolean|Object} [props.annotate=false] - A button to annotate each image, and the picture of the page ; an object for the props of {@link module:components/media/ImageAnnotatorModal}.
  * @param {string} [props.className] - Additional classes for the container.
  * @param {boolean|Object} [props.crop=false] - A button to crop each image ; an object for the props of {@link module:components/media/ImageCropperModal}, and `required` to crop it as it is chosen.
  * @param {Array} [props.defaultValue=[]] - The initial files (uncontrolled).
@@ -217,6 +225,7 @@ const zoneLooks =
 const FileDropzone =
 ({
     accept ,
+    annotate      = false ,
     className ,
     crop          = false ,
     defaultValue  = NO_FILES ,
@@ -276,7 +285,7 @@ const FileDropzone =
     // The failure of a picture is no longer said once something else was taken.
     const [ answered , setAnswered ] = useState( null ) ;
 
-    // An image of the list is being cropped, or a sound cut.
+    // An image of the list is being cropped or annotated, or a sound cut.
     const [ changing , setChanging ] = useState( false ) ;
 
     // The files as they are now : a drop is checked across an await, the render it started from is gone by then.
@@ -368,6 +377,8 @@ const FileDropzone =
 
     const files = useFilesPreview( list.map( ( { file , id , info , url } ) => ( { file , id , info , poster : url } ) ) , preview ) ;
 
+    const annotating = useFileAnnotate( annotate ) ;
+
     const cropping = useFileCrop( crop , { minHeight , minWidth } ) ;
     const trimming = useFileTrim( trim ) ;
 
@@ -435,13 +446,32 @@ const FileDropzone =
 
         const { file : shrunk , height , originalSize , width } = await resizeImage( file , resize === true ? undefined : resize ) ;
 
+        annotating.follow( file , shrunk ) ;
         cropping.follow( file , shrunk ) ;
 
         return { file : shrunk , height , originalSize , width } ;
     } ;
 
     /**
-     * Checks a file that was cropped or cut : its weight as it will be sent, its dimensions as they were cropped. It may be lighter than what was chosen.
+     * Shows an image in large before it is taken : cropped, then annotated when it is asked for. An annotation given up goes back to the crop, as it was.
+     * @param {File} file
+     * @param {Object} review - The words and the look of the dialog that crops.
+     * @returns {Promise<?{ file : File , height : number , width : number }>} `null` when the image was given up.
+     */
+    const look = async ( file , review ) =>
+    {
+        const cropped = await cropping.ask( file , undefined , review ) ;
+
+        if ( !cropped?.next || leaving.current.aborted )
+        {
+            return cropped ;
+        }
+
+        return await annotating.ask( cropped.file ) ?? ( leaving.current.aborted ? null : look( cropped.file , review ) ) ;
+    } ;
+
+    /**
+     * Checks a file that was cropped, annotated or cut : its weight as it will be sent, its dimensions as they were cropped. It may be lighter than what was chosen.
      * @param {File} file
      * @param {{ height? : number , width? : number }} size
      * @returns {?{ file : File , reason : string }}
@@ -545,7 +575,7 @@ const FileDropzone =
 
         for ( const file of accepted )
         {
-            const result = review || cropping.mustAsk( file ) ? await cropping.ask( file , undefined , review ?? undefined ) : undefined ;
+            const result = review ? await look( file , review ) : cropping.mustAsk( file ) ? await cropping.ask( file ) : undefined ;
 
             if ( leaving.current.aborted )
             {
@@ -692,7 +722,7 @@ const FileDropzone =
     } ;
 
     /**
-     * Crops an image of the list, or cuts a sound : the new file takes its place, unless a rule refuses it.
+     * Crops or annotates an image of the list, or cuts a sound : the new file takes its place, unless a rule refuses it.
      */
     const change = async ( item , asked ) =>
     {
@@ -864,6 +894,7 @@ const FileDropzone =
         take( [ { file : captured.file } ] , [] ,
         {
             agree        : labels.captureKeep ?? 'Keep this image' ,
+            next         : annotate ? labels.annotateTip ?? 'Annotate' : undefined ,
             presentation : crop?.presentation ?? 'fullscreen' ,
             title        : labels.captureCheck ?? 'Check the capture' ,
             // The shape of an avatar is not the one of a page, unless it is imposed.
@@ -996,6 +1027,7 @@ const FileDropzone =
                                     </span>
                                 </span>
                                 { cropping.can( item.file ) && <CropButton disabled={ disabled } label={ format( labels.crop ?? 'Crop “{0}”' , item.file.name ) } onClick={ () => change( item , cropping.ask( item.file ) ) } style="ghost" tip={ labels.cropTip } /> }
+                                { annotating.can( item.file ) && <AnnotateButton disabled={ disabled } label={ format( labels.annotate ?? 'Annotate “{0}”' , item.file.name ) } onClick={ () => change( item , annotating.ask( item.file ) ) } style="ghost" tip={ labels.annotateTip } /> }
                                 { trimming.can( item.file , item.info ) && <TrimButton disabled={ disabled } label={ format( labels.trim ?? 'Cut “{0}”' , item.file.name ) } onClick={ () => change( item , trimming.ask( item.file , item.info ) ) } style="ghost" tip={ labels.trimTip } /> }
                                 <button
                                     aria-label = { format( labels.remove ?? '{0}' , item.file.name ) }
@@ -1021,11 +1053,15 @@ const FileDropzone =
 
             { cropping.failed && <ErrorLine role="alert">{ labels.cropFailed ?? 'The crop could not open. Try again.' }</ErrorLine> }
 
+            { annotating.failed && <ErrorLine role="alert">{ labels.annotateFailed ?? 'The annotation could not open. Try again.' }</ErrorLine> }
+
             { trimming.failed && <ErrorLine role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</ErrorLine> }
 
             { showList && files.viewer }
 
             { cropping.modal }
+
+            { annotating.modal }
 
             { trimming.modal }
 

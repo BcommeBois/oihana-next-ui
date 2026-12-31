@@ -63,7 +63,18 @@ const makeZone = props =>
     const hook = runHook( () => FileDropzone( host ) ) ;
 
     const button = () => findElement( hook.current , ( { props , type } ) => type === 'button' && 'aria-busy' in props && !props.onDrop ) ;
-    const review = () => findElement( hook.current , element => Boolean( element.props.onDone ) )?.props ;
+    // The dialog that is waiting, of the two there may be.
+    const over   = new Set() ;
+    const review = () =>
+    {
+        const found = findElement( hook.current , ( { props : { onDone } } ) => Boolean( onDone ) && !over.has( onDone ) )?.props ;
+
+        return found && { ...found , onDone : result =>
+        {
+            over.add( found.onDone ) ;
+            found.onDone( result ) ;
+        } } ;
+    } ;
 
     return {
         button ,
@@ -76,6 +87,11 @@ const makeZone = props =>
         {
             const { file , onDone } = review() ;
             onDone( { crop : {} , file , flip : false , height : 10 , rotation : 0 , width : 10 } ) ;
+            await settle() ;
+        } ,
+        next   : async file =>
+        {
+            review().onDone( { crop : {} , file , flip : false , height : 10 , next : true , rotation : 0 , width : 10 } ) ;
             await settle() ;
         } ,
         press  : currentTarget => button().props.onClick( { currentTarget } ) ,
@@ -134,6 +150,33 @@ describe( 'FileDropzone screenCapture' , () =>
         const imposed = makeZone( { crop : { presentation : 'modal' , required : true , round : true } } ) ;
         await accept( imposed.press() ) ;
         expect( imposed.review() ).toMatchObject( { presentation : 'modal' , round : true } ) ;
+    } ) ;
+
+    test( 'annotated before it is taken, and an annotation given up goes back to the check' , async () =>
+    {
+        const plain = makeZone() ;
+        await accept( plain.press() ) ;
+        expect( plain.review().next ).toBe( undefined ) ;
+
+        const zone = makeZone( { annotate : { tools : [ 'arrow' ] } } ) ;
+        await accept( zone.press() ) ;
+        expect( zone.review() ).toMatchObject( { event : 'onCrop' , next : 'Annotate' } ) ;
+
+        const cropped = image( 'cropped.jpg' ) ;
+
+        await zone.next( cropped ) ;
+        expect( zone.review() ).toMatchObject( { event : 'onSave' , file : cropped , tools : [ 'arrow' ] } ) ;
+
+        zone.review().onDone( null ) ;
+        await settle() ;
+        expect( zone.review().event ).toBe( 'onCrop' ) ;
+        expect( zone.got ).toEqual( [] ) ;
+
+        await zone.next( cropped ) ;
+        zone.review().onDone( { annotations : [ { id : 1 } ] , file : image( 'annotated.jpg' ) , height : 10 , width : 10 } ) ;
+        await settle() ;
+        expect( zone.got ).toEqual( [ [ 'annotated' ] ] ) ;
+        expect( zone.review() ).toBe( undefined ) ;
     } ) ;
 
     test( 'a file chosen while the browser asks is not lost' , async () =>

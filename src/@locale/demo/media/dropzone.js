@@ -39,7 +39,7 @@ const dropzone =
         capture :
         {
             title       : 'Capturer la page' ,
-            note        : 'screenCapture : écrivez un message, puis appuyez sur « Capturer la page ». Le navigateur demande quoi partager, la fenêtre se cache un instant, et l’image s’ouvre en plein écran avant d’être prise. Le message reste écrit. preview : un appui sur l’image de la liste la rouvre en grand.' ,
+            note        : 'screenCapture : écrivez un message, puis appuyez sur « Capturer la page ». Le navigateur demande quoi partager, la fenêtre se cache un instant, et l’image s’ouvre en plein écran avant d’être prise. Le message reste écrit. annotate : « Annoter » ajoute une flèche ou un texte à la capture, et chaque image de la liste a le même bouton. preview : un appui sur l’image de la liste la rouvre en grand.' ,
             open        : 'Signaler un problème' ,
             unsupported : 'Ce navigateur ne sait pas capturer la page : le bouton n’est pas affiché.' ,
             dialog      : 'Signaler un problème' ,
@@ -148,7 +148,7 @@ const dropzone =
         capture :
         {
             title       : 'Capture the page' ,
-            note        : 'screenCapture : write a message, then press “Capture the page”. The browser asks what to share, the dialog goes out of sight for an instant, and the image opens over the whole page before it is taken. The message stays. preview : pressing the image in the list opens it in large again.' ,
+            note        : 'screenCapture : write a message, then press “Capture the page”. The browser asks what to share, the dialog goes out of sight for an instant, and the image opens over the whole page before it is taken. The message stays. annotate : “Annotate” adds an arrow or a text to the picture, and each image of the list has the same button. preview : pressing the image in the list opens it in large again.' ,
             open        : 'Report a problem' ,
             unsupported : 'This browser cannot capture the page : the button is not shown.' ,
             dialog      : 'Report a problem' ,
