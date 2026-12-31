@@ -72,6 +72,7 @@ import { MdPhotoLibrary         as MediaGalleryIcon   } from "react-icons/md" ;
 import { MdPreview              as MediaViewerIcon    } from "react-icons/md" ;
 import { MdInterests            as IconsIcon          } from "react-icons/md" ;
 import { MdCrop                 as ImageCropperIcon   } from "react-icons/md" ;
+import { MdDraw                 as ImageAnnotatorIcon } from "react-icons/md" ;
 import { RiInputField           as InputIcon          } from "react-icons/ri" ;
 import { MdPermMedia            as MediaIcon          } from "react-icons/md" ;
 import { MdAttachFile           as FileInputIcon      } from "react-icons/md" ;
@@ -277,6 +278,7 @@ const navigation =
             { id : 'mediaGallery' , type : LINK , Icon : MediaGalleryIcon , path : '/components/mediaGallery' } ,
             { id : 'mediaViewer' , type : LINK , Icon : MediaViewerIcon , path : '/components/mediaViewer' } ,
             { id : 'imageCropper' , type : LINK , Icon : ImageCropperIcon , path : '/components/imageCropper' } ,
+            { id : 'imageAnnotator' , type : LINK , Icon : ImageAnnotatorIcon , path : '/components/imageAnnotator' } ,
             { id : 'photo'     , type : LINK , Icon : PhotoIcon     , path : '/components/photo'     } ,
             { id : 'fileInput' , type : LINK , Icon : FileInputIcon , path : '/components/fileInput' } ,
             { id : 'dropzone'  , type : LINK , Icon : DropzoneIcon  , path : '/components/dropzone'  } ,

@@ -29,6 +29,7 @@ import cameraCapture from './cameraCapture'
 import carousel from './carousel'
 import groupBrowser from './groupBrowser'
 import iconPicker from './iconPicker'
+import imageAnnotator from './imageAnnotator'
 import imageCompare from './imageCompare'
 import imageCropper from './imageCropper'
 import imageViewer from './imageViewer'
@@ -103,6 +104,7 @@ const components =
     carousel ,
     groupBrowser ,
     iconPicker ,
+    imageAnnotator ,
     imageCompare ,
     imageCropper ,
     imageViewer ,

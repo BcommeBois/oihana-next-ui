@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Annotate an image (2026-12-31)
+
+- `ImageAnnotator` and `ImageAnnotatorModal` : an arrow, a text, a rectangle, a circle, a line or an area to hide on an image, with a zoom, undo and redo. They give a new file, and what was drawn as plain data to open it again. No new dependency.
+- What is hidden is gone from the file, and its squares are drawn at random : they say nothing of what was under them. Keep the file only, not the original, for something private.
+- `annotateImage( file , annotations )` draws them without a screen, and `cropImage` takes `paint`, to draw over the image.
+- `ViewerDialog` takes `locked` : neither Escape nor a press beside it closes it.
+- Applications with their own texts : add `components.imageAnnotator`. It is in English otherwise.
+
 ### Added - Capture the page (2026-12-31)
 
 - `FileDropzone` takes `screenCapture` (off) : a button that takes a picture of the page. The dialog the zone is in is not in the picture, and keeps what was typed. The picture opens over the whole page before it is taken, to be cropped, kept or given up. Chrome, Edge, Safari and Firefox on a computer.

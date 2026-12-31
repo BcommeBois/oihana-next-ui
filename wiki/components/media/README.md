@@ -28,6 +28,7 @@ keeping them while the network is away, and their upload progress are the applic
 | A voice note | [`AudioRecorder`](#recording-a-voice) |
 | An extract of a sound, its start and its end cut | [`AudioTrimmer`, `AudioTrimmerModal`](#cutting-a-sound) |
 | Shrinking an image you already hold | `resizeImage` |
+| An arrow, a text or a mask on an image | [`ImageAnnotator`, `ImageAnnotatorModal`](#annotating-an-image) |
 | Looking at a file, whatever it is, alone or in an album | `MediaViewer`, `MediaViewerModal` |
 | The photos and the videos of a product, in its page | [`MediaGallery`](#the-photos-of-a-product) |
 
@@ -621,6 +622,72 @@ the new file takes its place. `true`, or the props of the dialog :
   code, and answers `false` when it was too late.
 
 `helpers/images/cropImage( file , { crop , rotation , flip , maxSize , quality , type } )` does it without a screen.
+
+## Annotating an image
+
+`ImageAnnotator` shows something on an image : an arrow, a text, a shape, or an area to hide. It gives **a new
+file : the original is not touched**. `ImageAnnotatorModal` is the same in a dialog that covers the window, with
+its buttons.
+
+```jsx
+import ImageAnnotatorModal from 'oihana-next-ui/components/media/ImageAnnotatorModal'
+
+const { modalRef , open } = useModal() ;
+
+<ImageAnnotatorModal
+    file   = { capture }
+    onSave = { ( { file } ) => setCapture( file ) }
+    ref    = { modalRef }
+    resize = { { maxSize : 2000 } }
+/>
+```
+
+- **The first tool takes what is drawn** : moved, pulled by its points, given another colour, removed. A second
+  press on a text types in it again. Every step can be undone.
+- **Zoom** : it opens on the whole image. ⌘ or Ctrl with the wheel, or a pinch, zooms where the pointer is ; a press
+  on the percentage gives the real size. On a phone, one finger draws and two zoom. The file does not change.
+- **The shapes** are a rectangle, a circle and a line, drawn as a contour or filled. Shift makes a square, a true
+  circle, a straight line. A shape that is selected can become another.
+- `tools` chooses the tools and their order, among `'arrow'`, `'text'`, `'shape'` and `'hide'` ;
+  `shapes` the shapes, among `'rectangle'`, `'ellipse'` and `'line'` ; `defaultTool`,
+  `defaultColor` and `defaultSize` (`'thin'`, `'medium'`, `'thick'`) what it opens with.
+- `colors` replaces the seven colours : `[ { label : 'Purple' , value : '#7c3aed' } ]`. The outline around a drawing
+  is white, or dark around a light colour : it reads on any image.
+- `file`, or `src` for an address : the server of another site has to allow the page (CORS).
+- Once something is drawn, Escape and a press beside the dialog do not close it. « Cancel » and the cross do.
+
+In a page, give it a height, 28rem at least, and the button is yours : `await ref.current.save()` gives what `onSave`
+gets.
+
+| | |
+|---|---|
+| `file` | The new file. A PNG and a WebP stay what they are, anything else is a JPEG |
+| `annotations` | What was drawn, as plain data in pixels of the image |
+| `width`, `height` | The size of the file, smaller with `resize` |
+
+Keep `annotations` beside the original to open them again with `defaultValue`.
+`helpers/images/annotateImage( file , annotations , { maxSize , quality , type } )` draws them without a screen.
+
+### Hiding something
+
+The pixels under `'hide'` are written over in the file. The squares are drawn at random between two tones
+taken around the area : a usual mosaic can sometimes be read again, not this one. `defaultLook="plain"` starts with one plain colour.
+
+🚨 `annotations` with the original shows it again. **For something private, keep the file only**, and not the original.
+And with nothing drawn, `file` is the original as it was, with its metadata.
+
+### With the keyboard
+
+| | |
+|---|---|
+| `V` `A` `T` `M` | Select, arrow, text, hide |
+| `R` `O` `L` | Rectangle, circle, line |
+| `Enter` on the image | Puts the chosen tool in the middle |
+| `Tab` | From an annotation to its points, then to the next one |
+| The arrows | Move the annotation or the point, faster with Shift |
+| `Delete` | Removes the annotation |
+| `⌘Z` `⇧⌘Z`, `Ctrl+Z` `Ctrl+Y` | Undo, redo |
+| `+` `−` `0` `1` | Zoom in, zoom out, the whole image, the real size |
 
 ## In a form
 

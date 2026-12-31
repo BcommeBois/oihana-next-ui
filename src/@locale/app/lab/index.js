@@ -65,6 +65,7 @@ import patterns       from './patterns'
 import photo          from './photo'
 import pickers        from './pickers'
 import imageCropper   from './imageCropper'
+import imageAnnotator from './imageAnnotator'
 import indicator      from './indicator'
 import mediaGallery   from './mediaGallery'
 import mediaViewer    from './mediaViewer'
@@ -169,6 +170,7 @@ const lab =
     photo          ,
     pickers        ,
     imageCropper   ,
+    imageAnnotator ,
     indicator      ,
     mediaGallery   ,
     mediaViewer    ,

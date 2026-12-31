@@ -97,6 +97,7 @@ const orient = ( context , size , rotation , flip ) =>
  * @param {import('./crop/moveCrop').Crop} [options.crop] - The whole image otherwise.
  * @param {boolean} [options.flip=false] - Mirrored, left to right.
  * @param {?number} [options.maxSize] - The largest width and height of the result, in pixels.
+ * @param {( context : CanvasRenderingContext2D ) => void} [options.paint] - Draws over the image, in the pixels of the original.
  * @param {number} [options.quality=0.92] - From `0` to `1`, for JPEG and WebP.
  * @param {0|90|180|270} [options.rotation=0] - Clockwise.
  * @param {string} [options.type] - `image/jpeg`, `image/webp` or `image/png`.
@@ -109,7 +110,7 @@ const orient = ( context , size , rotation , flip ) =>
  * const { file } = await cropImage( photo , { crop : { x : 200 , y : 0 , width : 800 , height : 800 } , maxSize : 400 } ) ;
  * ```
  */
-const cropImage = async ( file , { crop , flip = false , maxSize , quality = 0.92 , rotation = 0 , type } = {} ) =>
+const cropImage = async ( file , { crop , flip = false , maxSize , paint , quality = 0.92 , rotation = 0 , type } = {} ) =>
 {
     if ( !isCroppable( file ) )
     {
@@ -161,6 +162,7 @@ const cropImage = async ( file , { crop , flip = false , maxSize , quality = 0.9
         context.translate( -area.x , -area.y ) ;
         orient( context , decoded , rotation , flip ) ;
         context.drawImage( decoded.source , 0 , 0 ) ;
+        paint?.( context ) ;
 
         const blob = await encodeCanvas( canvas , wanted , quality ) ;
 

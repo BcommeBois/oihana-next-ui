@@ -86,6 +86,7 @@ const BOX_CLASS = 'flex flex-col overflow-hidden' ;
  * @param {boolean} [props.fit=false] - The modal (`'modal'`) takes the height of its content, `85vh` at most, instead of always `85vh`.
  * @param {string} [props.fullScreenBreakpoint='sm'] - Below this breakpoint a modal or a panel covers the whole screen ; `null` never.
  * @param {React.ReactNode} [props.icon] - The icon of the title.
+ * @param {boolean} [props.locked=false] - Neither Escape nor a press beside the dialog closes it : there is work to lose.
  * @param {string} [props.maxWidth='max-w-5xl'] - The width of the modal (`'modal'`).
  * @param {Function} [props.onClose]
  * @param {'modal'|'panel'|'fullscreen'} [props.presentation='modal']
@@ -109,6 +110,7 @@ const ViewerDialog =
     fit = false ,
     fullScreenBreakpoint = 'sm' ,
     icon ,
+    locked = false ,
     maxWidth = 'max-w-5xl' ,
     onClose ,
     presentation = VIEWER_PRESENTATIONS.MODAL ,
@@ -126,6 +128,8 @@ const ViewerDialog =
             <SidePanel
                 className            = { className }
                 contentClassName     = { CONTENT_CLASS }
+                disableBackdropClick = { locked }
+                disableEscapeKeyDown = { locked }
                 fullScreenBreakpoint = { fullScreenBreakpoint }
                 icon                 = { icon }
                 modalBoxClassName    = { BOX_CLASS }
@@ -146,6 +150,8 @@ const ViewerDialog =
         <Modal
             className            = { className }
             contentClassName     = { CONTENT_CLASS }
+            disableBackdropClick = { locked }
+            disableEscapeKeyDown = { locked }
             fullScreen           = { fullscreen }
             fullScreenBreakpoint = { fullscreen || low ? undefined : fullScreenBreakpoint }
             icon                 = { icon }
