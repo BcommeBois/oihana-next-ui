@@ -28,6 +28,9 @@ const makePeople = ( prefix , count ) => Array.from( { length : count } , ( _ , 
     rank  : index % NAMES.length ,
 }) ) ;
 
+// The label is a number : a screen reader gives the name.
+const nameOf = person => person.name ;
+
 const HANDLE_PEOPLE = makePeople( 'handle' , 5 ) ;
 const PINNED_PEOPLE = makePeople( 'pinned' , 12 ) ;
 const SAVED_PEOPLE  = makePeople( 'async' , 4 ) ;
@@ -65,6 +68,7 @@ const SortableTableDemo = ( { path = 'demo.layouts.sortableTable' , sharedPath =
             <ExampleCard text={ t.handle.text } title={ t.handle.title }>
                 <SortableTable
                     className    = "bg-base-100"
+                    getItemLabel = { nameOf }
                     defaultItems = { HANDLE_PEOPLE }
                     head         = { [ t.name , t.job , t.colour ] }
                     renderRow    = { person => (
@@ -91,12 +95,13 @@ const SortableTableDemo = ( { path = 'demo.layouts.sortableTable' , sharedPath =
                     { rows.map( row => row.label ).join( ' , ' ) }
                 </p>
                 <SortableTable
-                    className = "bg-base-100"
-                    handle    = { false }
-                    head      = { [ t.index , t.name , t.job ] }
-                    items     = { rows }
-                    onReorder = { next => setRows( next ) }
-                    renderRow = { ( person , index ) => (
+                    className    = "bg-base-100"
+                    getItemLabel = { nameOf }
+                    handle       = { false }
+                    head         = { [ t.index , t.name , t.job ] }
+                    items        = { rows }
+                    onReorder    = { next => setRows( next ) }
+                    renderRow    = { ( person , index ) => (
                         <SortableTableRow className="cursor-grab select-none active:cursor-grabbing">
                             <td className="font-bold opacity-40">{ index + 1 }</td>
                             <td>{ person.name }</td>
@@ -111,6 +116,7 @@ const SortableTableDemo = ( { path = 'demo.layouts.sortableTable' , sharedPath =
             <ExampleCard text={ t.pinned.text } title={ t.pinned.title }>
                 <SortableTable
                     className          = "bg-base-100"
+                    getItemLabel       = { nameOf }
                     containerClassName = "max-h-72 overflow-y-auto rounded-box"
                     defaultItems       = { PINNED_PEOPLE }
                     head               = { [ t.name , t.job , t.colour ] }
@@ -130,6 +136,7 @@ const SortableTableDemo = ( { path = 'demo.layouts.sortableTable' , sharedPath =
                 { save => (
                     <SortableTable
                         className    = "bg-base-100"
+                        getItemLabel = { nameOf }
                         defaultItems = { SAVED_PEOPLE }
                         head         = { [ t.name , t.job ] }
                         onReorder    = { save }
@@ -151,6 +158,7 @@ const SortableTableDemo = ( { path = 'demo.layouts.sortableTable' , sharedPath =
                     { name : 'head / foot' , text : t.props.head      , type : 'Array' } ,
                     { name : 'handle'      , text : t.props.handle    , type : 'boolean' } ,
                     options.getItemId ,
+                    options.getItemLabel ,
                     options.disabled ,
                     { name : 'zebra / pinRows / size / …' , text : t.props.rest , type : 'Table' } ,
                 ] }

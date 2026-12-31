@@ -6,7 +6,12 @@ import { DragDropProvider } from '@dnd-kit/react' ;
 
 import { move } from '@dnd-kit/helpers' ;
 
-import useKanban from '../../hooks/useKanban' ;
+import useKanban        from '../../hooks/useKanban' ;
+import useSortableVoice from '../../hooks/useSortableVoice' ;
+
+import itemLabel from '../../helpers/drag/itemLabel' ;
+
+import { listIndex , sortableColumn } from '../../helpers/drag/sortableVoice' ;
 
 import { getKanbanClasses } from '../../themes/components/kanban' ;
 
@@ -61,7 +66,9 @@ import KanbanColumn from './KanbanColumn' ;
  * @param {boolean} [props.disabled=false] - Disable dragging for all cards
  * @param {(column: *) => (string|number)} [props.getColumnId] - Accessor for the unique identifier of a column (defaults to `column.id`)
  * @param {(item: *) => (string|number)} [props.getItemId] - Accessor for the unique identifier of a card (defaults to `item.id`)
+ * @param {(item: *) => string} [props.getItemLabel] - The name of a card for screen readers (defaults to its `label`, `name` or `title`, else the text of its element)
  * @param {(columns: Array, change: Object) => (void|Promise)} [props.onChange] - Callback invoked with the updated columns ; `change` is `{ type : 'card' , item , fromColumn , toColumn , fromIndex , toIndex }` for a card move, `{ type : 'column' , column , fromIndex , toIndex }` for a column move
+ * @param {string} [props.path='components.sortable'] - i18n path of the texts for screen readers
  * @param {(item: *, column: *, index: number) => React.ReactElement} props.renderCard - Renders a KanbanCard for an item
  * @param {(column: *) => React.ReactNode} [props.renderFooter] - Optional custom column footer
  * @param {(column: *) => React.ReactNode} [props.renderHeader] - Optional custom column header (overrides title/count)
@@ -75,7 +82,9 @@ const Kanban =
     disabled = false ,
     getColumnId ,
     getItemId ,
+    getItemLabel ,
     onChange ,
+    path ,
     renderCard ,
     renderFooter ,
     renderHeader ,
@@ -180,6 +189,38 @@ const Kanban =
         moveItem( from.column , to.column , from.index , to.index ) ;
     } ;
 
+    const columnName = ( column ) => ( typeof column?.title === 'string' ? column.title : sortableColumn( texts , currentColumns.indexOf( column ) ) ) ;
+
+    const { plugins , texts } = useSortableVoice(
+    {
+        path ,
+        locate : ( kind , operation ) =>
+        {
+            const { source } = operation ;
+
+            if ( source.type === 'column' )
+            {
+                const index  = listIndex( kind , operation ) ;
+                const column = currentColumns.find( entry => getColId( entry ) === source.id ) ;
+
+                return index === null ? null : { count : currentColumns.length , index , name : columnName( column ) } ;
+            }
+
+            const committed = buildRecord() ;
+            // Not the event itself : `move` may cancel it.
+            const record    = kind === 'picked' || kind === 'cancelled' ? committed : move( liveItems ?? committed , { operation } ) ;
+            const place     = findInRecord( record , source.id ) ;
+
+            return place &&
+            {
+                count : record[ place.column ].length ,
+                group : columnName( currentColumns.find( entry => getColId( entry ) === place.column ) ) ,
+                index : place.index ,
+                name  : itemLabel( record[ place.column ][ place.index ] , { getItemLabel , getElement : () => source.element } ) ,
+            } ;
+        } ,
+    }) ;
+
     const displayColumns = liveItems
         ? currentColumns.map( column => ({ ...column , items : liveItems[ getColId( column ) ] ?? [] }) )
         : currentColumns ;
@@ -189,6 +230,7 @@ const Kanban =
             onDragStart = { onDragStart }
             onDragOver  = { onDragOver }
             onDragEnd   = { onDragEnd }
+            plugins     = { plugins }
         >
             <div className={ getKanbanClasses({ className }) } { ...rest }>
                 { displayColumns.map( ( column , columnIndex ) => (

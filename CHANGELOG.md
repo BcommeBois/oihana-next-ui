@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - The movable components speak the language of the page (2026-12-31)
+
+- `SortableList`, `SortableGrid`, `SortableFlex`, `SortableMasonry`, `SortableTable` and `Kanban` : a screen reader hears the name of the item and its place, « Item dropped : Comet, position 3 of 5 », with the column in `Kanban` and `SortableMasonry`. It heard English with internal ids, « Draggable item 42 was dropped over droppable target 42 ». The text that explains the keys is translated too.
+- `getItemLabel` gives the name of an item. By default it is its `label`, its `name` or its `title`, else its text.
+- The texts are in `components.sortable`, `path` reads them elsewhere.
+
 ### Fixed - `SortableTree` with the keyboard (2026-12-31)
 
 - Up and Down move a row by one row, Left and Right by one level, on the spot. Right took two presses for a level, and Left could send the row several rows away.

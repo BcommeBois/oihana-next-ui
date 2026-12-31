@@ -8,11 +8,12 @@
  */
 const sortableProps = shared =>
 ({
-    disabled   : { name : 'disabled'             , text : shared.disabled   , type : 'boolean' } ,
-    getItemId  : { name : 'getItemId'            , text : shared.getItemId  , type : 'function' } ,
-    items      : { name : 'items / defaultItems' , text : shared.items      , type : 'Array' } ,
-    onReorder  : { name : 'onReorder'            , text : shared.onReorder  , type : '( items , { from , to , item } ) => void | Promise' } ,
-    renderItem : { name : 'renderItem'           , text : shared.renderItem , type : '( item , index ) => element' } ,
+    disabled     : { name : 'disabled'             , text : shared.disabled     , type : 'boolean' } ,
+    getItemId    : { name : 'getItemId'            , text : shared.getItemId    , type : 'function' } ,
+    getItemLabel : { name : 'getItemLabel'         , text : shared.getItemLabel , type : '( item ) => string' } ,
+    items        : { name : 'items / defaultItems' , text : shared.items        , type : 'Array' } ,
+    onReorder    : { name : 'onReorder'            , text : shared.onReorder    , type : '( items , { from , to , item } ) => void | Promise' } ,
+    renderItem   : { name : 'renderItem'           , text : shared.renderItem   , type : '( item , index ) => element' } ,
 }) ;
 
 export default sortableProps ;

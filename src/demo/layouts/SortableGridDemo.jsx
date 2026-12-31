@@ -154,6 +154,7 @@ const SortableGridDemo = ( { path = 'demo.layouts.sortableGrid' , sharedPath = '
                     options.renderItem ,
                     { name : 'handle' , text : t.props.handle , type : 'boolean' } ,
                     options.getItemId ,
+                    options.getItemLabel ,
                     options.disabled ,
                     { name : 'cols / gap / …' , text : t.props.rest , type : 'Grid' } ,
                 ] }

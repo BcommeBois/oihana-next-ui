@@ -169,6 +169,7 @@ const SortableFlexDemo = ( { path = 'demo.layouts.sortableFlex' , sharedPath = '
                     options.renderItem ,
                     { name : 'handle' , text : t.props.handle , type : 'boolean' } ,
                     options.getItemId ,
+                    options.getItemLabel ,
                     options.disabled ,
                     { name : 'direction / wrap / gap / …' , text : t.props.rest , type : 'Flex' } ,
                 ] }

@@ -6,6 +6,11 @@ import { CollisionPriority } from '@dnd-kit/abstract' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
+import { SORTABLE_TEXTS } from '../../helpers/drag/sortableVoice' ;
+
 import Badge from '../Badge' ;
 
 import {
@@ -36,6 +41,7 @@ import {
  * @param {React.ReactNode} [props.header] - Custom header content (overrides title/count)
  * @param {string|number} props.id - Unique identifier of the column (injected by Kanban)
  * @param {number} props.index - Index of the column within the board (injected by Kanban)
+ * @param {string} [props.path='components.sortable'] - i18n path of the texts for screen readers
  * @param {boolean} [props.sortable=false] - Whether the column itself can be dragged by its header (injected by Kanban)
  * @param {string} [props.title] - Title of the default header
  */
@@ -49,11 +55,14 @@ const KanbanColumn =
     header ,
     id ,
     index ,
+    path = 'components.sortable' ,
     sortable = false ,
     title ,
     ...rest
 }) =>
 {
+    const { draggable = SORTABLE_TEXTS.draggable } = useI18n( path , NO_LOCALE , false ) ;
+
     const { ref , handleRef , isDragSource , isDropTarget } = useSortable(
     {
         id ,
@@ -79,7 +88,12 @@ const KanbanColumn =
             ref       = { ref }
             { ...rest }
         >
-            <div className={ cn( { [ KANBAN_COLUMN_HANDLE ] : sortable } ) } ref={ handleRef }>
+            { /* biome-ignore lint/a11y/useAriaPropsSupportedByRole: the engine makes a button of it */ }
+            <div
+                aria-roledescription = { draggable }
+                className            = { cn( { [ KANBAN_COLUMN_HANDLE ] : sortable } ) }
+                ref                  = { handleRef }
+            >
                 { header ?? defaultHeader }
             </div>
             <div className={ getKanbanColumnBodyClasses({ className : bodyClassName }) }>

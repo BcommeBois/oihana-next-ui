@@ -2,6 +2,11 @@
 
 import { useSortable } from '@dnd-kit/react/sortable' ;
 
+import useI18n   from '../../contexts/locale/useI18n' ;
+import NO_LOCALE from '../../contexts/locale/noLocale' ;
+
+import { SORTABLE_TEXTS } from '../../helpers/drag/sortableVoice' ;
+
 import { getKanbanCardClasses } from '../../themes/components/kanban' ;
 
 /**
@@ -34,6 +39,7 @@ import { getKanbanCardClasses } from '../../themes/components/kanban' ;
  * @param {string|number} props.group - Identifier of the owning column (injected by Kanban)
  * @param {string|number} props.id - Unique identifier of the card (injected by Kanban)
  * @param {number} props.index - Index of the card within its column (injected by Kanban)
+ * @param {string} [props.path='components.sortable'] - i18n path of the texts for screen readers
  * @param {string} [props.title] - Title text of the card
  */
 const KanbanCard =
@@ -45,11 +51,14 @@ const KanbanCard =
     group ,
     id ,
     index ,
+    path = 'components.sortable' ,
     title ,
     ...rest
 }) =>
 {
     const Component = as ?? 'div' ;
+
+    const { draggable = SORTABLE_TEXTS.draggable } = useI18n( path , NO_LOCALE , false ) ;
 
     const { ref , isDragSource } = useSortable(
     {
@@ -63,8 +72,9 @@ const KanbanCard =
 
     return (
         <Component
-            className = { getKanbanCardClasses({ dragging : isDragSource , className }) }
-            ref       = { ref }
+            aria-roledescription = { draggable }
+            className            = { getKanbanCardClasses({ dragging : isDragSource , className }) }
+            ref                  = { ref }
             { ...rest }
         >
             { children ?? title }

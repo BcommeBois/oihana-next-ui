@@ -5,6 +5,8 @@ import { useSortable } from '@dnd-kit/react/sortable' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
+import { SORTABLE_TEXTS } from '../../helpers/drag/sortableVoice' ;
+
 import { MdDragIndicator } from 'react-icons/md' ;
 
 import { getSortableItemClasses , getSortableItemHandleClasses } from '../../themes/components/sortable' ;
@@ -67,6 +69,7 @@ const SortableGridItem =
     // One bundle for the five sortable components : they draw the same handle and
     // all declared the same string. Nothing here is visible — aria-label only.
     const {
+        draggable              = SORTABLE_TEXTS.draggable ,
         handle : handleFromI18n = 'Drag to reorder' ,
     }
     = useI18n( path , NO_LOCALE , false ) ;
@@ -81,16 +84,18 @@ const SortableGridItem =
         <Component
             className = { getSortableItemClasses({ dragging : isDragSource , className }) }
             ref       = { ref }
+            { ...( handle ? undefined : { 'aria-roledescription' : draggable } ) }
             { ...rest }
         >
             { children }
             { handle && (
                 <button
-                    aria-label = { handleText }
-                    className  = { getSortableItemHandleClasses({ className : handleClassName }) }
-                    disabled   = { disabled }
-                    ref        = { handleRef }
-                    type       = "button"
+                    aria-label           = { handleText }
+                    aria-roledescription = { draggable }
+                    className            = { getSortableItemHandleClasses({ className : handleClassName }) }
+                    disabled             = { disabled }
+                    ref                  = { handleRef }
+                    type                 = "button"
                 >
                     <MdDragIndicator size={ 16 } />
                 </button>

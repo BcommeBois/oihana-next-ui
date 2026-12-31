@@ -233,6 +233,7 @@ const Boards = ( { path = 'demo.kanban' } ) =>
         { name : 'renderCard'                  , text : options.renderCard   , type : 'function' } ,
         { name : 'renderHeader / renderFooter' , text : options.renderHeader , type : 'function' } ,
         { name : 'getColumnId / getItemId'     , text : options.getColumnId  , type : 'function' } ,
+        { name : 'getItemLabel'                , text : options.getItemLabel , type : 'function' } ,
         { name : 'reorderableColumns'          , text : options.reorderable  , type : 'boolean'  } ,
         { name : 'disabled'                    , text : options.disabled     , type : 'boolean'  } ,
     ] ;

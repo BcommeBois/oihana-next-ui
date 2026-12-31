@@ -4,7 +4,8 @@ import { cloneElement } from 'react' ;
 
 import { DragDropProvider } from '@dnd-kit/react' ;
 
-import useSortableList from '../../hooks/useSortableList' ;
+import useSortableList      from '../../hooks/useSortableList' ;
+import useSortableListVoice from '../../hooks/useSortableListVoice' ;
 
 import List from './List' ;
 
@@ -52,9 +53,11 @@ import List from './List' ;
  * @param {Array} [props.defaultItems] - The initial items for uncontrolled mode
  * @param {boolean} [props.disabled=false] - Disable dragging for all rows
  * @param {(item: *) => (string|number)} [props.getItemId] - Accessor for the unique identifier of an item (defaults to `item.id`)
+ * @param {(item: *) => string} [props.getItemLabel] - The name of an item for screen readers (defaults to its `label`, `name` or `title`, else the text of its element)
  * @param {boolean} [props.handle=true] - Show a drag handle on each row (when false, whole rows are draggable)
  * @param {Array} [props.items] - The controlled items from props
  * @param {(items: Array, change: { from: number, to: number, item: * }) => (void|Promise)} [props.onReorder] - Callback invoked with the reordered items
+ * @param {string} [props.path='components.sortable'] - i18n path of the texts for screen readers
  * @param {(item: *, index: number) => React.ReactElement} props.renderItem - Renders a SortableListRow for an item
  */
 const SortableList =
@@ -62,9 +65,11 @@ const SortableList =
     defaultItems ,
     disabled = false ,
     getItemId ,
+    getItemLabel ,
     handle = true ,
     items ,
     onReorder ,
+    path ,
     renderItem ,
     ...rest
 }) =>
@@ -72,6 +77,8 @@ const SortableList =
     const { items : currentItems , reorder } = useSortableList({ defaultItems , items , onReorder }) ;
 
     const getId = getItemId ?? ( item => item?.id ?? item ) ;
+
+    const plugins = useSortableListVoice({ getId , getItemLabel , items : currentItems , path }) ;
 
     const onDragEnd = ( event ) =>
     {
@@ -88,7 +95,7 @@ const SortableList =
     } ;
 
     return (
-        <DragDropProvider onDragEnd={ onDragEnd }>
+        <DragDropProvider onDragEnd={ onDragEnd } plugins={ plugins }>
             <List { ...rest }>
                 { currentItems.map( ( item , index ) =>
                 {

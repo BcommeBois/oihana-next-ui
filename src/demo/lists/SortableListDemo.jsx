@@ -143,6 +143,7 @@ const SortableListDemo = ( { path = 'demo.lists.sortable' , sharedPath = 'demo.s
                     options.renderItem ,
                     { name : 'handle' , text : t.props.handle , type : 'boolean' } ,
                     options.getItemId ,
+                    options.getItemLabel ,
                     options.disabled ,
                 ] }
             />

@@ -8,7 +8,11 @@ import { CollisionPriority } from '@dnd-kit/abstract' ;
 
 import { move } from '@dnd-kit/helpers' ;
 
-import useSortableList from '../../hooks/useSortableList' ;
+import useSortableList  from '../../hooks/useSortableList' ;
+import useSortableVoice from '../../hooks/useSortableVoice' ;
+
+import itemLabel            from '../../helpers/drag/itemLabel' ;
+import { sortableColumn }   from '../../helpers/drag/sortableVoice' ;
 
 import useBreakpoints , { XXL } from '../../themes/hooks/useBreakpoints' ;
 import resolveColumnCount from '../../themes/helpers/resolveColumnCount' ;
@@ -102,9 +106,11 @@ const SortableMasonryColumn =
  * @param {number|string} [props.gapX] - Horizontal gap
  * @param {number|string} [props.gapY] - Vertical gap
  * @param {(item: *) => (string|number)} [props.getItemId] - Accessor for the unique identifier of an item (defaults to `item.id`)
+ * @param {(item: *) => string} [props.getItemLabel] - The name of an item for screen readers (defaults to its `label`, `name` or `title`, else the text of its element)
  * @param {boolean} [props.handle=false] - Show an overlay drag handle on each item (when false, whole items are draggable)
  * @param {Array} [props.items] - The controlled items from props
  * @param {(items: Array, change: { from: number, to: number, item: * }) => (void|Promise)} [props.onReorder] - Callback invoked with the reordered flat list
+ * @param {string} [props.path='components.sortable'] - i18n path of the texts for screen readers
  * @param {(item: *, index: number) => React.ReactElement} props.renderItem - Renders a SortableGridItem for an item
  */
 const SortableMasonry =
@@ -118,9 +124,11 @@ const SortableMasonry =
     gapX ,
     gapY ,
     getItemId ,
+    getItemLabel ,
     handle = false ,
     items ,
     onReorder ,
+    path ,
     renderItem ,
     ...rest
 }) =>
@@ -192,11 +200,35 @@ const SortableMasonry =
 
     const record = liveItems ?? buildRecord() ;
 
+    const { plugins , texts } = useSortableVoice(
+    {
+        path ,
+        locate : ( kind , operation ) =>
+        {
+            const { source } = operation ;
+            // Not the event itself : `move` may cancel it.
+            const columns    = kind === 'picked' || kind === 'cancelled' ? buildRecord() : move( record , { operation } ) ;
+            const isSource   = item => getId( item ) === source.id ;
+            const column     = columnKeys.findIndex( key => columns[ key ]?.some( isSource ) ) ;
+            const cards      = columns[ columnKeys[ column ] ] ;
+
+            return cards ?
+            {
+                count : cards.length ,
+                group : sortableColumn( texts , column ) ,
+                index : cards.findIndex( isSource ) ,
+                name  : itemLabel( cards.find( isSource ) , { getItemLabel , getElement : () => source.element } ) ,
+            }
+            : null ;
+        } ,
+    }) ;
+
     return (
         <DragDropProvider
             onDragStart = { onDragStart }
             onDragOver  = { onDragOver }
             onDragEnd   = { onDragEnd }
+            plugins     = { plugins }
         >
             <Grid
                 className = { className }

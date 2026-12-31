@@ -4,7 +4,8 @@ import { cloneElement } from 'react' ;
 
 import { DragDropProvider } from '@dnd-kit/react' ;
 
-import useSortableList from '../../hooks/useSortableList' ;
+import useSortableList      from '../../hooks/useSortableList' ;
+import useSortableListVoice from '../../hooks/useSortableListVoice' ;
 
 import Grid from './Grid' ;
 
@@ -49,9 +50,11 @@ import Grid from './Grid' ;
  * @param {Array} [props.defaultItems] - The initial items for uncontrolled mode
  * @param {boolean} [props.disabled=false] - Disable dragging for all items
  * @param {(item: *) => (string|number)} [props.getItemId] - Accessor for the unique identifier of an item (defaults to `item.id`)
+ * @param {(item: *) => string} [props.getItemLabel] - The name of an item for screen readers (defaults to its `label`, `name` or `title`, else the text of its element)
  * @param {boolean} [props.handle=false] - Show an overlay drag handle on each item (when false, whole items are draggable)
  * @param {Array} [props.items] - The controlled items from props
  * @param {(items: Array, change: { from: number, to: number, item: * }) => (void|Promise)} [props.onReorder] - Callback invoked with the reordered items
+ * @param {string} [props.path='components.sortable'] - i18n path of the texts for screen readers
  * @param {(item: *, index: number) => React.ReactElement} props.renderItem - Renders a SortableGridItem for an item
  */
 const SortableGrid =
@@ -59,9 +62,11 @@ const SortableGrid =
     defaultItems ,
     disabled = false ,
     getItemId ,
+    getItemLabel ,
     handle = false ,
     items ,
     onReorder ,
+    path ,
     renderItem ,
     ...rest
 }) =>
@@ -69,6 +74,8 @@ const SortableGrid =
     const { items : currentItems , reorder } = useSortableList({ defaultItems , items , onReorder }) ;
 
     const getId = getItemId ?? ( item => item?.id ?? item ) ;
+
+    const plugins = useSortableListVoice({ getId , getItemLabel , items : currentItems , path }) ;
 
     const onDragEnd = ( event ) =>
     {
@@ -85,7 +92,7 @@ const SortableGrid =
     } ;
 
     return (
-        <DragDropProvider onDragEnd={ onDragEnd }>
+        <DragDropProvider onDragEnd={ onDragEnd } plugins={ plugins }>
             <Grid { ...rest }>
                 { currentItems.map( ( item , index ) =>
                 {
