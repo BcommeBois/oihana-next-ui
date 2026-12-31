@@ -28,6 +28,7 @@ import audioTrimmer from './audioTrimmer'
 import cameraCapture from './cameraCapture'
 import carousel from './carousel'
 import groupBrowser from './groupBrowser'
+import iconPicker from './iconPicker'
 import imageCompare from './imageCompare'
 import imageCropper from './imageCropper'
 import imageViewer from './imageViewer'
@@ -101,6 +102,7 @@ const components =
     cameraCapture ,
     carousel ,
     groupBrowser ,
+    iconPicker ,
     imageCompare ,
     imageCropper ,
     imageViewer ,

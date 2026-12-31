@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A window to choose an icon (2026-12-31)
+
+- `IconPickerModal` : the icons of `react-icons`, with a search, twenty themes beside them (home, transport, food…) and the icon chosen in large at the bottom. On a phone, the themes come first.
+- `families` says which families are proposed, each with its `import( 'react-icons/lu' )`. A family is loaded when it is looked at ; one that is not in the list is not in your application. Beyond three families, a button unfolds them under the search, with a `description` for each.
+- `onSelect` receives `{ family , name , src , svg }`. Keep `src` or `svg` : `src` goes as it is to `IconDrawing` and `IconTile`, without `react-icons`.
+- When a family draws its icons both solid and in outline (Material, Tabler, Heroicons…), each drawing shows once, with a choice of the two. The other cuts are not proposed : `Thin`, `Light`, `Bold` and `Duotone` of Phosphor, `Sharp` of Ionicons, `Mini` of Heroicons, `TwoTone` of Ant Design.
+- The search takes common French words on a French page. `keywords` adds yours, `themes` replaces the themes, `clearLabel` adds a button that takes the icon away.
+- The icons of a family have their own licence, which may ask you to name its author.
+
 ### Fixed - Redo after an image in the Markdown editor (2026-12-31)
 
 - Redo brings back an image that Ctrl+Z has taken out, when several were put together, or when words were typed while it was sent. It brought back the first one only, or none. It follows the keys, not the menu of the browser.

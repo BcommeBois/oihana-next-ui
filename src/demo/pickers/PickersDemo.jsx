@@ -2,8 +2,8 @@
 
 /**
  * PickersDemo — `PickerTrigger`, the field that opens a list in a window, and
- * the two windows : `OptionPickerModal` for options held in memory,
- * `PagedPickerModal` for a collection read page by page.
+ * the windows : `OptionPickerModal` for options held in memory,
+ * `PagedPickerModal` for a collection read page by page, `IconPickerModal` for an icon.
  *
  * @module demo/pickers/PickersDemo
  */
@@ -16,10 +16,14 @@ import { MdPersonSearch } from 'react-icons/md' ;
 
 import Avatar            from '@/components/avatars/Avatar' ;
 import Badge             from '@/components/Badge' ;
+import Button            from '@/components/Button' ;
+import IconTile          from '@/components/icons/IconTile' ;
+import IconPickerModal   from '@/components/pickers/IconPickerModal' ;
 import OptionPickerModal from '@/components/pickers/OptionPickerModal' ;
 import PagedPickerModal  from '@/components/pickers/PagedPickerModal' ;
 import PickerOption      from '@/components/pickers/PickerOption' ;
 import PickerTrigger     from '@/components/pickers/PickerTrigger' ;
+import SegmentedControl  from '@/components/SegmentedControl' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
@@ -77,6 +81,28 @@ const MEMBERS = Array.from( { length : 240 } , ( _ , index ) => (
 } ) ) ;
 
 /**
+ * The families of icons proposed, each loaded when it is looked at.
+ * @type {import('@/components/pickers/IconPickerModal').IconFamilyChoice[]}
+ */
+const ICON_FAMILIES =
+[
+    { id : 'lu' , label : 'Lucide'   , load : () => import( 'react-icons/lu' ) } ,
+    { id : 'md' , label : 'Material' , load : () => import( 'react-icons/md' ) } ,
+] ;
+
+/** More than three : they unfold under the search. */
+const MORE_ICON_FAMILIES =
+[
+    ...ICON_FAMILIES ,
+    { id : 'tb'  , label : 'Tabler'    , load : () => import( 'react-icons/tb' ) } ,
+    { id : 'hi2' , label : 'Heroicons' , load : () => import( 'react-icons/hi2' ) } ,
+    { id : 'bs'  , label : 'Bootstrap' , load : () => import( 'react-icons/bs' ) } ,
+    { id : 'ri'  , label : 'Remix'     , load : () => import( 'react-icons/ri' ) } ,
+] ;
+
+const TILE_COLORS = [ '#2563eb' , '#15803d' , '#facc15' ] ;
+
+/**
  * How long the fake server takes, in milliseconds.
  * @type {number}
  */
@@ -98,7 +124,7 @@ const PickersDemo = ( { path = 'demo.forms.pickers' } ) =>
 {
     const t = useI18n( path ) ;
 
-    const { capital , cards , city : town , member : person } = t ;
+    const { capital , cards , city : town , icon : drawing , member : person } = t ;
 
     const { locale } = useNumberFormat() ;
 
@@ -108,6 +134,8 @@ const PickersDemo = ( { path = 'demo.forms.pickers' } ) =>
     const [ city     , setCity     ] = useState( NONE ) ;
     const [ member   , setMember   ] = useState( MEMBERS[ 0 ] ) ;
     const [ fail     , setFail     ] = useState( false ) ;
+    const [ icon     , setIcon     ] = useState( null ) ;
+    const [ families , setFamilies ] = useState( ICON_FAMILIES ) ;
     const [ checked  , setChecked  ] = useState( 'radio' ) ;
     const [ ticked   , setTicked   ] = useState( true ) ;
 
@@ -200,6 +228,27 @@ const PickersDemo = ( { path = 'demo.forms.pickers' } ) =>
 
             </ExampleCard>
 
+            <ExampleCard text={ drawing.text } title={ drawing.title }>
+
+                <SegmentedControl
+                    ariaLabel = { drawing.families }
+                    items     = { [ ICON_FAMILIES , MORE_ICON_FAMILIES ].map( list => ( { key : list.length , label : format( drawing.count , list.length ) } ) ) }
+                    onChange  = { count => setFamilies( count === ICON_FAMILIES.length ? ICON_FAMILIES : MORE_ICON_FAMILIES ) }
+                    value     = { families.length }
+                />
+
+                <div className="flex flex-wrap items-center gap-4">
+
+                    <Button color="primary" type="button" onClick={ () => setPicking( 'icon' ) }>{ icon ? drawing.change : drawing.choose }</Button>
+
+                    { TILE_COLORS.map( color => <IconTile color={ color } key={ color } shape="squircle" size="xl" src={ icon?.src } /> ) }
+
+                    <span className="text-sm text-base-content/70">{ icon?.name ?? drawing.none }</span>
+
+                </div>
+
+            </ExampleCard>
+
             <ExampleCard title={ cards.title }>
 
                 <PickerOption
@@ -254,6 +303,16 @@ const PickersDemo = ( { path = 'demo.forms.pickers' } ) =>
                     value             = { city }
                     onClose           = { () => setPicking( null ) }
                     onSelect          = { setCity }
+                />
+            ) }
+
+            { picking === 'icon' && (
+                <IconPickerModal
+                    clearLabel = { drawing.clear }
+                    families   = { families.map( family => ( { ...family , description : drawing.about[ family.id ] } ) ) }
+                    value      = { icon }
+                    onClose    = { () => setPicking( null ) }
+                    onSelect   = { setIcon }
                 />
             ) }
 

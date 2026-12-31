@@ -32,6 +32,29 @@ const pickers =
             first    : 'Choisir d’abord une ville' ,
         } ,
 
+        icon :
+        {
+            title  : 'Une icône (`IconPickerModal`)' ,
+            text   : 'Les icônes de `react-icons`, par familles, chacune chargée quand on la regarde. Jusqu’à trois familles, des boutons ; au-delà, un bouton qui les déplie. La recherche comprend le français : essayez `maison`, `camion` ou `panier`. Un clic montre l’icône en bas de la fenêtre, un double clic ou Entrée la choisit tout de suite. L’icône rendue est un dessin : il prend la couleur qu’on lui donne.' ,
+            choose : 'Choisir une icône' ,
+            change : 'Changer l’icône' ,
+            clear  : 'Retirer l’icône' ,
+            none   : 'Aucune icône' ,
+
+            count    : '{0} familles' ,
+            families : 'Nombre de familles proposées' ,
+
+            about :
+            {
+                bs  : 'Traits ronds, plein ou contour' ,
+                hi2 : 'Peu d’icônes, très simples' ,
+                lu  : 'Traits fins, un seul style' ,
+                md  : 'Les icônes de Google' ,
+                ri  : 'Variées, plein ou contour' ,
+                tb  : 'La plus complète, traits fins' ,
+            } ,
+        } ,
+
         cards :
         {
             title    : 'Une ligne seule, et des choix en cartes (`PickerOption` et `choiceCard`)' ,
@@ -73,6 +96,29 @@ const pickers =
             which    : 'Which member?' ,
             district : 'District (disabled)' ,
             first    : 'Choose a city first' ,
+        } ,
+
+        icon :
+        {
+            title  : 'An icon (`IconPickerModal`)' ,
+            text   : 'The icons of `react-icons`, by families, each loaded when it is looked at. Up to three families, buttons; beyond, a button that unfolds them. Try `house`, `truck` or `cart`. A click shows the icon at the bottom of the window, a double click or Enter chooses it at once. What comes back is a drawing: it takes the color it is given.' ,
+            choose : 'Choose an icon' ,
+            change : 'Change the icon' ,
+            clear  : 'Remove the icon' ,
+            none   : 'No icon' ,
+
+            count    : '{0} families' ,
+            families : 'Number of families proposed' ,
+
+            about :
+            {
+                bs  : 'Round lines, solid or outline' ,
+                hi2 : 'Few icons, very simple' ,
+                lu  : 'Thin lines, one style' ,
+                md  : 'The icons of Google' ,
+                ri  : 'Varied, solid or outline' ,
+                tb  : 'The most complete, thin lines' ,
+            } ,
         } ,
 
         cards :
