@@ -8,6 +8,12 @@ const sortableTree =
             note  : "Glissez une ligne vers le haut ou le bas pour la réordonner parmi ses voisines, vers la gauche ou la droite pour changer sa profondeur : la position horizontale du pointeur projette le parent visé. Glisser un dossier déplace tout son sous-arbre (replié pendant le glissement), de sorte qu'un nœud ne peut jamais être déposé dans ses propres enfants." ,
         } ,
 
+        keyboard :
+        {
+            title : 'Au clavier' ,
+            note  : 'Allez sur une poignée avec Tab, ou cliquez dessus. Espace prend la ligne, Haut et Bas la déplacent d’une ligne, Droite et Gauche d’un niveau. Espace la pose, Échap la remet à sa place. Un lecteur d’écran dit chaque place : « hooks, après index.js, dans src, niveau 2 ».' ,
+        } ,
+
         controlled :
         {
             title : 'Arbre piloté (structure en direct)' ,
@@ -79,6 +85,7 @@ const sortableTree =
             defaultItems      : 'Arbre initial non piloté (le composant le possède et le met à jour)' ,
             disabled          : 'Coupe le glissement sur chaque nœud (false par défaut) ; l’arbre peut toujours être déplié et replié' ,
             getItemId         : '(élément) => chaîne | nombre — accès à l’identifiant unique (item.id par défaut)' ,
+            getItemLabel      : '(élément) => chaîne — le nom que lit un lecteur d’écran (label, name ou title par défaut, sinon le texte de la ligne)' ,
             handle            : 'Affiche une poignée de glissement sur chaque ligne (true par défaut) ; à false, toute la ligne devient glissable' ,
             indent            : 'Largeur d’indentation par niveau, en pixels (24 par défaut)' ,
             items             : 'Arbre imbriqué piloté ; à associer à onChange' ,
@@ -94,6 +101,12 @@ const sortableTree =
         {
             title : 'Sortable tree (drag vertically to reorder, horizontally to indent)' ,
             note  : 'Drag a row up or down to reorder it among its siblings, and left or right to change its depth : the horizontal position of the pointer projects the target parent. Dragging a folder moves its whole subtree (collapsed during the drag), so a node can never be dropped into its own children.' ,
+        } ,
+
+        keyboard :
+        {
+            title : 'With the keyboard' ,
+            note  : 'Go to a handle with Tab, or click it. Space lifts the row, Up and Down move it by one row, Right and Left by one level. Space drops it, Escape puts it back. A screen reader says each place : « hooks, after index.js, in src, level 2 ».' ,
         } ,
 
         controlled :
@@ -167,6 +180,7 @@ const sortableTree =
             defaultItems      : 'Uncontrolled initial tree (the component owns it and updates it)' ,
             disabled          : 'Stops dragging on every node (false by default) ; the tree can still be expanded and collapsed' ,
             getItemId         : '(item) => string | number — unique id accessor (item.id by default)' ,
+            getItemLabel      : '(item) => string — the name a screen reader gives (label, name or title by default, else the text of the row)' ,
             handle            : 'Shows a drag handle on each row (true by default) ; at false the whole row becomes draggable' ,
             indent            : 'Indentation width per depth level, in pixels (24 by default)' ,
             items             : 'Controlled nested tree ; pair it with onChange' ,

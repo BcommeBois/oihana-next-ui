@@ -9,9 +9,10 @@ import cn from '../helpers/cn' ;
 export const TREE                     = 'flex flex-col gap-1' ;
 export const TREE_ITEM                = 'flex items-center gap-1 rounded-lg px-2 py-1.5 bg-base-100' ;
 export const TREE_ITEM_DRAGGING       = 'relative z-10 shadow-lg ring-1 ring-base-300 opacity-80' ;
+export const TREE_ITEM_LIFTED         = 'ring-2 ring-primary' ;
 export const TREE_TOGGLE              = 'btn btn-ghost btn-xs btn-square' ;
 export const TREE_HANDLE              = 'btn btn-ghost btn-xs btn-square cursor-grab active:cursor-grabbing touch-none' ;
-export const TREE_DROP_INDICATOR      = 'h-0.5 -my-1 rounded-full bg-primary' ;
+export const TREE_DROP_INDICATOR      = 'h-0.5 -my-1 rounded-full bg-primary scroll-my-16' ;
 export const TREE_DROP_INDICATOR_DENY = 'bg-error' ;
 
 /**
@@ -37,6 +38,7 @@ export const getTreeClasses =
  *
  * @param {Object} [props]
  * @param {boolean} [props.dragging] - Whether the row is the source of a drag operation
+ * @param {boolean} [props.lifted] - Whether the row is being moved with the keyboard
  * @param {string} [props.className] - Additional classes
  *
  * @returns {string} Combined class names
@@ -44,6 +46,7 @@ export const getTreeClasses =
 export const getTreeItemClasses =
 ({
     dragging ,
+    lifted ,
     className ,
 }
 = {} ) => cn
@@ -51,6 +54,7 @@ export const getTreeItemClasses =
     TREE_ITEM ,
     {
         [ TREE_ITEM_DRAGGING ] : dragging ,
+        [ TREE_ITEM_LIFTED ]   : lifted ,
     } ,
     className ,
 ) ;

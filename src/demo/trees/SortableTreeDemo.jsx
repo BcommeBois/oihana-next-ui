@@ -98,6 +98,7 @@ const PROPS =
     [ 'defaultItems' , 'Array' ] ,
     [ 'disabled' , 'boolean' ] ,
     [ 'getItemId' , 'function' ] ,
+    [ 'getItemLabel' , 'function' ] ,
     [ 'handle' , 'boolean' ] ,
     [ 'indent' , 'number' ] ,
     [ 'items' , 'Array' ] ,
@@ -281,6 +282,8 @@ const SortableTreeDemo = ( { path = 'demo.trees.sortableTree' } = {} ) =>
                 </h3>
 
                 <p className="text-sm opacity-70">{ t.basic.note }</p>
+
+                <p className="text-sm"><strong>{ t.keyboard.title }</strong> — { t.keyboard.note }</p>
 
                 <div className="w-full max-w-lg">
                     <SortableTree

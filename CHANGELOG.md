@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - `SortableTree` with the keyboard (2026-12-31)
+
+- Up and Down move a row by one row, Left and Right by one level, on the spot. Right took two presses for a level, and Left could send the row several rows away.
+- The focus stays on the handle while the row moves, and a click on a handle gives it the focus. A line that showed where the row goes made React draw the row again.
+- A place refused by `canNest` keeps the row lifted. A row dropped in a folded folder unfolds it, and `onCollapsedChange` is called.
+- A row of your own, that calls `useSortable` without `SortableTreeItem`, needs `data-tree-row={ id }`, and `data-tree-grip={ id }` on what has the focus, to keep the keyboard.
+- A screen reader hears each place in the language of the page : « hooks, after index.js, in src, level 2 ». `getItemLabel` gives the name of a node.
+
 ### Fixed - Ctrl+Z after an image in the Markdown editor (2026-12-31)
 
 - One Ctrl+Z takes the image out. It brought back the text that held its place while it was sent, and a second one was needed. The words typed meanwhile stay.

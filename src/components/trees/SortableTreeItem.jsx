@@ -13,6 +13,8 @@ import { MdChevronRight , MdDragIndicator , MdExpandMore } from 'react-icons/md'
 // visual row order diverges from the data order and the projected parent is wrong.
 const withoutOptimisticSorting = ( defaults ) => defaults.filter( plugin => plugin !== OptimisticSortingPlugin ) ;
 
+import { SORTABLE_TEXTS } from '../../helpers/drag/sortableVoice' ;
+
 import {
     getTreeHandleClasses ,
     getTreeItemClasses ,
@@ -58,6 +60,7 @@ import {
  * @param {string|number} props.id - Unique identifier of the node (injected by SortableTree)
  * @param {number} [props.indent=24] - Indentation width per depth level, in pixels (injected)
  * @param {number} props.index - Index of the row within the flat list (injected by SortableTree)
+ * @param {boolean} [props.lifted] - Whether the row is being moved with the keyboard (injected)
  * @param {Function} [props.onToggle] - Expand/collapse handler (injected)
  * @param {string} [props.toggleLabel] - Accessible label of the expand/collapse toggle. Defaults to the i18n `toggle` key read at `path`, then `'Expand or collapse'`.
  */
@@ -76,6 +79,7 @@ const SortableTreeItem =
     id ,
     indent = 24 ,
     index ,
+    lifted = false ,
     onToggle ,
     style ,
     toggleLabel ,
@@ -86,6 +90,7 @@ const SortableTreeItem =
     // One bundle for the five sortable components : they draw the same handle and
     // all declared the same string. Nothing here is visible — aria-label only.
     const {
+        draggable              = SORTABLE_TEXTS.draggable ,
         handle : handleFromI18n = 'Drag to reorder' ,
         toggle : toggleFromI18n = 'Expand or collapse' ,
     }
@@ -96,11 +101,16 @@ const SortableTreeItem =
 
     const { ref , handleRef , isDragSource } = useSortable({ id , index , disabled , plugins : withoutOptimisticSorting }) ;
 
+    // SortableTree finds here what takes the keys of the row.
+    const grip = { 'aria-roledescription' : draggable , 'data-tree-grip' : disabled ? undefined : id } ;
+
     return (
         <div
-            className = { getTreeItemClasses({ dragging : isDragSource , className }) }
-            ref       = { ref }
-            style     = {{ marginInlineStart : depth * indent , ...style }}
+            className     = { getTreeItemClasses({ dragging : isDragSource , lifted , className }) }
+            data-tree-row = { id }
+            ref           = { ref }
+            style         = {{ marginInlineStart : depth * indent , ...style }}
+            { ...( handle ? undefined : grip ) }
             { ...rest }
         >
             { handle && (
@@ -110,6 +120,7 @@ const SortableTreeItem =
                     disabled   = { disabled }
                     ref        = { handleRef }
                     type       = "button"
+                    { ...grip }
                 >
                     <MdDragIndicator size={ 16 } />
                 </button>
