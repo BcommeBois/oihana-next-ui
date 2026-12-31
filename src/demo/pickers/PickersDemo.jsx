@@ -135,7 +135,7 @@ const PickersDemo = ( { path = 'demo.forms.pickers' } ) =>
     const [ member   , setMember   ] = useState( MEMBERS[ 0 ] ) ;
     const [ fail     , setFail     ] = useState( false ) ;
     const [ icon     , setIcon     ] = useState( null ) ;
-    const [ families , setFamilies ] = useState( ICON_FAMILIES ) ;
+    const [ families , setFamilies ] = useState( MORE_ICON_FAMILIES ) ;
     const [ checked  , setChecked  ] = useState( 'radio' ) ;
     const [ ticked   , setTicked   ] = useState( true ) ;
 
