@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.83.0] — 2026-12-31
+
+**Choose an icon, and move things with the keyboard.** `IconPickerModal` shows the icons of `react-icons`, with a search and twenty themes. `SortableTree` is moved with the keyboard, and every movable component tells a screen reader where the item goes, in the language of the page. In the Markdown editor, one Ctrl+Z takes an image out, and a redo brings it back.
+
+**To check when upgrading :**
+
+- Movable components and `Kanban` : what a screen reader hears has changed. Look at your tests that read it, and give `getItemLabel` if your items have no `label`, `name` or `title`.
+- `SortableTree` : Left and Right move by one level at each press, and `onCollapsedChange` is called when a row is dropped in a folded folder. If you draw your rows without `SortableTreeItem`, add `data-tree-row` and `data-tree-grip` to them.
+- `OptionPickerModal` : with a mouse, the focus is in the search at the opening. Look at your tests that start from the close button.
+- Titles of fields with a `badge` : when the field is narrow, the badge goes under the title.
+- Applications with their own texts, or in another language : add `components.iconPicker`, and the new ones of `components.sortable`. They are in English otherwise.
+- Nothing to install.
+
 ### Added - A window to choose an icon (2026-12-31)
 
 - `IconPickerModal` : the icons of `react-icons`, with a search, twenty themes beside them (home, transport, food…) and the icon chosen in large at the bottom. On a phone, the themes come first.
