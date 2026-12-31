@@ -86,6 +86,11 @@ describe( 'the title of a field' , () =>
         expect( renderToStaticMarkup( <FieldTitle>Anticonstitutionnellement</FieldTitle> ) ).toContain( '<span data-text="">' ) ;
     } ) ;
 
+    test( 'sends a badge under the title when it has no room beside it' , () =>
+    {
+        expect( renderToStaticMarkup( <FieldTitle>Name <b className="badge">New</b></FieldTitle> ) ).toContain( ':has(&gt;.badge)]:flex-wrap' ) ;
+    } ) ;
+
     test( 'leaves what is before or after the text of a field on one line' , () =>
     {
         const html = renderToStaticMarkup( <Input icon={ <i>€</i> } iconClassName="mark" /> ) ;

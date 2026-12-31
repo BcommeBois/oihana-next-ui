@@ -1,0 +1,39 @@
+/**
+ * ReadMore, whole from the start, on a page that comes drawn from the server : before any script
+ * runs, a short text keeps no room for a button it will not have.
+ *
+ * The probe is as high as the text, and holds the lines that would be left. It scrolls when the text
+ * is the shorter of the two, which starts the animation. A browser without scroll-driven animations
+ * keeps the room until the text is measured.
+ */
+@supports ( animation-timeline : --oihana-read-more ) and ( timeline-scope : --oihana-read-more )
+{
+    .oihana-read-more
+    {
+        timeline-scope : --oihana-read-more ;
+    }
+
+    .oihana-read-more-probe
+    {
+        scroll-timeline : --oihana-read-more block ;
+    }
+
+    .oihana-read-more-guess
+    {
+        animation-fill-mode : both ;
+        animation-name      : oihana-read-more-no-room ;
+        animation-timeline  : --oihana-read-more ;
+    }
+}
+
+@keyframes oihana-read-more-no-room
+{
+    from , to
+    {
+        block-size : 0 ;
+        border     : 0 ;
+        margin-top : -0.25rem ;
+        min-height : 0 ;
+        padding    : 0 ;
+    }
+}

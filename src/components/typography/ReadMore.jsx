@@ -16,6 +16,8 @@ import cn from '../../themes/helpers/cn' ;
 
 import Button from '../Button' ;
 
+import './styles/read-more.css' ;
+
 /** The height of the lines that are left. Printed, or without a script to unfold it, the text is whole. */
 const CUT = 'max-h-[calc(var(--read-more-lines)*1lh)] overflow-hidden noscript:max-h-none print:max-h-none' ;
 
@@ -241,13 +243,13 @@ const ReadMore =
     // A text that is whole without a button is not cut, be it for its margins only.
     const isCut = !open && isLong !== false ;
 
-    // Whole, nothing tells yet whether it has a button : it keeps its room.
+    // Whole, it keeps the room of a button until it is measured. The style sheet takes it away from a short text.
     const hasButton = focused || ( isLong ?? open ) ;
 
     const text = open ? lessLabel ?? labels.less ?? 'Show less' : moreLabel ?? labels.more ?? 'Read more' ;
 
     return (
-        <div { ...rest } className={ cn( 'flex flex-col items-start gap-1' , className ) }>
+        <div { ...rest } className={ cn( 'oihana-read-more flex flex-col items-start gap-1' , className ) }>
             <div
                 className = { cn( 'relative w-full' , isCut && ( isLong ? [ CUT , FADE ] : GUESS ) , contentClassName ) }
                 id        = { id }
@@ -256,7 +258,7 @@ const ReadMore =
                 style     = { { '--read-more-lines' : lines } }
             >
                 { /* Half a line over what is left : a button that shows no more than that is of no use. */ }
-                <span aria-hidden className="invisible absolute top-0 size-0 overflow-hidden">
+                <span aria-hidden className="oihana-read-more-probe invisible absolute inset-y-0 start-0 w-px overflow-hidden">
                     <span className="block h-[calc((var(--read-more-lines)+0.5)*1lh)]" ref={ limitRef } />
                 </span>
                 <div ref={ textRef }>{ children }</div>
@@ -265,7 +267,7 @@ const ReadMore =
                 <Button
                     aria-controls = { id }
                     aria-label    = { subject ? format( labels.named ?? '{0}: {1}' , text , subject ) : undefined }
-                    className     = { cn( '-ms-3 print:hidden noscript:hidden' , isLong === null && 'invisible' , buttonClassName ) }
+                    className     = { cn( '-ms-3 print:hidden noscript:hidden' , isLong === null && 'oihana-read-more-guess invisible' , buttonClassName ) }
                     icon          = { open ? MdExpandLess : MdExpandMore }
                     onBlur        = { () => setFocused( false ) }
                     onClick       = { handleClick }

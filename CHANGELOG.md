@@ -17,13 +17,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - The search takes common French words on a French page. `keywords` adds yours, `themes` replaces the themes, `clearLabel` adds a button that takes the icon away.
 - The icons of a family have their own licence, which may ask you to name its author.
 
+### Fixed - The search of a list, a short text and the badge of a title (2026-12-31)
+
+- `OptionPickerModal` : with a mouse, the search has the focus when the window opens. It was the close button. On a touch screen, nothing changes : the keyboard would cover the options.
+- `ReadMore` : a short text that is `defaultOpen` no longer moves what is under it when a page drawn by the server gets ready. It needs a browser with scroll-driven animations (Chrome, Edge, Safari 26) ; another one keeps the old behavior.
+- Title of a field : in a narrow field, a `badge` goes under the title. It went out of the field. A long word beside a star or a badge no longer makes the field wider either.
+
 ### Fixed - Redo after an image in the Markdown editor (2026-12-31)
 
 - Redo brings back an image that Ctrl+Z has taken out, when several were put together, or when words were typed while it was sent. It brought back the first one only, or none. It follows the keys, not the menu of the browser.
 
 ### Fixed - Four small defects of display (2026-12-31)
 
-- `ReadMore` : a short text no longer moves what is under it when a page drawn by the server gets ready. It kept the room of a button it does not have. A text that is `defaultOpen` still does.
+- `ReadMore` : a short text no longer moves what is under it when a page drawn by the server gets ready. It kept the room of a button it does not have.
 - `PieChart` with `renderer="canvas"` and a line color of yours (`nivoProps.arcLinkLabelsColor`) : an arc without the room for its label has no line either, as in SVG. A color with `modifiers` needs a browser that has the relative colors of CSS ; the line stays in another.
 - Title of a field : a word of 16 letters or more wraps beside a badge too, not only beside a star. It pushed the badge out of the field.
 - `PageOutline` : on a slow page with `scroll-behavior : smooth`, it waits half a second without a move, not a tenth, before it says that the page has stopped. The title of the address could end a little too high.

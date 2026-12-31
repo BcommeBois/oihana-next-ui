@@ -7,8 +7,8 @@ import { FIELD_TITLE_CLASS } from '../../themes/components/fieldMessage' ;
 /** A word of so many letters may be longer than its field. */
 const LONG_WORD = /[^\s-]{16}/ ;
 
-/** Such a word is cut when it does not fit beside the rest, and only then. */
-const MAY_BREAK = 'min-w-16' ;
+/** Such a word is cut when it does not fit beside the rest, and only then. `wrap-anywhere`, for it not to widen the field. */
+const MAY_BREAK = 'min-w-16 wrap-anywhere' ;
 
 /** The rest gives its room first, as far as its own words let it. */
 const REST_FIRST = '[&>:not(img,svg,.shrink-0,[data-text])]:shrink-[99]' ;
@@ -59,6 +59,7 @@ const holdTexts = node =>
  *
  * So does a text beside an icon, an `svg` or an `img`. Beside anything else, a star or a badge, it
  * wraps between its words, and inside a word of 16 letters or more that is longer than the room left.
+ * A `badge` that has no room left beside the text goes under it.
  * Give `min-w-0` to an element of yours that may hold a word longer than the field.
  *
  * @module components/labels/FieldTitle

@@ -25,7 +25,8 @@ export const FIELD_HELPER_CLASS = 'label text-xs text-base-content/70 whitespace
  *
  * Not `wrap-anywhere` : in a row that is tight, it lets a title shrink to a letter a line.
  * An icon keeps its size beside a title that wraps, and a single text, alone or
- * beside icons, wraps inside a word longer than the line.
+ * beside icons, wraps inside a word longer than the line. A badge goes under the title
+ * when its longest word leaves it no room.
  * @type {string}
  */
-export const FIELD_TITLE_CLASS = 'label max-w-full whitespace-normal wrap-break-word [&>:is(img,svg)]:shrink-0 [&:not(:has(>:not(img,svg,[data-text]),>[data-text]~[data-text]))>[data-text]]:min-w-0' ;
+export const FIELD_TITLE_CLASS = 'label max-w-full whitespace-normal wrap-break-word [&>:is(img,svg)]:shrink-0 [&:not(:has(>:not(img,svg,[data-text]),>[data-text]~[data-text]))>[data-text]]:min-w-0 [&:has(>.badge)]:flex-wrap [&:has(>.badge)>[data-text]]:max-w-max [&:has(>.badge)>[data-text]]:grow [&:has(>.badge)>[data-text]]:basis-0' ;

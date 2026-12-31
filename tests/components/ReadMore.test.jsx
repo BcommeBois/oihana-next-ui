@@ -119,6 +119,12 @@ describe( 'a long text cut after a few lines' , () =>
 
         expect( html ).toContain( 'aria-label="Réduire : Les phares"' ) ;
         expect( html ).toMatch( /<button[^>]*invisible/ ) ;
+
+        // The style sheet takes this room away from a short text : the parts it needs are there.
+        for ( const name of [ 'oihana-read-more ' , 'oihana-read-more-probe ' , 'oihana-read-more-guess ' ] )
+        {
+            expect( html ).toContain( name ) ;
+        }
     } ) ;
 
     test( 'a text that is short enough has no button, until it gets longer' , () =>

@@ -1,7 +1,7 @@
 'use client' ;
 
 /**
- * ReadMoreDemo — a long text that is cut, a short one that is not, and a formatted one.
+ * ReadMoreDemo — a long text that is cut, two short ones that are not, and a formatted one.
  *
  * @module demo/typography/ReadMoreDemo
  */
@@ -37,11 +37,15 @@ const ReadMoreDemo = ( { path = 'demo.typography.readMore' } ) =>
             </div>
 
             <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
-                { [ t.long , t.short ].map( ( { body , name } ) => (
-                    <article className="rounded-box bg-base-100 p-4" key={ name }>
-                        <h3 className="pb-2 text-base font-semibold">{ name }</h3>
-                        <ReadMore contentClassName="text-sm" lines={ lines } subject={ name }>{ body }</ReadMore>
-                    </article>
+                { [ [ t.long ] , [ t.open , t.short ] ].map( texts => (
+                    <div className="flex flex-col gap-4" key={ texts[ 0 ].name }>
+                        { texts.map( ( { body , name } ) => (
+                            <article className="rounded-box bg-base-100 p-4" key={ name }>
+                                <h3 className="pb-2 text-base font-semibold">{ name }</h3>
+                                <ReadMore contentClassName="text-sm" defaultOpen={ name === t.open.name } lines={ lines } subject={ name }>{ body }</ReadMore>
+                            </article>
+                        ) ) }
+                    </div>
                 ) ) }
                 <article className="rounded-box bg-base-100 p-4">
                     <h3 className="pb-2 text-base font-semibold">{ t.formatted.name }</h3>

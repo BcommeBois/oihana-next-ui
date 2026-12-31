@@ -19,6 +19,8 @@ const InputLongTitlesDemo = ( { path = 'demo.inputs.longTitles' } = {} ) =>
 {
     const t = useI18n( path ) ?? {} ;
 
+    const badge = <span className="badge badge-sm">{ t.badge }</span> ;
+
     return (
         <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">
 
@@ -44,6 +46,11 @@ const InputLongTitlesDemo = ( { path = 'demo.inputs.longTitles' } = {} ) =>
                     </Select>
                     <Input label={ t.word } />
                     <Input label={ <>{ t.word } <span className="text-error">*</span></> } />
+                </div>
+                <div className="flex max-w-28! flex-col gap-4">
+                    <Input label={ <>{ t.short } { badge }</> } />
+                    <Input label={ <>{ t.address } { badge }</> } />
+                    <Input label={ <>{ t.word } { badge }</> } />
                 </div>
             </div>
 

@@ -13,6 +13,11 @@ const readMore =
             name : 'Texte long' ,
             body : 'Un phare guide les bateaux la nuit. Le plus ancien que l’on connaisse se dressait à l’entrée du port d’Alexandrie, il y a plus de deux mille ans. On y brûlait du bois, dont la lueur se voyait de très loin. Puis vinrent l’huile, le gaz et l’électricité. Au dix-neuvième siècle, une lentille faite d’anneaux de verre a changé la donne : plus mince et plus légère, elle envoie la lumière bien plus loin. Chaque phare a depuis son propre rythme d’éclats, noté sur les cartes marines, qui permet de le reconnaître. Les gardiens ont quitté la plupart d’entre eux, et leur feu s’allume tout seul à la tombée du jour.' ,
         } ,
+        open :
+        {
+            name : 'Texte court, ouvert au départ' ,
+            body : 'Une bouée flotte au-dessus d’un danger.' ,
+        } ,
         short :
         {
             name : 'Texte court' ,
@@ -33,6 +38,11 @@ const readMore =
         {
             name : 'Long text' ,
             body : 'A lighthouse guides the boats at night. The oldest one we know of stood at the entrance of the harbour of Alexandria, more than two thousand years ago. Wood was burnt there, and its glow was seen from very far. Then came oil, gas and electricity. In the nineteenth century, a lens made of rings of glass changed everything : thinner and lighter, it sends the light much further. Each lighthouse has had its own pace of flashes since then, written on the charts, which tells it from the others. The keepers have left most of them, and their light turns itself on at nightfall.' ,
+        } ,
+        open :
+        {
+            name : 'Short text, open at first' ,
+            body : 'A buoy floats above a danger.' ,
         } ,
         short :
         {

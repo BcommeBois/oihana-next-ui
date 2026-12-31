@@ -23,6 +23,9 @@
  * to every option's text alike, and the option matches when its folded text
  * contains the folded query.
  *
+ * With a mouse, the search has the focus when the modal opens. On a touch
+ * screen it has not : the keyboard would cover the options.
+ *
  * `pinned` options — « None », « Other » — are not part of the list :
  * they sit above the search and are never filtered out.
  *
@@ -42,7 +45,7 @@
  * @module components/pickers/OptionPickerModal
  */
 
-import { useState } from 'react' ;
+import { useEffect , useRef , useState } from 'react' ;
 
 import format   from 'vegas-js-core/src/strings/fastformat' ;
 import notEmpty from 'vegas-js-core/src/strings/notEmpty' ;
@@ -57,6 +60,8 @@ import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import foldText from '../../helpers/strings/foldText' ;
+
+import useFinePointer from '../../themes/hooks/useFinePointer' ;
 
 /**
  * Below this many options, no search field is shown.
@@ -137,6 +142,9 @@ const OptionPickerModal =
 {
     const { modalRef , close : closeModal } = useModal( { openOnMount : true } ) ;
 
+    const finePointer = useFinePointer() ;
+    const searchRef   = useRef( null ) ;
+
     const [ query , setQuery ] = useState( '' ) ;
 
     const {
@@ -160,6 +168,15 @@ const OptionPickerModal =
     } ;
 
     const searchable = showSearch && options.length >= searchThreshold ;
+
+    // Not on a touch screen : its keyboard would cover the options.
+    useEffect( () =>
+    {
+        if ( finePointer && searchable )
+        {
+            searchRef.current?.focus() ;
+        }
+    } , [ finePointer , searchable ] ) ;
 
     const folded  = searchable ? String( fold( query ) ?? '' ).trim() : '' ;
     const visible = folded.length === 0
@@ -209,6 +226,7 @@ const OptionPickerModal =
                 { searchable &&
                     <InputSearch
                         clearLabel       = { searchClearLabel ?? labels.searchClear ?? 'Clear search' }
+                        ref              = { searchRef }
                         placeholder      = { searchPlaceholder ?? labels.search ?? 'Search…' }
                         showClearButton  = { true }
                         showSearchButton = { false }
