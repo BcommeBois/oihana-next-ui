@@ -109,7 +109,7 @@ const TextAreaMarkdown =
 
     const locked = Boolean( rest.disabled || rest.readOnly ) ;
 
-    const { add , failed , onCompositionEnd , onCompositionStart , onInput } = useImageUpload( { field , sending : words.sending ?? 'Sending {0}…' , setValue , upload : uploadImage , value , writeElsewhere } ) ;
+    const { add , failed , onCompositionEnd , onCompositionStart , onInput , onRedo } = useImageUpload( { field , sending : words.sending ?? 'Sending {0}…' , setValue , upload : uploadImage , value , writeElsewhere } ) ;
 
     const { dragging , dropProps , fits } = useFileDrop( { accept : IMAGES , disabled : !uploadImage || locked , onDrop : add } ) ;
 
@@ -118,6 +118,14 @@ const TextAreaMarkdown =
         rest.onKeyDown?.( event ) ;
 
         const { altKey , ctrlKey , currentTarget , key , metaKey , nativeEvent , shiftKey } = event ;
+
+        const isRedo = !altKey && ( ( ( apple ? metaKey : ctrlKey ) && shiftKey && key.toLowerCase() === 'z' ) || ( !apple && ctrlKey && !shiftKey && key.toLowerCase() === 'y' ) ) ;
+
+        if ( isRedo && !locked && !event.defaultPrevented && onRedo() )
+        {
+            event.preventDefault() ;
+            return ;
+        }
 
         if ( !toolbar || locked || event.defaultPrevented || nativeEvent.isComposing || nativeEvent.keyCode === COMPOSED || altKey || shiftKey )
         {

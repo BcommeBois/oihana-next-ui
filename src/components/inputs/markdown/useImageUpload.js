@@ -14,7 +14,7 @@
  * @param {string} options.value - The text, as the host has it.
  * @param {( change : ( text : ?string ) => ?string ) => boolean} [options.writeElsewhere] - Tries the texts that are not shown, one by one. `change` gives the new text, or `null` when the image is not in this one.
  *
- * @returns {{ add : ( files : File[] ) => void , failed : string[] , onCompositionEnd : () => void , onCompositionStart : () => void , onInput : ( event : React.InputEvent ) => void }}
+ * @returns {{ add : ( files : File[] ) => void , failed : string[] , onCompositionEnd : () => void , onCompositionStart : () => void , onInput : ( event : React.InputEvent ) => void , onRedo : () => boolean }} `onRedo` is for the keys of a redo : it says whether it takes care of it.
  */
 
 import { useEffect , useRef , useState } from 'react' ;
@@ -70,8 +70,11 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
 
     const rank = useRef( 0 ) ;
 
-    // The places whose image has come, and whether one was taken out by hand since.
+    // The places whose image has come : its text, and whether it was undone.
     const past = useRef( new Map() ) ;
+
+    // The images the last undo has taken out, and the text it has left.
+    const undone = useRef( null ) ;
 
     const stepping = useRef( false ) ;
 
@@ -164,7 +167,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
             if ( put( place , image ) )
             {
                 ready.current.delete( place ) ;
-                past.current.set( place , false ) ;
+                past.current.set( place , { text : image.text , undone : false } ) ;
 
                 // One change at a time : the next one reads the text this one gives.
                 return ;
@@ -195,6 +198,18 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
         setTimeout( write ) ;
     } ;
 
+    /** Goes one step back, or forth, in the history of the browser. Whether the text has changed. */
+    const step = way =>
+    {
+        const { current : input } = field ;
+
+        const { value : before } = input ;
+
+        document.execCommand( way ) ;
+
+        return input.value !== before ;
+    } ;
+
     /**
      * Ctrl+Z on an image gives back the text that held its place, which waits for nothing any more : it goes on
      * to the step before, or after with a redo. When other words were typed between the two, they stay, and
@@ -211,18 +226,9 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
             return ;
         }
 
-        const step = way =>
-        {
-            const { value : before } = input ;
-
-            document.execCommand( way ) ;
-
-            return input.value !== before ;
-        } ;
-
         stepping.current = true ;
 
-        if ( command === 'redo' || left().every( place => past.current.get( place ) ) )
+        if ( command === 'redo' || left().every( place => past.current.get( place ).undone ) )
         {
             while ( left().length > 0 && step( command ) ) {}
         }
@@ -231,13 +237,80 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
             step( 'redo' ) ;
         }
 
-        for ( const place of left() )
+        const places = left() ;
+
+        for ( const place of places )
         {
-            past.current.set( place , true ) ;
+            past.current.get( place ).undone = true ;
             replaceText( input , place , '' ) ;
         }
 
+        if ( places.length > 0 )
+        {
+            undone.current = { places , value : input.value } ;
+        }
+
         stepping.current = false ;
+    } ;
+
+    /**
+     * Taking a place out by hand leaves the browser nothing to redo : the images are written again
+     * where their places were.
+     */
+    const restore = () =>
+    {
+        const input = field.current ;
+
+        const { places , value : left } = undone.current ?? {} ;
+
+        if ( input?.value !== left || input.readOnly || !isFocused( input ) || step( 'redo' ) )
+        {
+            return ;
+        }
+
+        stepping.current = true ;
+
+        let steps = 0 ;
+
+        while ( steps < places.length && step( 'undo' ) )
+        {
+            steps++ ;
+        }
+
+        if ( places.every( place => input.value.includes( place ) ) )
+        {
+            undone.current = null ;
+
+            for ( const place of places )
+            {
+                const image = past.current.get( place ) ;
+                const end   = input.value.indexOf( place ) + image.text.length ;
+
+                image.undone = false ;
+                replaceText( input , place , image.text ) ;
+
+                // After it, as the browser does.
+                input.setSelectionRange( end , end ) ;
+            }
+        }
+        else
+        {
+            while ( steps-- > 0 && step( 'redo' ) ) {}
+        }
+
+        stepping.current = false ;
+    } ;
+
+    const onRedo = () =>
+    {
+        const isOurs = undone.current !== null && field.current?.value === undone.current.value ;
+
+        if ( isOurs )
+        {
+            setTimeout( restore ) ;
+        }
+
+        return isOurs ;
     } ;
 
     const onInput = ( { nativeEvent : { inputType } } ) =>
@@ -300,7 +373,7 @@ const useImageUpload = ( { field , sending , setValue , upload , value , writeEl
         }
     } ;
 
-    return { add , failed , onCompositionEnd , onCompositionStart , onInput } ;
+    return { add , failed , onCompositionEnd , onCompositionStart , onInput , onRedo } ;
 } ;
 
 export default useImageUpload ;

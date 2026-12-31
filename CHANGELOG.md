@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - Redo after an image in the Markdown editor (2026-12-31)
+
+- Redo brings back an image that Ctrl+Z has taken out, when several were put together, or when words were typed while it was sent. It brought back the first one only, or none. It follows the keys, not the menu of the browser.
+
 ### Added - The movable components speak the language of the page (2026-12-31)
 
 - `SortableList`, `SortableGrid`, `SortableFlex`, `SortableMasonry`, `SortableTable` and `Kanban` : a screen reader hears the name of the item and its place, « Item dropped : Comet, position 3 of 5 », with the column in `Kanban` and `SortableMasonry`. It heard English with internal ids, « Draggable item 42 was dropped over droppable target 42 ». The text that explains the keys is translated too.
