@@ -1,11 +1,15 @@
 import { useState } from 'react' ;
 
+import { isStroke } from '../../../helpers/images/annotations/editAnnotation' ;
+
 /** How many steps can be undone. @type {number} */
 const MOST_STEPS = 100 ;
 
-/** Those that have no `id` get one after the others. */
-const withIds = annotations =>
+/** Those that have no `id` get one after the others. A line without a point is nothing. */
+const withIds = given =>
 {
+    const annotations = given.filter( annotation => !isStroke( annotation ) || annotation.points?.length > 0 ) ;
+
     let last = Math.max( 0 , ...annotations.map( ( { id } ) => id ?? 0 ) ) ;
 
     return annotations.map( annotation => ( { ...annotation , id : annotation.id ?? ++last } ) ) ;

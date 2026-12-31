@@ -626,9 +626,9 @@ the new file takes its place. `true`, or the props of the dialog :
 
 ## Annotating an image
 
-`ImageAnnotator` shows something on an image : an arrow, a text, a shape, or an area to hide. It gives **a new
-file : the original is not touched**. `ImageAnnotatorModal` is the same in a dialog that covers the window, with
-its buttons.
+`ImageAnnotator` shows something on an image : an arrow, a text, a shape, a line drawn by hand, a stamp, or
+an area to hide. It gives **a new file : the original is not touched**. `ImageAnnotatorModal` is the same in a dialog
+that covers the window, with its buttons.
 
 ```jsx
 import ImageAnnotatorModal from 'oihana-next-ui/components/media/ImageAnnotatorModal'
@@ -649,8 +649,13 @@ const { modalRef , open } = useModal() ;
   on the percentage gives the real size. On a phone, one finger draws and two zoom. The file does not change.
 - **The shapes** are a rectangle, a circle and a line, drawn as a contour or filled. Shift makes a square, a true
   circle, a straight line. A shape that is selected can become another.
-- `tools` chooses the tools and their order, among `'arrow'`, `'text'`, `'shape'` and `'hide'` ;
-  `shapes` the shapes, among `'rectangle'`, `'ellipse'` and `'line'` ; `defaultTool`,
+- **The pen and the highlighter** draw by hand, and Shift makes the line straight. The highlighter goes
+  under the rest, and starts in yellow whatever `defaultColor` is, unless `colors` has none.
+- **A stamp** is put by a press ; a drag turns its point. It says ✓, ✕, ?, ! or a number : 1, 2, 3, one after the
+  other, and a number that was removed is given again.
+- `tools` chooses the tools and their order, among `'arrow'`, `'text'`, `'shape'`, `'pen'`, `'marker'`, `'stamp'` and
+  `'hide'` ; `shapes` the shapes, among `'rectangle'`, `'ellipse'` and `'line'` ; `stamps` the stamps, among
+  `'check'`, `'cross'`, `'question'`, `'exclamation'` and `'number'` ; `defaultTool`,
   `defaultColor` and `defaultSize` (`'thin'`, `'medium'`, `'thick'`) what it opens with.
 - `colors` replaces the seven colours : `[ { label : 'Purple' , value : '#7c3aed' } ]`. The outline around a drawing
   is white, or dark around a light colour : it reads on any image.
@@ -694,10 +699,11 @@ And with nothing drawn, `file` is the original as it was, with its metadata.
 | | |
 |---|---|
 | `V` `A` `T` `M` | Select, arrow, text, hide |
+| `P` `H` `S` | Pen, highlighter, stamp |
 | `R` `O` `L` | Rectangle, circle, line |
 | `Enter` on the image | Puts the chosen tool in the middle |
 | `Tab` | From an annotation to its points, then to the next one |
-| The arrows | Move the annotation or the point, faster with Shift |
+| The arrows | Move the annotation or the point, faster with Shift. They turn a stamp by its point |
 | `Delete` | Removes the annotation |
 | `⌘Z` `⇧⌘Z`, `Ctrl+Z` `Ctrl+Y` | Undo, redo |
 | `+` `−` `0` `1` | Zoom in, zoom out, the whole image, the real size |

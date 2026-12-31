@@ -10,7 +10,7 @@ import AnnotatorOptions from '../../src/components/media/annotator/AnnotatorOpti
 import AnnotatorTools   from '../../src/components/media/annotator/AnnotatorTools' ;
 import useAnnotations   from '../../src/components/media/annotator/useAnnotations' ;
 
-import { DEFAULT_COLORS , DEFAULT_SHAPES , SHAPES , TOOLS , thicknessFor } from '../../src/components/media/annotator/tools' ;
+import { DEFAULT_COLORS , DEFAULT_SHAPES , DEFAULT_STAMPS , SHAPES , STAMPS , TOOLS , describeAnnotation , markerColorOf , thicknessFor } from '../../src/components/media/annotator/tools' ;
 
 import ImageAnnotator      from '../../src/components/media/ImageAnnotator' ;
 import ImageAnnotatorModal from '../../src/components/media/ImageAnnotatorModal' ;
@@ -106,7 +106,7 @@ describe( 'ImageAnnotator' , () =>
     test( 'the colours for a drawing, the look for what hides' , () =>
     {
         const view    = { most : 4 , percent : 81 , scale : 0.81 , whole : true } ;
-        const options = kind => render( <AnnotatorOptions color="#ef2b2d" colors={ DEFAULT_COLORS } image={ IMAGE } filled={ false } kind={ kind } labels={ labels } look="plain" shapes={ DEFAULT_SHAPES } size={ thicknessFor( 'thick' , IMAGE ) } view={ view } /> ) ;
+        const options = kind => render( <AnnotatorOptions color="#ef2b2d" colors={ DEFAULT_COLORS } image={ IMAGE } filled={ false } kind={ kind } labels={ labels } look="plain" shapes={ DEFAULT_SHAPES } stamp="number" stamps={ DEFAULT_STAMPS } size={ thicknessFor( 'thick' , IMAGE ) } view={ view } /> ) ;
 
         expect( options( 'arrow' ) ).toMatch( /aria-label="Rouge" aria-pressed="true"/ ) ;
         expect( options( 'arrow' ) ).toContain( '81 %' ) ;
@@ -114,6 +114,9 @@ describe( 'ImageAnnotator' , () =>
         expect( options( 'ellipse' ) ).toMatch( /aria-label="Cercle"[^>]* aria-pressed="true"/ ) ;
         expect( options( 'ellipse' ) ).toContain( 'Forme pleine' ) ;
         expect( options( 'line' ) ).not.toContain( 'Forme pleine' ) ;
+        expect( options( 'arrow' ) ).not.toContain( 'Coche' ) ;
+        expect( options( 'stamp' ) ).toMatch( /aria-label="Numéro"[^>]* aria-pressed="true"/ ) ;
+        expect( options( 'stamp' ) ).toContain( 'Rouge' ) ;
         expect( options( 'hide' ) ).not.toContain( 'Rouge' ) ;
         expect( options( 'hide' ) ).toContain( 'Plein' ) ;
     } ) ;
@@ -124,14 +127,37 @@ describe( 'ImageAnnotator' , () =>
         expect( thicknessFor( 'unknown' , IMAGE ) ).toBe( 7 ) ;
     } ) ;
 
+    test( 'a key for each tool, never the same, and a yellow highlighter when there is one' , () =>
+    {
+        const keys = [ ...Object.values( TOOLS ) , ...Object.values( SHAPES ) ].map( ( { key } ) => key ).filter( Boolean ) ;
+
+        expect( new Set( keys ).size ).toBe( keys.length ) ;
+        expect( markerColorOf( DEFAULT_COLORS ) ).toBe( '#ffd60a' ) ;
+        expect( markerColorOf( [ { value : '#7c3aed' } ] ) ).toBe( undefined ) ;
+    } ) ;
+
+    test( 'a stamp is named with what it says' , () =>
+    {
+        expect( describeAnnotation( { stamp : 'number' , number : 2 , type : 'stamp' } , labels ) ).toBe( 'Tampon : 2' ) ;
+        expect( describeAnnotation( { stamp : 'check' , type : 'stamp' } , labels ) ).toBe( 'Tampon : Coche' ) ;
+        expect( describeAnnotation( { type : 'pen' } , labels ) ).toBe( 'Crayon' ) ;
+    } ) ;
+
+    test( 'a line without a point is left out' , () =>
+    {
+        const { list } = runHook( () => useAnnotations( [ { type : 'pen' } , { points : [] , type : 'marker' } , { points : [ [ 1 , 1 ] ] , type : 'pen' } ] ) ).current ;
+        expect( list ).toHaveLength( 1 ) ;
+    } ) ;
+
     test( 'every tool and every colour has a name in both languages' , () =>
     {
         expect( keysOf( imageAnnotator.fr ).sort() ).toEqual( keysOf( imageAnnotator.en ).sort() ) ;
 
-        for ( const { colors , shapes , tools } of Object.values( imageAnnotator ) )
+        for ( const { colors , shapes , stamps , tools } of Object.values( imageAnnotator ) )
         {
             expect( Object.keys( tools ).sort() ).toEqual( Object.keys( TOOLS ).sort() ) ;
             expect( Object.keys( shapes ).sort() ).toEqual( Object.keys( SHAPES ).sort() ) ;
+            expect( Object.keys( stamps ).sort() ).toEqual( Object.keys( STAMPS ).sort() ) ;
             expect( DEFAULT_COLORS.every( ( { id } ) => colors[ id ] ) ).toBe( true ) ;
         }
     } ) ;

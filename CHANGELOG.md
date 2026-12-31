@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added - Annotate an image (2026-12-31)
 
-- `ImageAnnotator` and `ImageAnnotatorModal` : an arrow, a text, a rectangle, a circle, a line or an area to hide on an image, with a zoom, undo and redo. They give a new file, and what was drawn as plain data to open it again. No new dependency.
+- `ImageAnnotator` and `ImageAnnotatorModal` : an arrow, a text, a shape, a pen, a highlighter, a stamp (✓ ✕ ? ! or a number) or an area to hide on an image, with a zoom, undo and redo. They give a new file, and what was drawn as plain data to open it again. No new dependency.
 - What is hidden is gone from the file, and its squares are drawn at random : they say nothing of what was under them. Keep the file only, not the original, for something private.
 - `FileDropzone` takes `annotate` (off) : a button on each image of its list, and one after a capture of the page, before it is kept.
 - `ImageCropperModal` takes `next`, the words of a second button : `onCrop` then gets `next : true`, for another step.

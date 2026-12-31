@@ -10,7 +10,7 @@ import Button from '../../Button' ;
 
 import ToolButton from './ToolButton' ;
 
-import { SHAPE , SHAPES , THICKNESSES , nameFor , thicknessFor } from './tools' ;
+import { SHAPE , SHAPES , STAMPS , THICKNESSES , nameFor , thicknessFor } from './tools' ;
 
 const DOTS  = { thin : 'size-1.5' , medium : 'size-2.5' , thick : 'size-4' } ;
 const NAMES = { thin : 'Thin' , medium : 'Medium' , thick : 'Thick' } ;
@@ -26,7 +26,7 @@ const ROW = 'flex min-h-10 w-full items-center gap-x-2 @3xl:w-auto @3xl:gap-x-4'
 const SAME = 0.01 ;
 
 /**
- * The shape, the colour, the thickness and the zoom. With an annotation selected, they are its own.
+ * The shape or the stamp, the colour, the thickness and the zoom. With an annotation selected, they are its own.
  *
  * @module components/media/annotator/AnnotatorOptions
  *
@@ -43,11 +43,14 @@ const SAME = 0.01 ;
  * @param {Function} props.onLook
  * @param {Function} props.onShape
  * @param {Function} props.onSize
+ * @param {Function} props.onStamp
  * @param {string[]} props.shapes
  * @param {number} props.size
+ * @param {string} props.stamp - What a stamp says.
+ * @param {string[]} props.stamps
  * @param {Object} props.view - From {@link module:components/media/annotator/useBoardView}.
  */
-const AnnotatorOptions = ( { color , colors , filled , image , kind , labels , look , onColor , onFill , onLook , onShape , onSize , shapes , size , view } ) => (
+const AnnotatorOptions = ( { color , colors , filled , image , kind , labels , look , onColor , onFill , onLook , onShape , onSize , onStamp , shapes , size , stamp , stamps , view } ) => (
     <div className="flex flex-wrap items-center border-b border-base-300 bg-base-100 px-1 py-1 @3xl:flex-nowrap @3xl:gap-x-4 @3xl:px-2">
 
         <div className={ ROW }>
@@ -71,6 +74,14 @@ const AnnotatorOptions = ( { color , colors , filled , image , kind , labels , l
                             </fieldset>
                         ) }
 
+                        { kind === ANNOTATION_TYPES.STAMP && stamps.length > 1 && (
+                            <fieldset aria-label={ nameFor( ANNOTATION_TYPES.STAMP , labels ) } className={ cn( GROUP , 'min-w-0 *:min-w-6 *:shrink' ) }>
+                                { stamps.map( name => (
+                                    <ToolButton className="max-w-full" icon={ STAMPS[ name ].Icon } key={ name } label={ nameFor( name , labels ) } onClick={ () => onStamp( name ) } pressed={ stamp === name } />
+                                ) ) }
+                            </fieldset>
+                        ) }
+
                         <fieldset aria-label={ labels.color ?? 'Colour' } className={ cn( GROUP , 'min-w-0' ) }>
                             { colors.map( ( { id , label , value } ) =>
                             {
@@ -80,7 +91,7 @@ const AnnotatorOptions = ( { color , colors , filled , image , kind , labels , l
                                     <button
                                         aria-label   = { name }
                                         aria-pressed = { color === value }
-                                        className    = "grid h-8 w-8 min-w-6 cursor-pointer place-items-center rounded-full outline-hidden focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary focus-visible:outline-solid aria-pressed:ring-2 aria-pressed:ring-base-content"
+                                        className    = "grid h-8 w-8 min-w-5 cursor-pointer place-items-center rounded-full outline-hidden focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary focus-visible:outline-solid aria-pressed:ring-2 aria-pressed:ring-base-content"
                                         key          = { value }
                                         onClick      = { () => onColor( value ) }
                                         title        = { name }

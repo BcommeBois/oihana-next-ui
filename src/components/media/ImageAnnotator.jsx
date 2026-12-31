@@ -1,12 +1,15 @@
 'use client' ;
 
 /**
- * ImageAnnotator — shows something on an image : an arrow, a text, a shape, or an area
- * to hide. It gives a new file. **The original is not touched.**
+ * ImageAnnotator — shows something on an image : an arrow, a text, a shape, a line drawn
+ * by hand, a stamp, or an area to hide. It gives a new file. **The original is not touched.**
  *
  * It fills the box it is given ; the host sets the height, 28rem at least.
  * {@link module:components/media/ImageAnnotatorModal} is the same in a dialog, with its
  * buttons.
+ *
+ * A press puts a stamp, and a drag turns its point. The stamps with a number follow each
+ * other : 1, 2, 3. The highlighter goes under the rest.
  *
  * What was drawn is taken with the first tool : moved, pulled by its points, given
  * another colour, removed. A second press on a text types in it again. Every step can be
@@ -21,8 +24,8 @@
  *
  * ### The keys
  *
- * `V` `A` `T` `M` for the tools, `R` `O` `L` for a rectangle, a circle or a line, ⌘Z and ⇧⌘Z (Ctrl+Z and Ctrl+Y elsewhere), `Delete`,
- * `+` `−` `0` `1` for the zoom. Without a pointer, `Enter` on the image puts the chosen
+ * `V` `A` `T` `P` `H` `S` `M` for the tools, `R` `O` `L` for a rectangle, a circle or a
+ * line, ⌘Z and ⇧⌘Z (Ctrl+Z and Ctrl+Y elsewhere), `Delete`, `+` `−` `0` `1` for the zoom. Without a pointer, `Enter` on the image puts the chosen
  * tool in the middle ; Tab goes from an annotation to its points, and the arrows move the
  * one that has the focus, faster with Shift.
  *
@@ -58,7 +61,7 @@
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
-import { HIDE_LOOKS } from '../../helpers/images/annotations/annotationShapes' ;
+import { ANNOTATION_TYPES , HIDE_LOOKS } from '../../helpers/images/annotations/annotationShapes' ;
 
 import cn from '../../themes/helpers/cn' ;
 
@@ -66,7 +69,7 @@ import AnnotatorBoard from './annotator/AnnotatorBoard' ;
 import useCropSource  from './cropper/useCropSource' ;
 import useSourceSize  from './cropper/useSourceSize' ;
 
-import { DEFAULT_COLORS , DEFAULT_SHAPES , DEFAULT_TOOLS , SELECT , SHAPE , SHAPES , TOOLS } from './annotator/tools' ;
+import { DEFAULT_COLORS , DEFAULT_SHAPES , DEFAULT_STAMPS , DEFAULT_TOOLS , SELECT , SHAPE , SHAPES , STAMPS , TOOLS } from './annotator/tools' ;
 
 /**
  * Why an image cannot be annotated, for a bundle that does not say it.
@@ -83,8 +86,8 @@ const ERRORS =
  * @param {string} [props.alt=''] - The text alternative of the image.
  * @param {boolean} [props.autoFocus=false] - The image takes the focus once it is read, and the keys work at once.
  * @param {string} [props.className] - Classes on the root. Set the height here.
- * @param {Array<{ id? : string , label? : string , value : string }>} [props.colors] - The colours to choose from ; seven by default. `id` finds the name in the i18n `colors`.
- * @param {string} [props.defaultColor] - The `value` of one of them ; the first otherwise.
+ * @param {Array<{ id? : string , label? : string , value : string }>} [props.colors] - The colours to choose from ; seven by default. `id` finds the name in the i18n `colors` ; the one of `yellow` is the highlighter at first.
+ * @param {string} [props.defaultColor] - The `value` of one of them ; the first otherwise. The highlighter has its own, the yellow when there is one.
  * @param {'tiles'|'plain'} [props.defaultLook='tiles'] - How an area is hidden at first : large squares, or one plain colour.
  * @param {'thin'|'medium'|'thick'} [props.defaultSize='medium'] - The thickness at first.
  * @param {string} [props.defaultTool] - The tool at first : `'select'` or one of `tools`. The first of them otherwise.
@@ -96,7 +99,8 @@ const ERRORS =
  * @param {boolean|{ maxSize? : number , quality? : number , type? : string }} [props.resize=false] - Shrink the result ; `true` for the size and the quality of `resizeImage`. Never enlarged.
  * @param {string} [props.src] - Its address, in place of `file`. The server of another site has to allow this page (CORS).
  * @param {Array<'rectangle'|'ellipse'|'line'>} [props.shapes] - The shapes to choose from ; all of them by default, and the first at first.
- * @param {Array<'arrow'|'text'|'shape'|'hide'>} [props.tools] - The tools and their order ; all of them by default. The one that selects is always there.
+ * @param {Array<'check'|'cross'|'question'|'exclamation'|'number'>} [props.stamps] - The stamps to choose from ; all of them by default, and the first at first.
+ * @param {Array<'arrow'|'text'|'shape'|'pen'|'marker'|'stamp'|'hide'>} [props.tools] - The tools and their order ; all of them by default. The one that selects is always there.
  * @returns {React.JSX.Element}
  */
 const ImageAnnotator =
@@ -117,6 +121,7 @@ const ImageAnnotator =
     resize      = false ,
     shapes      = DEFAULT_SHAPES ,
     src ,
+    stamps      = DEFAULT_STAMPS ,
     tools       = DEFAULT_TOOLS ,
 }) =>
 {
@@ -129,7 +134,8 @@ const ImageAnnotator =
     const reason = source.reason ?? ( failed ? 'decode' : null ) ;
 
     const drawn = shapes.filter( name => SHAPES[ name ] ) ;
-    const known = tools.filter( name => name !== SELECT && TOOLS[ name ] && ( name !== SHAPE || drawn.length > 0 ) ) ;
+    const put   = stamps.filter( name => STAMPS[ name ] ) ;
+    const known = tools.filter( name => name !== SELECT && TOOLS[ name ] && ( name !== SHAPE || drawn.length > 0 ) && ( name !== ANNOTATION_TYPES.STAMP || put.length > 0 ) ) ;
 
     return (
         <section
@@ -159,6 +165,7 @@ const ImageAnnotator =
                     resize       = { resize }
                     shapes       = { drawn }
                     source       = { source }
+                    stamps       = { put }
                     tools        = { [ SELECT , ...known ] }
                 />
             ) }

@@ -1,18 +1,22 @@
 import { describe , expect , test } from 'bun:test' ;
 
-import annotationShapes , { ANNOTATION_TYPES , inDrawingOrder , outlineOn } from '../../../src/helpers/images/annotations/annotationShapes' ;
-import { boundsOf , drawingGripOf , gripsOf , holdText , moveAnnotation , pullAnnotation , settleAnnotation } from '../../../src/helpers/images/annotations/editAnnotation' ;
+import annotationShapes , { ANNOTATION_TYPES , STAMP_LOOKS , inDrawingOrder , outlineOn } from '../../../src/helpers/images/annotations/annotationShapes' ;
+import { boundsOf , drawingGripOf , extendStroke , gripsOf , holdText , moveAnnotation , nextNumber , pullAnnotation , settleAnnotation , turnStamp } from '../../../src/helpers/images/annotations/editAnnotation' ;
 import resolveView , { BOARD_MARGIN , WHOLE_VIEW , panView , revealView , zoomView } from '../../../src/helpers/images/annotations/boardView' ;
 import drawAnnotations from '../../../src/helpers/images/annotations/drawAnnotations' ;
 import hiddenTones from '../../../src/helpers/images/annotations/hiddenTones' ;
 
-const { ARROW , ELLIPSE , HIDE , LINE , RECTANGLE , TEXT } = ANNOTATION_TYPES ;
+const { ARROW , ELLIPSE , HIDE , LINE , MARKER , PEN , RECTANGLE , STAMP , TEXT } = ANNOTATION_TYPES ;
 
 const IMAGE = { height : 800 , width : 1200 } ;
 
 const boxed = ( type , [ x1 , y1 , x2 , y2 ] , more ) => ( { color : '#00d13b' , id : 1 , size : 7 , type , x1 , x2 , y1 , y2 , ...more } ) ;
 
 const words = ( text , more ) => ( { color : '#00d13b' , id : 1 , size : 10 , text , type : TEXT , x : 100 , y : 100 , ...more } ) ;
+
+const byHand = ( points , more ) => ( { color : '#00d13b' , id : 1 , points , size : 10 , type : PEN , ...more } ) ;
+
+const stamped = more => ( { color : '#00d13b' , id : 1 , size : 10 , stamp : STAMP_LOOKS.CHECK , turn : Math.PI , type : STAMP , x : 100 , y : 100 , ...more } ) ;
 
 /** A letter is as wide as half its height. */
 const measure = ( line , height ) => line.length * height / 2 ;
@@ -95,6 +99,37 @@ describe( 'annotationShapes' , () =>
         expect( Math.max( ...tiles.flatMap( ( { d } ) => pointsOf( d ) ) ) ).toBeLessThanOrEqual( 1200 ) ;
         expect( annotationShapes( area ) ).toEqual( annotationShapes( { ...area } ) ) ;
         expect( annotationShapes( { ...area , id : 2 } ) ).not.toEqual( annotationShapes( area ) ) ;
+    } ) ;
+
+    test( 'a line drawn by hand goes from its first point to its last, and a press is a dot' , () =>
+    {
+        expect( annotationShapes( byHand( [ [ 0 , 0 ] , [ 10 , 10 ] , [ 20 , 0 ] ] ) )[ 0 ].d ).toBe( 'M0 0Q10 10 15 5L20 0' ) ;
+        expect( annotationShapes( byHand( [ [ 0 , 0 ] , [ 10 , 10 ] ] ) )[ 0 ].d ).toBe( 'M0 0L10 10' ) ;
+        expect( annotationShapes( byHand( [ [ 5 , 5 ] ] ) )[ 0 ].d ).toBe( 'M5 5h0.1' ) ;
+    } ) ;
+
+    test( 'a highlighter lets what is under it be read' , () =>
+    {
+        const [ { alpha , lineWidth , outline } ] = annotationShapes( byHand( [ [ 0 , 0 ] , [ 10 , 10 ] ] , { type : MARKER } ) ) ;
+
+        expect( alpha ).toBeLessThan( 0.5 ) ;
+        expect( lineWidth ).toBeGreaterThan( 30 ) ;
+        expect( outline ).toBe( undefined ) ;
+    } ) ;
+
+    test( 'a stamp ends at its point, and says one thing' , () =>
+    {
+        expect( annotationShapes( stamped() )[ 0 ].d ).toContain( 'L50 100Z' ) ;
+
+        for ( const stamp of Object.values( STAMP_LOOKS ) )
+        {
+            expect( annotationShapes( stamped( { stamp } ) ) ).toHaveLength( 2 ) ;
+        }
+
+        const heightOf = number => annotationShapes( stamped( { number , stamp : STAMP_LOOKS.NUMBER } ) )[ 1 ].height ;
+
+        expect( annotationShapes( stamped( { number : 12 , stamp : STAMP_LOOKS.NUMBER } ) )[ 1 ].text ).toBe( '12' ) ;
+        expect( heightOf( 120 ) ).toBeLessThan( heightOf( 12 ) ) ;
     } ) ;
 
     test( 'what hides is drawn first, and an unknown type is nothing' , () =>
@@ -209,6 +244,61 @@ describe( 'editAnnotation' , () =>
         expect( name ).toBe( 'size' ) ;
         expect( pullAnnotation( text , name , { x : 2 * x - text.x , y : 2 * y - text.y } , IMAGE , { measure } ).size ).toBeCloseTo( 20 ) ;
         expect( pullAnnotation( text , name , { x : 0 , y : 0 } , IMAGE , { measure } ).size ).toBeGreaterThan( 0 ) ;
+    } ) ;
+
+    test( 'by hand, the points too close are left out, never the last one' , () =>
+    {
+        const drawn = [ 1 , 2 , 3 , 4 , 30 , 31 ].reduce( ( line , x ) => extendStroke( line , { x , y : 0 } , IMAGE , { gap : 3 } ) , byHand( [ [ 0 , 0 ] ] ) ) ;
+
+        expect( drawn.points ).toEqual( [ [ 0 , 0 ] , [ 3 , 0 ] , [ 30 , 0 ] , [ 31 , 0 ] ] ) ;
+        expect( extendStroke( drawn , { x : -50 , y : 9000 } , IMAGE ).points.at( -1 ) ).toEqual( [ 0 , 800 ] ) ;
+
+        const { points : [ , [ x , y ] ] } = extendStroke( drawn , { x : 200 , y : 10 } , IMAGE , { straight : true } ) ;
+        expect( [ Math.round( x ) , y ] ).toEqual( [ 200 , 0 ] ) ;
+    } ) ;
+
+    test( 'by hand, it moves whole, and gets larger without being bent' , () =>
+    {
+        const drawn = byHand( [ [ 100 , 100 ] , [ 150 , 200 ] , [ 200 , 100 ] ] ) ;
+
+        expect( moveAnnotation( drawn , { dx : 10 , dy : -10 } , IMAGE ).points ).toEqual( [ [ 110 , 90 ] , [ 160 , 190 ] , [ 210 , 90 ] ] ) ;
+
+        expect( gripsOf( drawn ) ).toEqual( [ { name : 'size' , x : 200 , y : 200 } ] ) ;
+        expect( pullAnnotation( drawn , 'size' , { x : 300 , y : 300 } , IMAGE ).points ).toEqual( [ [ 100 , 100 ] , [ 200 , 300 ] , [ 300 , 100 ] ] ) ;
+
+        expect( settleAnnotation( moveAnnotation( drawn , { dx : 1 / 3 } , IMAGE ) ).points[ 0 ] ).toEqual( [ 100.3 , 100 ] ) ;
+
+        const large = boundsOf( pullAnnotation( drawn , 'size' , { x : 9000 , y : 9000 } , IMAGE ) ) ;
+        expect( large.y + large.height ).toBe( 800 ) ;
+        expect( boundsOf( pullAnnotation( drawn , 'size' , { x : 0 , y : 0 } , IMAGE ) ).width ).toBe( 8 ) ;
+    } ) ;
+
+    test( 'a straight one is pulled by its ends, a dot by nothing' , () =>
+    {
+        const straight = byHand( [ [ 100 , 100 ] , [ 200 , 100 ] ] ) ;
+
+        expect( gripsOf( straight ).map( ( { name } ) => name ).sort() ).toEqual( [ 'end' , 'start' ] ) ;
+        expect( pullAnnotation( straight , 'end' , { x : 300 , y : 150 } , IMAGE ).points ).toEqual( [ [ 100 , 100 ] , [ 300 , 150 ] ] ) ;
+        expect( gripsOf( byHand( [ [ 5 , 5 ] ] ) ) ).toEqual( [] ) ;
+    } ) ;
+
+    test( 'a stamp turns, not when the pointer is on it' , () =>
+    {
+        expect( gripsOf( stamped() ).map( ( { name , x } ) => [ name , x ] ) ).toEqual( [ [ 'turn' , 50 ] ] ) ;
+        expect( pullAnnotation( stamped() , 'turn' , { x : 100 , y : 300 } , IMAGE ).turn ).toBeCloseTo( Math.PI / 2 ) ;
+        expect( pullAnnotation( stamped() , 'turn' , { x : 110 , y : 100 } , IMAGE ).turn ).toBe( Math.PI ) ;
+        expect( moveAnnotation( stamped() , { dx : 5 , dy : 5 } , IMAGE ) ).toMatchObject( { x : 105 , y : 105 } ) ;
+        expect( settleAnnotation( stamped() ) ).toEqual( stamped() ) ;
+        expect( turnStamp( stamped() , Math.PI / 2 ).turn ).toBeCloseTo( Math.PI * 1.5 ) ;
+    } ) ;
+
+    test( 'the numbers follow each other, and one that was removed is given again' , () =>
+    {
+        const numbers = list => list.map( number => stamped( { number , stamp : STAMP_LOOKS.NUMBER } ) ) ;
+
+        expect( nextNumber( [ stamped() ] ) ).toBe( 1 ) ;
+        expect( nextNumber( numbers( [ 1 , 2 ] ) ) ).toBe( 3 ) ;
+        expect( nextNumber( numbers( [ 1 , 3 ] ) ) ).toBe( 2 ) ;
     } ) ;
 
     test( 'let go, the first corner is the top left one again' , () =>

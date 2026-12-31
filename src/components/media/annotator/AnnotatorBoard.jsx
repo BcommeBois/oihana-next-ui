@@ -7,9 +7,9 @@ import { RESIZE_DEFAULTS }      from '../../../helpers/images/resizeImage' ;
 import isEditableTarget         from '../../../helpers/keyboard/isEditableTarget' ;
 
 import hiddenTones                                                 from '../../../helpers/images/annotations/hiddenTones' ;
-import { ANNOTATION_TYPES , TEXT_RATIO }                           from '../../../helpers/images/annotations/annotationShapes' ;
+import { ANNOTATION_TYPES , STAMP_LOOKS , STAMP_REACH , TEXT_RATIO } from '../../../helpers/images/annotations/annotationShapes' ;
 import { textFont }                                                from '../../../helpers/images/annotations/drawAnnotations' ;
-import { boundsOf , gripsOf , holdText , moveAnnotation , pullAnnotation , settleAnnotation } from '../../../helpers/images/annotations/editAnnotation' ;
+import { boundsOf , gripsOf , holdText , isStroke , moveAnnotation , nextNumber , pullAnnotation , settleAnnotation , turnStamp } from '../../../helpers/images/annotations/editAnnotation' ;
 
 import AnnotatorOptions from './AnnotatorOptions' ;
 import AnnotatorSurface from './AnnotatorSurface' ;
@@ -18,9 +18,9 @@ import AnnotatorTools   from './AnnotatorTools' ;
 import useAnnotations from './useAnnotations' ;
 import useBoardView   from './useBoardView' ;
 
-import { SELECT , SHAPE , SHAPES , TOOLS , nameFor , thicknessFor } from './tools' ;
+import { SELECT , SHAPE , SHAPES , TOOLS , describeAnnotation , markerColorOf , nameFor , thicknessFor } from './tools' ;
 
-const { HIDE , TEXT } = ANNOTATION_TYPES ;
+const { HIDE , MARKER , PEN , STAMP , TEXT } = ANNOTATION_TYPES ;
 
 /** The smaller copy the tones of a hidden area are read from. @type {number} */
 const COPY_SIZE = 400 ;
@@ -28,6 +28,10 @@ const COPY_SIZE = 400 ;
 /** One press of an arrow, in pixels of the page, and with Shift. */
 const STEP      = 1 ;
 const LONG_STEP = 10 ;
+
+/** What they turn a stamp by, in radians : 5 degrees, and with Shift an eighth of a turn. */
+const TURN      = Math.PI / 36 ;
+const LONG_TURN = Math.PI / 4 ;
 
 /** How far the arrows move inside the image when nothing is selected. @type {number} */
 const PAN_STEP = 60 ;
@@ -68,7 +72,7 @@ const isSame = ( a , b ) => JSON.stringify( a ) === JSON.stringify( b ) ;
  * @param {{ width : number , height : number }} props.image - The size of the image, upright.
  * @param {{ file : File|Blob , url : string }} props.source
  */
-const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaultLook , defaultSize , defaultTool , defaultValue , image , labels , onChange , ref , resize , shapes , source , tools } ) =>
+const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaultLook , defaultSize , defaultTool , defaultValue , image , labels , onChange , ref , resize , shapes , source , stamps , tools } ) =>
 {
     const imageRef = useRef( null ) ;
     const stageRef = useRef( null ) ;
@@ -81,8 +85,10 @@ const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaul
     const [ color    , setColor    ] = useState( defaultColor ?? colors[ 0 ]?.value ) ;
     const [ filled   , setFilled   ] = useState( false ) ;
     const [ look     , setLook     ] = useState( defaultLook ) ;
+    const [ marker   , setMarker   ] = useState( () => markerColorOf( colors ) ?? color ) ;
     const [ shape    , setShape    ] = useState( shapes[ 0 ] ) ;
     const [ size     , setSize     ] = useState( () => thicknessFor( defaultSize , image ) ) ;
+    const [ stamp    , setStamp    ] = useState( stamps[ 0 ] ) ;
     const [ tool     , setTool     ] = useState( defaultTool ) ;
 
     const [ draft    , setDraft    ] = useState( null ) ;
@@ -196,11 +202,11 @@ const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaul
         }
     } ;
 
-    const add = annotation =>
+    const add = ( annotation , held = true ) =>
     {
         commit( before => [ ...before , annotation ] ) ;
-        setSelected( annotation.id ) ;
-        say( format( labels.added ?? 'Added : {0}' , nameFor( annotation.type , labels ) ) ) ;
+        setSelected( held ? annotation.id : null ) ;
+        say( format( labels.added ?? 'Added : {0}' , describeAnnotation( annotation , labels ) ) ) ;
     } ;
 
     const replace = ( annotation , tag ) => commit( before =>
@@ -210,6 +216,9 @@ const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaul
     }
     , tag ) ;
 
+    /** What a stamp says ; the numbers follow each other. */
+    const stamped = name => ( { ...name === STAMP_LOOKS.NUMBER && { number : nextNumber( list ) } , stamp : name } ) ;
+
     const create = ( type , { x , y } ) =>
     {
         const id = Math.max( 0 , ...list.map( annotation => annotation.id ) ) + 1 ;
@@ -217,14 +226,31 @@ const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaul
         switch ( type )
         {
             // The press is on the middle of the first line.
-            case TEXT  : return { color , id , size , text : '' , type , x , y : y - size * TEXT_RATIO * 0.6 } ;
-            case HIDE  : return { id , look , size : thicknessFor( 'medium' , image ) , type , x1 : x , x2 : x , y1 : y , y2 : y } ;
-            case SHAPE : return { color , ...filled && { filled } , id , size , type : shape , x1 : x , x2 : x , y1 : y , y2 : y } ;
-            default    : return { color , id , size , type , x1 : x , x2 : x , y1 : y , y2 : y } ;
+            case TEXT   : return { color , id , size , text : '' , type , x , y : y - size * TEXT_RATIO * 0.6 } ;
+            case HIDE   : return { id , look , size : thicknessFor( 'medium' , image ) , type , x1 : x , x2 : x , y1 : y , y2 : y } ;
+            case PEN    : return { color , id , points : [ [ x , y ] ] , size , type } ;
+            case MARKER : return { color : marker , id , points : [ [ x , y ] ] , size , type } ;
+            // Its point is on the left, unless the edge would cut it.
+            case STAMP  : return { color , id , size , ...stamped( stamp ) , turn : x < size * STAMP_REACH ? 0 : Math.PI , type , x , y } ;
+            case SHAPE  : return { color , ...filled && { filled } , id , size , type : shape , x1 : x , x2 : x , y1 : y , y2 : y } ;
+            default     : return { color , id , size , type , x1 : x , x2 : x , y1 : y , y2 : y } ;
         }
     } ;
 
-    const drop = ( annotation , isNew ) => ( isNew ? add : replace )( settleAnnotation( annotation ) ) ;
+    const drop = ( annotation , isNew ) =>
+    {
+        const settled = settleAnnotation( annotation ) ;
+
+        if ( isNew )
+        {
+            // Its points would be in the way of the next line drawn by hand.
+            add( settled , !isStroke( settled ) ) ;
+        }
+        else
+        {
+            replace( settled ) ;
+        }
+    } ;
 
     const edit = ( annotation , isNew ) =>
     {
@@ -296,7 +322,7 @@ const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaul
         {
             commit( before => before.filter( ( { id } ) => id !== current.id ) ) ;
             setSelected( null ) ;
-            say( format( labels.removed ?? 'Removed : {0}' , nameFor( current.type , labels ) ) ) ;
+            say( format( labels.removed ?? 'Removed : {0}' , describeAnnotation( current , labels ) ) ) ;
             keepFocus() ;
         }
     } ;
@@ -356,6 +382,17 @@ const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaul
         }
     } ;
 
+    const chooseStamp = value =>
+    {
+        setStamp( value ) ;
+
+        if ( current && current.stamp !== value )
+        {
+            const { number , stamp : before , ...rest } = current ;
+            replace( { ...rest , ...stamped( value ) } ) ;
+        }
+    } ;
+
     /** Without a pointer : in the middle of what is seen. */
     const place = () =>
     {
@@ -369,7 +406,19 @@ const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaul
             return ;
         }
 
+        if ( tool === STAMP )
+        {
+            add( create( STAMP , middle ) ) ;
+            return ;
+        }
+
         const reach = { x : Math.min( width / view.scale , image.width ) / 8 , y : Math.min( height / view.scale , image.height ) / 8 } ;
+
+        if ( tool === PEN || tool === MARKER )
+        {
+            add( { ...create( tool , middle ) , points : [ [ middle.x - reach.x , middle.y ] , [ middle.x + reach.x , middle.y ] ] } ) ;
+            return ;
+        }
 
         const box = { x1 : middle.x - reach.x , x2 : middle.x + reach.x , y1 : middle.y - reach.y , y2 : middle.y + reach.y } ;
 
@@ -555,8 +604,8 @@ const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaul
 
             const point = grip && gripsOf( current , measure ).find( ( { name } ) => name === grip ) ;
 
-            const moved = point
-                ? pullAnnotation( current , grip , { x : point.x + by.dx , y : point.y + by.dy } , image , { measure } )
+            const moved = grip === 'turn' ? turnStamp( current , ( arrow.dx + arrow.dy ) * ( shiftKey ? LONG_TURN : TURN ) )
+                : point ? pullAnnotation( current , grip , { x : point.x + by.dx , y : point.y + by.dy } , image , { measure } )
                 : moveAnnotation( current , by , image , measure ) ;
 
             replace( dress( moved ) , `keys-${ current.id }-${ grip ?? '' }` ) ;
@@ -571,25 +620,30 @@ const AnnotatorBoard = ( { alt = '' , autoFocus , colors , defaultColor , defaul
         }
     } ;
 
+    const kind = current?.type ?? ( tool === SHAPE ? shape : tool ) ;
+
     return (
         // biome-ignore lint/a11y/noStaticElementInteractions: the keys of the buttons and of the image, read in one place.
         <div className="flex min-h-0 flex-1 flex-col" onKeyDown={ onKeyDown } onKeyUp={ onKeyUp }>
 
             <AnnotatorOptions
-                color   = { current?.color ?? color }
+                color   = { current?.color ?? ( kind === MARKER ? marker : color ) }
                 colors  = { colors }
                 filled  = { Boolean( current ? current.filled : filled ) }
                 image   = { image }
-                kind    = { current?.type ?? ( tool === SHAPE ? shape : tool ) }
+                kind    = { kind }
                 labels  = { labels }
                 look    = { current?.look ?? look }
-                onColor = { value => choose( 'color' , value , setColor ) }
+                onColor = { value => choose( 'color' , value , kind === MARKER ? setMarker : setColor ) }
                 onFill  = { value => choose( 'filled' , value , setFilled ) }
                 onLook  = { value => choose( 'look' , value , setLook ) }
                 onSize  = { value => choose( 'size' , value , setSize ) }
                 onShape = { value => choose( 'type' , value , setShape ) }
+                onStamp = { chooseStamp }
                 shapes  = { shapes }
                 size    = { current?.size ?? size }
+                stamp   = { current?.stamp ?? stamp }
+                stamps  = { stamps }
                 view    = { view }
             />
 

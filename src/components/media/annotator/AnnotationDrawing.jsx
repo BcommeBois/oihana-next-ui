@@ -12,13 +12,13 @@ import { textFont }     from '../../../helpers/images/annotations/drawAnnotation
  * @param {Object} props.annotation
  * @param {string} [props.fontFamily]
  */
-const AnnotationDrawing = memo( ( { annotation , fontFamily } ) => annotationShapes( annotation ).map( ( { d , fill = 'none' , height , line , lineWidth = 0 , outline , outlineWidth , text , x , y } , rank ) =>
+const AnnotationDrawing = memo( ( { annotation , fontFamily } ) => annotationShapes( annotation ).map( ( { alpha , centered , d , fill = 'none' , height , line , lineWidth = 0 , outline , outlineWidth , text , x , y } , rank ) =>
 {
     if ( text !== undefined )
     {
         return (
             // biome-ignore lint/suspicious/noArrayIndexKey: the lines of a text, in their order.
-            <text fill={ fill } key={ rank } stroke={ outline } strokeLinecap="round" strokeLinejoin="round" strokeWidth={ outlineWidth * 2 } style={ { direction : 'ltr' , font : textFont( height , fontFamily ) , paintOrder : 'stroke' , whiteSpace : 'pre' } } x={ x } y={ y }>
+            <text fill={ fill } key={ rank } stroke={ outline } strokeLinecap="round" strokeLinejoin="round" strokeWidth={ outline ? outlineWidth * 2 : undefined } style={ { direction : 'ltr' , font : textFont( height , fontFamily ) , paintOrder : 'stroke' , whiteSpace : 'pre' } } textAnchor={ centered ? 'middle' : undefined } x={ x } y={ y }>
                 { text }
             </text>
         ) ;
@@ -26,7 +26,7 @@ const AnnotationDrawing = memo( ( { annotation , fontFamily } ) => annotationSha
 
     return (
         // biome-ignore lint/suspicious/noArrayIndexKey: the parts of a drawing, in their order.
-        <g key={ rank } strokeLinecap="round" strokeLinejoin="round">
+        <g key={ rank } opacity={ alpha } strokeLinecap="round" strokeLinejoin="round">
             { outline && <path d={ d } fill="none" stroke={ outline } strokeWidth={ lineWidth + outlineWidth * 2 } /> }
             <path d={ d } fill={ fill } stroke={ line } strokeWidth={ line ? lineWidth : undefined } />
         </g>

@@ -115,6 +115,8 @@ const ImageAnnotatorDemo = ( { path = 'demo.media.imageAnnotator' } = {} ) =>
         { color : '#00d13b' , id : 2 , size : 7 , type : 'arrow' , x1 : 850 , x2 : 670 , y1 : 172 , y2 : 172 } ,
         { color : '#ef2b2d' , id : 3 , size : 7 , type : 'rectangle' , x1 : 560 , x2 : 745 , y1 : 10 , y2 : 110 } ,
         { id : 4 , look : 'tiles' , size : 7 , tones : [ [ 236 , 186 , 190 ] , [ 166 , 116 , 120 ] ] , type : 'hide' , x1 : 0 , x2 : 140 , y1 : 0 , y2 : 215 } ,
+        { color : '#ffd60a' , id : 5 , points : [ [ 520 , 660 ] , [ 800 , 660 ] ] , size : 7 , type : 'marker' } ,
+        { color : '#ef2b2d' , id : 6 , number : 1 , size : 7 , stamp : 'number' , turn : 0 , type : 'stamp' , x : 500 , y : 60 } ,
     ] , [ page?.text ] ) ;
 
     return (

@@ -15,21 +15,28 @@ export const TEXT_FAMILY = 'system-ui, sans-serif' ;
  */
 export const textFont = ( height , family = TEXT_FAMILY ) => `${ TEXT_WEIGHT } ${ height }px ${ family }` ;
 
-const drawText = ( context , { fill , height , outline , outlineWidth , text , x , y } , family ) =>
+const drawText = ( context , { centered , fill , height , outline , outlineWidth , text , x , y } , family ) =>
 {
     context.font = textFont( height , family ) ;
 
-    context.strokeStyle = outline ;
-    context.lineWidth   = outlineWidth * 2 ;
-    context.strokeText( text , x , y ) ;
+    context.textAlign = centered ? 'center' : 'left' ;
+
+    if ( outline )
+    {
+        context.strokeStyle = outline ;
+        context.lineWidth   = outlineWidth * 2 ;
+        context.strokeText( text , x , y ) ;
+    }
 
     context.fillStyle = fill ;
     context.fillText( text , x , y ) ;
 } ;
 
-const drawPath = ( context , { d , fill , line , lineWidth = 0 , outline , outlineWidth } ) =>
+const drawPath = ( context , { alpha = 1 , d , fill , line , lineWidth = 0 , outline , outlineWidth } ) =>
 {
     const path = new Path2D( d ) ;
+
+    context.globalAlpha = alpha ;
 
     if ( outline )
     {
@@ -50,6 +57,8 @@ const drawPath = ( context , { d , fill , line , lineWidth = 0 , outline , outli
         context.lineWidth   = lineWidth ;
         context.stroke( path ) ;
     }
+
+    context.globalAlpha = 1 ;
 } ;
 
 /**
@@ -97,7 +106,6 @@ const drawAnnotations = ( context , annotations , { fontFamily } = {} ) =>
     context.direction = 'ltr' ;
     context.lineCap   = 'round' ;
     context.lineJoin  = 'round' ;
-    context.textAlign = 'left' ;
 
     for ( const annotation of inDrawingOrder( annotations ) )
     {

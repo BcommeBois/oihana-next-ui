@@ -2,7 +2,7 @@
  * Default copy of `ImageAnnotator` and `ImageAnnotatorModal`.
  *
  * `added`, `changed` and `removed` take the name of a tool (`{0}`), read aloud ; `named` the tool and
- * the words of a text (`{0}`, `{1}`) ; `percent` the zoom.
+ * the words of a text, or what a stamp says (`{0}`, `{1}`) ; `percent` the zoom.
  */
 const imageAnnotator =
 {
@@ -40,10 +40,11 @@ const imageAnnotator =
             bottomLeft  : 'Coin en bas à gauche' ,
             bottomRight : 'Coin en bas à droite' ,
             end         : 'Arrivée' ,
-            size        : 'Taille du texte' ,
+            size        : 'Taille' ,
             start       : 'Départ' ,
             topLeft     : 'Coin en haut à gauche' ,
             topRight    : 'Coin en haut à droite' ,
+            turn        : 'Pointe' ,
         } ,
         help        : 'Entrée pose l’outil choisi au milieu. Les flèches déplacent l’annotation sélectionnée, plus vite avec Maj.' ,
         look        : 'Façon de masquer' ,
@@ -75,6 +76,14 @@ const imageAnnotator =
             thick  : 'Épais' ,
             thin   : 'Fin' ,
         } ,
+        stamps      :
+        {
+            check       : 'Coche' ,
+            cross       : 'Croix' ,
+            exclamation : 'Point d’exclamation' ,
+            number      : 'Numéro' ,
+            question    : 'Point d’interrogation' ,
+        } ,
         textField   : 'Texte à poser sur l’image' ,
         title       : 'Annoter l’image' ,
         toolbar     : 'Outils' ,
@@ -82,8 +91,11 @@ const imageAnnotator =
         {
             arrow  : 'Flèche' ,
             hide   : 'Masquer' ,
+            marker : 'Surligneur' ,
+            pen    : 'Crayon' ,
             select : 'Sélectionner' ,
             shape  : 'Formes' ,
+            stamp  : 'Tampon' ,
             text   : 'Texte' ,
         } ,
         undo        : 'Annuler la dernière action' ,
@@ -126,10 +138,11 @@ const imageAnnotator =
             bottomLeft  : 'Bottom left corner' ,
             bottomRight : 'Bottom right corner' ,
             end         : 'End' ,
-            size        : 'Size of the text' ,
+            size        : 'Size' ,
             start       : 'Start' ,
             topLeft     : 'Top left corner' ,
             topRight    : 'Top right corner' ,
+            turn        : 'Point' ,
         } ,
         help        : 'Enter puts the chosen tool in the middle. The arrows move the selected annotation, faster with Shift.' ,
         look        : 'How it hides' ,
@@ -161,6 +174,14 @@ const imageAnnotator =
             thick  : 'Thick' ,
             thin   : 'Thin' ,
         } ,
+        stamps      :
+        {
+            check       : 'Check mark' ,
+            cross       : 'Cross' ,
+            exclamation : 'Exclamation mark' ,
+            number      : 'Number' ,
+            question    : 'Question mark' ,
+        } ,
         textField   : 'Text to put on the image' ,
         title       : 'Annotate the image' ,
         toolbar     : 'Tools' ,
@@ -168,8 +189,11 @@ const imageAnnotator =
         {
             arrow  : 'Arrow' ,
             hide   : 'Hide' ,
+            marker : 'Highlighter' ,
+            pen    : 'Pen' ,
             select : 'Select' ,
             shape  : 'Shapes' ,
+            stamp  : 'Stamp' ,
             text   : 'Text' ,
         } ,
         undo        : 'Undo' ,

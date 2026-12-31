@@ -2,9 +2,15 @@ import chroma from 'chroma-js' ;
 
 /**
  * What can be put on an image.
- * @type {Readonly<{ ARROW : string , ELLIPSE : string , HIDE : string , LINE : string , RECTANGLE : string , TEXT : string }>}
+ * @type {Readonly<{ ARROW : string , ELLIPSE : string , HIDE : string , LINE : string , MARKER : string , PEN : string , RECTANGLE : string , STAMP : string , TEXT : string }>}
  */
-export const ANNOTATION_TYPES = Object.freeze( { ARROW : 'arrow' , ELLIPSE : 'ellipse' , HIDE : 'hide' , LINE : 'line' , RECTANGLE : 'rectangle' , TEXT : 'text' } ) ;
+export const ANNOTATION_TYPES = Object.freeze( { ARROW : 'arrow' , ELLIPSE : 'ellipse' , HIDE : 'hide' , LINE : 'line' , MARKER : 'marker' , PEN : 'pen' , RECTANGLE : 'rectangle' , STAMP : 'stamp' , TEXT : 'text' } ) ;
+
+/**
+ * What a stamp says.
+ * @type {Readonly<{ CHECK : string , CROSS : string , EXCLAMATION : string , NUMBER : string , QUESTION : string }>}
+ */
+export const STAMP_LOOKS = Object.freeze( { CHECK : 'check' , CROSS : 'cross' , EXCLAMATION : 'exclamation' , NUMBER : 'number' , QUESTION : 'question' } ) ;
 
 /**
  * How a hidden area looks : large squares, or one plain colour.
@@ -14,6 +20,17 @@ export const HIDE_LOOKS = Object.freeze( { PLAIN : 'plain' , TILES : 'tiles' } )
 
 /** The height of a text, for a thickness of `1`. @type {number} */
 export const TEXT_RATIO = 4.2 ;
+
+/** The radius of a stamp, and from its middle to its point, for a thickness of `1`. */
+export const STAMP_RADIUS = 3.1 ;
+export const STAMP_REACH  = 5 ;
+
+/** How wide a highlighter is, for a thickness of `1`, and how much of its colour is seen. */
+const MARKER_WIDTH = 3.4 ;
+const MARKER_ALPHA = 0.42 ;
+
+/** Half the opening of the point of a stamp, in radians. @type {number} */
+const STAMP_OPENING = 0.62 ;
 
 /** From one line of a text to the next, for a height of `1`. @type {number} */
 export const LINE_HEIGHT = 1.2 ;
@@ -157,6 +174,68 @@ const text = ( { color , size , text : words = '' , x , y } ) =>
     } ) ) ;
 } ;
 
+/** A line drawn by hand : rounded from the middle of a segment to the middle of the next. */
+const stroke = points =>
+{
+    const at = ( [ x , y ] ) => `${ round( x ) } ${ round( y ) }` ;
+
+    // A dot : a line with no length would not be drawn everywhere.
+    if ( points.length < 2 )
+    {
+        return points.length === 0 ? '' : `M${ at( points[ 0 ] ) }h0.1` ;
+    }
+
+    const curves = points.slice( 1 , -1 ).map( ( point , rank ) =>
+    {
+        const next = points[ rank + 2 ] ;
+        return `Q${ at( point ) } ${ at( [ ( point[ 0 ] + next[ 0 ] ) / 2 , ( point[ 1 ] + next[ 1 ] ) / 2 ] ) }` ;
+    } ) ;
+
+    return `M${ at( points[ 0 ] ) }${ curves.join( '' ) }L${ at( points.at( -1 ) ) }` ;
+} ;
+
+const pen = ( { points = [] , ...rest } ) => traced( stroke( points ) , { ...rest , filled : false } ) ;
+
+/** No outline : what is under it has to be read. */
+const marker = ( { color , points = [] , size } ) => [ { alpha : MARKER_ALPHA , d : stroke( points ) , line : color , lineWidth : size * MARKER_WIDTH } ] ;
+
+const GLYPHS = { [ STAMP_LOOKS.EXCLAMATION ] : '!' , [ STAMP_LOOKS.QUESTION ] : '?' } ;
+
+/** A disc with a point, and what it says. */
+const stamp = ( { color , number = 1 , size , stamp : look , turn = Math.PI , x , y } ) =>
+{
+    const radius = size * STAMP_RADIUS ;
+    const ink    = outlineOn( color ) ;
+
+    const around = ( angle , far ) => `${ round( x + Math.cos( angle ) * far ) } ${ round( y + Math.sin( angle ) * far ) }` ;
+
+    const drop =
+    {
+        d            : `M${ around( turn + STAMP_OPENING , radius ) }A${ round( radius ) } ${ round( radius ) } 0 1 1 ${ around( turn - STAMP_OPENING , radius ) }L${ around( turn , size * STAMP_REACH ) }Z` ,
+        fill         : color ,
+        outline      : ink ,
+        outlineWidth : size * 0.28 ,
+    } ;
+
+    const at = ( across , down ) => `${ round( x + across * radius ) } ${ round( y + down * radius ) }` ;
+
+    if ( look === STAMP_LOOKS.CHECK )
+    {
+        return [ drop , { d : `M${ at( -0.42 , 0.04 ) }L${ at( -0.1 , 0.36 ) }L${ at( 0.46 , -0.32 ) }` , line : ink , lineWidth : radius * 0.24 } ] ;
+    }
+
+    if ( look === STAMP_LOOKS.CROSS )
+    {
+        return [ drop , { d : `M${ at( -0.34 , -0.34 ) }L${ at( 0.34 , 0.34 ) }M${ at( 0.34 , -0.34 ) }L${ at( -0.34 , 0.34 ) }` , line : ink , lineWidth : radius * 0.24 } ] ;
+    }
+
+    const words  = GLYPHS[ look ] ?? String( number ) ;
+    const height = radius * Math.min( 1.32 , 2.2 / words.length ) ;
+
+    // The middle of a digit is about a third of its height over the line it stands on.
+    return [ drop , { centered : true , fill : ink , height , text : words , x : round( x ) , y : round( y + height * 0.35 ) } ] ;
+} ;
+
 /**
  * 🔑 The tones of the squares are drawn at random between two tones of what is around :
  * no square says what was under it, as the average of its own pixels would.
@@ -211,7 +290,7 @@ const hide = annotation =>
     ] ;
 } ;
 
-const SHAPES = { arrow , ellipse , hide , line , rectangle , text } ;
+const SHAPES = { arrow , ellipse , hide , line , marker , pen , rectangle , stamp , text } ;
 
 /**
  * What an annotation is made of : paths and lines of text, in the pixels of the image.
@@ -222,7 +301,7 @@ const SHAPES = { arrow , ellipse , hide , line , rectangle , text } ;
  * @module helpers/images/annotations/annotationShapes
  *
  * @param {Object} annotation - One of the list `ImageAnnotator` gives.
- * @returns {Array<{ d? : string , text? : string , x? : number , y? : number , height? : number , fill? : string , line? : string , lineWidth? : number , outline? : string , outlineWidth? : number }>}
+ * @returns {Array<{ alpha? : number , centered? : boolean , d? : string , text? : string , x? : number , y? : number , height? : number , fill? : string , line? : string , lineWidth? : number , outline? : string , outlineWidth? : number }>}
  *
  * @example
  * ```js
@@ -232,16 +311,20 @@ const SHAPES = { arrow , ellipse , hide , line , rectangle , text } ;
  */
 const annotationShapes = annotation => SHAPES[ annotation?.type ]?.( annotation ) ?? [] ;
 
+/** What is under the rest, the lowest first. */
+const UNDER = [ ANNOTATION_TYPES.HIDE , ANNOTATION_TYPES.MARKER ] ;
+
 /**
- * The order they are drawn in : what hides goes first, an arrow over it stays seen.
+ * The order they are drawn in : what hides goes first, then the highlighter. An arrow over
+ * them stays seen.
  *
  * @param {Object[]} annotations
  * @returns {Object[]}
  */
 export const inDrawingOrder = annotations =>
 [
-    ...annotations.filter( ( { type } ) => type === ANNOTATION_TYPES.HIDE ) ,
-    ...annotations.filter( ( { type } ) => type !== ANNOTATION_TYPES.HIDE ) ,
+    ...UNDER.flatMap( under => annotations.filter( ( { type } ) => type === under ) ) ,
+    ...annotations.filter( ( { type } ) => !UNDER.includes( type ) ) ,
 ] ;
 
 export default annotationShapes ;

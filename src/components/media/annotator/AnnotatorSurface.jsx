@@ -1,25 +1,27 @@
 import { Fragment , useId , useRef , useState } from 'react' ;
 
-import format from 'vegas-js-core/src/strings/fastformat' ;
-
-import annotationShapes , { ANNOTATION_TYPES , inDrawingOrder } from '../../../helpers/images/annotations/annotationShapes' ;
+import { ANNOTATION_TYPES , inDrawingOrder } from '../../../helpers/images/annotations/annotationShapes' ;
 
 import { BOARD_MARGIN } from '../../../helpers/images/annotations/boardView' ;
 
-import { boundsOf , drawingGripOf , gripsOf , moveAnnotation , pullAnnotation } from '../../../helpers/images/annotations/editAnnotation' ;
+import { boundsOf , drawingGripOf , extendStroke , gripsOf , isStroke , moveAnnotation , pullAnnotation } from '../../../helpers/images/annotations/editAnnotation' ;
 
 import cn from '../../../themes/helpers/cn' ;
 
 import AnnotationDrawing from './AnnotationDrawing' ;
+import AnnotationReach   from './AnnotationReach' ;
 import TextEditor        from './TextEditor' ;
 
-import { SELECT , nameFor } from './tools' ;
+import { SELECT , describeAnnotation } from './tools' ;
 
-const { HIDE , TEXT } = ANNOTATION_TYPES ;
+const { MARKER , PEN , STAMP , TEXT } = ANNOTATION_TYPES ;
 
 /** Under that, in pixels of the page, a press draws nothing and moves nothing. */
 const SMALLEST   = 8 ;
 const TOLERANCE  = 4 ;
+
+/** Between two points of a line drawn by hand, in pixels of the page. @type {number} */
+const STROKE_GAP = 3 ;
 
 /** What a finger may miss a line by, in pixels of the page. @type {number} */
 const REACH = 24 ;
@@ -38,10 +40,11 @@ const GRIP_NAMES =
     bottomLeft  : 'Bottom left corner' ,
     bottomRight : 'Bottom right corner' ,
     end         : 'End' ,
-    size        : 'Size of the text' ,
+    size        : 'Size' ,
     start       : 'Start' ,
     topLeft     : 'Top left corner' ,
     topRight    : 'Top right corner' ,
+    turn        : 'Point' ,
 } ;
 
 const distance = ( a , b ) => Math.hypot( a.x - b.x , a.y - b.y ) ;
@@ -147,8 +150,15 @@ const AnnotatorSurface =
     const begin = ( event , next ) =>
     {
         stageRef.current.setPointerCapture( event.pointerId ) ;
-        gesture.current = { ...next , at : pointOf( event ) , id : event.pointerId , press : pointOf( event ) , start : inImage( event ) } ;
+        gesture.current = { ...next , at : pointOf( event ) , id : event.pointerId , press : pointOf( event ) , start : inImage( event ) , stylus : event.pointerType === 'pen' } ;
         setDragging( next.kind === 'pan' ) ;
+    } ;
+
+    /** A line drawn by hand may end where it began. */
+    const isSmall = ( annotation , far ) =>
+    {
+        const { height , width } = annotation.type === MARKER ? boundsOf( annotation ) : { height : far / scale , width : 0 } ;
+        return Math.max( height , width ) * scale < SMALLEST ;
     } ;
 
     const stop = () =>
@@ -175,6 +185,18 @@ const AnnotatorSurface =
 
         again.current  = null ;
         moving.current = false ;
+
+        // The palm of the hand that holds the stylus is not a finger, whichever came first.
+        if ( event.pointerType === 'touch' && gesture.current?.stylus )
+        {
+            return ;
+        }
+
+        if ( event.pointerType === 'pen' && fingers.current.size > 0 )
+        {
+            fingers.current.clear() ;
+            stop() ;
+        }
 
         if ( event.pointerType === 'touch' )
         {
@@ -251,7 +273,14 @@ const AnnotatorSurface =
             const from = onCreate( tool , start ) ;
 
             onSelect( null ) ;
-            begin( event , { from , grip : drawingGripOf( from ) , isNew : true , kind : 'pull' } ) ;
+            begin( event , { from , grip : drawingGripOf( from ) , isNew : true , kind : isStroke( from ) ? 'stroke' : 'pull' } ) ;
+
+            // A press is enough : a stamp, or a dot.
+            if ( tool === STAMP || tool === PEN )
+            {
+                gesture.current.placed = true ;
+                gesture.current.draft  = onDraft( from ) ;
+            }
         }
     } ;
 
@@ -307,6 +336,28 @@ const AnnotatorSurface =
         now.moved     = true ;
         again.current = null ;
 
+        if ( now.kind === 'stroke' )
+        {
+            const gap = STROKE_GAP / scale ;
+
+            if ( event.shiftKey )
+            {
+                now.draft = onDraft( extendStroke( now.from , inImage( event ) , image , { straight : true } ) ) ;
+                return ;
+            }
+
+            // A fast hand gives several points for one event.
+            const passed = event.nativeEvent.getCoalescedEvents?.() ?? [] ;
+
+            for ( const one of passed.length > 0 ? passed : [ event ] )
+            {
+                now.from = extendStroke( now.from , inImage( one ) , image , { gap } ) ;
+            }
+
+            now.draft = onDraft( now.from ) ;
+            return ;
+        }
+
         const point = inImage( event ) ;
 
         const by = { dx : point.x - now.start.x , dy : point.y - now.start.y } ;
@@ -338,7 +389,7 @@ const AnnotatorSurface =
             return ;
         }
 
-        if ( now.draft && !( now.isNew && distance( pointOf( event ) , now.press ) < SMALLEST ) )
+        if ( now.draft && ( !now.isNew || now.placed || !isSmall( now.draft , distance( pointOf( event ) , now.press ) ) ) )
         {
             onDrop( now.draft , Boolean( now.isNew ) ) ;
         }
@@ -350,7 +401,7 @@ const AnnotatorSurface =
     {
         fingers.current.delete( event.pointerId ) ;
 
-        if ( gesture.current?.id === event.pointerId || fingers.current.size === 0 )
+        if ( gesture.current?.id === event.pointerId || ( gesture.current?.kind === 'pinch' && fingers.current.size === 0 ) )
         {
             stop() ;
         }
@@ -399,18 +450,15 @@ const AnnotatorSurface =
         }
     } ;
 
-    const nameOf = ( { text , type } ) =>
-    {
-        const name = nameFor( type , labels ) ;
-        return text ? format( labels.named ?? '{0} : {1}' , name , text ) : name ;
-    } ;
-
     // The one the pointer holds takes its place in the list, or comes last.
     const shown = draft && !list.some( ( { id } ) => id === draft.id ) ? [ ...list , draft ] : list.map( annotation => ( annotation.id === draft?.id ? draft : annotation ) ) ;
 
     const chosen = editing || !shown.some( ( { id } ) => id === selected ) ? null : shown.find( ( { id } ) => id === selected ) ;
 
     const box = chosen && boundsOf( chosen , measure ) ;
+
+    // One point at a corner : a frame says what it is the corner of.
+    const framed = chosen && ( chosen.type === TEXT || ( isStroke( chosen ) && chosen.points.length !== 2 ) ) ;
 
     return (
         <div
@@ -465,23 +513,21 @@ const AnnotatorSurface =
                                     return null ;
                                 }
 
-                                const area = boundsOf( annotation , measure ) ;
-
                                 return (
                                     <Fragment key={ id }>
                                         { /* biome-ignore lint/a11y/useSemanticElements: a drawing holds no button. */ }
                                         <g
-                                            aria-label      = { nameOf( annotation ) }
+                                            aria-label      = { describeAnnotation( annotation , labels ) }
                                             aria-pressed    = { id === selected }
                                             className       = { cn( 'outline-hidden' , tool === SELECT && 'cursor-move' ) }
                                             data-annotation = { id }
-                                            onFocus         = { () => !gesture.current && onSelect( id , area ) }
+                                            onFocus         = { () => !gesture.current && onSelect( id , boundsOf( annotation , measure ) ) }
                                             role            = "button"
                                             tabIndex        = { 0 }
                                         >
                                             { type === TEXT
-                                                ? <rect { ...area } fill="transparent" />
-                                                : type !== HIDE && annotationShapes( annotation ).map( ( { d } ) => <path d={ d } fill="none" key={ d } stroke="transparent" strokeWidth={ Math.max( REACH / scale , annotation.size ) } /> ) }
+                                                ? <rect { ...boundsOf( annotation , measure ) } fill="transparent" />
+                                                : tool === SELECT && <AnnotationReach annotation={ annotation } reach={ REACH / scale } /> }
 
                                             <AnnotationDrawing annotation={ annotation } fontFamily={ fontFamily } />
                                         </g>
@@ -508,14 +554,14 @@ const AnnotatorSurface =
 
                         { chosen && (
                             <g>
-                                { chosen.type === TEXT && [ { stroke : '#ffffff' } , { stroke : MARK , strokeDasharray : '4 4' } ].map( line => (
+                                { framed && [ { stroke : '#ffffff' } , { stroke : MARK , strokeDasharray : '4 4' } ].map( line => (
                                     <rect className="pointer-events-none" fill="none" height={ box.height * scale + 2 * FRAME } key={ line.stroke } strokeWidth={ 1.5 } width={ box.width * scale + 2 * FRAME } x={ x + box.x * scale - FRAME } y={ y + box.y * scale - FRAME } { ...line } />
                                 ) ) }
 
                                 { gripsOf( chosen , measure ).map( ( { name , x : left , y : top } ) =>
                                 {
-                                    // On the frame of a text, not over its last letter.
-                                    const aside = chosen.type === TEXT ? FRAME : 0 ;
+                                    // On the frame, not over the last letter of a text.
+                                    const aside = framed ? FRAME : 0 ;
 
                                     const place = { cx : x + left * scale + aside , cy : y + top * scale + aside } ;
 
