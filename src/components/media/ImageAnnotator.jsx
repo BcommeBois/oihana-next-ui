@@ -55,19 +55,16 @@
  * ```
  */
 
-import { useEffect , useState } from 'react' ;
-
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import { HIDE_LOOKS } from '../../helpers/images/annotations/annotationShapes' ;
 
-import readImageSize  from '../../helpers/images/readImageSize' ;
-
 import cn from '../../themes/helpers/cn' ;
 
 import AnnotatorBoard from './annotator/AnnotatorBoard' ;
 import useCropSource  from './cropper/useCropSource' ;
+import useSourceSize  from './cropper/useSourceSize' ;
 
 import { DEFAULT_COLORS , DEFAULT_SHAPES , DEFAULT_TOOLS , SELECT , SHAPE , SHAPES , TOOLS } from './annotator/tools' ;
 
@@ -127,34 +124,7 @@ const ImageAnnotator =
 
     const source = useCropSource( file , src ) ;
 
-    // The size of the image of an address, not of the one before.
-    const [ read , setRead ] = useState( null ) ;
-
-    // 🔑 The size the file is written at. An `<img>` may give another one, from the density
-    // the photo declares : what is hidden would be hidden elsewhere.
-    useEffect( () =>
-    {
-        const { file : given , url } = source ;
-
-        if ( !given )
-        {
-            return ;
-        }
-
-        let there = true ;
-
-        const tell = next => there && setRead( { ...next , url } ) ;
-
-        readImageSize( given ).then( size => tell( size.width > 0 ? { image : size } : { failed : true } ) , () => tell( { failed : true } ) ) ;
-
-        return () =>
-        {
-            there = false ;
-        } ;
-    }
-    , [ source ] ) ;
-
-    const { failed , image } = read?.url === source.url ? read : {} ;
+    const { failed , size : image } = useSourceSize( source ) ;
 
     const reason = source.reason ?? ( failed ? 'decode' : null ) ;
 

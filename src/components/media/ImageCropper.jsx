@@ -41,8 +41,6 @@
  * ```
  */
 
-import { useState } from 'react' ;
-
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
@@ -50,6 +48,7 @@ import cn from '../../themes/helpers/cn' ;
 
 import CropStage     from './cropper/CropStage' ;
 import useCropSource from './cropper/useCropSource' ;
+import useSourceSize from './cropper/useSourceSize' ;
 
 /**
  * Why an image cannot be cropped, for a bundle that does not say it.
@@ -103,10 +102,7 @@ const ImageCropper =
 
     const source = useCropSource( file , src ) ;
 
-    // The size of the image of an address, not of the one before.
-    const [ read , setRead ] = useState( null ) ;
-
-    const { failed , size } = read?.url === source.url ? read : {} ;
+    const { failed , size } = useSourceSize( source ) ;
 
     const reason = source.reason ?? ( failed ? 'decode' : null ) ;
 
@@ -118,19 +114,7 @@ const ImageCropper =
         >
             { reason && <p className="m-auto max-w-prose p-6 text-center text-sm text-base-content/70" role="alert">{ labels.errors?.[ reason ] ?? ERRORS[ reason ] }</p> }
 
-            { source.url && !size && !failed && (
-                <>
-                    <span aria-hidden="true" className="loading loading-spinner loading-lg m-auto text-primary" />
-                    { /* biome-ignore lint/performance/noImgElement: read for its size, then shown by the stage. */ }
-                    <img
-                        alt       = ""
-                        className = "sr-only"
-                        onError   = { () => setRead( { failed : true , url : source.url } ) }
-                        onLoad    = { ( { currentTarget : { naturalHeight : height , naturalWidth : width } } ) => setRead( { failed : !width , size : width ? { height , width } : undefined , url : source.url } ) }
-                        src       = { source.url }
-                    />
-                </>
-            ) }
+            { source.url && !size && !failed && <span aria-hidden="true" className="loading loading-spinner loading-lg m-auto text-primary" /> }
 
             { size && (
                 <CropStage

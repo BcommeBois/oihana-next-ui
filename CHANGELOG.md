@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - `ImageCropper` on a photo that declares another size (2026-12-31)
+
+- A few JPEG declare in their EXIF a size that is not the one of their pixels. The frame was then cut elsewhere in the file, without a word. The size is now read from the pixels.
+
 ### Added - Annotate an image (2026-12-31)
 
 - `ImageAnnotator` and `ImageAnnotatorModal` : an arrow, a text, a rectangle, a circle, a line or an area to hide on an image, with a zoom, undo and redo. They give a new file, and what was drawn as plain data to open it again. No new dependency.
