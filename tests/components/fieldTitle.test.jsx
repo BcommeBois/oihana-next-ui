@@ -70,13 +70,17 @@ describe( 'the title of a field' , () =>
         expect( inside( [ false , 'Price' , null ] ) ).toBe( '<span data-text="">Price</span>' ) ;
     } ) ;
 
-    test( 'lets a long word wrap beside a star, and no other' , () =>
+    test( 'lets a long word wrap beside a star or a badge, and no other' , () =>
     {
-        const isBroken = text => renderToStaticMarkup( <FieldTitle>{ text }<b>*</b></FieldTitle> ).includes( 'max-w-[calc(' ) ;
+        const isBroken = text => renderToStaticMarkup( <FieldTitle>{ text }<b>*</b></FieldTitle> ).includes( 'min-w-16' ) ;
 
         expect( isBroken( 'Adresse électronique' ) ).toBe( false ) ;
         expect( isBroken( 'Le anticonstitutionnellement' ) ).toBe( true ) ;
         expect( isBroken( 'Saint-Germain-en-Laye' ) ).toBe( false ) ;
+
+        // What is beside it gives its room first, an icon apart.
+        expect( renderToStaticMarkup( <FieldTitle>Anticonstitutionnellement<b>*</b></FieldTitle> ) ).toContain( ':shrink-[99]' ) ;
+        expect( renderToStaticMarkup( <FieldTitle>Adresse<b>*</b></FieldTitle> ) ).not.toContain( ':shrink-[99]' ) ;
 
         // Alone, it has the whole width.
         expect( renderToStaticMarkup( <FieldTitle>Anticonstitutionnellement</FieldTitle> ) ).toContain( '<span data-text="">' ) ;

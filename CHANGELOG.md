@@ -12,6 +12,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - Redo brings back an image that Ctrl+Z has taken out, when several were put together, or when words were typed while it was sent. It brought back the first one only, or none. It follows the keys, not the menu of the browser.
 
+### Fixed - Four small defects of display (2026-12-31)
+
+- `ReadMore` : a short text no longer moves what is under it when a page drawn by the server gets ready. It kept the room of a button it does not have. A text that is `defaultOpen` still does.
+- `PieChart` with `renderer="canvas"` and a line color of yours (`nivoProps.arcLinkLabelsColor`) : an arc without the room for its label has no line either, as in SVG. A color with `modifiers` needs a browser that has the relative colors of CSS ; the line stays in another.
+- Title of a field : a word of 16 letters or more wraps beside a badge too, not only beside a star. It pushed the badge out of the field.
+- `PageOutline` : on a slow page with `scroll-behavior : smooth`, it waits half a second without a move, not a tenth, before it says that the page has stopped. The title of the address could end a little too high.
+
 ### Added - The movable components speak the language of the page (2026-12-31)
 
 - `SortableList`, `SortableGrid`, `SortableFlex`, `SortableMasonry`, `SortableTable` and `Kanban` : a screen reader hears the name of the item and its place, « Item dropped : Comet, position 3 of 5 », with the column in `Kanban` and `SortableMasonry`. It heard English with internal ids, « Draggable item 42 was dropped over droppable target 42 ». The text that explains the keys is translated too.

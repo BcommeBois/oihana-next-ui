@@ -23,7 +23,8 @@ import useChartTheme   from '../../hooks/useChartTheme' ;
 import { RADIAL } from '../../themes/charts/layout' ;
 import { NIVO }   from '../../themes/charts/palettes' ;
 
-import getLabelText from '../../helpers/charts/getLabelText' ;
+import getLabelText   from '../../helpers/charts/getLabelText' ;
+import inheritedColor from '../../helpers/charts/inheritedColor' ;
 
 import { LABEL_OUTLINE_COLOR , LABEL_OUTLINE_WIDTH } from '../../themes/charts/theme' ;
 
@@ -84,6 +85,9 @@ const HaloedArcLabel = ( props ) => (
  * @returns {React.ReactNode}
  */
 const LinkedArcLabel = ( props ) => props.label === '' ? null : <ArcLinkLabelComponent { ...props } /> ;
+
+/** The color of a line : the one of its arc. */
+const LINE_COLOR = { from : 'color' } ;
 
 /** The two parts of the default label : a name too long is shortened, the value after it is whole or left out. */
 const nameOf  = ( datum ) => String( datum.id ) ;
@@ -281,7 +285,14 @@ const PieChart =
     } ) ;
 
     // The canvas takes no component : the line of a label left out is there, and not seen.
-    const lineColor = useCallback( datum => label( datum ) === '' ? 'transparent' : datum.color , [ label ] ) ;
+    const lineColor = useMemo( () =>
+    {
+        const given = pie.arcLinkLabelsColor ?? LINE_COLOR ;
+        const color = canvas ? inheritedColor( given , pie.theme ?? theme ) : null ;
+
+        return color ? datum => label( datum ) === '' ? 'transparent' : color( datum ) : given ;
+    }
+    , [ canvas , label , pie.arcLinkLabelsColor , pie.theme , theme ] ) ;
 
     const Component = canvas ? ResponsivePieCanvas : ResponsivePie ;
 
@@ -309,7 +320,6 @@ const PieChart =
                     arcLabelsTextColor      = {{ from : 'color' , modifiers : [ [ 'darker' , 2 ] ] }}
                     arcLinkLabel            = { label }
                     arcLinkLabelComponent   = { LinkedArcLabel }
-                    arcLinkLabelsColor      = { canvas ? lineColor : { from : 'color' } }
                     arcLinkLabelsTextColor  = { canvas ? { theme : 'labels.text.fill' } : 'currentColor' }
                     arcLinkLabelsThickness  = { 2 }
                     borderColor             = {{ from : 'color' , modifiers : [ [ 'darker' , 0.8 ] ] }}
@@ -324,6 +334,7 @@ const PieChart =
                     theme                   = { theme }
                     tooltip                 = { tooltip }
                     { ...pie }
+                    arcLinkLabelsColor      = { lineColor }
                     forwardLegendData       = { onLegend }
                 />
             </div>

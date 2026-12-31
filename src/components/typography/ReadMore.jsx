@@ -19,6 +19,12 @@ import Button from '../Button' ;
 /** The height of the lines that are left. Printed, or without a script to unfold it, the text is whole. */
 const CUT = 'max-h-[calc(var(--read-more-lines)*1lh)] overflow-hidden noscript:max-h-none print:max-h-none' ;
 
+/**
+ * Before it is measured, on a page that comes drawn from the server : the button has its room if the text
+ * reaches it, and a short text nothing more than its own. The lines that will be cut are not seen.
+ */
+const GUESS = 'max-h-[calc(var(--read-more-lines)*1lh+var(--size-field,0.25rem)*8+0.25rem)] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_calc(var(--read-more-lines)*1lh),transparent_0)] noscript:max-h-none noscript:[mask-image:none] print:max-h-none print:[mask-image:none]' ;
+
 /** The last line fades, for the reader to know that the text goes on. */
 const FADE = '[mask-image:linear-gradient(to_bottom,#000_calc(100%-1lh),#0006_calc(100%-0.25lh),transparent)] noscript:[mask-image:none] print:[mask-image:none]' ;
 
@@ -108,7 +114,7 @@ const ReadMore =
     const [ focused   , setFocused   ] = useState( false ) ;
     const [ openState , setOpenState ] = useState( defaultOpen ) ;
 
-    /** `null` until it is measured : the button keeps its room. */
+    /** `null` until it is measured. */
     const [ isLong , setIsLong ] = useState( null ) ;
 
     const boxRef    = useRef( null ) ;
@@ -235,12 +241,15 @@ const ReadMore =
     // A text that is whole without a button is not cut, be it for its margins only.
     const isCut = !open && isLong !== false ;
 
+    // Whole, nothing tells yet whether it has a button : it keeps its room.
+    const hasButton = focused || ( isLong ?? open ) ;
+
     const text = open ? lessLabel ?? labels.less ?? 'Show less' : moreLabel ?? labels.more ?? 'Read more' ;
 
     return (
         <div { ...rest } className={ cn( 'flex flex-col items-start gap-1' , className ) }>
             <div
-                className = { cn( 'relative w-full' , isCut && CUT , isCut && isLong && FADE , contentClassName ) }
+                className = { cn( 'relative w-full' , isCut && ( isLong ? [ CUT , FADE ] : GUESS ) , contentClassName ) }
                 id        = { id }
                 onScroll  = { handleScroll }
                 ref       = { boxRef }
@@ -252,7 +261,7 @@ const ReadMore =
                 </span>
                 <div ref={ textRef }>{ children }</div>
             </div>
-            { ( isLong !== false || focused ) && (
+            { hasButton && (
                 <Button
                     aria-controls = { id }
                     aria-label    = { subject ? format( labels.named ?? '{0}: {1}' , text , subject ) : undefined }

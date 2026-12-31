@@ -338,10 +338,20 @@ describe( 'the parts of a page' , () =>
                 expect( frame.asked ).toEqual( [ GO ] ) ;
             } ) ;
 
+            test( 'waits for a slow page, that stops on its way' , async () =>
+            {
+                expect( askedAt( 120 , 'loaded' ) ).toEqual( [] ) ;
+                await settle( 250 ) ;
+
+                frame.scrollTop = 300 ;
+                await settle() ;
+                expect( frame.asked ).toEqual( [ GO ] ) ;
+            } ) ;
+
             test( 'judges once the place of a page that does not move' , async () =>
             {
                 expect( askedAt( 700 , 'loaded' ) ).toEqual( [] ) ;
-                await settle() ;
+                await settle( 650 ) ;
 
                 // They have gone to the title since.
                 frame.scrollTop = 300 ;

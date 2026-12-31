@@ -100,14 +100,24 @@ describe( 'a long text cut after a few lines' , () =>
         }
     } ) ;
 
-    test( 'the page of the server holds the whole text, cut, and keeps the room of the button' , () =>
+    test( 'the page of the server holds the whole text, cut, and no button yet' , () =>
     {
         const html = renderToStaticMarkup( withLocale( { components : { readMore : { more : 'Lire la suite' , named : '{0} : {1}' } } } , <ReadMore lines={ 3 } subject="Les phares">Le texte entier</ReadMore> ) ) ;
 
         expect( html ).toContain( 'Le texte entier' ) ;
         expect( html ).toContain( '--read-more-lines:3' ) ;
         expect( html ).toContain( 'print:max-h-none' ) ;
-        expect( html ).toContain( 'aria-label="Lire la suite : Les phares"' ) ;
+        expect( html ).not.toContain( '<button' ) ;
+
+        // A long text leaves its room to the button, a short one takes no more than its own.
+        expect( html ).toMatch( /max-h-\[calc\(var\(--read-more-lines\)\*1lh\+/ ) ;
+    } ) ;
+
+    test( 'whole from the start, it keeps the room of the button, that says what it is about' , () =>
+    {
+        const html = renderToStaticMarkup( withLocale( { components : { readMore : { less : 'Réduire' , named : '{0} : {1}' } } } , <ReadMore defaultOpen subject="Les phares">Le texte entier</ReadMore> ) ) ;
+
+        expect( html ).toContain( 'aria-label="Réduire : Les phares"' ) ;
         expect( html ).toMatch( /<button[^>]*invisible/ ) ;
     } ) ;
 

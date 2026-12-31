@@ -6,7 +6,7 @@
 const NAMES = [ 'cancelAnimationFrame' , 'document' , 'getComputedStyle' , 'history' , 'location' , 'matchMedia' , 'MutationObserver' , 'requestAnimationFrame' , 'ResizeObserver' , 'window' ] ;
 
 /** Waits for the page to be said still. */
-export const settle = () => new Promise( resolve => { setTimeout( resolve , 170 ) ; } ) ;
+export const settle = ( ms = 170 ) => new Promise( resolve => { setTimeout( resolve , ms ) ; } ) ;
 
 /** An element with a height, at a place of the content of a frame. */
 export const makePart = ( frame , id , at , { hidden = false , ...rest } = {} ) =>

@@ -42,6 +42,9 @@ const LEVELS = [ 2 , 3 ] ;
 /** Between two looks at a page that may still be scrolling, in milliseconds. */
 const LOOK = 100 ;
 
+/** A slow page may not move between two looks, though it is scrolling : it has stopped after as many. */
+const STILL = 5 ;
+
 const NO_LOCALE = {} ;
 
 const NONE = [] ;
@@ -241,6 +244,7 @@ const PageOutline =
             return ;
         }
 
+        let still = 0 ;
         let timer ;
 
         const look = () =>
@@ -265,7 +269,9 @@ const PageOutline =
 
             timer = setTimeout( () =>
             {
-                if ( frame.scrollTop === scrollTop )
+                still = frame.scrollTop === scrollTop ? still + 1 : 0 ;
+
+                if ( still === STILL )
                 {
                     arrived.current = true ;
                     return ;
