@@ -43,8 +43,13 @@ import { MdEdit } from 'react-icons/md' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
-import cn from '../../themes/helpers/cn' ;
+import cn             from '../../themes/helpers/cn' ;
+import useScaledValue from '../../themes/hooks/useScaledValue' ;
+import getDisplay     from '../../themes/layout/display' ;
 import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
+
+/** The word beside the icon : the name of the choice has its room on a narrow screen. */
+const WORD = { xs : 'hidden' , sm : 'inline' } ;
 
 /**
  * @param {Object}          props
@@ -110,6 +115,8 @@ const PickerTrigger =
 
     const changeText = changeLabel ?? change ;
 
+    const word = useScaledValue( WORD ) ;
+
     const boxOpens = clickable && !disabled ;
 
     const onButtonClick = event =>
@@ -161,7 +168,7 @@ const PickerTrigger =
                     onClick    = { onButtonClick }
                 >
                     <Icon className="size-4" aria-hidden="true" />
-                    <span className="hidden sm:inline">{ changeText }</span>
+                    <span className={ cn( getDisplay( word ) ) }>{ changeText }</span>
                 </button>
 
             </div>

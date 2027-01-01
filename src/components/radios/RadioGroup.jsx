@@ -6,7 +6,12 @@ import Radio from './Radio' ;
 
 import FieldTitle from '../labels/FieldTitle' ;
 
-import cn from '../../themes/helpers/cn' ;
+import cn             from '../../themes/helpers/cn' ;
+import useScaledValue from '../../themes/hooks/useScaledValue' ;
+import getGridCols    from '../../themes/layout/gridCols' ;
+
+/** The columns of `layout="grid"`. */
+const GRID_COLUMNS = { xs : 1 , md : 2 , lg : 3 } ;
 
 /**
  * RadioGroup component - Manages a group of radio buttons.
@@ -101,10 +106,12 @@ const RadioGroup = ({
     const labelId  = useId() ;
     const helperId = `${ labelId }-helper` ;
 
+    const across = getGridCols( useScaledValue( GRID_COLUMNS ) ) ;
+
     const layoutClasses = {
         vertical   : 'flex flex-col gap-2',
         horizontal : 'flex flex-row flex-wrap gap-x-4 gap-y-2',
-        grid       : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3',
+        grid       : cn( 'grid' , across , 'gap-3' ),
     } ;
 
     const radios = options.map(( option, index ) => (

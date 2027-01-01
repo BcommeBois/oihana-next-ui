@@ -11,7 +11,9 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import useValue from '../../hooks/useValue' ;
 
-import cn from '../../themes/helpers/cn' ;
+import cn             from '../../themes/helpers/cn' ;
+import useScaledValue from '../../themes/hooks/useScaledValue' ;
+import getGridCols    from '../../themes/layout/gridCols' ;
 
 import InputAddressSearch from '../inputs/InputAddressSearch' ;
 import InputCoordinate , { LATITUDE , LONGITUDE } from '../inputs/InputCoordinate' ;
@@ -19,6 +21,9 @@ import InputCoordinate , { LATITUDE , LONGITUDE } from '../inputs/InputCoordinat
 import fromSchema from '../../helpers/geo/fromSchema' ;
 
 import MapPicker from './MapPicker' ;
+
+/** The two fields side by side, once there is room. */
+const FIELDS = { sm : 2 } ;
 
 /**
  * A position, edited from either end.
@@ -95,6 +100,8 @@ const InputGeoPoint =
     }
     = useI18n( path , NO_LOCALE , false ) ;
 
+    const across = getGridCols( useScaledValue( FIELDS ) ) ;
+
     const [ point , setPoint ] = useValue( defaultValue , valueFromProps , onChange ) ;
 
     const set = ( axis ) => ( number ) => setPoint({ ...point , [ axis ] : number }) ;
@@ -128,7 +135,7 @@ const InputGeoPoint =
                 )
             }
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className={ cn( 'grid gap-3' , across ) }>
                 <InputCoordinate
                     axis     = { LATITUDE }
                     digits   = { digits }

@@ -12,9 +12,12 @@ import useValue from '../../hooks/useValue' ;
 import hexToHsva from '../../helpers/colors/hexToHsva' ;
 import hsvaToHex from '../../helpers/colors/hsvaToHex' ;
 
-import getColorPickerClasses , { CONTAINER , DEFAULT_PRESETS , VIEWPORT , getColorPickerSurfaceClasses } from '../../themes/components/colorPicker' ;
+import getColorPickerClasses , { CONTAINER , DEFAULT_PRESETS , NEVER , STACKED , VIEWPORT , getColorPickerSurfaceClasses } from '../../themes/components/colorPicker' ;
 
 import { HORIZONTAL , VERTICAL } from '../../themes/enums/orientations' ;
+
+import { fitsRoom } from '../../themes/helpers/atRoom' ;
+import useRoom      from '../../themes/hooks/useRoom' ;
 
 import InputHexColor from '../inputs/InputHexColor' ;
 
@@ -86,7 +89,7 @@ const ColorPicker =
 ({
     alpha = false ,
     className ,
-    collapse = VIEWPORT ,
+    collapse : collapseFromProps = VIEWPORT ,
     defaultValue ,
     eyeDropperLabel ,
     onChange : onChangeFromProps ,
@@ -193,6 +196,10 @@ const ColorPicker =
     } ;
 
     const isHorizontal = orientation === HORIZONTAL ;
+
+    // `viewport` looks at the screen alone : with larger texts, the room says which it is.
+    const fits     = fitsRoom( useRoom() , 'sm' ) ;
+    const collapse = collapseFromProps === VIEWPORT && fits !== undefined ? ( fits ? NEVER : STACKED ) : collapseFromProps ;
 
     const { square , column } = getColorPickerSurfaceClasses({ orientation , collapse , size }) ;
 

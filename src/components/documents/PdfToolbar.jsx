@@ -62,7 +62,13 @@ import Button from '../Button' ;
 
 import { usePdfViewer } from './context' ;
 
-import cn from '../../themes/helpers/cn' ;
+import cn             from '../../themes/helpers/cn' ;
+import useScaledValue from '../../themes/hooks/useScaledValue' ;
+import getDisplay     from '../../themes/layout/display' ;
+
+/** What gives way on a narrow screen. */
+const BUTTON = { xs : 'hidden' , sm : 'inline-flex' } ;
+const FACTOR = { xs : 'hidden' , sm : 'inline' } ;
 
 /**
  * One button of the bar : an icon, its name as `title`, and the name again as
@@ -108,6 +114,9 @@ const PdfToolbar =
 }) =>
 {
     const viewer = usePdfViewer() ;
+
+    const button = cn( getDisplay( useScaledValue( BUTTON ) ) ) ;
+    const factor = getDisplay( useScaledValue( FACTOR ) ) ;
 
     const page  = viewer?.page ?? 1 ;
     const pages = viewer?.pages ?? 0 ;
@@ -182,11 +191,11 @@ const PdfToolbar =
                 <div className="flex items-center gap-1">
                     <PdfToolButton { ...shared } disabled={ !ready || !canZoomOut } icon={ MdZoomOut } label={ labels.zoomOut } onClick={ zoomOut } />
                     <PdfToolButton { ...shared } disabled={ !ready || !canZoomIn } icon={ MdZoomIn } label={ labels.zoomIn } onClick={ zoomIn } />
-                    <span className="hidden w-12 text-center text-sm tabular-nums text-muted sm:inline">{ format( labels.zoom ?? '{0}%' , Math.round( zoom * 100 ) ) }</span>
+                    <span className={ cn( 'w-12 text-center text-sm tabular-nums text-muted' , factor ) }>{ format( labels.zoom ?? '{0}%' , Math.round( zoom * 100 ) ) }</span>
                     { showFit && (
                         <>
-                            <PdfToolButton { ...shared } active={ fit === 'width' } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdFitScreen } label={ labels.fitWidth } onClick={ () => setFit( 'width' ) } style={ fit === 'width' ? undefined : 'ghost' } />
-                            <PdfToolButton { ...shared } active={ fit === 'page' } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdCropPortrait } label={ labels.fitPage } onClick={ () => setFit( 'page' ) } style={ fit === 'page' ? undefined : 'ghost' } />
+                            <PdfToolButton { ...shared } active={ fit === 'width' } className={ button } disabled={ !ready } icon={ MdFitScreen } label={ labels.fitWidth } onClick={ () => setFit( 'width' ) } style={ fit === 'width' ? undefined : 'ghost' } />
+                            <PdfToolButton { ...shared } active={ fit === 'page' } className={ button } disabled={ !ready } icon={ MdCropPortrait } label={ labels.fitPage } onClick={ () => setFit( 'page' ) } style={ fit === 'page' ? undefined : 'ghost' } />
                         </>
                     ) }
                 </div>
@@ -194,7 +203,7 @@ const PdfToolbar =
 
             { ( showThumbnails || showSearch || showRotate || showInvert ) && (
                 <div className="flex items-center gap-1">
-                    { showThumbnails && <PdfToolButton { ...shared } active={ thumbnailsOpen } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdGridView } label={ labels.thumbnails } onClick={ toggleThumbnails } style={ thumbnailsOpen ? undefined : 'ghost' } /> }
+                    { showThumbnails && <PdfToolButton { ...shared } active={ thumbnailsOpen } className={ button } disabled={ !ready } icon={ MdGridView } label={ labels.thumbnails } onClick={ toggleThumbnails } style={ thumbnailsOpen ? undefined : 'ghost' } /> }
                     { showSearch && <PdfToolButton { ...shared } active={ searchOpen } disabled={ !ready } icon={ MdSearch } label={ labels.search } onClick={ openSearch } style={ searchOpen ? undefined : 'ghost' } /> }
                     { showRotate && <PdfToolButton { ...shared } disabled={ !ready } icon={ MdRotate90DegreesCw } label={ labels.rotate } onClick={ rotate } /> }
                     { showInvert && <PdfToolButton { ...shared } active={ inverted } aria-pressed={ inverted } disabled={ !ready } icon={ MdContrast } label={ labels.invert ?? 'Inverted colours' } onClick={ toggleInverted } style={ inverted ? undefined : 'ghost' } /> }

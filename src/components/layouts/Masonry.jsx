@@ -2,6 +2,7 @@
 
 import Flex from './Flex' ;
 import Grid from './Grid' ;
+import useDisplay from '../../contexts/display/useDisplay' ;
 import useBreakpoints, { XXL } from '../../themes/hooks/useBreakpoints' ;
 import resolveColumnCount from '../../themes/helpers/resolveColumnCount' ;
 
@@ -152,11 +153,16 @@ const Masonry =
     ...rest
 }) =>
 {
+    const { scale } = useDisplay() ;
+
     const { lg , md , sm , xl , [ XXL ] : xxl } = useBreakpoints( { scaled : true } ) ;
 
     // --------- Determine current column count based on breakpoint
 
     const currentColumns = resolveColumnCount( columns , { sm , md , lg , xl , xxl } ) ;
+
+    // The classes by breakpoint look at the screen alone : with larger texts, the grid is told how many were filled.
+    const drawnColumns = scale > 1 ? currentColumns : columns ;
 
     // --------- Distribute children across columns
 
@@ -204,7 +210,7 @@ const Masonry =
             backgroundColor   = { backgroundColor }
             backgroundPattern = { backgroundPattern }
             className         = { className }
-            cols              = { columns }
+            cols              = { drawnColumns }
             gap               = { gap }
             gapX              = { gapX }
             gapY              = { gapY }

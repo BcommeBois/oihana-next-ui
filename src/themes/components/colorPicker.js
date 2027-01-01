@@ -214,6 +214,12 @@ export const CONTAINER = 'container' ;
 export const NEVER = 'never' ;
 
 /**
+ * Folded, whatever the width : what `viewport` is with larger texts, when the room is missing. Not one to ask for.
+ * @type {string}
+ */
+export const STACKED = 'stacked' ;
+
+/**
  * Valid collapse modes (only meaningful when `orientation` is horizontal).
  * @type {ColorPickerCollapse[]}
  */
@@ -225,6 +231,7 @@ const rowDirectionMap =
     [ NEVER ]     : 'flex-row' ,
     [ VIEWPORT ]  : 'flex-col sm:flex-row' ,
     [ CONTAINER ] : 'flex-col @md:flex-row' ,
+    [ STACKED ]   : 'flex-col' ,
 } ;
 
 // Saturation-square edge per size, per collapse mode (horizontal orientation).
@@ -249,6 +256,12 @@ const squareHorizontalMap =
         [ MD ] : 'w-full @md:w-48' ,
         [ LG ] : 'w-full @md:w-56' ,
     } ,
+    [ STACKED ] :
+    {
+        [ SM ] : 'w-full' ,
+        [ MD ] : 'w-full' ,
+        [ LG ] : 'w-full' ,
+    } ,
 } ;
 
 // Right-hand column (tracks + input + presets) per collapse mode (horizontal orientation).
@@ -257,6 +270,7 @@ const columnHorizontalMap =
     [ NEVER ]     : 'flex-1 min-w-[12rem]' ,
     [ VIEWPORT ]  : 'w-full sm:flex-1 sm:min-w-[12rem]' ,
     [ CONTAINER ] : 'w-full @md:flex-1 @md:min-w-[12rem]' ,
+    [ STACKED ]   : 'w-full' ,
 } ;
 
 /** Base classes for the picker panel (vertical orientation). */

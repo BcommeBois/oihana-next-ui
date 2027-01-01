@@ -14,6 +14,8 @@ import useSortableVoice from '../../hooks/useSortableVoice' ;
 import itemLabel            from '../../helpers/drag/itemLabel' ;
 import { sortableColumn }   from '../../helpers/drag/sortableVoice' ;
 
+import useDisplay from '../../contexts/display/useDisplay' ;
+
 import useBreakpoints , { XXL } from '../../themes/hooks/useBreakpoints' ;
 import resolveColumnCount from '../../themes/helpers/resolveColumnCount' ;
 import { getSortableColumnClasses } from '../../themes/components/sortable' ;
@@ -133,9 +135,14 @@ const SortableMasonry =
     ...rest
 }) =>
 {
+    const { scale } = useDisplay() ;
+
     const { lg , md , sm , xl , [ XXL ] : xxl } = useBreakpoints( { scaled : true } ) ;
 
     const currentColumns = resolveColumnCount( columns , { sm , md , lg , xl , xxl } ) ;
+
+    // The classes by breakpoint look at the screen alone : with larger texts, the grid is told how many were filled.
+    const drawnColumns = scale > 1 ? currentColumns : columns ;
 
     const { items : currentItems , reorder } = useSortableList({ defaultItems , items , onReorder }) ;
 
@@ -232,7 +239,7 @@ const SortableMasonry =
         >
             <Grid
                 className = { className }
-                cols      = { columns }
+                cols      = { drawnColumns }
                 gap       = { gap }
                 gapX      = { gapX }
                 gapY      = { gapY }

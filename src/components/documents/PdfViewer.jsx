@@ -105,7 +105,12 @@ import renderPagesToImages     from '../../helpers/pdf/renderPagesToImages' ;
 import nextZoom , { ZOOM_STEPS } from '../../helpers/pdf/zoomSteps' ;
 import { toDocumentFile }      from '../../helpers/pdf/toPdfSource' ;
 
-import cn from '../../themes/helpers/cn' ;
+import cn             from '../../themes/helpers/cn' ;
+import useScaledValue from '../../themes/hooks/useScaledValue' ;
+import getDisplay     from '../../themes/layout/display' ;
+
+/** The miniatures, where there is room beside the pages. */
+const THUMBNAILS = { xs : 'hidden' , sm : 'flex' } ;
 
 /**
  * The gap around and between the pages, in CSS pixels.
@@ -463,6 +468,8 @@ const PdfViewer =
     // --------- Thumbnails
 
     const [ thumbnailsOpen , setThumbnailsOpen ] = useState( false ) ;
+
+    const thumbnails = useScaledValue( THUMBNAILS ) ;
 
     const toggleThumbnails = useCallback( () => setThumbnailsOpen( value => !value ) , [] ) ;
 
@@ -897,7 +904,7 @@ const PdfViewer =
                 {/* `min-w-0` on the row and the frame : a flex item keeps its content's width otherwise, and the
                     content is the page, sized from the frame — the frame would never narrow, and the page overflow. */}
                 <div className="flex min-h-0 min-w-0 flex-1">
-                    { thumbnailsOpen && <PdfThumbnails className="hidden w-40 sm:flex" /> }
+                    { thumbnailsOpen && <PdfThumbnails className={ cn( 'w-40' , getDisplay( thumbnails ) ) } /> }
 
                 <DocumentFrame
                     actions      = { openInTabLink }

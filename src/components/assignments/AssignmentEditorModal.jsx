@@ -76,7 +76,14 @@ import useSelectionDiff from '../../hooks/useSelectionDiff' ;
 
 import pluralForm from '../../core/i18n/pluralForm' ;
 
+import cn             from '../../themes/helpers/cn' ;
+import useScaledValue from '../../themes/hooks/useScaledValue' ;
+import getDisplay     from '../../themes/layout/display' ;
+
 import FormModal from '../modals/FormModal' ;
+
+/** The count beside the title : the footer has it too. */
+const ASIDE = { xs : 'hidden' , md : 'block' } ;
 
 const UNSAVED = Object.freeze( { one : 'You have {0} unsaved change.' , other : 'You have {0} unsaved changes.' } ) ;
 
@@ -105,6 +112,8 @@ const AssignmentEditorModal =
     const { dirty , selected , toAdd , toRemove , toggle , toggleMany } = useSelectionDiff( attached , { locked } ) ;
 
     const pending = toAdd.length + toRemove.length ;
+
+    const aside = useScaledValue( ASIDE ) ;
 
     // The same sentence twice : beside the title on a wide screen, and in the
     // footer where there is always room. A reader deciding whether to save
@@ -141,7 +150,7 @@ const AssignmentEditorModal =
             onClose       = { onClose }
             onSave        = { handleSave }
             headerOptions = {
-                <div className="hidden md:block text-xs text-muted me-2 tabular-nums">
+                <div className={ cn( getDisplay( aside ) , 'text-xs text-muted me-2 tabular-nums' ) }>
                     { status }
                 </div>
             }

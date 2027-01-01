@@ -11,6 +11,9 @@ import format from 'vegas-js-core/src/strings/fastformat' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import cn        from '../../themes/helpers/cn' ;
+
+import useScaledValue from '../../themes/hooks/useScaledValue' ;
+import getDisplay     from '../../themes/layout/display' ;
 import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 import BottomSheet from '../modals/BottomSheet' ;
@@ -28,6 +31,10 @@ export const RECENT_I18N_PATH = 'components.recent' ;
  * @returns {null}
  */
 const NOTHING = () => null ;
+
+/** The chips from `md`, and under it one line that opens the list. */
+const CHIPS = { xs : 'hidden' , md : 'flex' } ;
+const LINE  = { xs : 'flex' , md : 'hidden' } ;
 
 /**
  * A « recently viewed » bar : the entries as chips that lead back to them,
@@ -86,6 +93,9 @@ const RecentChipsBar = (
 {
     const [ sheet , setSheet ] = useState( false ) ;
 
+    const chips = useScaledValue( CHIPS ) ;
+    const line  = useScaledValue( LINE ) ;
+
     const copy = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
     if ( !Array.isArray( items ) || items.length === 0 )
@@ -101,7 +111,7 @@ const RecentChipsBar = (
 
     return (
         <>
-            <div className={ cn( 'hidden flex-wrap items-center gap-1.5 md:flex' , className ) }>
+            <div className={ cn( getDisplay( chips ) , 'flex-wrap items-center gap-1.5' , className ) }>
                 <span className="inline-flex items-center gap-1 text-xs text-muted">
                     <Icon aria-hidden className="size-4" />
                     { label }
@@ -144,7 +154,7 @@ const RecentChipsBar = (
                 </button>
             </div>
 
-            <div className={ cn( 'flex items-stretch rounded-field border border-base-300 bg-base-200 text-xs md:hidden' , className ) }>
+            <div className={ cn( getDisplay( line ) , 'items-stretch rounded-field border border-base-300 bg-base-200 text-xs' , className ) }>
                 <Link
                     aria-label = { format( copy.open ?? '{0} — the last one viewed' , last.name ) }
                     className  = "flex min-w-0 flex-1 items-center gap-2 py-1.5 pl-2"

@@ -11,7 +11,10 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import cn from '../../themes/helpers/cn' ;
 
-import { getMapClassNames , mapLegendLayouts } from '../../themes/components/map' ;
+import { getMapClassNames , getMapLegendLayout } from '../../themes/components/map' ;
+
+import { fitsRoom } from '../../themes/helpers/atRoom' ;
+import useRoom      from '../../themes/hooks/useRoom' ;
 
 import EmptyState from '../EmptyState' ;
 import Skeleton   from '../Skeleton' ;
@@ -106,6 +109,8 @@ const MapFrame =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
+    const beside = fitsRoom( useRoom() , 'sm' ) ;
+
     const length = ( value ) => ( typeof value === 'number' ? `${ value }px` : value ) ;
 
     const style = aspect
@@ -130,7 +135,7 @@ const MapFrame =
 
     const { className : legendClassName , items , position , ...legendProps } = ( Array.isArray( legend ) ? { items : legend } : legend ) ?? {} ;
 
-    const layout = mapLegendLayouts[ position ] ?? mapLegendLayouts.bottom ;
+    const layout = getMapLegendLayout( position , beside ) ;
 
     const boxClassName = getMapClassNames({ beforeClassName : legend ? cn( layout.map , shared && layout.rest ) : undefined , className }) ;
 

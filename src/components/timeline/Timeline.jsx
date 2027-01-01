@@ -55,6 +55,9 @@ import useDateFormat from '../../hooks/useDateFormat' ;
 
 import getTimelineClasses from '../../themes/components/timeline' ;
 
+import { fitsRoom } from '../../themes/helpers/atRoom' ;
+import useRoom      from '../../themes/hooks/useRoom' ;
+
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 
@@ -81,6 +84,9 @@ const Timeline =
     const labels = useI18n( path , NO_LOCALE , false ) ?? {} ;
 
     const { formatDate } = useDateFormat() ;
+
+    // Unknown at 100 % : the class by breakpoint does it.
+    const fits = fitsRoom( useRoom() , 'md' ) ;
 
     const clock = value =>
     {
@@ -134,7 +140,7 @@ const Timeline =
     }
 
     return (
-        <ul aria-label={ ariaLabel ?? labels.label } className={ getTimelineClasses( { className , compact , orientation , responsive , snapIcon } ) }>
+        <ul aria-label={ ariaLabel ?? labels.label } className={ getTimelineClasses( { className , compact : compact || ( responsive && fits === false ) , orientation , responsive : responsive && fits === undefined , snapIcon } ) }>
             { content }
         </ul>
     ) ;

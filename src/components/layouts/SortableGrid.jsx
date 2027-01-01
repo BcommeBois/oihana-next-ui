@@ -7,6 +7,9 @@ import { DragDropProvider } from '@dnd-kit/react' ;
 import useSortableList      from '../../hooks/useSortableList' ;
 import useSortableListVoice from '../../hooks/useSortableListVoice' ;
 
+import { propsAtRoom } from '../../themes/helpers/atRoom' ;
+import useRoom         from '../../themes/hooks/useRoom' ;
+
 import Grid from './Grid' ;
 
 /**
@@ -71,6 +74,8 @@ const SortableGrid =
     ...rest
 }) =>
 {
+    const room = useRoom() ;
+
     const { items : currentItems , reorder } = useSortableList({ defaultItems , items , onReorder }) ;
 
     const getId = getItemId ?? ( item => item?.id ?? item ) ;
@@ -93,7 +98,7 @@ const SortableGrid =
 
     return (
         <DragDropProvider onDragEnd={ onDragEnd } plugins={ plugins }>
-            <Grid { ...rest }>
+            <Grid { ...propsAtRoom( rest , room ) }>
                 { currentItems.map( ( item , index ) =>
                 {
                     const element = typeof renderItem === 'function' ? renderItem( item , index ) : null ;

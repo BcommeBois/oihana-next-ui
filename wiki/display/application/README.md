@@ -202,6 +202,19 @@ grow less than the texts.
   const isWide = useBreakpoint( 'md' , { scaled : true } )     // from 1152 px at 150 %
   ```
 
+- `Layout`, `ItemsLayout`, `Masonry` and the sortable grids follow : `{ xs : 1 , md : 2 , xl : 3 }` is read for
+  the room that is left. `Grid`, `GridItem`, `Flex` and `StatBand` do not, as a server may draw them. In a
+  client component, `useScaledValue` does it, and gives the object back at 100 % :
+
+  ```jsx
+  import useScaledValue from 'oihana-next-ui/themes/hooks/useScaledValue'
+
+  <Grid cols={ useScaledValue( { xs : 1 , md : 2 , xl : 3 } ) } gap={ 4 }>{ cards }</Grid>
+  ```
+
+  🚨 An item that spans two columns needs it too, in a `Layout` as in a `Grid` : its own `md:` would bring
+  back a second column.
+
   The first drawing of a page that loads is the one of 100 % : the layout settles once React runs.
 - The components of the library follow, even where you give pixels : `pixelsPerHour` or `rowHeight` of
   a `Scheduler`, `height` of a chart, `cellSize` of a `CellGrid` are the values at 100 %. Do not

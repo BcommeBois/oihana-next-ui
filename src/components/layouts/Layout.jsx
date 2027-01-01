@@ -4,6 +4,9 @@ import Flex    from '../../components/layouts/Flex' ;
 import Grid    from '../../components/layouts/Grid' ;
 import Masonry from '../../components/layouts/Masonry' ;
 
+import { propsAtRoom } from '../../themes/helpers/atRoom' ;
+import useRoom         from '../../themes/hooks/useRoom' ;
+
 export const FLEX    = 'flex'    ;
 export const GRID    = 'grid'    ;
 export const MASONRY = 'masonry' ;
@@ -135,62 +138,65 @@ export const displays = [ FLEX , GRID , MASONRY , NONE ] ;
  *     <p>Simple container without flex or grid</p>
  * </Layout>
  */
-const Layout =
-({
-    alignContent ,
-    alignItems ,
-    as ,
-    autoCols ,
-    autoRows ,
-    backgroundColor ,
-    backgroundPattern ,
-    children ,
-    className ,
-    cols ,
-    columnClassName ,
-    columns ,
-    direction ,
-    display = FLEX ,
-    flow ,
-    gap ,
-    gapX ,
-    gapY ,
-    height ,
-    itemHeights ,
-    justifyContent ,
-    justifyItems ,
-    margin ,
-    marginBottom ,
-    marginEnd ,
-    marginLeft ,
-    marginRight ,
-    marginStart ,
-    marginTop ,
-    marginX ,
-    marginY ,
-    padding ,
-    paddingBottom ,
-    paddingEnd ,
-    paddingLeft ,
-    paddingRight ,
-    paddingStart ,
-    paddingTop ,
-    paddingX ,
-    paddingY ,
-    placeContent ,
-    placeItems ,
-    position ,
-    rows ,
-    shadow ,
-    size ,
-    width ,
-    wrap ,
-
-    ref ,
-
-    ...rest
-}) =>
+const Layout = props =>
 {
+    // With larger texts, what goes by breakpoint is the one value of the room that is left.
+    const {
+        alignContent ,
+        alignItems ,
+        as ,
+        autoCols ,
+        autoRows ,
+        backgroundColor ,
+        backgroundPattern ,
+        children ,
+        className ,
+        cols ,
+        columnClassName ,
+        columns ,
+        direction ,
+        display = FLEX ,
+        flow ,
+        gap ,
+        gapX ,
+        gapY ,
+        height ,
+        itemHeights ,
+        justifyContent ,
+        justifyItems ,
+        margin ,
+        marginBottom ,
+        marginEnd ,
+        marginLeft ,
+        marginRight ,
+        marginStart ,
+        marginTop ,
+        marginX ,
+        marginY ,
+        padding ,
+        paddingBottom ,
+        paddingEnd ,
+        paddingLeft ,
+        paddingRight ,
+        paddingStart ,
+        paddingTop ,
+        paddingX ,
+        paddingY ,
+        placeContent ,
+        placeItems ,
+        position ,
+        rows ,
+        shadow ,
+        size ,
+        width ,
+        wrap ,
+
+        ref ,
+
+        ...rest
+    }
+    = propsAtRoom( props , useRoom() ) ;
+
     // Common properties shared between Flex and Grid
     const commonProps =
     {

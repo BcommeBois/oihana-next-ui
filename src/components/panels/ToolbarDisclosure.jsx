@@ -53,6 +53,8 @@ import getFiltersStorageKey , { FILTERS_CLOSED , FILTERS_OPEN } from '../../help
 import setCookie            from '../../helpers/storage/setCookie' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { fitsRoom } from '../../themes/helpers/atRoom' ;
+import useRoom      from '../../themes/hooks/useRoom' ;
 
 /**
  * Where the toggle reads its label when none is given.
@@ -95,6 +97,9 @@ const ToolbarDisclosure =
 
     const { toolbar : toolbarLabel = 'Filters' } = useI18n( path ) ;
 
+    // Out of sight, the word still names the button.
+    const fits = fitsRoom( useRoom() , 'sm' ) ;
+
     const toggle = () =>
     {
         const next = !open ;
@@ -129,7 +134,7 @@ const ToolbarDisclosure =
                     onClick       = { toggle }
                 >
                     <ToggleIcon aria-hidden="true" size="1.125rem" />
-                    <span className="hidden sm:inline">{ label ?? toolbarLabel }</span>
+                    <span className={ fits === undefined ? 'max-sm:sr-only' : fits ? undefined : 'sr-only' }>{ label ?? toolbarLabel }</span>
                     { activeCount > 0 &&
                         <span className="badge badge-xs badge-primary">{ activeCount }</span>
                     }

@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - The grids of cards follow the size of the texts (2027-01-01)
+
+- With `display` on `ApplicationProviders` and larger texts, `Layout`, `ItemsLayout`, `SortableGrid` and `SortableFlex` take what their objects by breakpoint say of the room that is left : `{ xs : 1 , md : 2 , xl : 3 }` on a screen of 1280 px is two columns at 150 %, one at 200 %. At 100 %, or without `display`, the classes are the ones of before.
+- So do `ChoiceTiles`, `RadioGroup` in a grid, `InputGeoPoint`, `ColorPicker` beside its square, the legend beside a map, `Timeline` with `responsive`, `Blockquote`, the families of `IconPickerModal`, `RecentChipsBar`, and what `PickerTrigger`, `ToolbarDisclosure`, `PdfToolbar` and `AssignmentEditorModal` leave out on a phone.
+- `Grid`, `GridItem`, `Flex` and `StatBand` do not, as a server may draw them. New hook `themes/hooks/useScaledValue`, for those of yours : `<Grid cols={ useScaledValue( { xs : 1 , md : 2 } ) }>`. Under it, `themes/hooks/useRoom` and `themes/helpers/atRoom`.
+- 🚨 In a `Layout`, a `GridItem` or a class such as `md:col-span-2` still looks at the screen alone, and may bring back a second column. Give its span through `useScaledValue` too.
+
+### Fixed - The button of `ToolbarDisclosure` has its name on a phone (2027-01-01)
+
+- Its word was hidden from screen readers too, which read a button without a name.
+
 ### Changed - A long name takes two lines in larger texts (2027-01-01)
 
 - With `display` on `ApplicationProviders`, from 150 %, the names the library cuts on one line take two : the titles of `LinkCard` and of the audio player, the options of the filters, the rows of the pickers, of `BarList`, `CheckMatrix`, `PathTree`, `MapMarkerList` and of the files, the events of the agenda, the entries of `RailSidebar`. At 100 %, or without `display`, one line as before.

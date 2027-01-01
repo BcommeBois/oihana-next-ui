@@ -7,9 +7,13 @@
  * @module components/pickers/IconFamilyCards
  */
 
-import cn from '../../themes/helpers/cn' ;
+import cn             from '../../themes/helpers/cn' ;
+import useScaledValue from '../../themes/hooks/useScaledValue' ;
+import getGridCols    from '../../themes/layout/gridCols' ;
 
 import getChoiceCardClasses from '../../themes/components/choiceCard' ;
+
+const COLUMNS = { xs : 2 , sm : 3 } ;
 
 /**
  * @param {Object}  props
@@ -29,7 +33,7 @@ const IconFamilyCards = ( { families , id , label , onSelect , open , value } ) 
     >
         <div className="min-h-0 overflow-hidden">
             { /* biome-ignore lint/a11y/useSemanticElements: these are buttons that change what is shown, not the fields of a form. */ }
-            <div aria-label={ label } className="grid max-h-[40dvh] grid-cols-2 gap-2 overflow-y-auto p-0.5 sm:grid-cols-3" role="group">
+            <div aria-label={ label } className={ cn( 'grid max-h-[40dvh] gap-2 overflow-y-auto p-0.5' , getGridCols( useScaledValue( COLUMNS ) ) ) } role="group">
                 { families.map( ( { description , id : family , label : name } ) => (
                     <button
                         aria-pressed = { family === value }

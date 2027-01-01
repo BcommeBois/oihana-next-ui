@@ -23,19 +23,24 @@ import FieldTitle from '../labels/FieldTitle' ;
 
 import { FIELD_ERROR_CLASS , FIELD_HELPER_CLASS } from '../../themes/components/fieldMessage' ;
 
-import cn from '../../themes/helpers/cn' ;
+import cn             from '../../themes/helpers/cn' ;
+import useScaledValue from '../../themes/hooks/useScaledValue' ;
+import getGridCols    from '../../themes/layout/gridCols' ;
 
 import ChoiceTile from './ChoiceTile' ;
 
-/** One column on a phone, whatever is asked. Whole literals : Tailwind reads them here. */
+/** One column on a phone, whatever is asked. */
 const COLUMNS =
 {
-    1 : 'grid-cols-1' ,
-    2 : 'grid-cols-1 sm:grid-cols-2' ,
-    3 : 'grid-cols-1 sm:grid-cols-3' ,
+    1 : 1 ,
+    2 : { xs : 1 , sm : 2 } ,
+    3 : { xs : 1 , sm : 3 } ,
 } ;
 
-/** The same, by the width of the group : tiles that are `stacked` fit side by side on a phone. */
+/**
+ * The same, by the width of the group : tiles that are `stacked` fit side by side on a phone. Whole
+ * literals : Tailwind reads them here.
+ */
 const STACKED_COLUMNS =
 {
     1 : 'grid-cols-1' ,
@@ -45,7 +50,7 @@ const STACKED_COLUMNS =
 
 /**
  * @typedef {Object} ChoiceTileOption
- * @property {string}          [className] - Additional classes of its tile, such as `sm:col-span-2`.
+ * @property {string}          [className] - Additional classes of its tile, such as `sm:col-span-2`. It looks at the screen alone, where the columns count the size of the texts.
  * @property {boolean}         [disabled]  - Shown but not offered.
  * @property {React.ReactNode} [helper]    - A sentence under the name.
  * @property {React.ReactNode} label       - The name of the answer.
@@ -133,7 +138,9 @@ const ChoiceTiles =
         onChange?.( checked ? [ ...chosen , option ] : chosen.filter( item => item !== option ) ) ;
     } ;
 
-    const grids = stacked ? STACKED_COLUMNS : COLUMNS ;
+    const across = useScaledValue( COLUMNS[ columns ] ?? COLUMNS[ 1 ] ) ;
+
+    const grid = stacked ? STACKED_COLUMNS[ columns ] ?? STACKED_COLUMNS[ 1 ] : getGridCols( across ) ;
 
     return (
         // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is one of two, and both take a name.
@@ -146,7 +153,7 @@ const ChoiceTiles =
         >
             { label && <FieldTitle as="span" id={ labelId }>{ label }</FieldTitle> }
 
-            <div className={ cn( 'grid gap-2' , grids[ columns ] ?? grids[ 1 ] , gridClassName ) }>
+            <div className={ cn( 'grid gap-2' , grid , gridClassName ) }>
                 { options.map( ( { value : option , ...tile } ) => (
                     <ChoiceTile
                         { ...tile }

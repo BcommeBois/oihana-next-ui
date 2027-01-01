@@ -8,6 +8,17 @@
 
 import cn from '../../themes/helpers/cn' ;
 
+import { fitsRoom } from '../../themes/helpers/atRoom' ;
+import useRoom      from '../../themes/hooks/useRoom' ;
+
+/** In a column on a phone, beside its icon from `md`, and each of the two once the room is known. */
+const SHAPES =
+{
+    auto   : { box : 'flex-col md:flex-row' , bordered : 'pl-2 md:pl-4 pr-4 md:pr-8' , plain : 'p-4 md:pr-8' , text : 'text-center md:text-justify' } ,
+    narrow : { box : 'flex-col'             , bordered : 'pl-2 pr-4'                 , plain : 'p-4'         , text : 'text-center' } ,
+    wide   : { box : 'flex-row'             , bordered : 'pl-4 pr-8'                 , plain : 'p-4 pr-8'    , text : 'text-justify' } ,
+} ;
+
 import notEmpty from 'vegas-js-core/src/strings/notEmpty' ;
 
 import parseHtml from '../../helpers/parseHtml' ;
@@ -67,6 +78,9 @@ const Blockquote =
     showIcon = false ,
 }) =>
 {
+    const fits  = fitsRoom( useRoom() , 'md' ) ;
+    const shape = SHAPES[ fits === undefined ? 'auto' : fits ? 'wide' : 'narrow' ] ;
+
     // Icon element
     const iconElement = showIcon && (
         icon ?? (
@@ -84,7 +98,8 @@ const Blockquote =
     const quoteElement = content && (
         <div
             className={ cn(
-                'prose text-sm italic font-normal leading-relaxed text-base-content text-center md:text-justify' ,
+                'prose text-sm italic font-normal leading-relaxed text-base-content' ,
+                shape.text ,
                 quoteClassName ,
             ) }
         >
@@ -94,8 +109,8 @@ const Blockquote =
 
     // Main container classes
     const blockquoteClasses = cn(
-        'flex flex-col md:flex-row items-center gap-4 bg-base-200 rounded-lg shadow-md' ,
-        bordered ? 'border-l-4 pl-2 md:pl-4 pr-4 md:pr-8 py-4' : 'p-4 md:pr-8' ,
+        'flex' , shape.box , 'items-center gap-4 bg-base-200 rounded-lg shadow-md' ,
+        bordered ? [ 'border-l-4' , shape.bordered , 'py-4' ] : shape.plain ,
         bordered && color && getBorderColor( color ) ,
         disabled && disabledClassName ,
         className ,

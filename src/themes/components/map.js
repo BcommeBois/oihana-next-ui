@@ -167,6 +167,16 @@ const BESIDE =
     orientation : { xs : 'horizontal' , sm : 'vertical' } ,
 } ;
 
+/** The same once the room is known, with larger texts. */
+const BESIDE_WIDE =
+{
+    frame       : 'flex w-full flex-row items-center gap-4' ,
+    legend      : 'max-w-2/5' ,
+    map         : 'min-w-0 flex-1' ,
+    rest        : 'h-full min-h-0' ,
+    orientation : 'vertical' ,
+} ;
+
 /** Above or under the map. */
 const STACKED =
 {
@@ -189,6 +199,25 @@ export const mapLegendLayouts =
     left   : { ...BESIDE , leading : true } ,
     right  : BESIDE ,
     top    : { ...STACKED , leading : true } ,
+} ;
+
+/**
+ * The layout of a position for the room of the page.
+ *
+ * @param {MapLegendPosition} [position='bottom']
+ * @param {boolean} [beside] - Whether a legend fits beside the map. Without it, the breakpoint tells.
+ * @returns {{ frame : string , leading : boolean , legend : string , map : string , orientation : Object , rest : string }}
+ */
+export const getMapLegendLayout = ( position , beside ) =>
+{
+    const layout = mapLegendLayouts[ position ] ?? mapLegendLayouts.bottom ;
+
+    if ( beside === undefined || !layout.orientation )
+    {
+        return layout ;
+    }
+
+    return { ...( beside ? BESIDE_WIDE : STACKED ) , leading : layout.leading } ;
 } ;
 
 /**
