@@ -14,6 +14,8 @@
  *     absence `ThemesProvider` warns about at startup ;
  *   - `text-large` and `text-larger` — the custom variants of a page read at 150 %
  *     and more, and at 200 %, when the reader chooses the size of the texts ;
+ *   - `contrasted` — the custom variant of a page in more contrast, and the ground, the ink and
+ *     the edges it has there, whatever the theme ;
  *   - `text-muted` — the grey of a secondary text, readable on `base-100` and `base-200` ;
  *   - `.z-*` and `.rotate-*` — Tailwind 4 has neither of these scales, and the
  *     rotations write `transform` where Tailwind writes `rotate` : `Arrow`
@@ -31,6 +33,8 @@
 
 @custom-variant text-large (&:is([data-display-text~="large"] *));
 @custom-variant text-larger (&:is([data-display-text~="larger"] *));
+
+@custom-variant contrasted (&:is([data-display-contrast="more"] *));
 
 /* =============================
    Secondary text
@@ -107,6 +111,80 @@
         --text-8xl : calc( --theme(--text-8xl inline, 6rem) * ( 1 - var(--display-grown) * 0.4 ) ) ;
         --text-9xl : calc( --theme(--text-9xl inline, 8rem) * ( 1 - var(--display-grown) * 0.4 ) ) ;
         /* biome-ignore-end lint/correctness/noMissingVarFunction: --theme() takes the name of a variable */
+    }
+}
+
+/* =============================
+   More contrast
+   ============================= */
+
+/* Written by `getDisplayScript` and `DisplayProvider`, and absent otherwise.
+
+   Out of any layer : the themes of daisyUI are in one, and these win over each of them. The
+   other colours stay the ones of the theme. An application gives its own after this file, for
+   `html[data-display-contrast="more"][data-theme="…"]`. */
+html[data-display-contrast="more"]
+{
+    --color-base-100     : #FFFFFF ;
+    --color-base-200     : #F3F1EE ;
+    --color-base-300     : #E4E0DA ;
+    --color-base-content : #000000 ;
+
+    /* The edge of a control, 3:1 at least on the three grounds, and a line between two rows. */
+    --display-edge       : #767676 ;
+    --display-line       : color-mix( in oklab , var(--display-edge) 50% , transparent ) ;
+}
+
+html[data-display-contrast="more"][data-dark="true"]
+{
+    --color-base-100     : #0F1115 ;
+    --color-base-200     : #1A1D24 ;
+    --color-base-300     : #262B35 ;
+    --color-base-content : #FFFFFF ;
+
+    --display-edge       : #8A93A3 ;
+}
+
+/* `border-base-300` and `border-base-200`, and not `bg-base-300` : an edge is darker than a ground. */
+@theme inline
+{
+    --border-color-base-200 : var(--display-line, var(--color-base-200)) ;
+    --border-color-base-300 : var(--display-edge, var(--color-base-300)) ;
+}
+
+/* The fields of daisyUI draw their own edge, at 20 % of the ink. In its layer, the lowest : a
+   field with a colour, in error, or off keeps the edge it has. */
+@layer utilities
+{
+    @layer daisyui.l1.l2.l3
+    {
+        html[data-display-contrast="more"] :is( .input , .select , .textarea , .file-input ):not( :focus , :focus-within )
+        {
+            --input-color : var(--display-edge) ;
+        }
+
+        html[data-display-contrast="more"] :is( .checkbox , .radio ):not( :checked , [aria-checked="true"] )
+        {
+            border-color : var(--input-color, var(--display-edge)) ;
+        }
+
+        html[data-display-contrast="more"] :is( .input , .textarea , .input input , .textarea textarea )::placeholder
+        {
+            opacity : 0.7 ;
+        }
+
+        html[data-display-contrast="more"] .menu-title
+        {
+            color : color-mix( in oklab , var(--color-base-content) 75% , transparent ) ;
+        }
+    }
+
+    @layer daisyui.l1.l2
+    {
+        html[data-display-contrast="more"] .card-border
+        {
+            border-color : var(--display-edge) ;
+        }
     }
 }
 

@@ -4,8 +4,8 @@ const panel =
     {
         whole :
         {
-            title : 'Les cinq réglages (`SettingsPanel`)' ,
-            text  : 'Ce sont les vrais : ils changent toute la vitrine. Un réglage impossible n’est pas affiché, comme le plein écran sur un iPhone.' ,
+            title : 'Les six réglages (`SettingsPanel`)' ,
+            text  : 'Ce sont les vrais : ils changent tout le lab. Un réglage impossible n’est pas affiché, comme le plein écran sur un iPhone.' ,
         } ,
 
         own :
@@ -33,8 +33,8 @@ const panel =
     {
         whole :
         {
-            title : 'The five settings (`SettingsPanel`)' ,
-            text  : 'These are the real ones: they change the whole showcase. A setting that cannot be changed is not shown, like full screen on an iPhone.' ,
+            title : 'The six settings (`SettingsPanel`)' ,
+            text  : 'These are the real ones: they change the whole lab. A setting that cannot be changed is not shown, like full screen on an iPhone.' ,
         } ,
 
         own :

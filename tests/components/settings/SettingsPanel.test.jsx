@@ -8,6 +8,7 @@ import ChoiceTiles       from '../../../src/components/choices/ChoiceTiles' ;
 import SegmentedControl  from '../../../src/components/SegmentedControl' ;
 import Toggle            from '../../../src/components/checkboxes/Toggle' ;
 import SettingsContext   from '../../../src/components/settings/context' ;
+import ContrastSetting   from '../../../src/components/settings/ContrastSetting' ;
 import FullscreenSetting from '../../../src/components/settings/FullscreenSetting' ;
 import LangSetting       from '../../../src/components/settings/LangSetting' ;
 import SettingRow        from '../../../src/components/settings/SettingRow' ;
@@ -27,7 +28,7 @@ import { withLocale }            from '../../support/locale' ;
 
 const nothing = () => {} ;
 
-const display    = { levels : [ 100 , 150 ] , reset : nothing , scale : 1.5 , setText : nothing , text : 150 } ;
+const display    = { contrast : 'normal' , contrasts : [ 'system' , 'normal' , 'more' ] , isContrasted : false , levels : [ 100 , 150 ] , reset : nothing , scale : 1.5 , setContrast : nothing , setText : nothing , text : 150 } ;
 const feedback   = { setSound : nothing , sound : true } ;
 const fullscreen = { isFullscreen : false , toggleFullscreen : nothing } ;
 const lang       = { lang : 'fr' , languages : [ 'fr' , 'en' ] , setLang : nothing } ;
@@ -86,7 +87,7 @@ describe( 'SettingsPanel' , () =>
     {
         const html = draw( <SettingsPanel /> ) ;
 
-        const places = [ 'Sound' , 'aria-label="Theme"' , 'Size of the texts' , 'Language' ].map( text => html.indexOf( text ) ) ;
+        const places = [ 'Sound' , 'aria-label="Theme"' , 'Contrast' , 'Size of the texts' , 'Language' ].map( text => html.indexOf( text ) ) ;
 
         expect( places ).not.toContain( -1 ) ;
         expect( places ).toEqual( [ ...places ].sort( ( a , b ) => a - b ) ) ;
@@ -114,7 +115,7 @@ describe( 'SettingsPanel' , () =>
 
     test( 'a setting that cannot be changed leaves nothing, not even an empty box' , () =>
     {
-        const html = draw( <SettingsPanel><SoundSetting /><TextSizeSetting /><LangSetting /><FullscreenSetting /></SettingsPanel> , { display : null , feedback : null , lang : { ...lang , languages : [ 'fr' ] } } ) ;
+        const html = draw( <SettingsPanel><SoundSetting /><ContrastSetting /><TextSizeSetting /><LangSetting /><FullscreenSetting /></SettingsPanel> , { display : null , feedback : null , lang : { ...lang , languages : [ 'fr' ] } } ) ;
 
         expect( html ).toMatch( /^<div[^>]*><div[^>]*><\/div><\/div>$/ ) ;
     } ) ;
@@ -133,6 +134,25 @@ describe( 'the settings' , () =>
         partOf( ThemeSetting , ChoiceTiles , [ [ ThemesContext , { ...themes , setTheme : value => chosen.push( value ) } ] ] ).props.onChange( 'light' ) ;
 
         expect( chosen ).toEqual( [ 'light' ] ) ;
+    } ) ;
+
+    test( 'the contrast' , () =>
+    {
+        const chosen = [] ;
+
+        const control = partOf( ContrastSetting , SegmentedControl , [ [ DisplayContext , { ...display , setContrast : value => chosen.push( value ) } ] ] ) ;
+
+        expect( control.props.items ).toEqual( [ { key : 'system' , label : 'Auto' } , { key : 'normal' , label : 'Normal' } , { key : 'more' , label : 'More' } ] ) ;
+        expect( control.props.value ).toBe( 'normal' ) ;
+
+        control.props.onChange( 'more' ) ;
+
+        expect( chosen ).toEqual( [ 'more' ] ) ;
+    } ) ;
+
+    test( 'the contrast is not there when the application does not offer it' , () =>
+    {
+        expect( partOf( ContrastSetting , SegmentedControl , [ [ DisplayContext , { ...display , contrasts : [] } ] ] ) ).toBeNull() ;
     } ) ;
 
     test( 'the size of the texts' , () =>

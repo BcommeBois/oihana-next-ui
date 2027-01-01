@@ -6,7 +6,7 @@ import DisplayContext from './context' ;
 
 /**
  * The display settings of the reader. Without a `DisplayProvider` above, the texts
- * have the size of the browser and `setText` does nothing.
+ * have the size of the browser, the colours are the ones of the theme, and nothing changes them.
  *
  * @module contexts/display/useDisplay
  *
@@ -23,6 +23,9 @@ import DisplayContext from './context' ;
  * // What is in pixels does not follow by itself
  * const { scale } = useDisplay() ;
  * <Chart height={ 240 * scale } />
+ *
+ * // The contrast : 'system', 'normal' or 'more'
+ * const { contrast , setContrast } = useDisplay() ;
  * ```
  */
 const useDisplay = () => use( DisplayContext ) ;

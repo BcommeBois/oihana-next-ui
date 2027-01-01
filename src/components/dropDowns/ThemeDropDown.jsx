@@ -6,7 +6,10 @@
  * {@link module:components/buttons/ThemeButton} goes from light to dark in one press, and never
  * back to the device. This one takes two presses, and can.
  *
- * Its button shows what is chosen, not what is on screen : a third icon while the page follows
+ * With `display` on `ApplicationProviders`, the contrast is under them : the one of the device,
+ * the one of the theme, or more.
+ *
+ * Its button shows the theme that is chosen, not what is on screen : a third icon while the page follows
  * the device.
  *
  * @module components/dropDowns/ThemeDropDown
@@ -20,7 +23,12 @@
  * ```
  */
 
-import { MdBrightnessAuto , MdCheck , MdDarkMode , MdLightMode } from 'react-icons/md' ;
+import { useId } from 'react' ;
+
+import { MdBrightnessAuto , MdCheck , MdContrast , MdDarkMode , MdLightMode , MdOutlineCircle } from 'react-icons/md' ;
+
+import { MORE_CONTRAST , NORMAL_CONTRAST , SYSTEM_CONTRAST } from '../../contexts/display/contrasts' ;
+import useDisplay                                            from '../../contexts/display/useDisplay' ;
 
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
@@ -43,10 +51,28 @@ const CHOICES =
     { fallback : 'Dark'            , icon : MdDarkMode       , value : DARK } ,
 ] ;
 
+const CONTRAST_CHOICES =
+{
+    [ SYSTEM_CONTRAST ] : { fallback : 'Like the device' , icon : MdBrightnessAuto } ,
+    [ NORMAL_CONTRAST ] : { fallback : 'Normal'          , icon : MdOutlineCircle } ,
+    [ MORE_CONTRAST ]   : { fallback : 'More'            , icon : MdContrast } ,
+} ;
+
+/** One choice of the list. `describedBy` : the title of its group. */
+const drawChoice = ( { chosen , describedBy , icon : Icon , label , onChoose , value } ) => (
+    <li key={ value }>
+        <button aria-describedby={ describedBy } aria-pressed={ chosen } className={ cn( chosen && 'font-semibold' ) } onClick={ onChoose } type="button">
+            <Icon aria-hidden="true" className={ ICON_CLASS } />
+            <span className="grow">{ label }</span>
+            <MdCheck aria-hidden="true" className={ cn( ICON_CLASS , !chosen && 'invisible' ) } />
+        </button>
+    </li>
+) ;
+
 /**
  * @param {Object} props
  * @param {string} [props.className] - Classes of the button.
- * @param {string} [props.path='components.dropdowns.theme'] - i18n path of the labels : `title`, `system`, `light`, `dark`.
+ * @param {string} [props.path='components.dropdowns.theme'] - i18n path of the labels : `title`, `system`, `light`, `dark`, and `contrast`, `normal`, `more`.
  * @param {import('../../themes/components/dropdown').DropdownPlacement} [props.placement='end'] - The side of the button the list is lined up with.
  * @param {boolean} [props.showTooltip=true] - The name of the button, as a tooltip.
  * @param {import('../../themes/components/tooltip').TooltipAlignment} [props.tooltipAlign]
@@ -66,7 +92,10 @@ const ThemeDropDown =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const { setTheme , theme } = useThemes() ;
+    const { contrast , contrasts , setContrast } = useDisplay() ;
+    const { setTheme , theme }                   = useThemes() ;
+
+    const contrastId = useId() ;
 
     const { icon : Current } = CHOICES.find( ( { value } ) => value === theme ) ?? CHOICES[ 0 ] ;
 
@@ -85,26 +114,39 @@ const ThemeDropDown =
                 </Tooltip>
             ) }
         >
-            { ( { close } ) => CHOICES.map( ( { fallback , icon : Icon , value } ) =>
+            { ( { close } ) =>
             {
-                const chosen = value === theme ;
-
-                const choose = () =>
+                const choose = ( set , value ) => () =>
                 {
-                    setTheme( value ) ;
+                    set( value ) ;
                     close() ;
                 } ;
 
                 return (
-                    <li key={ value }>
-                        <button aria-pressed={ chosen } className={ cn( chosen && 'font-semibold' ) } onClick={ choose } type="button">
-                            <Icon aria-hidden="true" className={ ICON_CLASS } />
-                            <span className="grow">{ labels[ value ] ?? fallback }</span>
-                            <MdCheck aria-hidden="true" className={ cn( ICON_CLASS , !chosen && 'invisible' ) } />
-                        </button>
-                    </li>
+                    <>
+                        { CHOICES.map( ( { fallback , icon , value } ) => drawChoice
+                        ( {
+                            chosen   : value === theme ,
+                            icon ,
+                            label    : labels[ value ] ?? fallback ,
+                            onChoose : choose( setTheme , value ) ,
+                            value ,
+                        } ) ) }
+
+                        { contrasts.length > 0 && <li className="menu-title text-muted" id={ contrastId }>{ labels.contrast ?? 'Contrast' }</li> }
+
+                        { contrasts.map( value => drawChoice
+                        ( {
+                            chosen      : value === contrast ,
+                            describedBy : contrastId ,
+                            icon        : CONTRAST_CHOICES[ value ].icon ,
+                            label       : labels[ value ] ?? CONTRAST_CHOICES[ value ].fallback ,
+                            onChoose    : choose( setContrast , value ) ,
+                            value ,
+                        } ) ) }
+                    </>
                 ) ;
-            } ) }
+            } }
         </Dropdown>
     ) ;
 } ;

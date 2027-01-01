@@ -7,8 +7,9 @@ import { renderToStaticMarkup } from 'react-dom/server' ;
 import Dropdown      from '../../src/components/dropDowns/Dropdown' ;
 import ThemeDropDown from '../../src/components/dropDowns/ThemeDropDown' ;
 
-import ConfigContext from '../../src/contexts/config/context' ;
-import ThemesContext from '../../src/contexts/themes/context' ;
+import ConfigContext  from '../../src/contexts/config/context' ;
+import DisplayContext from '../../src/contexts/display/context' ;
+import ThemesContext  from '../../src/contexts/themes/context' ;
 
 import Navbar from '../../src/display/ui/Navbar' ;
 
@@ -21,6 +22,26 @@ const LABELS = { dark : 'Sombre' , light : 'Clair' , system : 'Comme l’apparei
 const LOCALE = { components : { dropdowns : { theme : LABELS } } } ;
 
 const themes = theme => ( { isDark : theme === 'dark' , setTheme : () => {} , theme , toggleIsDark : () => {} } ) ;
+
+const display = ( contrast , setContrast = () => {} ) => ( { ...DisplayContext._currentValue , contrast , contrasts : [ 'system' , 'normal' , 'more' ] , setContrast } ) ;
+
+/** Every button of a list, in its order. */
+const buttonsOf = tree =>
+{
+    const found = [] ;
+
+    findElement( tree , element =>
+    {
+        if ( element.type === 'button' )
+        {
+            found.push( element ) ;
+        }
+
+        return false ;
+    } ) ;
+
+    return found ;
+} ;
 
 const draw = ( element , { locale = LOCALE , theme = 'system' } = {} ) =>
     renderToStaticMarkup( withLocale( locale , <ThemesContext value={ themes( theme ) }>{ element }</ThemesContext> ) ) ;
@@ -71,12 +92,40 @@ describe( 'ThemeDropDown' , () =>
         const hook = runHook( () => ThemeDropDown( {} ) , new Map( [ [ ThemesContext , context ] ] ) ) ;
         const rows = hook.current.props.children( { close : () => chosen.push( 'closed' ) } ) ;
 
-        for ( const row of rows )
+        for ( const { props } of buttonsOf( rows ) )
         {
-            findElement( row , ( { type } ) => type === 'button' ).props.onClick() ;
+            props.onClick() ;
         }
 
         expect( chosen ).toEqual( [ 'system' , 'closed' , 'light' , 'closed' , 'dark' , 'closed' ] ) ;
+    } ) ;
+
+    test( 'the contrast is under the themes, when it can be chosen' , () =>
+    {
+        expect( list( 'light' ) ).not.toContain( 'menu-title' ) ;
+
+        const html = draw( <DisplayContext value={ display( 'more' ) }><Rows /></DisplayContext> , { theme : 'light' } ) ;
+
+        const id = /<li class="menu-title[^"]*" id="([^"]+)">Contrast<\/li>/.exec( html )[ 1 ] ;
+
+        expect( html.split( `aria-describedby="${ id }"` ) ).toHaveLength( 4 ) ;
+        expect( html.match( /aria-pressed="true"/g ) ).toHaveLength( 2 ) ;
+        expect( html ).toMatch( /aria-pressed="true"(?:(?!<\/button>).)*<span class="grow">More</ ) ;
+    } ) ;
+
+    test( 'a contrast is given to the page, and closes the list' , () =>
+    {
+        const chosen = [] ;
+
+        const contexts = new Map( [ [ DisplayContext , display( 'system' , value => chosen.push( value ) ) ] , [ ThemesContext , themes( 'light' ) ] ] ) ;
+        const rows     = runHook( () => ThemeDropDown( {} ) , contexts ).current.props.children( { close : () => chosen.push( 'closed' ) } ) ;
+
+        for ( const { props } of buttonsOf( rows ).slice( 3 ) )
+        {
+            props.onClick() ;
+        }
+
+        expect( chosen ).toEqual( [ 'system' , 'closed' , 'normal' , 'closed' , 'more' , 'closed' ] ) ;
     } ) ;
 
     test( 'gives the focus back to its button' , () =>

@@ -7,7 +7,7 @@ import getThemeScript from '../../../src/contexts/themes/getThemeScript' ;
 import ThemesProvider from '../../../src/contexts/themes/provider' ;
 import { runHook }    from '../../support/hook' ;
 
-const GLOBALS = [ 'document' , 'getComputedStyle' , 'localStorage' , 'StorageEvent' , 'window' ] ;
+const GLOBALS = [ 'document' , 'getComputedStyle' , 'localStorage' , 'MutationObserver' , 'StorageEvent' , 'window' ] ;
 
 const PAPER = '#ffffff' ;
 const INK   = '#101010' ;
@@ -126,6 +126,38 @@ describe( 'ThemesProvider , no theme chosen' , () =>
         open( { theme : 'custom' } ) ;
 
         expect( attributes[ 'data-theme' ] ).toBe( 'custom' ) ;
+    } ) ;
+} ) ;
+
+describe( 'ThemesProvider , the contrast' , () =>
+{
+    test( 'the colours are read again when it changes, until the page is left' , () =>
+    {
+        let paper = PAPER ;
+        let seen  = null ;
+
+        globalThis.document.documentElement = {} ;
+        globalThis.getComputedStyle         = () => ( { getPropertyValue : name => ( name === '--color-base-100' ? paper : '' ) } ) ;
+
+        globalThis.MutationObserver = class
+        {
+            constructor( heard ) { this.heard = heard ; }
+            disconnect() { seen = null ; }
+            observe( _node , { attributeFilter } ) { seen = { attributeFilter , heard : this.heard } ; }
+        } ;
+
+        const themes = open() ;
+
+        expect( seen.attributeFilter ).toEqual( [ 'data-display-contrast' ] ) ;
+
+        paper = '#fefefe' ;
+        seen.heard() ;
+
+        expect( themes().colors[ 'base-100' ] ).toBe( '#fefefe' ) ;
+
+        mounted.unmount() ;
+
+        expect( seen ).toBeNull() ;
     } ) ;
 } ) ;
 

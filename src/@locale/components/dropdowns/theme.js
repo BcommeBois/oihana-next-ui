@@ -2,17 +2,23 @@ const theme =
 {
     fr :
     {
-        dark   : 'Sombre' ,
-        light  : 'Clair' ,
-        system : 'Comme l’appareil' ,
-        title  : 'Thème' ,
+        contrast : 'Contraste' ,
+        dark     : 'Sombre' ,
+        light    : 'Clair' ,
+        more     : 'Renforcé' ,
+        normal   : 'Normal' ,
+        system   : 'Comme l’appareil' ,
+        title    : 'Thème' ,
     } ,
     en :
     {
-        dark   : 'Dark' ,
-        light  : 'Light' ,
-        system : 'Like the device' ,
-        title  : 'Theme' ,
+        contrast : 'Contrast' ,
+        dark     : 'Dark' ,
+        light    : 'Light' ,
+        more     : 'More' ,
+        normal   : 'Normal' ,
+        system   : 'Like the device' ,
+        title    : 'Theme' ,
     } ,
 } ;
 

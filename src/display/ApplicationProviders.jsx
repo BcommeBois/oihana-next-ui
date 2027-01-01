@@ -38,7 +38,7 @@
  * @param {Object}          props
  * @param {React.ReactNode} props.children                      - The application tree.
  * @param {Object}          [props.config]                      - Application configuration, handed to the `ConfigProvider` ; its `defaultLang`, `version` and `versionCheck` are read here.
- * @param {boolean|import('../contexts/display/textLevels').DisplayOptions} [props.display=false] - The reader chooses the size of the texts (`DisplayProvider`, `useDisplay`) : `true`, or its options. Give the same ones to `getDisplayScript`. A new version keeps the choice. Off by default.
+ * @param {boolean|import('../contexts/display/textLevels').DisplayOptions} [props.display=false] - The reader chooses the size of the texts and the contrast (`DisplayProvider`, `useDisplay`) : `true`, or its options. Give the same ones to `getDisplayScript`. A new version keeps the choice. Off by default.
  * @param {boolean}         [props.fullscreenLockEscape=false]  - In the browser's full screen, keep the Escape key for the page (`FullscreenProvider`'s `lockEscape`) : a dialog or a viewer closes on Escape, and full screen is left through the button or by holding Escape. Chrome and Edge only ; off by default. The reader may choose otherwise, with `EscapeLockToggle`.
  * @param {string}          [props.fullscreenStorageKey]        - Where the device keeps that choice (`FullscreenProvider`). Name it per application : two applications served from one origin would otherwise share it.
  * @param {string}          [props.feedbackStorageKey]          - Where the device's sound and vibration settings are kept (`FeedbackProvider`). Name it per application : two applications served from one origin would otherwise share them.

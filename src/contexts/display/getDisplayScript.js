@@ -1,6 +1,6 @@
 /**
  * The startup script of the display settings : the page opens with the size of
- * text the reader chose, rather than growing once React runs.
+ * text and the contrast the reader chose, rather than changing once React runs.
  *
  * Put it in `<head>`, with `suppressHydrationWarning` on `<html>`. It needs
  * `themes/base.css`. Give it the options of `ApplicationProviders`' `display`.
@@ -17,40 +17,52 @@
  */
 import toScriptLiteral from '../../helpers/toScriptLiteral' ;
 
-import { markOf , resolveDisplay } from './textLevels' ;
+import { MORE_CONTRAST , NORMAL_CONTRAST } from './contrasts' ;
+import { markOf , resolveDisplay }        from './textLevels' ;
+
+import { MORE_CONTRAST_QUERY } from '../../themes/helpers/prefersMoreContrast' ;
 
 const getDisplayScript = options =>
 {
-    const { defaultText , levels , storageKey } = resolveDisplay( options ) ;
+    const { contrast , defaultText , levels , storageKey } = resolveDisplay( options ) ;
+
+    const contrastScript = !contrast ? '' : `
+    const contrast = stored?.contrast ;
+
+    if ( contrast === ${ toScriptLiteral( MORE_CONTRAST ) } || ( contrast !== ${ toScriptLiteral( NORMAL_CONTRAST ) } && window.matchMedia?.( ${ toScriptLiteral( MORE_CONTRAST_QUERY ) } ).matches ) )
+    {
+        root.setAttribute( 'data-display-contrast' , ${ toScriptLiteral( MORE_CONTRAST ) } ) ;
+    }
+` ;
 
     return `
 (function ()
 {
     const marks = ${ toScriptLiteral( levels.map( level => [ level , markOf( level ) ] ) ) } ;
 
-    let chosen = null ;
+    const root = document.documentElement ;
+
+    let stored = null ;
 
     try
     {
-        chosen = JSON.parse( localStorage.getItem( ${ toScriptLiteral( storageKey ) } ) )?.text ;
+        stored = JSON.parse( localStorage.getItem( ${ toScriptLiteral( storageKey ) } ) ) ;
     }
     catch
     {
-        // Blocked, or not a setting : the default size.
+        // Blocked, or not a setting : the default ones.
     }
 
     const find = function ( text ) { return marks.find( function ( level ) { return level[ 0 ] === text ; } ) ; } ;
 
-    const size = find( chosen ) ?? find( ${ toScriptLiteral( defaultText ) } ) ;
+    const size = find( stored?.text ) ?? find( ${ toScriptLiteral( defaultText ) } ) ;
 
     if ( size[ 1 ] !== null )
     {
-        const root = document.documentElement ;
-
         root.setAttribute( 'data-display-text' , size[ 1 ] ) ;
         root.style.setProperty( '--display-text' , String( size[ 0 ] / 100 ) ) ;
     }
-})();
+${ contrastScript }})();
 ` ;
 } ;
 

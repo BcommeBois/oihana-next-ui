@@ -38,6 +38,7 @@ const isLevel = value => Number.isFinite( value ) && value >= NORMAL && value <=
 
 /**
  * @typedef {Object} DisplayOptions
+ * @property {boolean} [contrast=true] - Whether the reader may choose the contrast, and the page follows the one of the device. `false` for an application whose colours are not ready for it.
  * @property {number} [defaultText=100] - The size while none is chosen. One of `levels`, else the first of them.
  * @property {number[]} [levels=[100, 125, 150, 200]] - The sizes offered, from 100 to 200. The others are left out.
  * @property {string} [storageKey='display'] - Where the device keeps the settings.
@@ -47,14 +48,14 @@ const isLevel = value => Number.isFinite( value ) && value >= NORMAL && value <=
  * The options, checked. The startup script and the provider read them the same way.
  *
  * @param {DisplayOptions} [options]
- * @returns {{ defaultText : number , levels : number[] , storageKey : string }}
+ * @returns {{ contrast : boolean , defaultText : number , levels : number[] , storageKey : string }}
  */
-export const resolveDisplay = ( { defaultText = NORMAL , levels = TEXT_LEVELS , storageKey = STORAGE_KEY } = {} ) =>
+export const resolveDisplay = ( { contrast = true , defaultText = NORMAL , levels = TEXT_LEVELS , storageKey = STORAGE_KEY } = {} ) =>
 {
     const asked = [ ...new Set( levels.filter( isLevel ) ) ].sort( ( a , b ) => a - b ) ;
     const sizes = asked.length > 0 ? asked : [ ...TEXT_LEVELS ] ;
 
-    return { defaultText : sizes.includes( defaultText ) ? defaultText : sizes[ 0 ] , levels : sizes , storageKey } ;
+    return { contrast : contrast !== false , defaultText : sizes.includes( defaultText ) ? defaultText : sizes[ 0 ] , levels : sizes , storageKey } ;
 } ;
 
 /**

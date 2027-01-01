@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - The reader chooses the contrast (2027-01-01)
+
+- With `display` on `ApplicationProviders`, the page follows the contrast the device asks for, and the reader may choose : the one of the device, normal, or more. It goes with the light theme and the dark one. `display={ { contrast : false } }` leaves it out. Without `display`, nothing changes.
+- In more contrast, the ground is white and the ink black, or nearly black and white in the dark, and the edges are seen, those of the fields included. It holds for any theme. The other colours are the ones of your theme : `themes/daisyui/oihana.css` has stronger ones for its two themes, a darker red in the light and a salmon one in the dark. For a theme of your own, add yours for `html[data-display-contrast="more"][data-theme="…"]`.
+- `ContrastSetting` is in the `SettingsPanel`, under the theme. `ThemeDropDown` shows the three choices under the themes.
+- `useDisplay()` gives `contrast`, `contrasts`, `setContrast( contrast )` and `isContrasted`. The variant `contrasted:` adapts a page. `useThemes().colors`, read by the charts, follows. `usePrefersMoreContrast()` says what the device asks for.
+- `getDisplayScript` opens the page in the right contrast. Give it the options of `display`, as before.
+- Applications with their own texts : add `contrast`, `normal` and `more` to `components.settings` and to `components.dropdowns.theme` if you use them. They are in English otherwise.
+
 ### Changed - The grey texts are easier to read (2027-01-01)
 
 - The secondary texts of the library are a little darker in the light theme, and lighter in the dark one : 4.5:1 at least on `base-100` and `base-200`, where many were at 3.6:1 or less. Two greys side by side may now be the same. The decorative icons and what is disabled do not change.

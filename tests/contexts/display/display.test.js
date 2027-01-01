@@ -14,6 +14,17 @@ import { runHook } from '../../support/hook' ;
 
 const GLOBALS = [ 'document' , 'localStorage' , 'StorageEvent' , 'window' ] ;
 
+/** A device that asks for more contrast, or not. */
+const device = Object.assign( new EventTarget() , { matches : false } ) ;
+
+const turnDevice = matches =>
+{
+    device.matches = matches ;
+    device.dispatchEvent( new Event( 'change' ) ) ;
+} ;
+
+const CONTRASTED = { 'data-display-contrast' : 'more' } ;
+
 let before ;
 let mounted ;
 let page ;
@@ -42,7 +53,9 @@ beforeEach( () =>
     globalThis.document     = { documentElement : { removeAttribute : erase , setAttribute : write , style : { removeProperty : erase , setProperty : write } } } ;
     globalThis.localStorage = { getItem : key => stored.get( key ) ?? null , removeItem : key => stored.delete( key ) , setItem : ( key , value ) => stored.set( key , value ) } ;
     globalThis.StorageEvent = class extends Event {} ;
-    globalThis.window       = new EventTarget() ;
+    globalThis.window       = Object.assign( new EventTarget() , { matchMedia : () => device } ) ;
+
+    device.matches = false ;
 } ) ;
 
 afterEach( () =>
@@ -142,6 +155,136 @@ describe( 'getDisplayScript' , () =>
     } ) ;
 } ) ;
 
+describe( 'getDisplayScript , the contrast' , () =>
+{
+    const opened = ( stored , matches , options ) =>
+    {
+        page           = {} ;
+        device.matches = matches ;
+        choose( stored ) ;
+        start( options ) ;
+
+        return page ;
+    } ;
+
+    test( 'is the one of the device until one is chosen' , () =>
+    {
+        for ( const stored of [ null , {} , { contrast : 'system' } , { contrast : 'loud' } ] )
+        {
+            expect( opened( stored , false ) ).toEqual( {} ) ;
+            expect( opened( stored , true ) ).toEqual( CONTRASTED ) ;
+        }
+
+        expect( opened( { contrast : 'normal' } , true ) ).toEqual( {} ) ;
+        expect( opened( { contrast : 'more' } , false ) ).toEqual( CONTRASTED ) ;
+    } ) ;
+
+    test( 'does nothing when the application does not want it' , () =>
+    {
+        expect( opened( { contrast : 'more' } , true , { contrast : false } ) ).toEqual( {} ) ;
+    } ) ;
+
+    test( 'goes with the size' , () =>
+    {
+        expect( opened( { contrast : 'more' , text : 150 } , false ) ).toEqual( { ...CONTRASTED , 'data-display-text' : 'large' , '--display-text' : '1.5' } ) ;
+    } ) ;
+
+    test( 'a browser that knows no media query opens as usual' , () =>
+    {
+        globalThis.window = {} ;
+
+        start() ;
+
+        expect( page ).toEqual( {} ) ;
+    } ) ;
+} ) ;
+
+describe( 'DisplayProvider , the contrast' , () =>
+{
+    test( 'follows the device while none is chosen' , () =>
+    {
+        const display = open() ;
+
+        expect( display() ).toMatchObject( { contrast : 'system' , contrasts : [ 'system' , 'normal' , 'more' ] , isContrasted : false } ) ;
+        expect( page ).toEqual( {} ) ;
+
+        turnDevice( true ) ;
+
+        expect( display().isContrasted ).toBe( true ) ;
+        expect( page ).toEqual( CONTRASTED ) ;
+
+        turnDevice( false ) ;
+
+        expect( page ).toEqual( {} ) ;
+    } ) ;
+
+    test( 'a choice is applied, kept with the size, and the device no longer counts' , () =>
+    {
+        choose( { text : 150 } ) ;
+
+        const display = open() ;
+
+        display().setContrast( 'more' ) ;
+
+        expect( display() ).toMatchObject( { contrast : 'more' , isContrasted : true , text : 150 } ) ;
+        expect( page ).toMatchObject( CONTRASTED ) ;
+        expect( JSON.parse( stored.get( 'display' ) ) ).toEqual( { contrast : 'more' , text : 150 } ) ;
+
+        display().setContrast( 'normal' ) ;
+        turnDevice( true ) ;
+
+        expect( display() ).toMatchObject( { contrast : 'normal' , isContrasted : false } ) ;
+        expect( page ).not.toHaveProperty( 'data-display-contrast' ) ;
+
+        display().setContrast( 'system' ) ;
+
+        expect( page ).toMatchObject( CONTRASTED ) ;
+    } ) ;
+
+    test( 'an unknown one changes nothing' , () =>
+    {
+        open()().setContrast( 'loud' ) ;
+
+        expect( stored.size ).toBe( 0 ) ;
+    } ) ;
+
+    test( 'reset goes back to the one of the device' , () =>
+    {
+        choose( { contrast : 'more' } ) ;
+
+        const display = open() ;
+
+        display().reset() ;
+
+        expect( display() ).toMatchObject( { contrast : 'system' , isContrasted : false } ) ;
+        expect( page ).toEqual( {} ) ;
+    } ) ;
+
+    test( 'one chosen in another tab is followed' , () =>
+    {
+        const display = open() ;
+
+        choose( { contrast : 'more' } ) ;
+        window.dispatchEvent( Object.assign( new Event( 'storage' ) , { key : 'display' } ) ) ;
+
+        expect( display().contrast ).toBe( 'more' ) ;
+        expect( page ).toEqual( CONTRASTED ) ;
+    } ) ;
+
+    test( 'off, there is nothing to choose and the device does not count' , () =>
+    {
+        choose( { contrast : 'more' } ) ;
+        device.matches = true ;
+
+        const display = open( { contrast : false } ) ;
+
+        display().setContrast( 'more' ) ;
+
+        expect( display() ).toMatchObject( { contrast : 'system' , contrasts : [] , isContrasted : false } ) ;
+        expect( page ).toEqual( {} ) ;
+    } ) ;
+} ) ;
+
 describe( 'DisplayProvider' , () =>
 {
     test( 'starts at the size of the browser' , () =>
@@ -210,7 +353,7 @@ describe( 'DisplayProvider' , () =>
 
     test( 'without a provider, there is one size and nothing to choose' , () =>
     {
-        expect( DisplayContext._currentValue ).toMatchObject( { levels : [ 100 ] , scale : 1 , text : 100 } ) ;
+        expect( DisplayContext._currentValue ).toMatchObject( { contrasts : [] , isContrasted : false , levels : [ 100 ] , scale : 1 , text : 100 } ) ;
     } ) ;
 } ) ;
 

@@ -5,10 +5,13 @@ const settings =
 {
     fr :
     {
+        contrast   : 'Contraste' ,
         dark       : 'Sombre' ,
         fullscreen : 'Plein écran' ,
         language   : 'Langue' ,
         light      : 'Clair' ,
+        more       : 'Renforcé' ,
+        normal     : 'Normal' ,
         sound      : 'Son' ,
         system     : 'Auto' ,
         textSize   : 'Taille des textes' ,
@@ -17,10 +20,13 @@ const settings =
 
     en :
     {
+        contrast   : 'Contrast' ,
         dark       : 'Dark' ,
         fullscreen : 'Full screen' ,
         language   : 'Language' ,
         light      : 'Light' ,
+        more       : 'More' ,
+        normal     : 'Normal' ,
         sound      : 'Sound' ,
         system     : 'Auto' ,
         textSize   : 'Size of the texts' ,

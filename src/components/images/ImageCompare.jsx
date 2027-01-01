@@ -436,7 +436,7 @@ const ImageCompare =
                     dir       = "ltr"
                     className = { cn
                     (
-                        'relative flex size-9 items-center justify-center rounded-full border border-base-content/20 bg-base-100 text-base-content shadow-md' ,
+                        'relative flex size-9 items-center justify-center rounded-full border border-base-content/20 contrasted:border-base-content/60 bg-base-100 text-base-content shadow-md' ,
                         'group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary' ,
                         axis.icons ,
                     ) }

@@ -280,7 +280,7 @@ const Surface =
         const observer = new MutationObserver( bump ) ;
         const media    = window.matchMedia?.( '(prefers-color-scheme: dark)' ) ;
 
-        observer.observe( document.documentElement , { attributeFilter : [ 'class' , 'data-dark' , 'data-theme' ] , attributes : true } ) ;
+        observer.observe( document.documentElement , { attributeFilter : [ 'class' , 'data-dark' , 'data-display-contrast' , 'data-theme' ] , attributes : true } ) ;
         media?.addEventListener( 'change' , bump ) ;
 
         return () =>

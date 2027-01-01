@@ -96,3 +96,46 @@
     --color-error             : #E17F87 ;
     --color-error-content     : #2E3440 ;
 }
+
+/* The same two themes in more contrast, over the ground and the ink of `themes/base.css` :
+   7:1 at least as a text on `base-100`, 4.5:1 on the two others, and 7:1 under their own text. */
+
+html[data-display-contrast="more"][data-theme="oihana-ui-light"]
+{
+    --color-primary           : #A81412 ;
+    --color-primary-content   : #FFFFFF ;
+    --color-secondary         : #6B5000 ;
+    --color-secondary-content : #FFFFFF ;
+    --color-accent            : #434C5E ;
+    --color-accent-content    : #FFFFFF ;
+    --color-neutral           : #4C566A ;
+    --color-neutral-content   : #FFFFFF ;
+    --color-info              : #564700 ;
+    --color-info-content      : #FFFFFF ;
+    --color-success           : #23502F ;
+    --color-success-content   : #FFFFFF ;
+    --color-warning           : #713A1B ;
+    --color-warning-content   : #FFFFFF ;
+    --color-error             : #8A1F2B ;
+    --color-error-content     : #FFFFFF ;
+}
+
+html[data-display-contrast="more"][data-theme="oihana-ui-dark"]
+{
+    --color-primary           : #FF8A7E ;
+    --color-primary-content   : #000000 ;
+    --color-secondary         : #F9BF05 ;
+    --color-secondary-content : #000000 ;
+    --color-accent            : #B8C2D3 ;
+    --color-accent-content    : #000000 ;
+    --color-neutral           : #D8DEE9 ;
+    --color-neutral-content   : #000000 ;
+    --color-info              : #EBCB8B ;
+    --color-info-content      : #000000 ;
+    --color-success           : #A3BE8C ;
+    --color-success-content   : #000000 ;
+    --color-warning           : #E8A58F ;
+    --color-warning-content   : #000000 ;
+    --color-error             : #F29AA1 ;
+    --color-error-content     : #000000 ;
+}

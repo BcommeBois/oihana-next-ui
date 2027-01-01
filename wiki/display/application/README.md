@@ -103,7 +103,7 @@ talks to.
 | `LangProvider` | the current language and the list — `useLang` |
 | `LocaleProvider` | the translations — `useI18n( 'path.to.bundle' )` |
 | `ThemeProvider` | light or dark — `useThemes()` gives `{ isDark , setTheme , theme , toggleIsDark }` |
-| `DisplayProvider` | the size of the texts — `useDisplay()`. Only with `display`, see [below](#the-size-of-the-texts) |
+| `DisplayProvider` | the size of the texts and the contrast — `useDisplay()`. Only with `display`, see [below](#the-size-of-the-texts) |
 | `ApplicationProvider` | the shell's state : navbar and sidebar shown, the root's classes |
 | `FullScreenProvider` | `useFullscreen()`, derived from the document, so Escape reports itself. **`fullscreenLockEscape`** keeps the Escape key for the page in full screen (Keyboard Lock API, Chrome and Edge) : a dialog or a viewer closes on Escape, full screen is left through the button or by holding Escape — off by default, and `escapeLocked` says whether it took. The reader may choose, with `EscapeLockToggle` : the choice stays on the device and wins over the prop |
 | `NavigationProvider` | the menu tree, its open groups, its mode |
@@ -161,7 +161,8 @@ around them, up to 200 %. Two places to fill, with the same options :
 |---|---|---|
 | `levels` | `[ 100 , 125 , 150 , 200 ]` | the sizes offered, in percent. Out of 100 to 200, a size is left out |
 | `defaultText` | `100` | the size while none is chosen |
-| `storageKey` | `'display'` | where the choice is kept. A new version of the application keeps it |
+| `contrast` | `true` | whether the reader chooses the [contrast](#the-contrast) too |
+| `storageKey` | `'display'` | where the choices are kept. A new version of the application keeps them |
 
 `TextSizeDropDown` is a button that opens the sizes. `Navbar` shows it with
 `controls={ { text : true } }`. For a control of your own :
@@ -189,6 +190,38 @@ grow less than the texts.
 - 🚨 What is in pixels does not follow : `text-[13px]`, the height of a chart. `useDisplay().scale` is
   the ratio to multiply it by, `1.5` at 150 %.
 
+## The contrast
+
+It comes with `display`, and goes with the light theme and the dark one. The page follows the
+device until the reader chooses :
+
+| `contrast` | |
+|---|---|
+| `'system'` | the one the device asks for. The default |
+| `'normal'` | the colours of the theme, whatever the device asks for |
+| `'more'` | the ground is white and the ink black, or nearly black and white in the dark, and the edges are seen |
+
+`ContrastSetting` is in the [panel of settings](#a-panel-of-settings), and `ThemeDropDown` shows the
+three choices under the themes. For a control of your own, `useDisplay()` gives `contrast`,
+`contrasts` and `setContrast`. `isContrasted` says what the page shows.
+
+**The colours of your theme.** The ground, the ink and the edges change for any theme. The other
+colours do not : give stronger ones, after `themes/base.css`. Aim at 7:1 on `base-100`.
+
+```css
+html[data-display-contrast="more"][data-theme="my-light"]
+{
+    --color-primary         : #A81412 ;
+    --color-primary-content : #FFFFFF ;
+}
+```
+
+The two themes of `themes/daisyui/oihana.css` have theirs.
+
+**To adapt a page :** `contrasted:` applies in more contrast, `border-base-content/20
+contrasted:border-base-content/60`. `border-base-300` and the fields follow by themselves. A block
+with a `data-theme` of its own keeps its normal colours.
+
 ## A secondary text
 
 `text-muted` is the grey of the library, from `themes/base.css` : readable on `base-100` and
@@ -197,8 +230,8 @@ theme. An icon may be lighter : `text-base-content/60` at least when nothing els
 
 ## A panel of settings
 
-`SettingsPanel` holds what the reader may choose : the sound, full screen, the theme, the size of the
-texts, the language. It draws its content alone, for a sheet, a window or a page :
+`SettingsPanel` holds what the reader may choose : the sound, full screen, the theme, the contrast,
+the size of the texts, the language. It draws its content alone, for a sheet, a window or a page :
 
 ```jsx
 <BottomSheet ariaLabel="Settings" onClose={ hide }>
@@ -229,6 +262,7 @@ const { setVibration , vibration } = useFeedback() ;
 | Setting | Not drawn |
 |---|---|
 | `ThemeSetting` | — |
+| `ContrastSetting` | without `display` on `ApplicationProviders`, or with `contrast : false` in it |
 | `TextSizeSetting` | without `display` on `ApplicationProviders` |
 | `LangSetting` | when there is one language |
 | `SoundSetting` | without a `FeedbackProvider` |

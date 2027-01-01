@@ -106,7 +106,7 @@ const dimensionLimit = ( width , height ) =>
 const zoneLooks =
 {
     accept : 'border-primary bg-primary/10' ,
-    idle   : 'border-base-content/25 hover:border-primary/60 hover:bg-base-200/60' ,
+    idle   : 'border-base-content/25 contrasted:not-hover:border-base-content/60 hover:border-primary/60 hover:bg-base-200/60' ,
     reject : 'border-error bg-error/10' ,
 } ;
 

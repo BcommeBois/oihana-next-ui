@@ -248,6 +248,22 @@ const ThemesProvider =
     }
     , [ attribute , dark , light , resolvedIsDark , storageKey , tag ] ) ;
 
+    // The contrast changes the colours without changing the theme. `DisplayProvider` is under this one : what it writes on the page is heard.
+    useEffect( () =>
+    {
+        if ( typeof MutationObserver === 'undefined' )
+        {
+            return ;
+        }
+
+        const observer = new MutationObserver( () => setColors( extractThemeColorsFromDOM() ) ) ;
+
+        observer.observe( document.documentElement , { attributeFilter : [ 'data-display-contrast' ] , attributes : true } ) ;
+
+        return () => observer.disconnect() ;
+    }
+    , [] ) ;
+
     useThemeColor( colors[ themeColorKey ] ?? 'base-100' , syncThemeColor ) ;
 
     return (
