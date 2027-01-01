@@ -214,7 +214,7 @@ const UrlPagination =
                     }
 
                     { showLabel &&
-                        <span className="text-sm text-base-content/50 tabular-nums">
+                        <span className="text-sm text-muted tabular-nums">
                             { `${ pageLabel } ${ currentPage } / ${ pageCount }` }
                         </span>
                     }

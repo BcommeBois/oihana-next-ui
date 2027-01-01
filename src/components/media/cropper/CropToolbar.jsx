@@ -73,7 +73,7 @@ const CropToolbar =
         ) }
 
         <div className="ms-auto flex items-center gap-1">
-            { showSize && <span className="px-1 text-sm tabular-nums text-base-content/70">{ format( labels.size ?? '{0} × {1} px' , rounded.width , rounded.height ) }</span> }
+            { showSize && <span className="px-1 text-sm tabular-nums text-muted">{ format( labels.size ?? '{0} × {1} px' , rounded.width , rounded.height ) }</span> }
             { showFields && <ToolButton aria-controls={ fieldsShown ? fieldsId : undefined } aria-expanded={ fieldsShown } icon={ MdStraighten } label={ labels.exact ?? 'Exact place and size' } onClick={ onFields } tooltipAlign="end" /> }
             { showReset && <ToolButton icon={ MdRestartAlt } label={ labels.reset ?? 'Back to the whole image' } onClick={ reset } tooltipAlign="end" /> }
         </div>

@@ -161,7 +161,7 @@ const ScanList =
     return (
         <div className={ cn( 'flex flex-col gap-2' , className ) }>
             { lines?.length > 0 && (
-                <p className="text-xs text-base-content/60">{ summary() }</p>
+                <p className="text-xs text-muted">{ summary() }</p>
             ) }
 
             { lines?.length > 0
@@ -197,7 +197,7 @@ const ScanList =
                         } ) }
                     </List>
                 )
-                : <p className="text-sm text-base-content/60">{ empty ?? labels.empty }</p> }
+                : <p className="text-sm text-muted">{ empty ?? labels.empty }</p> }
 
             { name && <input name={ name } type="hidden" value={ JSON.stringify( lines ?? [] ) } /> }
         </div>

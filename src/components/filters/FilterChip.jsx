@@ -94,7 +94,7 @@ const FilterChip =
             { Icon && <Icon size={ 11 } aria-hidden="true" className="shrink-0 text-base-content/40" /> }
             { children }
             { typeof count === 'number' && (
-                <span className="text-base-content/40 tabular-nums">
+                <span className="text-muted tabular-nums">
                     { formatNumber( count , { maximumFractionDigits : 0 } ) }
                 </span>
             ) }

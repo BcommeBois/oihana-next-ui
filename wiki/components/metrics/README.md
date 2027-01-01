@@ -147,7 +147,7 @@ const BANDS = [ 50 , 30 , 20 ] // poor up to 50, fair up to 80, good up to 100
     <div className="flex flex-col gap-1" key={ key }>
         <div className="flex items-baseline justify-between text-sm">
             <span className="font-medium">{ labels[ key ] }</span>
-            <span className="tabular-nums text-base-content/60">{ `${ actual[ key ] } / ${ target[ key ] }` }</span>
+            <span className="tabular-nums text-muted">{ `${ actual[ key ] } / ${ target[ key ] }` }</span>
         </div>
         <CategoryBar
             colors  = { QUALITATIVE_COLORS }

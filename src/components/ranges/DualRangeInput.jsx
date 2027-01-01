@@ -158,7 +158,7 @@ const DualRangeInput =
                 ? (
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-sm">
-                            { label } { unit && <span className="text-xs text-base-content/60">{ unit }</span> }
+                            { label } { unit && <span className="text-xs text-muted">{ unit }</span> }
                         </span>
                         { fields }
                     </div>
@@ -181,7 +181,7 @@ const DualRangeInput =
             />
 
             { compact && note && (
-                <div className="-mt-1.5 text-right text-xs text-base-content/45 tabular-nums">{ note }</div>
+                <div className="-mt-1.5 text-right text-xs text-muted tabular-nums">{ note }</div>
             ) }
 
         </div>

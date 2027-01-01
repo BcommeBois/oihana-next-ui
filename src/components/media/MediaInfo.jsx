@@ -47,7 +47,7 @@ const MediaInfo = ( { children , className , fields , item , path = 'components.
         <MediaPanel className={ className } label={ labels.info ?? 'Information' }>
             { children ?? ( rows.length > 0
                 ? <FieldTable rows={ rows.map( row => ( { ...row , valueClassName : 'whitespace-pre-line' } ) ) } />
-                : <p className="text-sm text-base-content/60">{ labels.noInfo ?? 'Nothing more is known of this file.' }</p>
+                : <p className="text-sm text-muted">{ labels.noInfo ?? 'Nothing more is known of this file.' }</p>
             ) }
         </MediaPanel>
     ) ;

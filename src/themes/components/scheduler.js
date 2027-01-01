@@ -76,7 +76,7 @@ export const SCHEDULER_AGENDA_ROW = 'flex flex-col gap-0.5 @md:flex-row @md:item
  * two when the gutter is all there is — see the break in `SchedulerAgenda`, which
  * is toggled by the same container query.
  */
-export const SCHEDULER_AGENDA_TIME = 'w-full shrink-0 ps-1 text-start @md:w-16 @md:ps-0 @md:pt-1 @md:text-end font-mono text-xs tabular-nums text-base-content/70' ;
+export const SCHEDULER_AGENDA_TIME = 'w-full shrink-0 ps-1 text-start @md:w-16 @md:ps-0 @md:pt-1 @md:text-end font-mono text-xs tabular-nums text-muted' ;
 
 /**
  * An event, as a card in a list.
@@ -132,7 +132,7 @@ export const SCHEDULER_EVENT_CANCELLED = 'line-through' ;
 export const SCHEDULER_EVENT_POSTPONED = 'border-dashed' ;
 
 /** Said of an event whose span runs past the day it is drawn in. */
-export const SCHEDULER_EVENT_CONTINUES = 'text-base-content/60' ;
+export const SCHEDULER_EVENT_CONTINUES = 'text-muted' ;
 
 /**
  * The month grid.
@@ -147,7 +147,7 @@ export const SCHEDULER_MONTH = '@container flex flex-col' ;
 export const SCHEDULER_MONTH_WEEKDAYS = 'grid grid-cols-7 border-b border-base-300' ;
 
 /** One weekday name. */
-export const SCHEDULER_MONTH_WEEKDAY = 'truncate px-1 py-1.5 text-center text-xs font-semibold uppercase text-base-content/70' ;
+export const SCHEDULER_MONTH_WEEKDAY = 'truncate px-1 py-1.5 text-center text-xs font-semibold uppercase text-muted' ;
 
 /** One week row. */
 export const SCHEDULER_MONTH_WEEK = 'grid grid-cols-7' ;
@@ -168,7 +168,7 @@ export const SCHEDULER_MONTH_DAYNUM = 'px-0.5 text-xs font-medium tabular-nums t
 export const SCHEDULER_MONTH_DAYNUM_TODAY = 'inline-flex size-5 items-center justify-center rounded-full bg-primary font-semibold text-primary-content' ;
 
 /** The number of a day outside the month. */
-export const SCHEDULER_MONTH_DAYNUM_OUTSIDE = 'text-base-content/50' ;
+export const SCHEDULER_MONTH_DAYNUM_OUTSIDE = 'text-muted' ;
 
 /**
  * Height of one rail, in pixels : the chip's `leading-5` plus the `gap-y-0.5`
@@ -188,7 +188,7 @@ export const MONTH_HEADER_HEIGHT = 24 ;
 export const SCHEDULER_MONTH_RAILS = 'pointer-events-none absolute inset-x-0 top-6 grid grid-cols-7 gap-y-0.5 px-1' ;
 
 /** « +2 more ». */
-export const SCHEDULER_MONTH_MORE = 'w-full truncate rounded-field px-1 text-start text-xs font-medium text-base-content/70 hover:bg-base-300' ;
+export const SCHEDULER_MONTH_MORE = 'w-full truncate rounded-field px-1 text-start text-xs font-medium text-muted hover:bg-base-300' ;
 
 /** The dots standing in for the chips when the grid is too narrow to name anything. */
 export const SCHEDULER_MONTH_DOTS = 'flex flex-wrap gap-0.5 px-0.5 @2xl:hidden' ;
@@ -245,7 +245,7 @@ export const SCHEDULER_TIMEGRID_BODY = 'flex overflow-y-auto overflow-x-auto' ;
 export const SCHEDULER_TIMEGRID_GUTTER = 'relative w-14 shrink-0 border-e border-base-300 bg-base-100' ;
 
 /** One hour label, hung on its own line. */
-export const SCHEDULER_TIMEGRID_HOUR = 'absolute end-1 -translate-y-1/2 font-mono text-xs tabular-nums text-base-content/70' ;
+export const SCHEDULER_TIMEGRID_HOUR = 'absolute end-1 -translate-y-1/2 font-mono text-xs tabular-nums text-muted' ;
 
 /** The columns, side by side. */
 export const SCHEDULER_TIMEGRID_COLUMNS = 'relative flex flex-1' ;
@@ -266,7 +266,7 @@ export const SCHEDULER_TIMEGRID_LINE_HALF = 'pointer-events-none absolute inset-
 export const SCHEDULER_TIMEGRID_DAY = 'flex min-w-24 flex-1 flex-col items-center border-e border-base-200 py-1 last:border-e-0' ;
 
 /** The weekday, above its number. */
-export const SCHEDULER_TIMEGRID_DAY_NAME = 'text-xs font-medium uppercase text-base-content/70' ;
+export const SCHEDULER_TIMEGRID_DAY_NAME = 'text-xs font-medium uppercase text-muted' ;
 
 /** The day number. */
 export const SCHEDULER_TIMEGRID_DAY_NUMBER = 'text-base font-semibold tabular-nums' ;
@@ -389,7 +389,7 @@ export const SCHEDULER_PANEL = '@container flex flex-col' ;
 export const SCHEDULER_PANEL_WHEN = 'flex flex-wrap items-center gap-2 py-3 text-sm font-medium' ;
 
 /** Where a rescheduled event used to sit. */
-export const SCHEDULER_PANEL_PREVIOUS = 'border-t border-base-200 py-3 text-xs text-base-content/60 first-letter:uppercase' ;
+export const SCHEDULER_PANEL_PREVIOUS = 'border-t border-base-200 py-3 text-xs text-muted first-letter:uppercase' ;
 
 /**
  * One property : its name, and its value.
@@ -405,7 +405,7 @@ export const SCHEDULER_PANEL_PREVIOUS = 'border-t border-base-200 py-3 text-xs t
 export const SCHEDULER_PANEL_ROW = 'grid gap-0.5 border-t border-base-200 py-3 @sm:grid-cols-[6.5rem_1fr] @sm:gap-3' ;
 
 /** The name of a property. */
-export const SCHEDULER_PANEL_LABEL = 'text-xs font-semibold uppercase tracking-wide text-base-content/60' ;
+export const SCHEDULER_PANEL_LABEL = 'text-xs font-semibold uppercase tracking-wide text-muted' ;
 
 /** Its value — free text from a payload, so it has to be allowed to wrap. */
 export const SCHEDULER_PANEL_VALUE = 'text-sm break-words whitespace-pre-line' ;
@@ -426,7 +426,7 @@ export const SCHEDULER_PANEL_FORM = 'flex flex-col gap-3 py-1' ;
 export const SCHEDULER_PANEL_SPAN = 'grid gap-3 @sm:grid-cols-2' ;
 
 /** Said where a value is shown but cannot be changed. */
-export const SCHEDULER_PANEL_NOTE = 'text-xs text-base-content/60' ;
+export const SCHEDULER_PANEL_NOTE = 'text-xs text-muted' ;
 
 /**
  * The resource timeline — time across, resources down.
@@ -449,7 +449,7 @@ export const SCHEDULER_TIMELINE_HEAD = 'sticky top-0 z-30 flex border-b border-b
  * *span* and belongs in the middle of it, an hour names an instant and belongs
  * on it — and the very first mark would lose its left half off the edge.
  */
-export const SCHEDULER_TIMELINE_TICK = 'absolute top-1 whitespace-nowrap font-mono text-xs tabular-nums text-base-content/70' ;
+export const SCHEDULER_TIMELINE_TICK = 'absolute top-1 whitespace-nowrap font-mono text-xs tabular-nums text-muted' ;
 
 /**
  * The head of a row : the resource's name.
@@ -490,7 +490,7 @@ export const SCHEDULER_TIMELINE_EVENT_NARROW = 'px-0 rounded-sm border-s-0' ;
  * A sibling rather than a child : the block clips its own overflow, and this has
  * to escape it. Inert, so it never comes between the reader and the bar it names.
  */
-export const SCHEDULER_TIMELINE_ASIDE = 'pointer-events-none absolute z-10 flex items-center whitespace-nowrap text-xs leading-none text-base-content/70' ;
+export const SCHEDULER_TIMELINE_ASIDE = 'pointer-events-none absolute z-10 flex items-center whitespace-nowrap text-xs leading-none text-muted' ;
 
 /** A grip on one edge of a block. */
 export const SCHEDULER_TIMELINE_RULE = 'pointer-events-none absolute inset-y-0 z-10 w-2 opacity-0 [@media(hover:hover)]:group-hover:pointer-events-auto [@media(hover:hover)]:group-hover:opacity-100' ;
@@ -877,13 +877,13 @@ export const SLOTPICKER_HEAD = 'flex flex-wrap items-baseline justify-between ga
 export const SLOTPICKER_DAY = 'font-semibold first-letter:uppercase' ;
 
 /** How many slots there are — the answer before the reader counts them. */
-export const SLOTPICKER_COUNT = 'text-sm text-base-content/60' ;
+export const SLOTPICKER_COUNT = 'text-sm text-muted' ;
 
 /** One group of slots : a half-day, or a resource. */
 export const SLOTPICKER_GROUP = 'flex flex-col gap-1.5' ;
 
 /** Its heading. */
-export const SLOTPICKER_GROUP_LABEL = 'text-xs font-semibold uppercase tracking-wide text-base-content/60' ;
+export const SLOTPICKER_GROUP_LABEL = 'text-xs font-semibold uppercase tracking-wide text-muted' ;
 
 /** The groups, one under another. */
 export const SLOTPICKER_GROUPS = 'flex flex-col gap-4' ;

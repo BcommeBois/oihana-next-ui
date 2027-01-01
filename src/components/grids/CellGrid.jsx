@@ -459,13 +459,13 @@ const CellGrid =
                                     key         = { zone.id }
                                     style       = { { height : rect.height + 2 * ZONE_PAD + ZONE_HEAD , left : gutterX + rect.x - ZONE_PAD , top : gutterY + rect.y - ZONE_PAD - ZONE_HEAD , width : rect.width + 2 * ZONE_PAD } }
                                 >
-                                    <span className="absolute left-1.5 top-0.5 text-[10px] font-medium uppercase tracking-wide text-base-content/60" style={ { lineHeight : `${ ZONE_HEAD - 2 }px` } }>{ zone.label }</span>
+                                    <span className="absolute left-1.5 top-0.5 text-[10px] font-medium uppercase tracking-wide text-muted" style={ { lineHeight : `${ ZONE_HEAD - 2 }px` } }>{ zone.label }</span>
                                 </div>
                             ) ;
                         } ) }
 
                         {/* The axes : a position is its own identity here. */}
-                        { showAxes && <div aria-hidden="true" className="absolute left-0 top-0 text-[10px] text-base-content/60">
+                        { showAxes && <div aria-hidden="true" className="absolute left-0 top-0 text-[10px] text-muted">
                             { Array.from( { length : cols } , ( _ , col ) => (
                                 // biome-ignore lint/suspicious/noArrayIndexKey: the column number is the label's identity.
                                 <span className="absolute flex items-center justify-center" key={ col } style={ { height : AXES - gap , left : gutterX + col * ( cellSize + gap ) , top : PAD , width : cellSize } }>{ colLabels?.[ col ] ?? col + 1 }</span>
@@ -512,7 +512,7 @@ const CellGrid =
                                                 : (
                                                     <>
                                                         <span className="truncate px-1 font-medium">{ cell.label ?? name }</span>
-                                                        { cell.badge !== undefined && cell.badge !== null && <span className="text-[10px] text-base-content/70">{ cell.badge }</span> }
+                                                        { cell.badge !== undefined && cell.badge !== null && <span className="text-[10px] text-muted">{ cell.badge }</span> }
                                                     </>
                                                 ) }
                                         </button>
@@ -526,7 +526,7 @@ const CellGrid =
             </div>
 
             { legend && Object.keys( states ).length > 0 && (
-                <ul aria-label={ labels.legend } className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-base-content/70">
+                <ul aria-label={ labels.legend } className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
                     { Object.entries( states ).map( ( [ key , state ] ) => (
                         <li className="flex items-center gap-1.5" key={ key }>
                             <span aria-hidden="true" className={ cn( 'size-3 rounded-sm' , SWATCH_COLORS[ state.color ] ?? 'bg-base-300' ) } />

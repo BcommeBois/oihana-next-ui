@@ -43,7 +43,7 @@ const FieldRow = ( { className , label , labelWidth , value , valueClassName } )
 
     return (
         <tr className={ cn( 'border-b border-base-300 last:border-0' , className ) }>
-            <td className={ cn( 'py-1.5 pr-4 align-top text-sm font-medium whitespace-nowrap text-base-content/65' , width ) }>
+            <td className={ cn( 'py-1.5 pr-4 align-top text-sm font-medium whitespace-nowrap text-muted' , width ) }>
                 { label }
             </td>
             <td className={ cn( 'py-1.5 text-sm wrap-anywhere' , valueClassName ) }>

@@ -189,6 +189,12 @@ grow less than the texts.
 - 🚨 What is in pixels does not follow : `text-[13px]`, the height of a chart. `useDisplay().scale` is
   the ratio to multiply it by, `1.5` at 150 %.
 
+## A secondary text
+
+`text-muted` is the grey of the library, from `themes/base.css` : readable on `base-100` and
+`base-200`, in both themes. Use it in place of `text-base-content/60`, which is too pale in a light
+theme. An icon may be lighter : `text-base-content/60` at least when nothing else says what it does.
+
 ## A panel of settings
 
 `SettingsPanel` holds what the reader may choose : the sound, full screen, the theme, the size of the

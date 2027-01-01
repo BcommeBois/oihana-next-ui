@@ -140,7 +140,7 @@ const SchedulerAgenda =
                     { segments.length === 0 && (
                         <div className={ getAgendaRowClasses() }>
                             <span className={ `hidden @md:block ${ SCHEDULER_AGENDA_TIME }` } aria-hidden="true" />
-                            <p className="flex-1 text-sm text-base-content/40">{ labels?.emptyDay }</p>
+                            <p className="flex-1 text-sm text-muted">{ labels?.emptyDay }</p>
                         </div>
                     ) }
 
@@ -194,7 +194,7 @@ const SchedulerAgenda =
                                                 { dayjs( segment.start ).format( 'HH:mm' ) }
                                                 <span className="@md:hidden"> – </span>
                                                 <br className="hidden @md:inline" />
-                                                <span className="opacity-60">{ dayjs( segment.end ).format( 'HH:mm' ) }</span>
+                                                { dayjs( segment.end ).format( 'HH:mm' ) }
                                             </>
                                         ) }
                                 </time>

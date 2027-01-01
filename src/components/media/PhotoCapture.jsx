@@ -378,7 +378,7 @@ const PhotoCapture =
                 <div className="flex items-baseline justify-between gap-2">
                     <FieldTitle as="span" className="min-w-0" id={ labelId }>{ label }</FieldTitle>
                     { max > 1 && (
-                        <span className="shrink-0 text-xs whitespace-nowrap text-base-content/60">{ format( labels.count ?? '{0} / {1}' , list.length , max ) }</span>
+                        <span className="shrink-0 text-xs whitespace-nowrap text-muted">{ format( labels.count ?? '{0} / {1}' , list.length , max ) }</span>
                     ) }
                 </div>
             ) }
@@ -449,7 +449,7 @@ const PhotoCapture =
                                 src       = { photo.url }
                                 width     = { photo.width }
                             />
-                            <span className="text-center text-xs text-base-content/60 tabular-nums">{ kilobytes( photo.size ) }</span>
+                            <span className="text-center text-xs text-muted tabular-nums">{ kilobytes( photo.size ) }</span>
                             { cropping.can( photo.file ) && (
                                 <div className="absolute right-1 top-15">
                                     <CropButton className="shadow" disabled={ disabled } label={ format( labels.crop ?? 'Crop photo {0}' , index + 1 ) } onClick={ () => onCrop( photo ) } tip={ labels.cropTip } tooltipPosition="bottom" />
@@ -495,7 +495,7 @@ const PhotoCapture =
 
             { error && <ErrorLine>{ error }</ErrorLine> }
 
-            { !error && helper && <p className="text-xs text-base-content/70">{ helper }</p> }
+            { !error && helper && <p className="text-xs text-muted">{ helper }</p> }
         </div>
     ) ;
 } ;

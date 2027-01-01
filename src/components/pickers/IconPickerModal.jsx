@@ -355,7 +355,7 @@ const IconPickerModal =
 
         if ( familyId === undefined )
         {
-            return <p className="py-8 text-center text-sm text-base-content/70">{ labels.unknown ?? 'No icon to propose' }</p> ;
+            return <p className="py-8 text-center text-sm text-muted">{ labels.unknown ?? 'No icon to propose' }</p> ;
         }
 
         if ( !catalog )
@@ -377,11 +377,11 @@ const IconPickerModal =
             <>
                 <p aria-live="polite" className="flex items-baseline gap-2 px-0.5 pb-2 text-sm font-semibold">
                     <span className="min-w-0 truncate">{ heading }</span>
-                    <span className="shrink-0 text-xs font-normal text-base-content/70 tabular-nums">{ formatNumber( items.length , { maximumFractionDigits : 0 } ) }</span>
+                    <span className="shrink-0 text-xs font-normal text-muted tabular-nums">{ formatNumber( items.length , { maximumFractionDigits : 0 } ) }</span>
                 </p>
 
                 { items.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-base-content/70">
+                    <p className="py-8 text-center text-sm text-muted">
                         { searching ? format( labels.empty ?? 'No icon for “{0}”' , query.trim() ) : labels.nothing ?? 'No icon in this theme' }
                     </p>
                 ) : (

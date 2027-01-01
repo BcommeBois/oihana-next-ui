@@ -353,11 +353,11 @@ const NumericKeypad =
                         disabled && 'opacity-50'
                     ) }
                 >
-                    <span className={ cn( 'truncate' , !shown && 'text-base-content/40' ) }>
+                    <span className={ cn( 'truncate' , !shown && 'text-muted' ) }>
                         { shown || placeholder }
                     </span>
                     { unit && (
-                        <span className={ cn( 'shrink-0 font-normal text-base-content/60' , unitSizeMap[ size ] ?? unitSizeMap[ MD ] ) }>
+                        <span className={ cn( 'shrink-0 font-normal text-muted' , unitSizeMap[ size ] ?? unitSizeMap[ MD ] ) }>
                             { unit }
                         </span>
                     ) }

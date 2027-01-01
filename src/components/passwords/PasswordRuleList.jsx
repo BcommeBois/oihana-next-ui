@@ -82,7 +82,7 @@ const RULE_FALLBACK =
  */
 const RuleItem = ( { label , ok } ) =>
 (
-    <li className={ cn( 'flex items-center gap-2' , ok ? 'text-success' : 'text-base-content/60' ) }>
+    <li className={ cn( 'flex items-center gap-2' , ok ? 'text-success' : 'text-muted' ) }>
         <span aria-hidden="true">{ ok ? '✓' : '○' }</span>
         <span>{ label }</span>
     </li>
@@ -116,7 +116,7 @@ const PasswordRuleList =
     return (
         <ul className={ cn( 'text-sm flex flex-col gap-1' , className ) }>
             { ruleCopy.heading && (
-                <li className="text-base-content/70 mb-1">{ ruleCopy.heading }</li>
+                <li className="text-muted mb-1">{ ruleCopy.heading }</li>
             ) }
             <RuleItem ok={ rules.length    } label={ format( ruleCopy.length ?? RULE_FALLBACK.length , minLength ) } />
             <RuleItem ok={ rules.uppercase } label={ ruleCopy.uppercase ?? RULE_FALLBACK.uppercase } />

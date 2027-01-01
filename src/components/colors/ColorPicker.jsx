@@ -237,7 +237,7 @@ const ColorPicker =
             {/* Presets */}
             { showPresets && presets?.length > 0 && (
                 <div className="flex flex-col gap-2">
-                    <span className="text-xs font-medium opacity-60">{ presetsText }</span>
+                    <span className="text-xs font-medium text-muted">{ presetsText }</span>
                     <div className="flex flex-wrap gap-1.5">
                         { presets.map( ( color ) => (
                             <button

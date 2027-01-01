@@ -320,7 +320,7 @@ const SlotPicker =
                                             room is full » is an answer, and a row that vanishes
                                             makes the reader wonder whether it exists. */}
                                         { group.slots.length === 0
-                                            ? <span className="text-sm text-base-content/50">{ labels?.slots?.none }</span>
+                                            ? <span className="text-sm text-muted">{ labels?.slots?.none }</span>
                                             : <div className={ SLOTPICKER_GRID }>{ group.slots.map( slotButton ) }</div> }
                                     </div>
                                 ) ) }

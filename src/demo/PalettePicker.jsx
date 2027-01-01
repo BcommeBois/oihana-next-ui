@@ -35,7 +35,7 @@ const PalettePicker = ( { value , onChange , hint , path = 'demo.charts.palette'
                 <option value="theme">{ t.theme }</option>
             </Select>
 
-            <p className="text-sm text-base-content/60">
+            <p className="text-sm text-muted">
                 { hint ?? t.hint }
             </p>
         </Container>

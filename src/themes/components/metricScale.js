@@ -81,8 +81,8 @@ const ticksMap =
 export const METRIC_SCALE        = 'flex gap-1.5' ;
 export const METRIC_SCALE_BAR    = 'flex overflow-hidden rounded-xs' ;
 export const METRIC_SCALE_BAND   = 'flex-1' ;
-export const METRIC_SCALE_BOUNDS = 'flex text-base-content/70 tabular-nums' ;
-export const METRIC_SCALE_TICKS  = 'text-base-content/70 tabular-nums' ;
+export const METRIC_SCALE_BOUNDS = 'flex text-muted tabular-nums' ;
+export const METRIC_SCALE_TICKS  = 'text-muted tabular-nums' ;
 
 /**
  * Generates the scale className expression.

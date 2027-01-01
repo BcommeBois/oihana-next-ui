@@ -179,7 +179,7 @@ const Guide = ( { guide , placeholder } ) =>
     if ( guide === 'box' )
     {
         return (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-3 flex items-center justify-center rounded-box border border-dashed border-base-content/30 text-sm text-base-content/40">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-3 flex items-center justify-center rounded-box border border-dashed border-base-content/30 text-sm text-muted">
                 <span className="absolute bottom-2 left-3 text-base text-base-content/30">×</span>
                 { placeholder }
             </div>
@@ -187,7 +187,7 @@ const Guide = ( { guide , placeholder } ) =>
     }
 
     return (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 bottom-6 border-b border-dashed border-base-content/30 pb-1 text-center text-sm text-base-content/40">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 bottom-6 border-b border-dashed border-base-content/30 pb-1 text-center text-sm text-muted">
             <span className="absolute -left-1 bottom-1 text-base text-base-content/30">×</span>
             { placeholder }
         </div>
@@ -479,7 +479,7 @@ const RotateHint = ( { text } ) =>
     }
     , [] ) ;
 
-    return portrait && text ? <p className="text-center text-xs text-base-content/60">{ text }</p> : null ;
+    return portrait && text ? <p className="text-center text-xs text-muted">{ text }</p> : null ;
 } ;
 
 const SignaturePad =

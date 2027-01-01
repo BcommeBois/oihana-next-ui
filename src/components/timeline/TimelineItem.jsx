@@ -78,12 +78,12 @@ const TimelineItem =
     const text = children ?? (
         <>
             { title && <div>{ heading }</div> }
-            { description && <div className="text-base-content/70">{ description }</div> }
+            { description && <div className="text-muted">{ description }</div> }
         </>
     ) ;
 
     const clock = time !== undefined && time !== null
-        ? <time className="block text-xs text-base-content/60" dateTime={ timeValue }>{ time }</time>
+        ? <time className="block text-xs text-muted" dateTime={ timeValue }>{ time }</time>
         : null ;
 
     // Stacked, the time sits inside the entry ; apart, it is a block of its own with the air a card has.

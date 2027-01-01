@@ -89,7 +89,7 @@ const AudioTrimmer =
             aria-label = { labels.region ?? 'Cut the sound' }
             className  = { cn( 'flex min-h-48 flex-col justify-center bg-base-100' , className ) }
         >
-            { reason && <p className="m-auto max-w-prose p-6 text-center text-sm text-base-content/70" role="alert">{ labels.errors?.[ reason ] ?? trimErrors[ reason ] }</p> }
+            { reason && <p className="m-auto max-w-prose p-6 text-center text-sm text-muted" role="alert">{ labels.errors?.[ reason ] ?? trimErrors[ reason ] }</p> }
 
             { Boolean( file ?? src ) && !reason && !url && <span aria-hidden="true" className="loading loading-spinner loading-lg m-auto text-primary" /> }
 

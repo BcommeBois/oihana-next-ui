@@ -189,7 +189,7 @@ const FilterSettingsButton =
             >
                 <div className="flex flex-col gap-3 px-2">
 
-                    <p className="text-xs text-base-content/60">{ labels.help }</p>
+                    <p className="text-xs text-muted">{ labels.help }</p>
 
                     <div className="flex flex-wrap gap-1.5">
                         <button type="button" className="btn btn-xs btn-ghost border border-base-300" onClick={ checkAll }>

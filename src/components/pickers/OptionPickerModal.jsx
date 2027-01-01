@@ -241,7 +241,7 @@ const OptionPickerModal =
                 <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-0.5">
                     { visible.length === 0
                         ? (
-                            <p className="py-8 text-center text-sm text-base-content/60">
+                            <p className="py-8 text-center text-sm text-muted">
                                 { format( emptyLabel ?? labels.empty ?? 'No result for « {0} »' , query.trim() ) }
                             </p>
                           )

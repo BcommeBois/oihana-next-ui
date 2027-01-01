@@ -222,7 +222,7 @@ const RemoteFilterPicker =
                         { allRow }
 
                         { !loading && items.length === 0 && !error && (
-                            <p className="py-6 text-center text-sm text-base-content/60">{ labels.empty }</p>
+                            <p className="py-6 text-center text-sm text-muted">{ labels.empty }</p>
                         ) }
 
                         { items.map( item => row( String( getKey( item ) ) , getLabel( item ) ) ) }

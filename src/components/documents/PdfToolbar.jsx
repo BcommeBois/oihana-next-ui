@@ -169,7 +169,7 @@ const PdfToolbar =
                     value        = { draft }
                 />
 
-                <span className="text-sm tabular-nums text-base-content/70">{ format( labels.of ?? 'of {0}' , pages ) }</span>
+                <span className="text-sm tabular-nums text-muted">{ format( labels.of ?? 'of {0}' , pages ) }</span>
 
                 <PdfToolButton { ...shared } disabled={ !ready || page >= pages } icon={ MdNavigateNext } label={ labels.next } onClick={ () => goTo( page + 1 ) } />
                 <PdfToolButton { ...shared } disabled={ !ready || page >= pages } icon={ MdLastPage } label={ labels.last } onClick={ () => goTo( pages ) } />
@@ -179,7 +179,7 @@ const PdfToolbar =
                 <div className="flex items-center gap-1">
                     <PdfToolButton { ...shared } disabled={ !ready || !canZoomOut } icon={ MdZoomOut } label={ labels.zoomOut } onClick={ zoomOut } />
                     <PdfToolButton { ...shared } disabled={ !ready || !canZoomIn } icon={ MdZoomIn } label={ labels.zoomIn } onClick={ zoomIn } />
-                    <span className="hidden w-12 text-center text-sm tabular-nums text-base-content/70 sm:inline">{ format( labels.zoom ?? '{0}%' , Math.round( zoom * 100 ) ) }</span>
+                    <span className="hidden w-12 text-center text-sm tabular-nums text-muted sm:inline">{ format( labels.zoom ?? '{0}%' , Math.round( zoom * 100 ) ) }</span>
                     { showFit && (
                         <>
                             <PdfToolButton { ...shared } active={ fit === 'width' } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdFitScreen } label={ labels.fitWidth } onClick={ () => setFit( 'width' ) } style={ fit === 'width' ? undefined : 'ghost' } />

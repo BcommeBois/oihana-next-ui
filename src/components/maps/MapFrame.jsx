@@ -144,7 +144,7 @@ const MapFrame =
                         (
                             'pointer-events-none absolute bottom-0 end-0 z-10' ,
                             'rounded-ss-box bg-base-100/75 px-2 py-0.5' ,
-                            'text-[0.6875rem] leading-tight text-base-content/70' ,
+                            'text-[0.6875rem] leading-tight text-muted' ,
                         )}
                     >
                         { attribution }

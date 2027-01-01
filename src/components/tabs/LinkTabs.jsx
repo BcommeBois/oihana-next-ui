@@ -199,7 +199,7 @@ const TabGroup = ( { tab , activeOf , hrefOf , indicatorId , routeKey , scroll }
                     role          = "tab"
                     className     = { cn(
                         'relative inline-flex h-10 cursor-pointer items-center justify-center gap-2 px-3 text-sm transition-colors' ,
-                        active ? 'text-base-content' : 'text-base-content/50 hover:text-base-content' ,
+                        active ? 'text-base-content' : 'text-muted hover:text-base-content' ,
                     ) }
                     aria-expanded = { isOpen ? 'true' : 'false' }
                     aria-haspopup = "menu"

@@ -133,10 +133,10 @@ const AssignmentList =
                 <header className="flex items-center justify-between gap-2 flex-wrap">
 
                     <div className="flex items-baseline gap-2">
-                        <h2 className="text-sm font-semibold uppercase tracking-wide text-base-content/70">
+                        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
                             { title }
                         </h2>
-                        <p className="text-xs text-base-content/50">
+                        <p className="text-xs text-muted">
                             { format( pluralForm( list.count , total , { lang : locale , fallback : '{0} assigned' } ) , total ) }
                         </p>
                     </div>

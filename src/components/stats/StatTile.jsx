@@ -41,7 +41,7 @@ const StatTile = ( { children , className , href , icon : Icon , title } ) =>
     ) ;
 
     const heading = ( Icon || title ) && (
-        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-base-content/55">
+        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
             { Icon && <Icon aria-hidden className="size-3.5 shrink-0" /> }
             { title }
         </span>

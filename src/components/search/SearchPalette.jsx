@@ -191,7 +191,7 @@ const SearchPalette =
                         onSelect         = { handleSelect }
                         pendingIndicator = { pendingIndicator }
                       />
-                    : status && <p aria-hidden className="wrap-break-word p-3 text-sm opacity-70">{ status }</p> }
+                    : status && <p aria-hidden className="wrap-break-word p-3 text-sm text-muted">{ status }</p> }
                 { /* Beside the list, not in it : a listbox holds options only. */ }
                 { action && total > 0 && (
                     <Button
@@ -206,7 +206,7 @@ const SearchPalette =
                 ) }
             </div>
 
-            <div aria-hidden className="hidden flex-none items-center gap-4 border-t border-base-300/60 px-4 py-2 text-xs opacity-70 pointer-fine:flex">
+            <div aria-hidden className="hidden flex-none items-center gap-4 border-t border-base-300/60 px-4 py-2 text-xs text-muted pointer-fine:flex">
                 <span className="flex items-center gap-1"><Kbd size="xs">↑</Kbd><Kbd size="xs">↓</Kbd>{ choose }</span>
                 <span className="flex items-center gap-1"><Kbd size="xs">↵</Kbd>{ open }</span>
                 <span className="flex items-center gap-1"><Kbd size="xs">{ escapeKey }</Kbd>{ closeKey }</span>

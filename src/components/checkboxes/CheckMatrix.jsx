@@ -172,7 +172,7 @@ const CheckMatrix =
 
                     { rows.length === 0 && empty && (
                         <tr>
-                            <td className="py-3 text-sm text-base-content/70" colSpan={ columns.length + 1 }>{ empty }</td>
+                            <td className="py-3 text-sm text-muted" colSpan={ columns.length + 1 }>{ empty }</td>
                         </tr>
                     ) }
 
@@ -186,7 +186,7 @@ const CheckMatrix =
                                         <div className="flex min-w-0 items-center gap-2">
                                             <div className="flex min-w-0 flex-col">
                                                 <span className="max-w-full truncate text-sm font-medium text-base-content">{ row.title }</span>
-                                                { row.subtitle && <span className="max-w-full truncate text-xs text-base-content/70">{ row.subtitle }</span> }
+                                                { row.subtitle && <span className="max-w-full truncate text-xs text-muted">{ row.subtitle }</span> }
                                             </div>
                                             { row.adornment }
                                             { row.busy && <Loading animation="spinner" className="shrink-0" size="xs" /> }

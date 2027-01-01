@@ -47,7 +47,7 @@ const TimeColumn = ({ label , options , disabled , onSelect }) =>
 
     return (
         <div className="flex flex-col items-center gap-1">
-            { label && <span className="text-xs font-medium uppercase text-base-content/50">{ label }</span> }
+            { label && <span className="text-xs font-medium uppercase text-muted">{ label }</span> }
             <div ref={ listRef } className={ getTimeColumnClasses() }>
                 { options.map( ( option ) => (
                     <button

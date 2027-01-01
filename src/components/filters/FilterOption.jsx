@@ -83,19 +83,19 @@ const FilterOption = ( { checked = false , className , color , count , iconProps
                 { multiple && !muted
                     ? ( checked
                         ? <MdCheckBox size={ 16 } className="text-primary" />
-                        : <MdCheckBoxOutlineBlank size={ 16 } className="text-base-content/35" /> )
+                        : <MdCheckBoxOutlineBlank size={ 16 } className="text-base-content/60" /> )
                     : checked && <MdCheck size={ 16 } className="text-primary" />
                 }
             </span>
 
             <FilterMark color={ color } iconProps={ iconProps } iconSpace={ iconSpace } iconSrc={ iconSrc } />
 
-            <span className={ cn( 'min-w-0 flex-1 truncate text-sm' , muted && 'italic text-base-content/70' ) }>
+            <span className={ cn( 'min-w-0 flex-1 truncate text-sm' , muted && 'italic text-muted' ) }>
                 { label }
             </span>
 
             { typeof count === 'number' && (
-                <span className="shrink-0 text-xs text-base-content/50 tabular-nums">
+                <span className="shrink-0 text-xs text-muted tabular-nums">
                     { formatNumber( count , { maximumFractionDigits : 0 } ) }
                 </span>
             ) }

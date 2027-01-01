@@ -161,7 +161,7 @@ export const getMetricLegendTextSize = getResponsiveDefinition(
 
 export const METRIC_LEGEND       = 'flex gap-x-4 gap-y-1' ;
 export const METRIC_LEGEND_ITEM  = 'flex items-center gap-1.5' ;
-export const METRIC_LEGEND_NAME  = 'text-base-content/70' ;
+export const METRIC_LEGEND_NAME  = 'text-muted' ;
 export const METRIC_LEGEND_VALUE = 'font-medium tabular-nums' ;
 
 /**

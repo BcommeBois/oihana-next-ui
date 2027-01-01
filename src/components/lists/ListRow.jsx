@@ -181,7 +181,7 @@ const ListRow =
                     </div>
                 )}
                 { subtitle && (
-                    <div className={ cn( 'text-xs uppercase font-semibold opacity-60' , subtitleClassName ) }>
+                    <div className={ cn( 'text-xs uppercase font-semibold text-muted' , subtitleClassName ) }>
                         { subtitle }
                     </div>
                 )}

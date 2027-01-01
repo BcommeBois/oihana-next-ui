@@ -46,15 +46,15 @@ const NO_ITEMS = [] ;
  */
 const statusLooks =
 {
-    [ CANCELLED  ] : 'text-base-content/50' ,
+    [ CANCELLED  ] : 'text-muted' ,
     [ DONE       ] : 'text-success' ,
     [ FAILED     ] : 'text-error' ,
-    [ PREPARING  ] : 'text-base-content/70' ,
-    [ PROCESSING ] : 'text-base-content/70' ,
-    [ READY      ] : 'text-base-content/70' ,
+    [ PREPARING  ] : 'text-muted' ,
+    [ PROCESSING ] : 'text-muted' ,
+    [ READY      ] : 'text-muted' ,
     [ REFUSED    ] : 'text-error' ,
-    [ SENDING    ] : 'text-base-content/70' ,
-    [ WAITING    ] : 'text-base-content/50' ,
+    [ SENDING    ] : 'text-muted' ,
+    [ WAITING    ] : 'text-muted' ,
 } ;
 
 const ACTION = getButtonClassNames( { shape : CIRCLE , size : 'sm' , style : GHOST } ) ;
@@ -101,7 +101,7 @@ const UploadQueueItem = ( { action , busy , describe , disabled , item , labels 
             <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <FileName busy={ busy } label={ labels.open } name={ name } onOpen={ onOpen } />
                 <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-xs">
-                    <span className="min-w-0 wrap-anywhere text-base-content/60 tabular-nums">
+                    <span className="min-w-0 wrap-anywhere text-muted tabular-nums">
                         { formatFileSize( size , locale ) }
                         { folderOf( path ) && ` · ${ folderOf( path ) }` }
                         <FileFacts info={ info } unplayable={ labels.unplayable } />

@@ -25,7 +25,7 @@ const PaginationRange =
         <div
             aria-hidden = "true"
             className   = { cn(
-                'flex items-center px-3 text-base-content/50' ,
+                'flex items-center px-3 text-muted' ,
                 disabled && 'opacity-30' ,
                 className
             )}

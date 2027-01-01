@@ -39,7 +39,7 @@ const SettingRow = ( { checked = false , children , disabled = false , helper , 
             { Icon && <Icon aria-hidden="true" className={ SETTING_ICON_CLASS } /> }
             <span className="flex min-w-0 flex-col">
                 { label }
-                { helper && <span className="text-xs text-base-content/70">{ helper }</span> }
+                { helper && <span className="text-xs text-muted">{ helper }</span> }
             </span>
         </span>
     ) ;

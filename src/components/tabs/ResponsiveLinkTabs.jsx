@@ -285,7 +285,7 @@ const CompactTabs = ( { activeOf , byParam = false , className , compactBelow , 
             { singles.length > 0 && drawPages( singles , close ) }
             { groups.map( group => (
                 <div className="flex flex-col gap-1.5" key={ group.id }>
-                    <span className="px-1 text-xs font-semibold text-base-content/70">{ group.label }</span>
+                    <span className="px-1 text-xs font-semibold text-muted">{ group.label }</span>
                     { drawPages( group.pages , close ) }
                 </div>
             ) ) }
@@ -311,7 +311,7 @@ const CompactTabs = ( { activeOf , byParam = false , className , compactBelow , 
             >
                 { drawIcon( current?.Icon ) }
                 <span className="min-w-0 truncate font-semibold">{ current ? current.label ?? current.id : heading }</span>
-                { current && drawCount( current , 'text-base-content/70' ) }
+                { current && drawCount( current , 'text-muted' ) }
                 <span className="sr-only">{ change }</span>
                 <MdUnfoldMore aria-hidden="true" className="ms-auto size-5 shrink-0 text-base-content/70" />
             </button>

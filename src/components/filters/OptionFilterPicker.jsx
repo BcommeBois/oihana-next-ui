@@ -145,7 +145,7 @@ const SingleOptionFilter =
     // the trigger, where it would name a unit for numbers not yet seen.
     const caption = countCaption
         ? (
-            <p className="border-b border-base-300/60 px-3 py-1.5 text-right text-[0.6875rem] uppercase tracking-wide text-base-content/45">
+            <p className="border-b border-base-300/60 px-3 py-1.5 text-right text-[0.6875rem] uppercase tracking-wide text-muted">
                 { countCaption }
             </p>
           )
@@ -185,7 +185,7 @@ const SingleOptionFilter =
                     ) }
 
                     { visible.length === 0
-                        ? <p className="py-6 text-center text-sm text-base-content/60">{ labels.empty }</p>
+                        ? <p className="py-6 text-center text-sm text-muted">{ labels.empty }</p>
                         : visible.map( option => (
                             <FilterOption
                                 key       = { option.id }

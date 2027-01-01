@@ -128,14 +128,14 @@ const UpdateModal =
 
             <div className="flex flex-col gap-4 text-sm px-2">
 
-                <p className="text-base-content/70">
+                <p className="text-muted">
                     { t.description ?? '' }
                 </p>
 
                 <div className="flex items-center justify-center gap-3 rounded-box bg-base-200 px-4 py-3 font-mono text-sm">
                     {/* The sentence for a reader ; the arrow line is for the eye. A name on a plain div is ignored. */}
                     <span className="sr-only">{ format( t.versions ?? 'From version {0} to version {1}' , from , to ) }</span>
-                    <span aria-hidden="true" className="opacity-60">{ from }</span>
+                    <span aria-hidden="true" className="text-muted">{ from }</span>
                     <span aria-hidden="true">→</span>
                     <span aria-hidden="true" className="font-semibold text-primary">{ to }</span>
                 </div>

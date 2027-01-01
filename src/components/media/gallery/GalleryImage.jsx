@@ -77,7 +77,7 @@ const GalleryImage = ( { className , eager = false , item , onReady , priority =
         const Icon = iconOf( mediaKind( item ) , item.type ) ;
 
         return (
-            <span className="flex size-full min-w-0 flex-col items-center justify-center gap-2 p-1 text-base-content/60">
+            <span className="flex size-full min-w-0 flex-col items-center justify-center gap-2 p-1 text-muted">
                 <Icon aria-hidden="true" className={ small ? 'size-6' : 'size-16' } />
                 { !small && item.title && <span className="max-w-full truncate px-4 text-sm">{ item.title }</span> }
             </span>

@@ -80,7 +80,7 @@ export const REVERSE_CLASS = 'flex flex-col-reverse' ;
  *     hasMore={ hasMore }
  *     loading={ loading }
  *     onLoadMore={ loadNextPage }
- *     endMessage={ <p className="text-center opacity-60 py-4">No more items</p> }
+ *     endMessage={ <p className="text-center text-muted py-4">No more items</p> }
  * >
  *     <List>
  *         { items.map( item => <ListRow key={ item.id } title={ item.title } /> ) }

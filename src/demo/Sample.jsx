@@ -14,7 +14,7 @@ import RichText from './RichText' ;
  */
 const Sample = ( { children , className , title } ) => (
     <div className={ cn( 'flex min-w-0 flex-col gap-3' , className ) }>
-        <h3 className="text-sm text-base-content/70"><RichText>{ title }</RichText></h3>
+        <h3 className="text-sm text-muted"><RichText>{ title }</RichText></h3>
         { children }
     </div>
 ) ;

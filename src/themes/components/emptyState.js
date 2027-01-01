@@ -189,7 +189,7 @@ export const getEmptyStateTitleClasses =
  * @example
  * ```js
  * getEmptyStateDescriptionClasses() ;
- * // → 'max-w-prose text-sm text-base-content/60'
+ * // → 'max-w-prose text-sm text-muted'
  * ```
  */
 export const getEmptyStateDescriptionClasses =
@@ -201,7 +201,7 @@ export const getEmptyStateDescriptionClasses =
 } = {} ) => cn
 (
     beforeClassName ,
-    'max-w-prose text-sm text-base-content/60' ,
+    'max-w-prose text-sm text-muted' ,
     {
         ...before ,
         ...after ,

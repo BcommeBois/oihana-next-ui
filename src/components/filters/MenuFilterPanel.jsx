@@ -146,7 +146,7 @@ const MenuFilterPanel =
                             <FilterMark color={ color } iconProps={ iconProps } iconSpace={ illustrated } iconSrc={ iconSrc } />
                             <span className="min-w-0 flex-1 truncate">{ name ?? format( labels.unknown , id ) }</span>
                             { typeof count === 'number' && (
-                                <span className="shrink-0 text-xs opacity-60 tabular-nums">
+                                <span className="shrink-0 text-xs opacity-80 tabular-nums">
                                     { formatNumber( count , { maximumFractionDigits : 0 } ) }
                                 </span>
                             ) }

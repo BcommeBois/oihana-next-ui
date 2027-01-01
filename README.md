@@ -127,7 +127,7 @@ server side, numbers and dates.
 ### CSS
 
 The base layer — the `theme-dark` variant, the `.z-*` / `.rotate-*` scales the
-components use, `text-glow`, the heading scale, the fullscreen backdrop and the
+components use, `text-muted` for a secondary text, `text-glow`, the heading scale, the fullscreen backdrop and the
 scrollbar — ships as one file. No colour and no font live in it :
 
 ```css

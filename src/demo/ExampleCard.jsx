@@ -21,7 +21,7 @@ const ExampleCard = ( { children , className , text , title } ) => (
     <div className={ cn( 'card bg-base-200 shadow-xl' , className ) }>
         <div className="card-body gap-3 [&>p]:grow-0">
             <h2 className="card-title block text-sm"><RichText>{ title }</RichText></h2>
-            { text && <p className="text-xs text-base-content/70"><RichText>{ text }</RichText></p> }
+            { text && <p className="text-xs text-muted"><RichText>{ text }</RichText></p> }
             { children }
         </div>
     </div>

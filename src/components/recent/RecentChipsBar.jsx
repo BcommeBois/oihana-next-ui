@@ -101,7 +101,7 @@ const RecentChipsBar = (
     return (
         <>
             <div className={ cn( 'hidden flex-wrap items-center gap-1.5 md:flex' , className ) }>
-                <span className="inline-flex items-center gap-1 text-xs text-base-content/60">
+                <span className="inline-flex items-center gap-1 text-xs text-muted">
                     <Icon aria-hidden className="size-4" />
                     { label }
                 </span>
@@ -134,7 +134,7 @@ const RecentChipsBar = (
                     ) ;
                 } ) }
                 <button
-                    className = "btn btn-ghost btn-xs gap-1 text-base-content/70"
+                    className = "btn btn-ghost btn-xs gap-1 text-muted"
                     type      = "button"
                     onClick   = { onClear }
                 >

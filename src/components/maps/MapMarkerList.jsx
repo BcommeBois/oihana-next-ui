@@ -136,7 +136,7 @@ const MapMarkerList =
     if ( places.length === 0 )
     {
         return (
-            <p className={ cn( 'p-3 text-sm text-base-content/60' , hidden ) }>
+            <p className={ cn( 'p-3 text-sm text-muted' , hidden ) }>
                 { emptyLabel ?? labels.empty ?? 'No place to show' }
             </p>
         ) ;
@@ -236,7 +236,7 @@ const MapMarkerList =
                                     { title ?? item.name ?? format( labels.unnamed ?? 'Place {0}' , index + 1 ) }
                                 </span>
                                 { description && (
-                                    <span className="text-xs font-normal text-base-content/70">{ description( item , point ) }</span>
+                                    <span className="text-xs font-normal text-muted">{ description( item , point ) }</span>
                                 ) }
                             </span>
                         </li>

@@ -100,7 +100,7 @@ const TableSortHeader =
             >
                 { label }
                 { sorted && <Arrow aria-hidden className="size-3.5" /> }
-                { hint && !sorted && <MdUnfoldMore aria-hidden className="size-3.5 opacity-50" /> }
+                { hint && !sorted && <MdUnfoldMore aria-hidden className="size-3.5 opacity-60" /> }
             </button>
         </th>
     ) ;

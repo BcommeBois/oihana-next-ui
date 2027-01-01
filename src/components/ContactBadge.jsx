@@ -223,7 +223,7 @@ const ContactBadge =
                         'inline-flex items-center justify-center rounded p-1 cursor-pointer transition hover:bg-base-200' ,
                         state === COPY_SUCCESS ? 'text-success'
                             : state === COPY_ERROR ? 'text-error'
-                                : 'text-base-content/50 hover:text-base-content' ,
+                                : 'text-base-content/60 hover:text-base-content' ,
                     ) }
                     onClick = { handleCopy }
                     type    = "button"

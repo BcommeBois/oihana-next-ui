@@ -69,7 +69,7 @@ const FormZone =
                 <div className="flex min-w-0 items-center gap-2">
                     { Icon && <Icon aria-hidden className="shrink-0 text-base-content/60" size={ 18 } /> }
                     <Title className="text-sm font-semibold" id={ titleId }>{ title }</Title>
-                    { detail && <span className="shrink-0 text-xs text-base-content/70 tabular-nums">{ detail }</span> }
+                    { detail && <span className="shrink-0 text-xs text-muted tabular-nums">{ detail }</span> }
                 </div>
 
                 { titleEnd && <div className="ms-auto">{ titleEnd }</div> }

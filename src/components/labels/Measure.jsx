@@ -55,7 +55,7 @@ export const MEASURE_PLACEHOLDER = '—' ;
  */
 const Measure =
 ({
-    className = 'text-base-content/40' ,
+    className = 'text-muted' ,
     format ,
     hint ,
     placeholder = MEASURE_PLACEHOLDER ,

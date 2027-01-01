@@ -125,7 +125,7 @@ const PickerTrigger =
         <div className={ cn( 'flex flex-col gap-1' , disabled && 'opacity-60' , className ) }>
 
             { label &&
-                <span className="text-xs font-semibold uppercase tracking-wide text-base-content/60">{ label }</span>
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted">{ label }</span>
             }
 
             {/* biome-ignore lint/a11y/noStaticElementInteractions: with `clickable` the box is a larger touch target for the button inside it — the button stays the one focusable control */}
@@ -143,12 +143,12 @@ const PickerTrigger =
                         ? (
                             <>
                                 <span className="truncate text-sm font-medium">{ title }</span>
-                                { subtitle && <span className="truncate text-xs text-base-content/70">{ subtitle }</span> }
-                                { note     && <span className="truncate text-xs text-base-content/50">{ note }</span> }
+                                { subtitle && <span className="truncate text-xs text-muted">{ subtitle }</span> }
+                                { note     && <span className="truncate text-xs text-muted">{ note }</span> }
                                 { badges   && <span className="mt-1 flex flex-wrap items-center gap-1">{ badges }</span> }
                             </>
                           )
-                        : <span className="text-sm text-base-content/60">{ placeholder }</span>
+                        : <span className="text-sm text-muted">{ placeholder }</span>
                     ) }
                 </span>
 

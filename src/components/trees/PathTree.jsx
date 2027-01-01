@@ -200,7 +200,7 @@ const PathTree =
                         onClick       = { () => onToggleOpen?.( node.path , !isOpen ) }
                     >
                         <MdChevronRight className={ cn(
-                            'size-4 text-base-content/50 shrink-0 transition-transform' ,
+                            'size-4 text-base-content/60 shrink-0 transition-transform' ,
                             isOpen && 'rotate-90' ,
                         ) } />
                         <MdFolder className="size-4 text-base-content/60 shrink-0" />

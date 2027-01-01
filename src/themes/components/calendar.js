@@ -168,7 +168,7 @@ export const getCalendarDayClasses =
             //   other-month day   → muted but clearly clickable
             //   structural block  → readable muted colour + inert (a bound, a blocked weekday)
             //   exceptional block → the same, plus a line-through (a blackout date)
-            ...outside && !disabled && !isEndpoint && !inRange && { 'text-base-content/40' : true } ,
+            ...outside && !disabled && !isEndpoint && !inRange && { 'text-muted' : true } ,
             ...disabled && { 'text-base-content/55 pointer-events-none' : true } ,
             ...disabled && !isStructuralReason( disabledReason ) && { 'line-through' : true } ,
 

@@ -152,7 +152,7 @@ const Tracker =
     return (
         <div className={ getTrackerClasses({ className }) } ref={ mergedRef } { ...rest }>
 
-            { summary ? <div className="text-sm text-base-content/70">{ summary }</div> : null }
+            { summary ? <div className="text-sm text-muted">{ summary }</div> : null }
 
             <ol
                 aria-hidden = { described ? undefined : 'true' }

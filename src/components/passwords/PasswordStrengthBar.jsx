@@ -89,7 +89,7 @@ const PasswordStrengthBar =
                     style     = { { width : `${ ( strength.score / PASSWORD_RULES_COUNT ) * 100 }%` } }
                 />
             </div>
-            <span className="text-xs text-base-content/70">
+            <span className="text-xs text-muted">
                 { label }
             </span>
         </div>

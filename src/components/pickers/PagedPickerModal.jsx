@@ -243,7 +243,7 @@ const PagedPickerModal =
                 >
 
                     { !loading && items.length === 0 && !error && (
-                        <p className="py-8 text-center text-sm text-base-content/60">
+                        <p className="py-8 text-center text-sm text-muted">
                             { emptyText }
                         </p>
                     ) }
@@ -266,7 +266,7 @@ const PagedPickerModal =
                                 <span className="flex min-w-0 flex-1 flex-col">
                                     <span className="truncate text-sm font-medium">{ rowTitle }</span>
                                     { notEmpty( subtitle ) &&
-                                        <span className="truncate text-xs text-base-content/60">{ subtitle }</span>
+                                        <span className="truncate text-xs text-muted">{ subtitle }</span>
                                     }
                                 </span>
 

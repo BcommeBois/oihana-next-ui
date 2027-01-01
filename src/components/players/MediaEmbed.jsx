@@ -250,7 +250,7 @@ const EmbedPlayer = ( { address , aspectRatio , className , consent , embed , ex
             { /* Kept once it plays : the page does not move, and the link serves when the service cannot play it here. */ }
             <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
                 { asking && (
-                    <p className="min-w-0 flex-1 basis-60 text-base-content/70" id={ noticeId }>
+                    <p className="min-w-0 flex-1 basis-60 text-muted" id={ noticeId }>
                         { format( notice , owner ? `${ label } (${ owner })` : label ) }
                         { policy && <>{ ' ' }<OutsideLink href={ policy } labels={ labels }>{ labels.policy ?? 'Its privacy policy' }</OutsideLink></> }
                     </p>

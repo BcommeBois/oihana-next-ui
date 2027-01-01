@@ -185,7 +185,7 @@ const PageHeader =
     (
         <Typography
             as        = "p"
-            className = { cn( 'text-sm text-base-content/60' , subtitleClassName ) }
+            className = { cn( 'text-sm text-muted' , subtitleClassName ) }
         >
             { subtitle }
         </Typography>
@@ -201,7 +201,7 @@ const PageHeader =
     (
         <Typography
             as        = "p"
-            className = { cn( 'text-sm text-base-content/70' , descriptionClassName ) }
+            className = { cn( 'text-sm text-muted' , descriptionClassName ) }
         >
             { description }
         </Typography>

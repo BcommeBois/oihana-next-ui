@@ -28,7 +28,7 @@ const ShowcasePage = ( { children , path } ) =>
                 <h1 className="text-4xl font-bold bg-linear-to-r from-secondary to-primary inline-block text-transparent bg-clip-text">
                     { title }
                 </h1>
-                <p className="text-base-content/60 mt-2 italic">
+                <p className="text-muted mt-2 italic">
                     { description }
                 </p>
             </Container>

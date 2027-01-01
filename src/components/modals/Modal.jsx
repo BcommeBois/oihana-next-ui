@@ -96,7 +96,7 @@ const FOOTER_NODE_OVERRIDE_PROPS =
  *     title      = "Edit profile"
  *     footerNode = {
  *         <div className="flex items-center gap-3 px-4 py-3">
- *             <span className="text-sm text-base-content/60">Saved 2s ago</span>
+ *             <span className="text-sm text-muted">Saved 2s ago</span>
  *             <div className="ml-auto flex gap-2">
  *                 <Button color="neutral" onClick={ handleCancel }>Cancel</Button>
  *                 <Button color="primary" onClick={ handleSave }>Save</Button>

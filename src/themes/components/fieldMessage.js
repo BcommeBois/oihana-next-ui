@@ -18,7 +18,7 @@ export const FIELD_ERROR_CLASS = 'label text-xs text-error whitespace-normal' ;
  * The classes of the helper text of a field.
  * @type {string}
  */
-export const FIELD_HELPER_CLASS = 'label text-xs text-base-content/70 whitespace-normal' ;
+export const FIELD_HELPER_CLASS = 'label text-xs text-muted whitespace-normal' ;
 
 /**
  * The classes of the title of a field. See {@link module:components/labels/FieldTitle}.

@@ -210,7 +210,7 @@ const MediaGallery =
         return (
             <div
                 { ...rest }
-                className = { cn( 'flex w-full items-center justify-center overflow-hidden rounded-box bg-base-200 text-base-content/60' , className ) }
+                className = { cn( 'flex w-full items-center justify-center overflow-hidden rounded-box bg-base-200 text-muted' , className ) }
                 style     = { { aspectRatio , ...rest.style } }
             >
                 { fallback ?? <MdImage aria-label={ labels.empty ?? 'No image' } className="size-16" role="img" /> }

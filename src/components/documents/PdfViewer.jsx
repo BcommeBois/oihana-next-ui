@@ -864,7 +864,7 @@ const PdfViewer =
                 { searchOpen && <PdfSearch /> }
 
                 { printing && (
-                    <div className="flex items-center gap-3 border-b border-base-300 bg-base-100 px-3 py-1 text-sm text-base-content/70" role="status">
+                    <div className="flex items-center gap-3 border-b border-base-300 bg-base-100 px-3 py-1 text-sm text-muted" role="status">
                         <progress className="progress progress-primary w-40" max={ printing.total } value={ printing.done } />
                         <span className="tabular-nums">{ format( labels.printing ?? 'Preparing to print: page {0} of {1}' , printing.done , printing.total ) }</span>
                     </div>

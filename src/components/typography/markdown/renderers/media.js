@@ -77,7 +77,7 @@ export const img = props =>
 
 export const figure = props => <figure id={ props.id } className={ cn( 'my-4 flex flex-col items-start gap-2' , props.className ) } style={ props.style }>{ props.children }</figure> ;
 
-export const figcaption = props => <figcaption id={ props.id } className={ cn( 'text-sm text-base-content/70' , props.className ) } style={ props.style }>{ props.children }</figcaption> ;
+export const figcaption = props => <figcaption id={ props.id } className={ cn( 'text-sm text-muted' , props.className ) } style={ props.style }>{ props.children }</figcaption> ;
 
 export const table = props =>
 (

@@ -124,7 +124,7 @@ const Checkbox =
     ) ;
 
     const helperOrError = ( error || helper ) && (
-        <p className={ cn( 'text-xs mt-1' , error ? 'text-error' : 'text-base-content/70' ) }>
+        <p className={ cn( 'text-xs mt-1' , error ? 'text-error' : 'text-muted' ) }>
             { error || helper }
         </p>
     ) ;

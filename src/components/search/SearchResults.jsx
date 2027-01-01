@@ -130,7 +130,7 @@ const SearchResults =
                     return (
                         // biome-ignore lint/a11y/useSemanticElements: a group of options in a listbox — a fieldset has no place there
                         <div aria-labelledby={ titleId } className="flex flex-col gap-1" key={ group.id } role="group">
-                            <span className="px-3 pt-2 text-xs font-semibold opacity-70" id={ titleId }>{ group.label }</span>
+                            <span className="px-3 pt-2 text-xs font-semibold text-muted" id={ titleId }>{ group.label }</span>
                             { results }
                         </div>
                     ) ;

@@ -135,7 +135,7 @@ const ChoiceTile =
 
             <span className={ cn( 'text-sm' , checked && BOLD ) }>{ label }</span>
 
-            { helper && <span className="text-xs text-base-content/70">{ helper }</span> }
+            { helper && <span className="text-xs text-muted">{ helper }</span> }
 
         </span>
 

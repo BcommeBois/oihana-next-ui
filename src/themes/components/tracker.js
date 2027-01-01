@@ -100,7 +100,7 @@ export const getTrackerBlockHeight = getResponsiveDefinition(
 export const TRACKER        = 'flex w-full flex-col gap-2' ;
 export const TRACKER_TRACK  = 'flex w-full items-stretch gap-px' ;
 export const TRACKER_BLOCK  = 'min-w-0 flex-1 rounded-xs first:rounded-l-sm last:rounded-r-sm' ;
-export const TRACKER_LABELS = 'flex items-center justify-between gap-4 text-xs text-base-content/60' ;
+export const TRACKER_LABELS = 'flex items-center justify-between gap-4 text-xs text-muted' ;
 
 /**
  * Generates the container className expression.
@@ -240,7 +240,7 @@ export const getTrackerBlock =
  * @example
  * ```js
  * getTrackerLabelsClasses() ;
- * // → 'flex items-center justify-between gap-4 text-xs text-base-content/60'
+ * // → 'flex items-center justify-between gap-4 text-xs text-muted'
  * ```
  */
 export const getTrackerLabelsClasses =

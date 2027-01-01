@@ -90,7 +90,7 @@ const ModalFooter =
 (
     <div className={ cn( '@container flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3' , className ) }>
 
-        <div className="flex min-w-0 flex-auto items-center gap-3 text-xs text-base-content/60 @sm:flex-1">
+        <div className="flex min-w-0 flex-auto items-center gap-3 text-xs text-muted @sm:flex-1">
             { start }
             { status ? <span className="min-w-0 wrap-break-word">{ status }</span> : null }
         </div>

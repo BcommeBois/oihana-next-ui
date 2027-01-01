@@ -315,7 +315,7 @@ const GroupBrowser =
             >
                 { ( sections ?? [] ).map( ( { groups : items = [] , id , label : title } ) => (
                     <div key={ id }>
-                        { title && <p className="px-3 pb-1 text-xs font-semibold text-base-content/70" id={ `${ listId }-${ id }` }>{ title }</p> }
+                        { title && <p className="px-3 pb-1 text-xs font-semibold text-muted" id={ `${ listId }-${ id }` }>{ title }</p> }
                         <ul aria-labelledby={ title ? `${ listId }-${ id }` : undefined } className="flex flex-col gap-0.5">
                             { items.map( ( { count , icon : Icon , id : group , label : name , muted = count === 0 } ) => (
                                 <li key={ group }>
@@ -333,8 +333,8 @@ const GroupBrowser =
                                         type         = "button"
                                     >
                                         { Icon && <Icon aria-hidden className={ cn( 'shrink-0 text-base-content/70' , muted && 'opacity-50' ) } size={ 18 } /> }
-                                        <span className={ cn( 'min-w-0 flex-1 wrap-break-word font-medium' , muted && 'text-base-content/60' ) }>{ name }</span>
-                                        { count !== undefined && count !== null && <span className="shrink-0 text-xs text-base-content/70 tabular-nums">{ count }</span> }
+                                        <span className={ cn( 'min-w-0 flex-1 wrap-break-word font-medium' , muted && 'text-muted' ) }>{ name }</span>
+                                        { count !== undefined && count !== null && <span className="shrink-0 text-xs text-muted tabular-nums">{ count }</span> }
                                     </button>
                                 </li>
                             ) ) }

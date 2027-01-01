@@ -78,7 +78,7 @@ const MediaStrip = ( { item , path = 'components.mediaViewer' , title = true } )
                     { item.caption && <div className="text-base-content/80">{ item.caption }</div> }
                 </div>
             ) }
-            { facts && <p className="tabular-nums text-base-content/60">{ facts }</p> }
+            { facts && <p className="tabular-nums text-muted">{ facts }</p> }
         </div>
     ) ;
 } ;

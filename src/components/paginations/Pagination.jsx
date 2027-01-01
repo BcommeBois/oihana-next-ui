@@ -450,7 +450,7 @@ const Pagination =
         <Typography
             as        = "div"
             className = { cn(
-                'text-sm text-base-content/70' ,
+                'text-sm text-muted' ,
                 ( labelPosition === 'top' || labelPosition === 'bottom' ) && labelAlignClasses[ labelAlign ] ,
                 labelClassName
             )}
@@ -482,7 +482,7 @@ const Pagination =
     } ;
 
     const pageSizeControl = hasPageSizes && (
-        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-base-content/70">
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted">
             { perPageLabel }
             <select
                 className = { getSelectClasses({ size , className : 'w-auto' }) }
@@ -545,7 +545,7 @@ const Pagination =
                     onKeyDown    = { handleInlineJumpKeyDown }
                     type         = "number"
                 />
-                <span className="whitespace-nowrap text-sm text-base-content/70">
+                <span className="whitespace-nowrap text-sm text-muted">
                     { ofLabel } { pageCount }
                 </span>
             </div>
@@ -594,7 +594,7 @@ const Pagination =
                                 onKeyDown    = { handleModalJumpKeyDown }
                                 type         = "number"
                             />
-                            <span className="whitespace-nowrap text-sm text-base-content/70">
+                            <span className="whitespace-nowrap text-sm text-muted">
                                 { ofLabel } { pageCount }
                             </span>
                         </div>
@@ -629,7 +629,7 @@ const Pagination =
                     { liveRegion }
                     <div className="flex items-center justify-between gap-3">
                         { showRange
-                            ? <span className="text-sm text-base-content/70">{ rangeText }</span>
+                            ? <span className="text-sm text-muted">{ rangeText }</span>
                             : <span /> }
                         { pageSizeControl }
                     </div>

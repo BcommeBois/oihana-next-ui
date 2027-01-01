@@ -259,7 +259,7 @@ const MapMeasure =
 
                         <div aria-live="polite">
                             { enough && !crossed && <p className="text-xl font-semibold tabular-nums">{ measure }</p> }
-                            { hint && <p className="text-xs text-base-content/70">{ hint }</p> }
+                            { hint && <p className="text-xs text-muted">{ hint }</p> }
                         </div>
 
                         <div className="flex gap-1">

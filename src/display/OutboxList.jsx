@@ -163,11 +163,11 @@ const OutboxList =
                 <div className="flex min-w-0 flex-1 flex-col">
                     <span className="font-medium">
                         { describe?.( item ) ?? kinds[ item.kind ] ?? item.kind }
-                        { !describe && item.target && <span className="ms-2 font-normal text-base-content/60">{ item.target }</span> }
+                        { !describe && item.target && <span className="ms-2 font-normal text-muted">{ item.target }</span> }
                     </span>
                     { error && item.status !== 'pending' && <span className="text-xs text-error">{ error }</span> }
                     { item.status === 'pending' && seconds > 0 && (
-                        <span className="text-xs text-base-content/60 tabular-nums">
+                        <span className="text-xs text-muted tabular-nums">
                             { format( words.next ?? '{0}' , seconds ) }
                             { item.attempts > 0 && ` · ${ format( pluralForm( words.attempts , item.attempts , { lang : locale , fallback : '{0}' } ) , item.attempts ) }` }
                         </span>
@@ -195,7 +195,7 @@ const OutboxList =
 
     if ( items.length === 0 )
     {
-        return <p className={ cn( 'text-sm text-base-content/60' , className ) }>{ words.empty }</p> ;
+        return <p className={ cn( 'text-sm text-muted' , className ) }>{ words.empty }</p> ;
     }
 
     return (
@@ -207,8 +207,8 @@ const OutboxList =
             ) }
             { others.length > 0 && (
                 <section className="flex flex-col gap-1">
-                    <h4 className="text-sm font-semibold text-base-content/70">{ words.otherScope }</h4>
-                    <ul className="divide-y divide-base-200 opacity-70">
+                    <h4 className="text-sm font-semibold text-muted">{ words.otherScope }</h4>
+                    <ul className="divide-y divide-base-200 text-muted">
                         { others.map( item => row( item , false ) ) }
                     </ul>
                 </section>

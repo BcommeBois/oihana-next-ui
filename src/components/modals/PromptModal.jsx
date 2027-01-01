@@ -140,7 +140,7 @@ const PromptModal =
         >
             <div className="flex flex-col gap-3 px-2">
 
-                { body && <p className="text-sm text-base-content/70">{ body }</p> }
+                { body && <p className="text-sm text-muted">{ body }</p> }
 
                 <TextArea
                     label       = { label }

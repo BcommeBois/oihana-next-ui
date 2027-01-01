@@ -18,7 +18,7 @@ export const CHART_TOOLTIP_TITLE = 'font-semibold mb-1' ;
 export const CHART_TOOLTIP_LIST  = 'flex flex-col gap-1' ;
 export const CHART_TOOLTIP_ITEM  = 'flex items-center gap-2 whitespace-nowrap' ;
 export const CHART_TOOLTIP_CHIP  = 'size-3 shrink-0 rounded-full' ;
-export const CHART_TOOLTIP_LABEL = 'text-base-content/70' ;
+export const CHART_TOOLTIP_LABEL = 'text-muted' ;
 export const CHART_TOOLTIP_VALUE = 'ml-auto pl-3 font-medium tabular-nums' ;
 
 /**

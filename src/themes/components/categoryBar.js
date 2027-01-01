@@ -208,7 +208,7 @@ export const CATEGORY_BAR_SEGMENT = 'h-full' ;
 export const CATEGORY_BAR_MEASURE = 'rounded-full' ;
 // The fixed height matters : the row is made of empty spacer cells, so without it a bar
 // whose labels are all hidden would collapse and drop the `0` and total anchors onto it.
-export const CATEGORY_BAR_LABELS  = 'relative flex h-5 w-full items-end text-xs font-medium tabular-nums text-base-content/70 sm:text-sm' ;
+export const CATEGORY_BAR_LABELS  = 'relative flex h-5 w-full items-end text-xs font-medium tabular-nums text-muted sm:text-sm' ;
 
 /**
  * Generates the container className expression.
@@ -496,7 +496,7 @@ export const getCategoryBarMeasure =
  * @example
  * ```js
  * getCategoryBarLabelsClasses() ;
- * // → 'relative flex w-full items-end text-xs font-medium tabular-nums text-base-content/70 sm:text-sm'
+ * // → 'relative flex w-full items-end text-xs font-medium tabular-nums text-muted sm:text-sm'
  * ```
  */
 export const getCategoryBarLabelsClasses =

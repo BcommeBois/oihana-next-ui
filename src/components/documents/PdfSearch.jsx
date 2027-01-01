@@ -76,7 +76,7 @@ const PdfSearch = ( { className } ) =>
                 type         = "search"
                 value        = { query }
             />
-            <span aria-live="polite" className="min-w-16 text-sm tabular-nums text-base-content/70">{ counter }</span>
+            <span aria-live="polite" className="min-w-16 text-sm tabular-nums text-muted">{ counter }</span>
             <div className="join">
                 <Button disabled={ total === 0 } icon={ MdKeyboardArrowUp } join onClick={ previousMatch } shape="square" size="sm" style="ghost" title={ labels.searchPrevious } />
                 <Button disabled={ total === 0 } icon={ MdKeyboardArrowDown } join onClick={ nextMatch } shape="square" size="sm" style="ghost" title={ labels.searchNext } />

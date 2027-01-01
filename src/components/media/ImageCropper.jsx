@@ -112,7 +112,7 @@ const ImageCropper =
             aria-label = { labels.region ?? 'Crop the image' }
             className  = { cn( 'relative flex min-h-0 flex-col overflow-hidden bg-base-200' , className ) }
         >
-            { reason && <p className="m-auto max-w-prose p-6 text-center text-sm text-base-content/70" role="alert">{ labels.errors?.[ reason ] ?? ERRORS[ reason ] }</p> }
+            { reason && <p className="m-auto max-w-prose p-6 text-center text-sm text-muted" role="alert">{ labels.errors?.[ reason ] ?? ERRORS[ reason ] }</p> }
 
             { source.url && !size && !failed && <span aria-hidden="true" className="loading loading-spinner loading-lg m-auto text-primary" /> }
 

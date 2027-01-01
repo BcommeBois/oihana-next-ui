@@ -352,7 +352,7 @@ const PageOutline =
             aria-current = { id === current ? 'location' : undefined }
             className    = { cn
             (
-                '-ms-px block border-s-2 py-1 pe-2 text-sm text-base-content/70 transition-colors wrap-anywhere pointer-coarse:py-3' ,
+                '-ms-px block border-s-2 py-1 pe-2 text-sm text-muted transition-colors wrap-anywhere pointer-coarse:py-3' ,
                 'hover:text-base-content focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary' ,
                 PADDINGS[ Math.min( level - highest , PADDINGS.length - 1 ) ] ,
                 id === current ? 'border-primary font-medium text-base-content' : 'border-transparent' ,

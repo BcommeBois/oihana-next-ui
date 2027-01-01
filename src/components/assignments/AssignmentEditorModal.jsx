@@ -141,7 +141,7 @@ const AssignmentEditorModal =
             onClose       = { onClose }
             onSave        = { handleSave }
             headerOptions = {
-                <div className="hidden md:block text-xs text-base-content/60 me-2 tabular-nums">
+                <div className="hidden md:block text-xs text-muted me-2 tabular-nums">
                     { status }
                 </div>
             }

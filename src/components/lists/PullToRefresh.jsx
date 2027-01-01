@@ -170,7 +170,7 @@ const PullToRefresh =
         >
             <div
                 aria-live = "polite"
-                className = { cn( 'pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center gap-2 text-xs text-base-content/70' , distance === 0 && 'invisible' ) }
+                className = { cn( 'pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center gap-2 text-xs text-muted' , distance === 0 && 'invisible' ) }
                 style     = { { height : distance } }
             >
                 { refreshing

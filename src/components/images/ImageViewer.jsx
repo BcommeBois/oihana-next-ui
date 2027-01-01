@@ -1143,7 +1143,7 @@ const ImageViewer =
                 <div className="flex items-center gap-1">
                     { inToolbar && <ToolButton disabled={ !hasPrevious } icon={ MdChevronLeft } label={ labels.previous ?? 'Previous image' } onClick={ previous } tooltipAlign="start" /> }
                     { counter && (
-                        <span aria-live="polite" className="px-1 text-sm tabular-nums text-base-content/70">
+                        <span aria-live="polite" className="px-1 text-sm tabular-nums text-muted">
                             { counter }
                         </span>
                     ) }
@@ -1178,7 +1178,7 @@ const ImageViewer =
                             ) ) }
                         </select>
                     ) : (
-                        <span className="w-12 text-center text-sm tabular-nums text-base-content/70">
+                        <span className="w-12 text-center text-sm tabular-nums text-muted">
                             { percent( zoom ) }
                         </span>
                     ) }
@@ -1275,7 +1275,7 @@ const ImageViewer =
                     ) }
 
                     { !hasCustom && broken && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-base-content/60" role="alert">
+                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted" role="alert">
                             <MdBrokenImage aria-hidden="true" size={ 48 } />
                             <span className="text-sm">{ labels.failed ?? 'This image could not be read.' }</span>
                         </div>

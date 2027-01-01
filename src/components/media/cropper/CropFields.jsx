@@ -17,7 +17,7 @@ const CropField = ( { label , max , min = 0 , onChange , value } ) =>
 
     return (
         <label className="flex items-center gap-2 text-sm">
-            <span className="text-base-content/70">{ label }</span>
+            <span className="text-muted">{ label }</span>
             <input
                 autoComplete = "off"
                 className    = "input input-sm w-24 tabular-nums"

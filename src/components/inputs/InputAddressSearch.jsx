@@ -326,7 +326,7 @@ const InputAddressSearch =
                     >
                         {
                             status === SEARCHING && !results.length && (
-                                <p className="flex items-center gap-2 px-3 py-2 text-sm text-base-content/60">
+                                <p className="flex items-center gap-2 px-3 py-2 text-sm text-muted">
                                     <Loading size="xs" /> { searchingLabel ?? searchingFromI18n }
                                 </p>
                             )
@@ -334,7 +334,7 @@ const InputAddressSearch =
 
                         {
                             message && (
-                                <p className="px-3 py-2 text-sm text-base-content/60">{ message }</p>
+                                <p className="px-3 py-2 text-sm text-muted">{ message }</p>
                             )
                         }
 

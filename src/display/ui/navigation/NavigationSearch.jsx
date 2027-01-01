@@ -171,7 +171,7 @@ const NavigationSearch =
                             onSelect         = { handleSelect }
                             pendingIndicator = { pendingIndicator }
                           />
-                        : <p aria-hidden className="wrap-break-word p-4 text-sm opacity-70">{ status }</p>
+                        : <p aria-hidden className="wrap-break-word p-4 text-sm text-muted">{ status }</p>
                 ) }
 
                 <div className={ cn( searching && 'hidden' ) }>

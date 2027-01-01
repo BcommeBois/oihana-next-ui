@@ -130,7 +130,7 @@ const JsonViewerModal =
             <div className="flex flex-col gap-3 px-1">
 
                 { subtitleText && (
-                    <p className="text-xs text-base-content/60">{ subtitleText }</p>
+                    <p className="text-xs text-muted">{ subtitleText }</p>
                 ) }
 
                 <MockupCodeBlock

@@ -497,7 +497,7 @@ const SchedulerTimeGrid =
             { band && (
                 <div className={ SCHEDULER_TIMEGRID_ALLDAY }>
                     <div className="flex w-14 shrink-0 items-start justify-end border-e border-base-300 pe-1 pt-1">
-                        <span className="font-mono text-xs text-base-content/70">{ labels?.allDay }</span>
+                        <span className="font-mono text-xs text-muted">{ labels?.allDay }</span>
                     </div>
 
                     <div

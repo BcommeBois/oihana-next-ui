@@ -62,8 +62,8 @@ const PickerOption = ( { badges , checked = false , className , name , note , on
 
         <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-sm font-medium">{ title }</span>
-            { subtitle && <span className="text-xs text-base-content/70">{ subtitle }</span> }
-            { note     && <span className="text-xs text-base-content/50">{ note }</span> }
+            { subtitle && <span className="text-xs text-muted">{ subtitle }</span> }
+            { note     && <span className="text-xs text-muted">{ note }</span> }
             { badges   && <span className="mt-1 flex flex-wrap items-center gap-1">{ badges }</span> }
         </span>
 

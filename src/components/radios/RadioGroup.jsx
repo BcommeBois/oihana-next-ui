@@ -127,7 +127,7 @@ const RadioGroup = ({
     const helperOrError = ( error || helper ) && (
         <p id={ helperId } className={ cn(
             'text-xs mt-2',
-            error ? 'text-error' : 'text-base-content/70'
+            error ? 'text-error' : 'text-muted'
         )}>
             { error || helper }
         </p>

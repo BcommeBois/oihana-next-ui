@@ -143,7 +143,7 @@ const ErrorScreen =
                 <LetterReveal as="div" className="text-lg" delay={ 0.8 } text={ title } />
 
                 { subtitle && (
-                    <p className="mt-2 text-sm text-base-content/60">
+                    <p className="mt-2 text-sm text-muted">
                         { subtitle }
                     </p>
                 ) }

@@ -39,7 +39,7 @@ const CsvTable = ( { lineLabel = 'Line' , rows , wrap = false } ) =>
                 { body.map( ( cells , line ) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: the lines of a file have nothing but their place.
                     <tr className="hover:bg-base-200" key={ line }>
-                        <td className="text-end text-base-content/50 tabular-nums select-none">{ line + 1 }</td>
+                        <td className="text-end text-muted tabular-nums select-none">{ line + 1 }</td>
                         { columns.map( rank => <td className={ cn( cell , 'align-top' ) } key={ rank }>{ cells[ rank ] }</td> ) }
                     </tr>
                 ) ) }

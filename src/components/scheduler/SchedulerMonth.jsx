@@ -264,7 +264,7 @@ const SchedulerMonth =
                     </h4>
 
                     { dayEvents.length === 0
-                        ? <p className="text-sm text-base-content/60">{ labels?.emptyDay }</p>
+                        ? <p className="text-sm text-muted">{ labels?.emptyDay }</p>
                         : (
                             <ul className="flex flex-col gap-1">
                                 { dayEvents.map( event => (

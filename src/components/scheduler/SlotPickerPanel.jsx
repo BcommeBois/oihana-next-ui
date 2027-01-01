@@ -133,7 +133,7 @@ const SlotPickerPanel =
                 highlighted button may be three rows up, and on a phone it is
                 often off screen by the time a thumb reaches the action. */}
             <span className="min-w-0 flex-1 truncate text-sm first-letter:uppercase">
-                { draft ? describeSpan( draft , { labels , lang } ) : <span className="text-base-content/50">{ labels?.slots?.prompt }</span> }
+                { draft ? describeSpan( draft , { labels , lang } ) : <span className="text-muted">{ labels?.slots?.prompt }</span> }
             </span>
 
             <div className="ms-auto flex items-center gap-2">

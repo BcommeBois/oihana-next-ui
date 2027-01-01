@@ -650,7 +650,7 @@ const IndexRail =
                         : isCurrent && lift === 0 ? [ ink , CONTRAST_INK ]
                         : disabled                ? 'text-base-content/35'
                         : isCurrent               ? 'text-base-content'
-                        :                           'text-base-content/70' ,
+                        :                           'text-muted' ,
                         short && isCurrent && 'font-semibold' ,
                     ) }
                     style = { lift > 0 ? { scale : 1 + GROWTH * lift , translate : `${ way * swollen.push * lift }px` } : undefined }

@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - The grey texts are easier to read (2027-01-01)
+
+- The secondary texts of the library are a little darker in the light theme, and lighter in the dark one : 4.5:1 at least on `base-100` and `base-200`, where many were at 3.6:1 or less. Two greys side by side may now be the same. The decorative icons and what is disabled do not change.
+- In a calendar, the days of the other months stand out a little less from the ones of the month.
+- `text-muted` : this grey, for your own texts. It comes with `themes/base.css`. An application that already has a class or a colour of this name should check which one it gets : the library's texts use it too.
+
 ### Added - The settings of a small screen, in a sheet (2027-01-01)
 
 - `Navbar` takes `settings` (none) : under `sm`, the bar keeps the search, `right` and one button, which opens them in a sheet. In a `Dashboard` : `navbarProps={ { folded : [ 'sound' , 'theme' ] , settings : <SettingsPanel /> } }`. The other controls leave the bar there, so put in the panel what a phone needs. From `sm` up, nothing changes.

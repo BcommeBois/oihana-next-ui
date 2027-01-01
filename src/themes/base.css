@@ -14,6 +14,7 @@
  *     absence `ThemesProvider` warns about at startup ;
  *   - `text-large` and `text-larger` — the custom variants of a page read at 150 %
  *     and more, and at 200 %, when the reader chooses the size of the texts ;
+ *   - `text-muted` — the grey of a secondary text, readable on `base-100` and `base-200` ;
  *   - `.z-*` and `.rotate-*` — Tailwind 4 has neither of these scales, and the
  *     rotations write `transform` where Tailwind writes `rotate` : `Arrow`
  *     draws its tip with `rotate-225`, `InputAddressSearch` raises its
@@ -30,6 +31,18 @@
 
 @custom-variant text-large (&:is([data-display-text~="large"] *));
 @custom-variant text-larger (&:is([data-display-text~="larger"] *));
+
+/* =============================
+   Secondary text
+   ============================= */
+
+/* For a text : 4.5:1 at least on `base-100` and `base-200`, in both themes. Less than 75 % is not
+   enough. An icon may be lighter, `text-base-content/60` when nothing else says what it does.
+   In the namespace of the texts : there is no `bg-muted`. */
+@theme inline
+{
+    --text-color-muted : color-mix( in oklab , var(--color-base-content) 75% , transparent ) ;
+}
 
 /* =============================
    Base

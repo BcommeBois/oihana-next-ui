@@ -348,7 +348,7 @@ const AudioRecorder =
                         <span aria-hidden="true" className={ cn( 'size-3 shrink-0 rounded-full bg-error' , status === RECORDING ? 'motion-safe:animate-pulse' : 'opacity-40' ) } />
                         <span className="shrink-0 text-sm tabular-nums">
                             { formatMediaTime( elapsed ) }
-                            { maxDuration ? <span className="text-base-content/60">{ ` / ${ formatMediaTime( maxDuration ) }` }</span> : null }
+                            { maxDuration ? <span className="text-muted">{ ` / ${ formatMediaTime( maxDuration ) }` }</span> : null }
                         </span>
                         <LiveWaveform className={ cn( 'h-10 min-w-0 flex-1 text-primary' , status === PAUSED && 'opacity-40' ) } levels={ levels } />
                     </div>
@@ -375,7 +375,7 @@ const AudioRecorder =
                 </div>
             ) }
 
-            { idle && note && NOTICES[ notice ] && <p className="text-sm text-base-content/70" role="status">{ labels.notices?.[ notice ] ?? NOTICES[ notice ] }</p> }
+            { idle && note && NOTICES[ notice ] && <p className="text-sm text-muted" role="status">{ labels.notices?.[ notice ] ?? NOTICES[ notice ] }</p> }
 
             { trimming.failed && <ErrorLine className="text-sm" role="alert">{ labels.trimFailed ?? 'The window that cuts could not open. Try again.' }</ErrorLine> }
 
@@ -387,7 +387,7 @@ const AudioRecorder =
 
             { error && <ErrorLine>{ error }</ErrorLine> }
 
-            { !error && helper && <p className="text-xs text-base-content/70">{ helper }</p> }
+            { !error && helper && <p className="text-xs text-muted">{ helper }</p> }
         </div>
     ) ;
 } ;

@@ -357,7 +357,7 @@ const TextViewer =
 
     if ( text === '' )
     {
-        content = <p className="p-4 text-sm text-base-content/60">{ labels.empty ?? 'This file is empty.' }</p> ;
+        content = <p className="p-4 text-sm text-muted">{ labels.empty ?? 'This file is empty.' }</p> ;
     }
     else if ( formatted )
     {

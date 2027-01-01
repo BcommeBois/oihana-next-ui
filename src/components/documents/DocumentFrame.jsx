@@ -89,7 +89,7 @@ const DocumentFrame =
     else if ( loading )
     {
         state = (
-            <div className="flex items-center justify-center gap-3 p-8 text-sm text-base-content/70" role="status">
+            <div className="flex items-center justify-center gap-3 p-8 text-sm text-muted" role="status">
                 <Loading animation="spinner" size="sm" />
                 <span>{ loadingLabel ?? labels.loading ?? 'Opening the document…' }</span>
             </div>

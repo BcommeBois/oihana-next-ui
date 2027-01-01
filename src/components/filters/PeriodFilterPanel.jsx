@@ -301,7 +301,7 @@ const PeriodFilterPanel =
 
                     { inverted
                         ? <p className="text-xs text-warning">{ labels.inverted }</p>
-                        : <p className="text-xs text-base-content/50">{ labels.hint }</p>
+                        : <p className="text-xs text-muted">{ labels.hint }</p>
                     }
 
                 </div>

@@ -39,7 +39,7 @@ const IconFamilyCards = ( { families , id , label , onSelect , open , value } ) 
                         type         = "button"
                     >
                         <span className="text-sm font-medium wrap-break-word">{ name }</span>
-                        { description && <span className="text-xs text-base-content/70">{ description }</span> }
+                        { description && <span className="text-xs text-muted">{ description }</span> }
                     </button>
                 ) ) }
             </div>

@@ -50,7 +50,7 @@
  *     href     = "/articles/42"
  *     imageUrl = { article.image }
  *     title    = { article.title }
- *     after    = { <span className="text-xs opacity-60">{ article.date }</span> }
+ *     after    = { <span className="text-xs text-muted">{ article.date }</span> }
  * />
  *
  * // A second shape under `sm` : the menu moves down, beside the amount
@@ -339,7 +339,7 @@ const LinkCard =
 
                     <span className={ titleClassNames }>{ title }</span>
 
-                    { subtitle && <div className="text-sm text-base-content/60 sm:hidden">{ subtitle }</div> }
+                    { subtitle && <div className="text-sm text-muted sm:hidden">{ subtitle }</div> }
 
                     { wideOnly( after ) }
 

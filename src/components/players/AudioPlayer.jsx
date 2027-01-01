@@ -288,7 +288,7 @@ const AudioPlayer =
                     </div>
                     <div className="min-w-0 flex-1">
                         { title && <p className="truncate font-medium">{ title }</p> }
-                        { description && <p className="truncate text-sm text-base-content/60">{ description }</p> }
+                        { description && <p className="truncate text-sm text-muted">{ description }</p> }
                     </div>
                 </div>
             ) }

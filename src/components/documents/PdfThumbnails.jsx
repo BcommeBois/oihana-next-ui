@@ -81,7 +81,7 @@ const Miniature = ( { Thumbnail , current , height , label , number , onClick , 
                 ) }
             </span>
             <span className="sr-only">{ label }</span>
-            <span aria-hidden="true" className="tabular-nums text-base-content/70">{ number }</span>
+            <span aria-hidden="true" className="tabular-nums text-muted">{ number }</span>
         </div>
     ) ;
 } ;

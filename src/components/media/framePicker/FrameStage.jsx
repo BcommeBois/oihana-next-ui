@@ -35,7 +35,7 @@ const FrameStage = ( { count , disabled , labels , name , onChange , onStatus , 
 
     if ( status === UNREADABLE )
     {
-        return <p className="grid min-h-32 place-items-center rounded-box border border-base-300 p-6 text-center text-sm text-base-content/70" role="alert">{ labels.unreadable ?? 'This video cannot be read here.' }</p> ;
+        return <p className="grid min-h-32 place-items-center rounded-box border border-base-300 p-6 text-center text-sm text-muted" role="alert">{ labels.unreadable ?? 'This video cannot be read here.' }</p> ;
     }
 
     const loading = status === LOADING ;

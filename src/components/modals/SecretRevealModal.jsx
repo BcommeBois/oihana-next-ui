@@ -221,7 +221,7 @@ const SecretRevealModal =
 
                     <div className="flex items-center justify-between gap-2 flex-wrap">
 
-                        <span className="text-xs font-medium text-base-content/70">
+                        <span className="text-xs font-medium text-muted">
                             { t.label ?? 'Secret' }
                         </span>
 
@@ -258,7 +258,7 @@ const SecretRevealModal =
                     ) }
 
                     { !saved && !failure && (
-                        <span className="text-[0.7rem] text-base-content/60">
+                        <span className="text-[0.7rem] text-muted">
                             { t.hint ?? 'Download or copy the value to unlock the button below.' }
                         </span>
                     ) }

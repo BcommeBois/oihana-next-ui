@@ -38,7 +38,7 @@ const SearchResult = ( { active , id , item , onActive , onSelect , pendingIndic
             <span className="flex min-w-0 flex-col">
                 <span className="wrap-break-word">{ label }</span>
                 { parents?.length > 0 && (
-                    <span className="wrap-break-word text-xs opacity-70">{ parents.join( PARENTS_SEPARATOR ) }</span>
+                    <span className="wrap-break-word text-xs opacity-80">{ parents.join( PARENTS_SEPARATOR ) }</span>
                 ) }
             </span>
         </>
