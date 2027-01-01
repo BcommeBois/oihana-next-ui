@@ -38,6 +38,7 @@
  * @param {Object}          props
  * @param {React.ReactNode} props.children                      - The application tree.
  * @param {Object}          [props.config]                      - Application configuration, handed to the `ConfigProvider` ; its `defaultLang`, `version` and `versionCheck` are read here.
+ * @param {boolean|import('../contexts/display/textLevels').DisplayOptions} [props.display=false] - The reader chooses the size of the texts (`DisplayProvider`, `useDisplay`) : `true`, or its options. Give the same ones to `getDisplayScript`. A new version keeps the choice. Off by default.
  * @param {boolean}         [props.fullscreenLockEscape=false]  - In the browser's full screen, keep the Escape key for the page (`FullscreenProvider`'s `lockEscape`) : a dialog or a viewer closes on Escape, and full screen is left through the button or by holding Escape. Chrome and Edge only ; off by default. The reader may choose otherwise, with `EscapeLockToggle`.
  * @param {string}          [props.fullscreenStorageKey]        - Where the device keeps that choice (`FullscreenProvider`). Name it per application : two applications served from one origin would otherwise share it.
  * @param {string}          [props.feedbackStorageKey]          - Where the device's sound and vibration settings are kept (`FeedbackProvider`). Name it per application : two applications served from one origin would otherwise share them.
@@ -70,12 +71,13 @@
  * ```
  */
 
-import { useEffect , useState } from 'react' ;
+import { Fragment , useEffect , useState } from 'react' ;
 
 import { AnimatePresence , MotionConfig , motion } from 'motion/react' ;
 
 import ApplicationProvider from '../contexts/application/provider' ;
 import ConfigProvider      from '../contexts/config/provider' ;
+import DisplayProvider     from '../contexts/display/provider' ;
 import FeedbackProvider    from '../contexts/feedback/provider' ;
 import FullScreenProvider  from '../contexts/fullscreen/provider' ;
 import LangProvider        from '../contexts/lang/provider' ;
@@ -86,6 +88,8 @@ import SelectProvider      from '../contexts/select/provider' ;
 import ThemeProvider       from '../contexts/themes/provider' ;
 import ToastProvider       from '../contexts/toasts/provider' ;
 
+import keepDisplay from '../contexts/display/keepDisplay' ;
+
 import SplashScreen from './SplashScreen' ;
 
 import useVersionCheck from '../hooks/useVersionCheck' ;
@@ -94,6 +98,7 @@ const ApplicationProviders = (
 {
     children ,
     config ,
+    display = false ,
     feedbackStorageKey ,
     fullscreenLockEscape = false ,
     fullscreenStorageKey ,
@@ -113,7 +118,9 @@ const ApplicationProviders = (
 
     const [ ready , setReady ] = useState( false ) ;
 
-    useVersionCheck( version , versionCheck ) ;
+    useVersionCheck( version , keepDisplay( versionCheck , display ) ) ;
+
+    const Display = display ? DisplayProvider : Fragment ;
 
     useEffect( () =>
     {
@@ -145,27 +152,29 @@ const ApplicationProviders = (
                     ) }
 
                     <ThemeProvider>
-                        <ApplicationProvider>
-                            <FullScreenProvider lockEscape={ fullscreenLockEscape } storageKey={ fullscreenStorageKey }>
-                                <NavigationProvider
-                                    defaultNavigation = { navigation }
-                                    exclusive         = { navigationExclusive }
-                                    pendingIndicator  = { navigationPendingIndicator }
-                                    defaultMode       = { navigationMode }
-                                    storageKey        = { navigationStorageKey }
-                                >
-                                    <LoadingProvider>
-                                        <ToastProvider>
-                                            <FeedbackProvider storageKey={ feedbackStorageKey }>
-                                                <SelectProvider>
-                                                    { children }
-                                                </SelectProvider>
-                                            </FeedbackProvider>
-                                        </ToastProvider>
-                                    </LoadingProvider>
-                                </NavigationProvider>
-                            </FullScreenProvider>
-                        </ApplicationProvider>
+                        <Display { ...( display || undefined ) }>
+                            <ApplicationProvider>
+                                <FullScreenProvider lockEscape={ fullscreenLockEscape } storageKey={ fullscreenStorageKey }>
+                                    <NavigationProvider
+                                        defaultNavigation = { navigation }
+                                        exclusive         = { navigationExclusive }
+                                        pendingIndicator  = { navigationPendingIndicator }
+                                        defaultMode       = { navigationMode }
+                                        storageKey        = { navigationStorageKey }
+                                    >
+                                        <LoadingProvider>
+                                            <ToastProvider>
+                                                <FeedbackProvider storageKey={ feedbackStorageKey }>
+                                                    <SelectProvider>
+                                                        { children }
+                                                    </SelectProvider>
+                                                </FeedbackProvider>
+                                            </ToastProvider>
+                                        </LoadingProvider>
+                                    </NavigationProvider>
+                                </FullScreenProvider>
+                            </ApplicationProvider>
+                        </Display>
                     </ThemeProvider>
                 </LocaleProvider>
             </LangProvider>

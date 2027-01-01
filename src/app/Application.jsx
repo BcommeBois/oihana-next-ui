@@ -27,6 +27,7 @@ import ApplicationProviders from '../display/ApplicationProviders' ;
 import Dashboard from '../display/ui/Dashboard' ;
 
 import SettingsMenu from './SettingsMenu' ;
+import TextSizeMenu from './TextSizeMenu' ;
 
 import config       from '../@configs' ;
 import languages    from '../@configs/languages' ;
@@ -69,7 +70,13 @@ const NAVBAR_PROPS =
         sound      : FROM_SMALL ,
         theme      : FROM_SMALL ,
     } ,
-    right     : <SettingsMenu className="sm:hidden" /> ,
+    right     :
+    (
+        <>
+            <span className={ FROM_SMALL }><TextSizeMenu /></span>
+            <SettingsMenu className="sm:hidden" />
+        </>
+    ) ,
     themeMenu : true ,
 } ;
 
@@ -98,6 +105,7 @@ const Application = ( { children , initialLang } ) =>
     return (
     <ApplicationProviders
         config                     = { config }
+        display
         feedbackStorageKey         = { FEEDBACK_STORAGE_KEY }
         fullscreenLockEscape       = { FULLSCREEN_LOCK_ESCAPE }
         fullscreenStorageKey       = { FULLSCREEN_STORAGE_KEY }

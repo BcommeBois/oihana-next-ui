@@ -5,6 +5,12 @@ import { useEffect } from 'react'
 import clearStorage from '../helpers/storage/clearStorage'
 
 /**
+ * What a new version keeps in `localStorage` when nothing is said.
+ * @type {ReadonlyArray<string>}
+ */
+export const KEEP_LOCAL = Object.freeze( [ 'lang' , 'theme' ] ) ;
+
+/**
  * Checks app version and clears storage if version changed.
  *
  * @param {string} version - Current app version.
@@ -40,7 +46,7 @@ const useVersionCheck =
     version ,
     {
         storageKey  = 'app-version' ,
-        keepLocal   = [ 'lang' , 'theme' ] ,
+        keepLocal   = KEEP_LOCAL ,
         keepSession = [] ,
     } = {}
 ) =>

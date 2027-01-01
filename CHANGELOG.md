@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - The reader chooses the size of the texts (2027-01-01)
+
+- `ApplicationProviders` takes `display` (off) : the texts of the whole application, and the spaces around them, at 100, 125, 150 or 200 %. `display={ { defaultText , levels , storageKey } }` changes the sizes offered, from 100 to 200, the first one, and where the choice is kept. A new version of the application keeps it.
+- `useDisplay()` gives `text`, `levels`, `setText( size )`, `reset()` and `scale`. There is no ready-made control yet : a `SegmentedControl` on `levels` is enough. `scale` is for what is in pixels, like the height of a chart, which does not follow by itself.
+- `getDisplayScript( options )`, in `<head>` with the one of the theme : the page opens at the right size. Give it the options of `display`.
+- The size set in the browser still counts. From `text-2xl`, the titles grow less than the texts, and a bigger title stays bigger. An application with its own sizes of text keeps them.
+- Variants `text-large:` (from 150 %) and `text-larger:` (200 %) adapt a page : `grid-cols-3 text-large:grid-cols-1`. `md:` and the other breakpoints do not see the size of the texts, a container query does.
+
 ### Added - Go back to the theme of the system (2027-01-01)
 
 - `useThemes()` gives `theme`, which is `'light'`, `'dark'` or `'system'`, and `setTheme( theme )`. `'system'` forgets the choice, and the page follows the device again. `isDark` and `toggleIsDark` do not change, nor does what is stored.

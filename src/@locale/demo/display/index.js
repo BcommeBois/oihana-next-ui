@@ -19,6 +19,7 @@ import spinners       from './spinners' ;
 import stat           from './stat' ;
 import status         from './status' ;
 import steps          from './steps' ;
+import textSize       from './textSize' ;
 import toast          from './toast' ;
 import tooltip        from './tooltip' ;
 
@@ -45,6 +46,7 @@ const display =
     stat ,
     status ,
     steps ,
+    textSize ,
     toast ,
     tooltip ,
 } ;

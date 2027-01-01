@@ -96,6 +96,7 @@ import tree           from './tree'
 import search         from './search'
 import selects        from './selects'
 import texts          from './texts'
+import textSize       from './textSize'
 import times          from './times'
 import toasts         from './toasts'
 import tooltips       from './tooltips'
@@ -202,6 +203,7 @@ const lab =
     search         ,
     selects        ,
     texts          ,
+    textSize       ,
     times          ,
     toasts         ,
     tooltips       ,

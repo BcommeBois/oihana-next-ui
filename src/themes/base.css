@@ -12,6 +12,8 @@
  *
  *   - `theme-dark` — the custom variant `ThemedImage` switches on, and whose
  *     absence `ThemesProvider` warns about at startup ;
+ *   - `text-large` and `text-larger` — the custom variants of a page read at 150 %
+ *     and more, and at 200 %, when the reader chooses the size of the texts ;
  *   - `.z-*` and `.rotate-*` — Tailwind 4 has neither of these scales, and the
  *     rotations write `transform` where Tailwind writes `rotate` : `Arrow`
  *     draws its tip with `rotate-225`, `InputAddressSearch` raises its
@@ -25,6 +27,9 @@
  */
 
 @custom-variant theme-dark (&:is([data-dark="true"] *));
+
+@custom-variant text-large (&:is([data-display-text~="large"] *));
+@custom-variant text-larger (&:is([data-display-text~="larger"] *));
 
 /* =============================
    Base
@@ -58,6 +63,37 @@
 
     input[type=number] {
         -moz-appearance: textfield !important;
+    }
+}
+
+/* =============================
+   Size of the texts
+   ============================= */
+
+/* Written by `getDisplayScript` and `DisplayProvider`, and absent at 100 %.
+
+   In percent : the size set in the browser still counts. The titles grow less than the texts,
+   and the bigger they are, the less they grow. With one rate for all, `text-2xl` would be
+   smaller than `text-xl` at 200 %. Over 0.4, a title would be smaller at 200 % than at 150 %.
+   `--theme()` reads the sizes of the application, if it has its own. */
+@layer base
+{
+    html[data-display-text]
+    {
+        --display-grown : calc( var(--display-text, 1) - 1 ) ;
+
+        font-size  : calc( 100% * var(--display-text, 1) ) ;
+
+        /* biome-ignore-start lint/correctness/noMissingVarFunction: --theme() takes the name of a variable */
+        --text-2xl : calc( --theme(--text-2xl inline, 1.5rem) * ( 1 - var(--display-grown) * 0.1 ) ) ;
+        --text-3xl : calc( --theme(--text-3xl inline, 1.875rem) * ( 1 - var(--display-grown) * 0.18 ) ) ;
+        --text-4xl : calc( --theme(--text-4xl inline, 2.25rem) * ( 1 - var(--display-grown) * 0.22 ) ) ;
+        --text-5xl : calc( --theme(--text-5xl inline, 3rem) * ( 1 - var(--display-grown) * 0.32 ) ) ;
+        --text-6xl : calc( --theme(--text-6xl inline, 3.75rem) * ( 1 - var(--display-grown) * 0.4 ) ) ;
+        --text-7xl : calc( --theme(--text-7xl inline, 4.5rem) * ( 1 - var(--display-grown) * 0.4 ) ) ;
+        --text-8xl : calc( --theme(--text-8xl inline, 6rem) * ( 1 - var(--display-grown) * 0.4 ) ) ;
+        --text-9xl : calc( --theme(--text-9xl inline, 8rem) * ( 1 - var(--display-grown) * 0.4 ) ) ;
+        /* biome-ignore-end lint/correctness/noMissingVarFunction: --theme() takes the name of a variable */
     }
 }
 

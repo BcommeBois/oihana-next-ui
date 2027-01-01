@@ -2,7 +2,8 @@
 
 /**
  * SettingsMenu — on a phone, what the bar has no room for : one button, and a sheet at the
- * bottom of the screen with full screen, the language, the sound and the theme.
+ * bottom of the screen with full screen, the language, the sound, the theme and the size of
+ * the texts.
  *
  * Like {@link module:app/Application}, it belongs to the showcase and is not in the npm package.
  *
@@ -20,15 +21,20 @@ import { MdBrightnessAuto , MdCheck , MdDarkMode , MdFullscreen , MdFullscreenEx
 import Button from '../components/Button' ;
 import Flag   from '../components/icons/Flag' ;
 
+import SegmentedControl from '../components/SegmentedControl' ;
+
 import BottomSheet from '../components/modals/BottomSheet' ;
 
 import { DARK , LIGHT , SYSTEM } from '../contexts/themes/provider' ;
 
+import useDisplay    from '../contexts/display/useDisplay' ;
 import useFeedback   from '../contexts/feedback/useFeedback' ;
 import useFullscreen from '../contexts/fullscreen/useFullscreen' ;
 import useI18n       from '../contexts/locale/useI18n' ;
 import useLang       from '../contexts/lang/useLang' ;
 import useThemes     from '../contexts/themes/useThemes' ;
+
+import useNumberFormat from '../hooks/useNumberFormat' ;
 
 import cn from '../themes/helpers/cn' ;
 
@@ -71,6 +77,8 @@ const Settings = ( { close , labels } ) =>
 {
     const feedback = useFeedback() ;
 
+    const { formatNumber }                    = useNumberFormat() ;
+    const { levels , setText , text }         = useDisplay() ;
     const { setTheme , theme }                = useThemes() ;
     const { isFullscreen , toggleFullscreen } = useFullscreen() ;
     const { lang , languages , setLang }      = useLang() ;
@@ -98,6 +106,16 @@ const Settings = ( { close , labels } ) =>
                     </Choice>
                 ) ) }
             </fieldset>
+
+            <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-base-300 px-3 py-3">
+                <span className="grow">{ labels.textSize }</span>
+                <SegmentedControl
+                    ariaLabel = { labels.textSize }
+                    items     = { levels.map( level => ( { key : level , label : formatNumber( level / 100 , { style : 'percent' } ) } ) ) }
+                    onChange  = { setText }
+                    value     = { text }
+                />
+            </div>
 
             { languages?.length > 1 && (
                 <fieldset className="mt-2 border-t border-base-300 pt-2">

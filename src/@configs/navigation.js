@@ -38,6 +38,7 @@ import {
     MdWidgets            as ComponentsIcon ,
     MdTexture            as PatternsIcon ,
     MdTextSnippet        as TypographyIcon ,
+    MdFormatSize         as TextSizeIcon ,
     MdAccessTime         as TimesIcon ,
 } from 'react-icons/md' ;
 
@@ -198,6 +199,7 @@ const navigation =
                     { id : 'masks'      , type : LINK  , Icon : MaskIcon       , path  : '/components/masks'      } ,
                     { id : 'markdown'   , type : LINK  , Icon : MarkdownIcon   , path  : '/components/markdown'   } ,
                     { id : 'typography' , type : LINK  , Icon : TypographyIcon , path  : '/components/typography' } ,
+                    { id : 'textSize'   , type : LINK  , Icon : TextSizeIcon   , path  : '/components/textSize'   } ,
                     { id : 'motion'     , type : LINK  , Icon : MotionIcon     , path  : '/components/motion'     } ,
                     { id : 'headers'    , type : LINK  , Icon : HeaderIcon     , path  : '/components/headers'    } ,
                     { id : 'network'    , type : LINK  , Icon : NetworkIcon    , path  : '/components/network'    } ,

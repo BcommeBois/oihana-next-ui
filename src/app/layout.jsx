@@ -8,6 +8,7 @@ import redHatMono    from '@/themes/fonts/redHatMono' ;
 
 
 import getFontClassNames from '@/themes/helpers/getFontClassNames';
+import getDisplayScript  from '@/contexts/display/getDisplayScript' ;
 import getLangScript     from '@/contexts/lang/getLangScript' ;
 import getThemeScript    from '@/contexts/themes/getThemeScript' ;
 
@@ -92,6 +93,7 @@ export default function RootLayout ( { children } )
             <meta name="theme-color" content="#ffffff" />
 
             <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+            <script dangerouslySetInnerHTML={{ __html: getDisplayScript() }} />
             <script dangerouslySetInnerHTML={{ __html: langScript }} />
         </head>
 

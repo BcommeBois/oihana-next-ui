@@ -103,6 +103,7 @@ talks to.
 | `LangProvider` | the current language and the list — `useLang` |
 | `LocaleProvider` | the translations — `useI18n( 'path.to.bundle' )` |
 | `ThemeProvider` | light or dark — `useThemes()` gives `{ isDark , setTheme , theme , toggleIsDark }` |
+| `DisplayProvider` | the size of the texts — `useDisplay()`. Only with `display`, see [below](#the-size-of-the-texts) |
 | `ApplicationProvider` | the shell's state : navbar and sidebar shown, the root's classes |
 | `FullScreenProvider` | `useFullscreen()`, derived from the document, so Escape reports itself. **`fullscreenLockEscape`** keeps the Escape key for the page in full screen (Keyboard Lock API, Chrome and Edge) : a dialog or a viewer closes on Escape, full screen is left through the button or by holding Escape — off by default, and `escapeLocked` says whether it took. The reader may choose, with `EscapeLockToggle` : the choice stays on the device and wins over the prop |
 | `NavigationProvider` | the menu tree, its open groups, its mode |
@@ -140,6 +141,52 @@ pages are prerendered reads no cookie : see [Prerendered pages](../../contexts/l
 
 **`splashScreen`** (optional) covers the first paint and fades once mounted. It lets clicks
 through on its way out : a veil must not swallow the click of someone already reading.
+
+## The size of the texts
+
+Off by default. With it, the reader enlarges the texts of the whole application, and the spaces
+around them, up to 200 %. Two places to fill, with the same options :
+
+```jsx
+// The client component
+<ApplicationProviders display={ config.display } …>
+
+// The root layout, in <head>
+<script dangerouslySetInnerHTML={ { __html : getDisplayScript( config.display ) } } />
+```
+
+`display` is `true`, or an object :
+
+| Option | Default | |
+|---|---|---|
+| `levels` | `[ 100 , 125 , 150 , 200 ]` | the sizes offered, in percent. Out of 100 to 200, a size is left out |
+| `defaultText` | `100` | the size while none is chosen |
+| `storageKey` | `'display'` | where the choice is kept. A new version of the application keeps it |
+
+The control is yours to place :
+
+```jsx
+const { levels , setText , text } = useDisplay() ;
+
+<SegmentedControl
+    ariaLabel = "Size of the texts"
+    items     = { levels.map( level => ( { key : level , label : `${ level } %` } ) ) }
+    onChange  = { setText }
+    value     = { text }
+/>
+```
+
+`<html>` gets a `font-size` in percent, so the size set in the browser still counts. All that is in
+`rem` follows, which is the case of the classes of Tailwind and daisyUI. From `text-2xl`, the titles
+grow less than the texts.
+
+**To adapt a page :**
+
+- `text-large:` applies from 150 %, `text-larger:` at 200 % : `grid-cols-3 text-large:grid-cols-1`.
+- A container query (`@md:`) follows by itself : it is measured in `rem`.
+- 🚨 `md:` and the other breakpoints do not follow. They look at the screen, never at the page.
+- 🚨 What is in pixels does not follow : `text-[13px]`, the height of a chart. `useDisplay().scale` is
+  the ratio to multiply it by, `1.5` at 150 %.
 
 ## What is kept on the device
 
