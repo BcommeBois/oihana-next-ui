@@ -7,7 +7,7 @@ import ThemesContext from './context' ;
 /**
  * React hook to access theme context.
  *
- * @returns {{isDark: boolean, toggleIsDark: function()}}
+ * @returns {import('./provider').ThemeContextValue}
  *
  * @throws {Error} If used outside ThemesProvider.
  *
@@ -17,6 +17,16 @@ import ThemesContext from './context' ;
  *
  * <button onClick={ toggleIsDark }>
  *     { isDark ? '🌙' : '☀️' }
+ * </button>
+ * ```
+ *
+ * @example
+ * ```js
+ * // Three choices : `theme` says which one, `isDark` what is on screen
+ * const { setTheme , theme } = useThemes() ;
+ *
+ * <button aria-pressed={ theme === 'system' } onClick={ () => setTheme( 'system' ) }>
+ *     Like the device
  * </button>
  * ```
  *

@@ -8,6 +8,7 @@ import useThemeColor from './useThemeColor';
 import extractThemeColorsFromDOM from '../../themes/helpers/extractThemeColorsFromDom' ;
 import systemPrefersDark         from '../../themes/helpers/prefersDark' ;
 import readStorage               from '../../helpers/storage/readStorage' ;
+import removeStorage             from '../../helpers/storage/removeStorage' ;
 import subscribeStorage          from '../../helpers/storage/subscribeStorage' ;
 import writeStorage              from '../../helpers/storage/writeStorage' ;
 import useConfig                 from '../config/useConfig' ;
@@ -26,6 +27,12 @@ export const LIGHT = 'light' ;
  * @type {string}
  */
 export const DARK = 'dark' ;
+
+/**
+ * The choice of following the system.
+ * @type {string}
+ */
+export const SYSTEM = 'system' ;
 
 /**
  * Checks that the `theme-dark:` CSS custom variant is registered.
@@ -82,6 +89,8 @@ const checkThemeDarkVariant = () =>
  * @typedef {Object} ThemeContextValue
  * @property {ThemeColors} colors - Extracted theme colors from CSS variables.
  * @property {boolean} isDark - Whether dark mode is active.
+ * @property {( theme: 'light'|'dark'|'system' ) => void} setTheme - Chooses a theme. `'system'` forgets the choice.
+ * @property {'light'|'dark'|'system'} theme - What is chosen : `'system'` while nothing is.
  * @property {() => void} toggleIsDark - Function to toggle dark mode.
  */
 
@@ -114,7 +123,7 @@ const checkThemeDarkVariant = () =>
  * @param {Object} props
  * @param {React.ReactNode} props.children - Child components.
  * @param {string} [props.attribute='data-theme'] - HTML attribute for the DaisyUI theme name.
- * @param {string} [props.storageKey='theme'] - LocalStorage key for dark mode persistence.
+ * @param {string} [props.storageKey='theme'] - LocalStorage key for dark mode persistence. Give the same one to `getThemeScript`.
  * @param {boolean} [props.syncThemeColor=true] - Whether to sync the PWA `<meta name="theme-color">`.
  * @param {string} [props.themeColorKey='base-100'] - Theme color key used for the status bar (e.g. 'base-100', 'primary', 'neutral').
  * @param {string} [props.tag='html'] - CSS selector for the target element receiving theme attributes.
@@ -184,16 +193,29 @@ const ThemesProvider =
     const prefersDark    = usePrefersDark() ;
     const resolvedIsDark = isDark ?? prefersDark ?? false ;
 
-    const toggleIsDark = () =>
+    const theme = isDark === null ? SYSTEM : isDark ? DARK : LIGHT ;
+
+    const setTheme = next =>
     {
-        const newIsDark = !resolvedIsDark ;
+        if ( next === SYSTEM )
+        {
+            removeStorage( storageKey ) ;
+        }
+        else if ( next === LIGHT || next === DARK )
+        {
+            // No cookie : nothing reads one server-side today, and one would be
+            // sent with every request to the domain.
+            writeStorage( storageKey , next === DARK , { cookie : false } ) ;
+        }
+        else
+        {
+            return ;
+        }
 
-        // No cookie : nothing reads one server-side today, and one would be
-        // sent with every request to the domain.
-        writeStorage( storageKey , newIsDark , { cookie : false } ) ;
-
-        applyTheme( { attribute , dark , isDark : newIsDark , light , tag } ) ;
+        applyTheme( { attribute , dark , isDark : next === SYSTEM ? systemPrefersDark() : next === DARK , light , tag } ) ;
     } ;
+
+    const toggleIsDark = () => setTheme( resolvedIsDark ? LIGHT : DARK ) ;
 
     useEffect( () =>
     {
@@ -229,7 +251,7 @@ const ThemesProvider =
     useThemeColor( colors[ themeColorKey ] ?? 'base-100' , syncThemeColor ) ;
 
     return (
-        <ThemesContext value={ { colors , isDark: resolvedIsDark , toggleIsDark } }>
+        <ThemesContext value={ { colors , isDark: resolvedIsDark , setTheme , theme , toggleIsDark } }>
             { children }
         </ThemesContext>
     ) ;

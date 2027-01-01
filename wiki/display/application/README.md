@@ -102,7 +102,7 @@ talks to.
 | `ConfigProvider` | the configuration — `useConfig( 'ui.sidebar' )` reads a dotted path |
 | `LangProvider` | the current language and the list — `useLang` |
 | `LocaleProvider` | the translations — `useI18n( 'path.to.bundle' )` |
-| `ThemeProvider` | light or dark — `useThemes()` gives `{ isDark , toggleIsDark }` |
+| `ThemeProvider` | light or dark — `useThemes()` gives `{ isDark , setTheme , theme , toggleIsDark }` |
 | `ApplicationProvider` | the shell's state : navbar and sidebar shown, the root's classes |
 | `FullScreenProvider` | `useFullscreen()`, derived from the document, so Escape reports itself. **`fullscreenLockEscape`** keeps the Escape key for the page in full screen (Keyboard Lock API, Chrome and Edge) : a dialog or a viewer closes on Escape, full screen is left through the button or by holding Escape — off by default, and `escapeLocked` says whether it took. The reader may choose, with `EscapeLockToggle` : the choice stays on the device and wins over the prop |
 | `NavigationProvider` | the menu tree, its open groups, its mode |
@@ -125,7 +125,13 @@ names of two daisyUI themes. The script changes attributes the server did not re
 `suppressHydrationWarning` on `<html>` and `<body>`.
 
 While no theme is chosen, the page keeps following the system once it is open. A theme chosen in
-another tab is followed too.
+another tab is followed too. `theme` says what is chosen, `'light'`, `'dark'` or `'system'`, and
+`setTheme( 'system' )` forgets the choice. `toggleIsDark` only goes from one theme to the other.
+Two components for it : `ThemeButton` goes from light to dark in one press, `ThemeDropDown` opens the
+three choices.
+
+**Leave the zoom to the reader.** No `maximumScale` nor `userScalable : false` in the `viewport`
+of the layout : on a phone, they keep a reader from enlarging the page with two fingers.
 
 **The language is agreed before React runs too.** `LangProvider` keeps the choice in a `lang`
 cookie as well as in storage. The server reads the cookie, hands it down as `initialLang`, and
@@ -186,6 +192,8 @@ export default Layout ;
   default, `sound` **opt-in**. `navbarProps.right` adds the application's own. A class in place of `true`
   hides one at a width : `{ theme : 'hidden sm:inline-flex' }`, with a `sm:hidden` button in `right` that opens
   a `BottomSheet`, keeps a phone's bar light.
+- `navbarProps.themeMenu` — **opt-in** : the theme is chosen in a list, the one of the device
+  included, in place of the button.
 - `search` — finding a page of the menu, **opt-in** : `{ menu : true }` puts a field above it,
   `{ palette : true }` a dialog behind `⌘K` and a magnifying glass in the navbar. `recentPages`
   keeps the last pages opened : [finding a page](../../contexts/navigation/README.md#finding-a-page).

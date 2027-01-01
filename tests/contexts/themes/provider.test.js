@@ -3,6 +3,7 @@ import '../../support/react' ;
 import { afterEach , beforeEach , describe , expect , test } from 'bun:test' ;
 
 import ConfigContext  from '../../../src/contexts/config/context' ;
+import getThemeScript from '../../../src/contexts/themes/getThemeScript' ;
 import ThemesProvider from '../../../src/contexts/themes/provider' ;
 import { runHook }    from '../../support/hook' ;
 
@@ -65,7 +66,7 @@ beforeEach( () =>
     } ;
 
     globalThis.document     = { querySelector : selector => ( selector === 'html' || selector === ':root' ? root : null ) } ;
-    globalThis.localStorage = { getItem : key => stored.get( key ) ?? null , setItem : ( key , value ) => stored.set( key , value ) } ;
+    globalThis.localStorage = { getItem : key => stored.get( key ) ?? null , removeItem : key => stored.delete( key ) , setItem : ( key , value ) => stored.set( key , value ) } ;
     globalThis.StorageEvent = class extends Event {} ;
     globalThis.window       = Object.assign( new EventTarget() , { matchMedia : () => system } ) ;
 
@@ -159,5 +160,98 @@ describe( 'ThemesProvider , a theme chosen' , () =>
 
         expect( attributes ).toEqual( { 'data-dark' : 'true' , 'data-theme' : 'night' } ) ;
         expect( themes() ).toMatchObject( { colors : { 'base-100' : INK } , isDark : true } ) ;
+    } ) ;
+} ) ;
+
+describe( 'ThemesProvider , three choices' , () =>
+{
+    test( 'nothing chosen is the system' , () =>
+    {
+        expect( open( { dark : true } )() ).toMatchObject( { isDark : true , theme : 'system' } ) ;
+    } ) ;
+
+    test( 'light and dark are kept , whatever the system says' , () =>
+    {
+        const themes = open( { dark : true } ) ;
+
+        themes().setTheme( 'light' ) ;
+
+        expect( attributes ).toEqual( { 'data-dark' : 'false' , 'data-theme' : 'day' } ) ;
+        expect( stored.get( 'theme' ) ).toBe( 'false' ) ;
+        expect( themes() ).toMatchObject( { colors : { 'base-100' : PAPER } , isDark : false , theme : 'light' } ) ;
+
+        themes().setTheme( 'dark' ) ;
+        turnSystem( false ) ;
+
+        expect( attributes ).toEqual( { 'data-dark' : 'true' , 'data-theme' : 'night' } ) ;
+        expect( stored.get( 'theme' ) ).toBe( 'true' ) ;
+        expect( themes() ).toMatchObject( { isDark : true , theme : 'dark' } ) ;
+    } ) ;
+
+    test( 'the system again : the choice is forgotten , and the page follows' , () =>
+    {
+        const themes = open( { choice : true } ) ;
+
+        themes().setTheme( 'system' ) ;
+
+        expect( attributes ).toEqual( { 'data-dark' : 'false' , 'data-theme' : 'day' } ) ;
+        expect( stored.has( 'theme' ) ).toBe( false ) ;
+        expect( themes() ).toMatchObject( { colors : { 'base-100' : PAPER } , isDark : false , theme : 'system' } ) ;
+
+        turnSystem( true ) ;
+
+        expect( attributes ).toEqual( { 'data-dark' : 'true' , 'data-theme' : 'night' } ) ;
+        expect( themes() ).toMatchObject( { isDark : true , theme : 'system' } ) ;
+    } ) ;
+
+    test( 'the button leaves the system for the other theme' , () =>
+    {
+        const themes = open( { dark : true } ) ;
+
+        themes().toggleIsDark() ;
+
+        expect( themes() ).toMatchObject( { isDark : false , theme : 'light' } ) ;
+    } ) ;
+
+    test( 'the system chosen in another tab is followed here' , () =>
+    {
+        const themes = open( { choice : true } ) ;
+
+        stored.delete( 'theme' ) ;
+        window.dispatchEvent( new Event( 'storage' ) ) ;
+
+        expect( attributes ).toEqual( { 'data-dark' : 'false' , 'data-theme' : 'day' } ) ;
+        expect( themes() ).toMatchObject( { isDark : false , theme : 'system' } ) ;
+    } ) ;
+
+    test( 'another word changes nothing' , () =>
+    {
+        const themes = open( { choice : true } ) ;
+
+        themes().setTheme( 'sepia' ) ;
+
+        expect( writes ).toBe( 0 ) ;
+        expect( themes() ).toMatchObject( { isDark : true , theme : 'dark' } ) ;
+    } ) ;
+} ) ;
+
+describe( 'getThemeScript' , () =>
+{
+    const run = options =>
+    {
+        document.documentElement = document.querySelector( 'html' ) ;
+        new Function( getThemeScript( { dark : 'night' , light : 'day' , ...options } ) )() ;
+    } ;
+
+    test( 'reads the key of the provider' , () =>
+    {
+        system.matches = false ;
+        stored.set( 'my-theme' , 'true' ) ;
+
+        run() ;
+        expect( attributes ).toEqual( { 'data-dark' : 'false' , 'data-theme' : 'day' } ) ;
+
+        run( { storageKey : 'my-theme' } ) ;
+        expect( attributes ).toEqual( { 'data-dark' : 'true' , 'data-theme' : 'night' } ) ;
     } ) ;
 } ) ;

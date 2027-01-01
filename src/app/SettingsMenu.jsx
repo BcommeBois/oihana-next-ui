@@ -15,12 +15,14 @@
 
 import { useState } from 'react' ;
 
-import { MdCheck , MdDarkMode , MdFullscreen , MdFullscreenExit , MdLightMode , MdTune , MdVolumeOff , MdVolumeUp } from 'react-icons/md' ;
+import { MdBrightnessAuto , MdCheck , MdDarkMode , MdFullscreen , MdFullscreenExit , MdLightMode , MdTune , MdVolumeOff , MdVolumeUp } from 'react-icons/md' ;
 
 import Button from '../components/Button' ;
 import Flag   from '../components/icons/Flag' ;
 
 import BottomSheet from '../components/modals/BottomSheet' ;
+
+import { DARK , LIGHT , SYSTEM } from '../contexts/themes/provider' ;
 
 import useFeedback   from '../contexts/feedback/useFeedback' ;
 import useFullscreen from '../contexts/fullscreen/useFullscreen' ;
@@ -33,6 +35,13 @@ import cn from '../themes/helpers/cn' ;
 const ROW_CLASS = 'flex w-full cursor-pointer items-center gap-3 rounded-box px-3 py-3 text-start transition-colors hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-base-content' ;
 
 const ICON_CLASS = 'size-6 shrink-0 text-base-content/70' ;
+
+const THEMES =
+[
+    { icon : MdBrightnessAuto , value : SYSTEM } ,
+    { icon : MdLightMode      , value : LIGHT } ,
+    { icon : MdDarkMode       , value : DARK } ,
+] ;
 
 const languageName = code => new Intl.DisplayNames( [ code ] , { type : 'language' } ).of( code ) ?? code ;
 
@@ -47,11 +56,22 @@ const Row = ( { icon : Icon , label , onClick , state } ) => (
     </button>
 ) ;
 
+/**
+ * One of several answers, the chosen one with a check.
+ */
+const Choice = ( { checked , children , className , icon , ...rest } ) => (
+    <button aria-pressed={ checked } className={ ROW_CLASS } type="button" { ...rest }>
+        { icon }
+        <span className={ cn( 'grow' , className , checked && 'font-semibold' ) }>{ children }</span>
+        { checked && <MdCheck aria-hidden="true" className={ ICON_CLASS } /> }
+    </button>
+) ;
+
 const Settings = ( { close , labels } ) =>
 {
     const feedback = useFeedback() ;
 
-    const { isDark , toggleIsDark }           = useThemes() ;
+    const { setTheme , theme }                = useThemes() ;
     const { isFullscreen , toggleFullscreen } = useFullscreen() ;
     const { lang , languages , setLang }      = useLang() ;
 
@@ -66,21 +86,33 @@ const Settings = ( { close , labels } ) =>
         <>
             <h2 className="px-3 pb-2 font-heading text-lg font-semibold">{ labels.title }</h2>
 
-            <Row icon={ isDark ? MdDarkMode : MdLightMode } label={ labels.theme } onClick={ toggleIsDark } state={ isDark ? labels.dark : labels.light } />
-
             { feedback && <Row icon={ feedback.sound ? MdVolumeUp : MdVolumeOff } label={ labels.sound } onClick={ feedback.toggleSound } state={ feedback.sound ? labels.on : labels.off } /> }
 
             <Row icon={ isFullscreen ? MdFullscreenExit : MdFullscreen } label={ labels.fullscreen } onClick={ onFullscreen } state={ isFullscreen ? labels.on : labels.off } />
+
+            <fieldset className="mt-2 border-t border-base-300 pt-2">
+                <legend className="sr-only">{ labels.theme }</legend>
+                { THEMES.map( ( { icon : Icon , value } ) => (
+                    <Choice checked={ value === theme } icon={ <Icon aria-hidden="true" className={ ICON_CLASS } /> } key={ value } onClick={ () => setTheme( value ) }>
+                        { labels[ value ] }
+                    </Choice>
+                ) ) }
+            </fieldset>
 
             { languages?.length > 1 && (
                 <fieldset className="mt-2 border-t border-base-300 pt-2">
                     <legend className="sr-only">{ labels.language }</legend>
                     { languages.map( code => (
-                        <button aria-pressed={ code === lang } className={ ROW_CLASS } key={ code } lang={ code } onClick={ () => setLang( code ) } type="button">
-                            <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center"><Flag lang={ code } /></span>
-                            <span className={ cn( 'grow capitalize' , code === lang && 'font-semibold' ) }>{ languageName( code ) }</span>
-                            { code === lang && <MdCheck aria-hidden="true" className={ ICON_CLASS } /> }
-                        </button>
+                        <Choice
+                            checked   = { code === lang }
+                            className = "capitalize"
+                            icon      = { <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center"><Flag lang={ code } /></span> }
+                            key       = { code }
+                            lang      = { code }
+                            onClick   = { () => setLang( code ) }
+                        >
+                            { languageName( code ) }
+                        </Choice>
                     ) ) }
                 </fieldset>
             ) }

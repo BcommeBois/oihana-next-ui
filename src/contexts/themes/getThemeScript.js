@@ -7,18 +7,19 @@
  * @param {Object} options
  * @param {string} options.light
  * @param {string} options.dark
+ * @param {string} [options.storageKey='theme'] - The one of `ThemesProvider`.
  *
  * @returns {string}
  */
 
 import toScriptLiteral from '../../helpers/toScriptLiteral' ;
 
-const getThemeScript = ( { light, dark } ) =>
+const getThemeScript = ( { light , dark , storageKey = 'theme' } ) =>
 {
     return `
 (function ()
 {
-    const storageKey = 'theme'    ;
+    const storageKey = ${ toScriptLiteral( storageKey ) } ;
     const light      = ${ toScriptLiteral( light ) } ;
     const dark       = ${ toScriptLiteral( dark ) } ;
 

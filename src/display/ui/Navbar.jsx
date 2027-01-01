@@ -11,6 +11,7 @@
 import cn from '../../themes/helpers/cn'
 
 import LangDropDown     from '../../components/dropDowns/LangDropDown';
+import ThemeDropDown    from '../../components/dropDowns/ThemeDropDown';
 import Link             from '../../components/links/Link';
 import FullscreenButton from '../../components/buttons/FullscreenButton';
 import SoundButton      from '../../components/buttons/SoundButton';
@@ -47,6 +48,7 @@ from '../../themes/components/navbar' ;
  * @param {React.Ref} [props.ref] - Forwarded ref.
  * @param {React.ReactNode} [props.right] - Extra content in the end section.
  * @param {import('../../themes/filters/shadow').ShadowValue} [props.shadow] - Box shadow.
+ * @param {boolean} [props.themeMenu=false] - The theme is chosen in a list, the one of the device included (`ThemeDropDown`), in place of the button that goes from light to dark.
  * @param {string} [props.titleClassName] - The additional title class names.
  */
 const Navbar =
@@ -65,6 +67,7 @@ const Navbar =
      ref ,
      right ,
      shadow  : shadowProp ,
+     themeMenu = false ,
      titleClassName : titleClassNameProp ,
      ...rest
  }) =>
@@ -165,7 +168,9 @@ const Navbar =
 
                 { renderControl( 'sound' , <SoundButton tooltipAlign="end" tooltipPosition="bottom" /> , false ) }
 
-                { renderControl( 'theme' , <ThemeButton tooltipAlign="end" tooltipPosition="bottom" /> ) }
+                { renderControl( 'theme' , themeMenu
+                    ? <ThemeDropDown tooltipAlign="end" tooltipPosition="bottom" />
+                    : <ThemeButton   tooltipAlign="end" tooltipPosition="bottom" /> ) }
 
                 { right }
 

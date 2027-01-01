@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Go back to the theme of the system (2027-01-01)
+
+- `useThemes()` gives `theme`, which is `'light'`, `'dark'` or `'system'`, and `setTheme( theme )`. `'system'` forgets the choice, and the page follows the device again. `isDark` and `toggleIsDark` do not change, nor does what is stored.
+- `ThemeDropDown` : a button that opens three choices, the theme of the device, light and dark. `ThemeButton` stays as it is, and goes from light to dark in one press.
+- `Navbar` takes `themeMenu` (off) : this list in place of the button. In a `Dashboard` : `navbarProps={ { themeMenu : true } }`.
+- Applications with their own texts : add `components.dropdowns.theme` if you use the list. It is in English otherwise.
+- `getThemeScript` takes `storageKey`, for an application that gives one to `ThemesProvider`. The script always read `theme` : the page could open in the wrong theme.
+
+### Fixed - Contrast of the `oihana-ui` themes (2027-01-01)
+
+- The text on `primary` is white in both themes : 4.6:1, in place of 4.0:1. The red is the same.
+- In `oihana-ui-dark`, `error` is lighter (`#E17F87`) and its text is dark, `warning` is a little lighter (`#D38972`). Both reach 4.5:1 as text on `base-100`, and under their own text.
+
 ## [0.85.0] — 2027-01-01
 
 **Choose among a few answers, all seen at once.** `ChoiceTiles` shows each answer in a tile with its icon, its name and its sentence, for one answer or several. `ChoiceTile` is one of these tiles alone.

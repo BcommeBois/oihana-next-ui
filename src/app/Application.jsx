@@ -54,7 +54,8 @@ const FROM_SMALL = 'hidden sm:inline-flex' ;
 
 /**
  * The lab's navbar shows the sound switch, off by default elsewhere : the
- * signals, scanner and scan field pages all make sounds.
+ * signals, scanner and scan field pages all make sounds. The theme is chosen in a
+ * list, off by default too.
  *
  * On a phone, the bar keeps the search ; the other controls are in a sheet.
  * @type {Object}
@@ -68,7 +69,8 @@ const NAVBAR_PROPS =
         sound      : FROM_SMALL ,
         theme      : FROM_SMALL ,
     } ,
-    right : <SettingsMenu className="sm:hidden" /> ,
+    right     : <SettingsMenu className="sm:hidden" /> ,
+    themeMenu : true ,
 } ;
 
 /**

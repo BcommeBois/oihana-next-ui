@@ -5,6 +5,8 @@
  * light and dark mode. The swap animation is disabled on first render
  * to prevent a visual flash during hydration.
  *
+ * It does not go back to the theme of the device : `components/dropDowns/ThemeDropDown` does.
+ *
  * @module components/buttons/ThemeButton
  *
  * @example

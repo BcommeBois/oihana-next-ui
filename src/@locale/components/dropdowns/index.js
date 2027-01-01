@@ -1,8 +1,10 @@
 import display from './display'
+import theme   from './theme'
 
 const dropdowns =
 {
-    display
+    display ,
+    theme ,
 };
 
 export default dropdowns ;

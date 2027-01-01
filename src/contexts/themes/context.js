@@ -5,6 +5,8 @@ import { createContext } from 'react' ;
 const ThemesContext = createContext
 ({
     isDark       : false ,
+    setTheme     : () => {} ,
+    theme        : 'system' ,
     toggleIsDark : () => {}
 } );
 
