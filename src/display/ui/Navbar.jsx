@@ -7,12 +7,17 @@
 
 'use client' ;
 
+import { Fragment } from 'react' ;
+
+import { MdSettings } from 'react-icons/md' ;
 
 import cn from '../../themes/helpers/cn'
 
 import LangDropDown     from '../../components/dropDowns/LangDropDown';
+import TextSizeDropDown from '../../components/dropDowns/TextSizeDropDown';
 import ThemeDropDown    from '../../components/dropDowns/ThemeDropDown';
 import Link             from '../../components/links/Link';
+import ActionsReveal    from '../../components/buttons/ActionsReveal';
 import FullscreenButton from '../../components/buttons/FullscreenButton';
 import SoundButton      from '../../components/buttons/SoundButton';
 import ThemeButton      from '../../components/buttons/ThemeButton';
@@ -32,6 +37,12 @@ import getNavbarClassNames ,
 }
 from '../../themes/components/navbar' ;
 
+/** The controls drawn only when `controls` asks for them. */
+const OPT_IN = [ 'sound' , 'text' ] ;
+
+/** The bubbles of the controls open under the bar, and stay in the window. */
+const TIP = { tooltipAlign : 'end' , tooltipPosition : 'bottom' } ;
+
 /**
  * @param {Object} props
  * @param {React.ElementType} [props.as='nav'] - Root element type.
@@ -40,7 +51,8 @@ from '../../themes/components/navbar' ;
  * @param {React.ReactNode} [props.children] - Children (replaces default layout).
  * @param {string} [props.className] - Additional class names.
  * @param {string} [props.configPath='navbar'] - Config context path.
- * @param {Object} [props.controls] - Visibility of the end-section controls, keyed `fullscreen`, `lang`, `search`, `sound` and `theme`. Each value is `true` (shown), `false` (not rendered), or a class name applied to a wrapper — `'hidden lg:inline-flex'` keeps a control off a hand-held screen without this component knowing the application's breakpoint. `fullscreen`, `lang` and `theme` are shown by default ; `sound` — the master switch of every signal, a `SoundButton` — is opt-in, and draws nothing without a `FeedbackProvider` ; `search` is shown when there is an `onSearch`. Ignored when `children` replaces the layout.
+ * @param {Object} [props.controls] - Visibility of the end-section controls, keyed `fullscreen`, `lang`, `search`, `settings`, `sound`, `text` and `theme`. Each value is `true` (shown), `false` (not rendered), or a class name applied to a wrapper — `'hidden lg:inline-flex'` keeps a control off a hand-held screen without this component knowing the application's breakpoint. `fullscreen`, `lang` and `theme` are shown by default ; `sound` — the master switch of every signal, a `SoundButton` — is opt-in, and draws nothing without a `FeedbackProvider` ; `text`, the size of the texts (`TextSizeDropDown`), is opt-in too, and draws nothing without `display` on `ApplicationProviders` ; `settings` is the button of `folded`, and hides with it all that it unfolds ; `search` is shown when there is an `onSearch`. Ignored when `children` replaces the layout.
+ * @param {string[]} [props.folded=[]] - The controls kept behind a settings button at the end of the bar, which unfolds them on its side (`ActionsReveal`) : `[ 'sound' , 'theme' ]`. They still answer to `controls`. None by default, and no button.
  * @param {'md'|'lg'|'xl'} [props.hideTitleFrom] - Width from which the title, link included, leaves the bar : the logo of a side menu that stays on screen says it already. Shown everywhere by default.
  * @param {React.ReactNode} [props.left] - Extra content in the start section.
  * @param {Function} [props.onSearch] - Opens the search of the menu : a magnifying glass comes first among the controls. `Dashboard` gives it from `search.palette`.
@@ -60,6 +72,7 @@ const Navbar =
      className : classNameProp ,
      configPath = 'ui.navbar' ,
      controls ,
+     folded = [] ,
      hideTitleFrom : hideTitleFromProp ,
      left ,
      onSearch ,
@@ -90,7 +103,7 @@ const Navbar =
      * the caller can hide it at a width of its own choosing. An absent entry
      * falls back on `shown`.
      *
-     * @param {string} key - `fullscreen`, `lang`, `search`, `sound` or `theme`.
+     * @param {string} key - One of the keys of `controls`.
      * @param {React.ReactElement} control
      * @param {boolean} [shown=true] - Whether an absent entry renders the control.
      * @returns {?React.ReactElement}
@@ -103,8 +116,26 @@ const Navbar =
 
         return typeof setting === 'string'
             ? <span key={ key } className={ setting }>{ control }</span>
-            : control ;
+            : <Fragment key={ key }>{ control }</Fragment> ;
     } ;
+
+    /** In the order of the bar. */
+    const allControls =
+    {
+        search     : onSearch && <NavigationSearchButton onClick={ onSearch } { ...TIP } /> ,
+        fullscreen : <FullscreenButton { ...TIP } /> ,
+        lang       : <LangDropDown { ...TIP } /> ,
+        sound      : <SoundButton { ...TIP } /> ,
+        theme      : themeMenu ? <ThemeDropDown { ...TIP } /> : <ThemeButton { ...TIP } /> ,
+        text       : <TextSizeDropDown { ...TIP } /> ,
+    } ;
+
+    const renderControls = inFold => Object.entries( allControls )
+        .filter( ( [ key , control ] ) => control && folded.includes( key ) === inFold )
+        .map( ( [ key , control ] ) => renderControl( key , control , !OPT_IN.includes( key ) ) )
+        .filter( Boolean ) ;
+
+    const unfolded = renderControls( true ) ;
 
     const { title } = useI18n() ;
 
@@ -160,17 +191,11 @@ const Navbar =
 
             <div className={ cn( NAVBAR_END , 'gap-1 mx-2' , !center && 'w-auto shrink-0' ) }>
 
-                { onSearch && renderControl( 'search' , <NavigationSearchButton onClick={ onSearch } tooltipAlign="end" tooltipPosition="bottom" /> ) }
+                { renderControls( false ) }
 
-                { renderControl( 'fullscreen' , <FullscreenButton tooltipAlign="end" tooltipPosition="bottom" /> ) }
-
-                { renderControl( 'lang' , <LangDropDown tooltipAlign="end" tooltipPosition="bottom" /> ) }
-
-                { renderControl( 'sound' , <SoundButton tooltipAlign="end" tooltipPosition="bottom" /> , false ) }
-
-                { renderControl( 'theme' , themeMenu
-                    ? <ThemeDropDown tooltipAlign="end" tooltipPosition="bottom" />
-                    : <ThemeButton   tooltipAlign="end" tooltipPosition="bottom" /> ) }
+                { unfolded.length > 0 && renderControl( 'settings' ,
+                    <ActionsReveal icon={ MdSettings } path="components.buttons.settings" { ...TIP }>{ unfolded }</ActionsReveal>
+                ) }
 
                 { right }
 

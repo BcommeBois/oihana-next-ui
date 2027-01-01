@@ -1,3 +1,4 @@
+import actions    from './actions'
 import add        from './add'
 import backToTop  from './backToTop'
 import clear      from './clear'
@@ -10,12 +11,14 @@ import refresh    from './refresh'
 import remove     from './remove'
 import revoke     from './revoke'
 import save       from './save'
+import settings   from './settings'
 import sound      from './sound'
 import wakeLock   from './wakeLock'
 import theme      from './theme'
 
 const buttons =
 {
+    actions ,
     add ,
     backToTop ,
     clear ,
@@ -28,6 +31,7 @@ const buttons =
     remove ,
     revoke ,
     save ,
+    settings ,
     sound ,
     wakeLock ,
     theme ,

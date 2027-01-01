@@ -6,9 +6,9 @@ import { renderToStaticMarkup } from 'react-dom/server' ;
 
 import locale from '../../src/@locale' ;
 
-import TextSizeMenu from '../../src/app/TextSizeMenu' ;
-
 import DisplayContext from '../../src/contexts/display/context' ;
+
+import ActionsRevealDemo from '../../src/demo/buttons/ActionsRevealDemo' ;
 
 import TextSizeDemo from '../../src/demo/display/TextSizeDemo' ;
 
@@ -20,9 +20,12 @@ const draw = ( element , lang ) => renderToStaticMarkup( withLocale( locale[ lan
 
 describe( 'the size of the texts in the lab' , () =>
 {
-    test( 'the button of the bar has a name' , () =>
+    test( 'every button of the folded actions has a name' , () =>
     {
-        expect( draw( <TextSizeMenu /> , 'fr' ) ).toContain( 'aria-label="Taille des textes"' ) ;
+        const buttons = draw( <ActionsRevealDemo /> , 'fr' ).match( /<button[^>]*>/g ) ;
+
+        expect( buttons.length ).toBeGreaterThan( 8 ) ;
+        expect( buttons.filter( tag => !/aria-label="[^"]+"/.test( tag ) ) ).toEqual( [] ) ;
     } ) ;
 
     test( 'the page shows the size chosen' , () =>

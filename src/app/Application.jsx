@@ -27,7 +27,6 @@ import ApplicationProviders from '../display/ApplicationProviders' ;
 import Dashboard from '../display/ui/Dashboard' ;
 
 import SettingsMenu from './SettingsMenu' ;
-import TextSizeMenu from './TextSizeMenu' ;
 
 import config       from '../@configs' ;
 import languages    from '../@configs/languages' ;
@@ -56,7 +55,8 @@ const FROM_SMALL = 'hidden sm:inline-flex' ;
 /**
  * The lab's navbar shows the sound switch, off by default elsewhere : the
  * signals, scanner and scan field pages all make sounds. The theme is chosen in a
- * list, off by default too.
+ * list, and so is the size of the texts : both off by default too. The three are
+ * behind the settings button.
  *
  * On a phone, the bar keeps the search ; the other controls are in a sheet.
  * @type {Object}
@@ -67,16 +67,12 @@ const NAVBAR_PROPS =
     {
         fullscreen : FROM_SMALL ,
         lang       : FROM_SMALL ,
-        sound      : FROM_SMALL ,
-        theme      : FROM_SMALL ,
+        settings   : FROM_SMALL ,
+        sound      : true ,
+        text       : true ,
     } ,
-    right     :
-    (
-        <>
-            <span className={ FROM_SMALL }><TextSizeMenu /></span>
-            <SettingsMenu className="sm:hidden" />
-        </>
-    ) ,
+    folded    : [ 'sound' , 'theme' , 'text' ] ,
+    right     : <SettingsMenu className="sm:hidden" /> ,
     themeMenu : true ,
 } ;
 

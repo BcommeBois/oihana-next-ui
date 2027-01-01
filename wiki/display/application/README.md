@@ -163,7 +163,8 @@ around them, up to 200 %. Two places to fill, with the same options :
 | `defaultText` | `100` | the size while none is chosen |
 | `storageKey` | `'display'` | where the choice is kept. A new version of the application keeps it |
 
-The control is yours to place :
+`TextSizeDropDown` is a button that opens the sizes. `Navbar` shows it with
+`controls={ { text : true } }`. For a control of your own :
 
 ```jsx
 const { levels , setText , text } = useDisplay() ;
@@ -236,11 +237,15 @@ export default Layout ;
 - `layout` — `aside` (the default : the navbar inside the content, beside the sidebar) or `top`
   (the navbar across the whole width, above the drawer).
 - `navbarProps.controls` — the built-in buttons : `fullscreen`, `lang` and `theme` shown by
-  default, `sound` **opt-in**. `navbarProps.right` adds the application's own. A class in place of `true`
+  default, `sound` and `text` (the size of the texts) **opt-in**. `navbarProps.right` adds the application's own. A class in place of `true`
   hides one at a width : `{ theme : 'hidden sm:inline-flex' }`, with a `sm:hidden` button in `right` that opens
   a `BottomSheet`, keeps a phone's bar light.
 - `navbarProps.themeMenu` — **opt-in** : the theme is chosen in a list, the one of the device
   included, in place of the button.
+- `navbarProps.folded` — **opt-in** : the controls kept behind a settings button at the end of the
+  bar, which unfolds them on its side : `[ 'sound' , 'theme' , 'text' ]`. They still answer to
+  `controls`, and `controls.settings` hides the button and what it unfolds : `'hidden sm:inline-flex'`
+  on a phone, where there is no room to unfold.
 - `search` — finding a page of the menu, **opt-in** : `{ menu : true }` puts a field above it,
   `{ palette : true }` a dialog behind `⌘K` and a magnifying glass in the navbar. `recentPages`
   keeps the last pages opened : [finding a page](../../contexts/navigation/README.md#finding-a-page).

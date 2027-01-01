@@ -1,5 +1,6 @@
 'use client' ;
 
+import ActionsRevealDemo from '@/demo/buttons/ActionsRevealDemo' ;
 import BackToTopDemo from '@/demo/buttons/BackToTopDemo' ;
 import ButtonDemo from '@/demo/buttons/ButtonDemo' ;
 import ButtonFormDemo from '@/demo/buttons/ButtonFormDemo' ;
@@ -65,6 +66,11 @@ export default function ButtonsPage( { path = 'app.lab.buttons' })
             {/* A group of toggles — not a tab bar */}
             <Container maxWidth="max-w-6xl">
                 <SegmentedControlDemo />
+            </Container>
+
+            {/* Buttons folded behind another */}
+            <Container maxWidth="max-w-6xl">
+                <ActionsRevealDemo />
             </Container>
 
             {/* Back to the top of a long list */}
