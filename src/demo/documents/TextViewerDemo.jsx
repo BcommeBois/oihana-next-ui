@@ -72,7 +72,7 @@ const TextViewerDemo = ( { path = 'demo.documents.text' } = {} ) =>
                     value     = { sample }
                 />
                 <p className="text-sm text-base-content/70">{ t.notes?.[ sample ] }</p>
-                <TextViewer className="h-[60vh] rounded-box border border-base-300" source={ source } />
+                <TextViewer className="h-[60vh] rounded-box border border-base-300" showContrast showTextSize source={ source } />
             </section>
 
             <Divider />

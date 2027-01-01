@@ -97,10 +97,11 @@
     --color-error-content     : #2E3440 ;
 }
 
-/* The same two themes in more contrast, over the ground and the ink of `themes/base.css` :
+/* The same two themes in more contrast, for the page or for a block of it, over the ground and the ink of `themes/base.css` :
    7:1 at least as a text on `base-100`, 4.5:1 on the two others, and 7:1 under their own text. */
 
-html[data-display-contrast="more"][data-theme="oihana-ui-light"]
+[data-theme="oihana-ui-light"][data-display-contrast="more"] ,
+[data-theme="oihana-ui-light"] [data-display-contrast="more"]
 {
     --color-primary           : #A81412 ;
     --color-primary-content   : #FFFFFF ;
@@ -120,7 +121,8 @@ html[data-display-contrast="more"][data-theme="oihana-ui-light"]
     --color-error-content     : #FFFFFF ;
 }
 
-html[data-display-contrast="more"][data-theme="oihana-ui-dark"]
+[data-theme="oihana-ui-dark"][data-display-contrast="more"] ,
+[data-theme="oihana-ui-dark"] [data-display-contrast="more"]
 {
     --color-primary           : #FF8A7E ;
     --color-primary-content   : #000000 ;

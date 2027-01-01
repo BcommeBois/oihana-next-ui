@@ -6,7 +6,7 @@ const text =
     fr :
     {
         title   : 'Lire un fichier texte' ,
-        intro   : 'TextViewer met en forme un Markdown, montre un CSV en tableau et un JSON en couleurs ; tout autre texte est montré tel quel. Le premier bouton revient au texte brut.' ,
+        intro   : 'TextViewer met en forme un Markdown, montre un CSV en tableau et un JSON en couleurs ; tout autre texte est montré tel quel. Le premier bouton revient au texte brut. La taille et le contraste ne changent que le texte (showTextSize, showContrast).' ,
         choice  : 'Le fichier' ,
         samples :
         {
@@ -20,7 +20,7 @@ const text =
         {
             csv      : 'Enregistré comme le fait Excel sous Windows : des points-virgules, et des accents dans un autre encodage. La première ligne reste en vue.' ,
             json     : 'Seule la présentation change : un très grand nombre garde tous ses chiffres.' ,
-            log      : 'Tel quel. Le deuxième bouton coupe les longues lignes, ou les laisse filer.' ,
+            log      : 'Tel quel. Le premier bouton coupe les longues lignes, ou les laisse filer.' ,
             long     : 'Cinq mille lignes : les mille premières sont montrées, et c’est écrit.' ,
             markdown : 'Le HTML du fichier est ignoré et ses images sont des liens : lire un fichier reçu ne prévient personne.' ,
         } ,
@@ -35,7 +35,7 @@ const text =
     en :
     {
         title   : 'Reading a text file' ,
-        intro   : 'TextViewer lays out a Markdown, shows a CSV as a table and a JSON in colours ; any other text is shown as it is. The first button goes back to the plain text.' ,
+        intro   : 'TextViewer lays out a Markdown, shows a CSV as a table and a JSON in colours ; any other text is shown as it is. The first button goes back to the plain text. The size and the contrast change the text alone (showTextSize, showContrast).' ,
         choice  : 'The file' ,
         samples :
         {
@@ -49,7 +49,7 @@ const text =
         {
             csv      : 'Saved the way Excel does on Windows : semicolons, and accents in another encoding. The first line stays in sight.' ,
             json     : 'Only the layout changes : a very large number keeps all its digits.' ,
-            log      : 'As it is. The second button wraps the long lines, or lets them run.' ,
+            log      : 'As it is. The first button wraps the long lines, or lets them run.' ,
             long     : 'Five thousand lines : the first thousand are shown, and it is said.' ,
             markdown : 'The HTML of the file is left out and its images are links : reading a file somebody sent tells nobody.' ,
         } ,

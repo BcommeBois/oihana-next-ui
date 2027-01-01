@@ -129,6 +129,9 @@ const MEDIAS =
     } ,
 ] ;
 
+/** The size of the texts, kept from one to the next. */
+const TEXT_PROPS = Object.freeze( { displayKey : 'oihana-next-ui:lab:reading' , showContrast : true , showTextSize : true } ) ;
+
 /**
  * What shows each kind of file : the component, and the colour of its badge.
  */
@@ -310,6 +313,7 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
                     schema
                     shortcuts
                     skipUnsupported    = { skipped }
+                    textProps          = { TEXT_PROPS }
                 />
                 <p className="text-xs text-base-content/60">{ CREDIT }</p>
             </Section>

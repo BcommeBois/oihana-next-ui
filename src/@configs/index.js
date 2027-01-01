@@ -45,8 +45,8 @@ const config =
     versionCheck :
     {
         storageKey  : process.env.NEXT_PUBLIC_APP_NAME + '-version' ,
-        // The menu's open groups and the device's sound settings outlive a release, like the language and the theme.
-        keepLocal   : [ 'lang' , 'theme' , 'oihana-next-ui:lab:nav' , 'oihana-next-ui:lab:feedback:*' ] ,
+        // The menu's open groups and the device's sound settings, and the size of the texts of the viewer, outlive a release, like the language and the theme.
+        keepLocal   : [ 'lang' , 'theme' , 'oihana-next-ui:lab:nav' , 'oihana-next-ui:lab:feedback:*' , 'oihana-next-ui:lab:reading' ] ,
         keepSession : [] ,
     } ,
 

@@ -26,7 +26,13 @@
  *
  * ### The keys
  *
- * With the focus on the viewer : ↑ and ↓, Page Up and Page Down, Home and End.
+ * With the focus on the viewer : ↑ and ↓, Page Up and Page Down, Home and End. With
+ * `showTextSize`, + and − for the size, 0 for the normal one.
+ *
+ * ### The size and the contrast
+ *
+ * `showTextSize` and `showContrast` add them to the bar, for this text alone. They need
+ * `themes/base.css`. Nothing is kept from one file to the next, unless there is a `displayKey`.
  *
  * @module components/documents/TextViewer
  *
@@ -37,6 +43,9 @@
  * // Behind an API, or a file just chosen
  * <TextViewer className="h-96" fileName="prices.csv" source={ { url , headers : { Authorization } } } />
  * <TextViewer className="h-96" fileName={ file.name } source={ file } type={ file.type } />
+ *
+ * // Its own size and contrast, kept for all the texts
+ * <TextViewer className="h-96" displayKey="reading" showContrast showTextSize source="/notes.md" />
  * ```
  */
 
@@ -57,12 +66,16 @@ import indentJson                    from '../../helpers/files/indentJson' ;
 import parseCsv                      from '../../helpers/files/parseCsv' ;
 import readText , { TEXT_MAX_BYTES } from '../../helpers/files/readText' ;
 import textFormat , { TEXT_FORMATS } from '../../helpers/files/textFormat' ;
+import handleTextSizeKey             from '../../helpers/keyboard/handleTextSizeKey' ;
 import scrollWithKey                 from '../../helpers/keyboard/scrollWithKey' ;
 import forceDownload                 from '../../helpers/net/forceDownload' ;
 
 import cn from '../../themes/helpers/cn' ;
 
 import Button from '../Button' ;
+
+import DisplayTools                                 from '../display/DisplayTools' ;
+import useBlockDisplay , { contrastProps , sizeProps } from '../display/useBlockDisplay' ;
 
 import DocumentFrame from './DocumentFrame' ;
 
@@ -194,13 +207,16 @@ const TextButton = ( { label , pressed , ...rest } ) => (
 /**
  * @param {Object} props
  * @param {string} [props.className] - Classes on the root. Set the height here.
+ * @param {string} [props.displayKey] - Keeps the size and the contrast on the device, for every text that has this key. Add it to the `keepLocal` of the version check, or a new version forgets them.
  * @param {string} [props.fileName] - The name of the file : it tells the format when the type does not, and names the download.
  * @param {'csv'|'json'|'markdown'|'text'} [props.format] - When you know better than the type and the name.
  * @param {number} [props.maxBytes=1048576] - How much of the file is read. Past it, the beginning, plain.
  * @param {number} [props.maxRows=1000] - How many lines of a table are drawn.
  * @param {string} [props.path='components.textViewer'] - i18n path the labels are read from.
- * @param {React.Ref} [props.ref] - `{ scroller }`, the element that scrolls.
+ * @param {React.Ref} [props.ref] - `{ display , scroller }` : the size of the text and what changes it, `null` without `showTextSize`, and the element that scrolls.
+ * @param {boolean} [props.showContrast=false] - The button of the contrast of this text. Not there when the page is in more contrast.
  * @param {boolean} [props.showDownload=true] - The download button.
+ * @param {boolean} [props.showTextSize=false] - Smaller, the size, larger, for this text.
  * @param {string|URL|Blob|{ url : string , headers ?: Object , credentials ?: string }} [props.source] - Its address, an address and the headers it wants, a `File`.
  * @param {string} [props.type] - Its MIME type.
  * @returns {React.JSX.Element}
@@ -208,13 +224,16 @@ const TextButton = ( { label , pressed , ...rest } ) => (
 const TextViewer =
 ({
     className ,
+    displayKey ,
     fileName ,
     format : wanted ,
     maxBytes = TEXT_MAX_BYTES ,
     maxRows = MAX_ROWS ,
     path = 'components.textViewer' ,
     ref ,
+    showContrast = false ,
     showDownload = true ,
+    showTextSize = false ,
     source ,
     type ,
 }) =>
@@ -237,6 +256,10 @@ const TextViewer =
     {
         setFile( source ) ;
     }
+
+    const block = useBlockDisplay( displayKey , file ) ;
+
+    const display = showTextSize ? block : null ;
 
     const [ attempt , setAttempt ] = useState( 0 ) ;
     const [ result  , setResult  ] = useState( null ) ;
@@ -336,7 +359,15 @@ const TextViewer =
             .catch( () => !source.headers && forceDownload( saved , address ) ) ;
     } ;
 
-    useImperativeHandle( ref , () => ( { get scroller() { return scroller.current ; } } ) , [] ) ;
+    const shown = useRef( null ) ;
+
+    useEffect( () =>
+    {
+        shown.current = display ;
+    } ) ;
+
+    // The same handle all along : it reads what is shown when it is asked.
+    useImperativeHandle( ref , () => ( { get display() { return shown.current ; } , get scroller() { return scroller.current ; } } ) , [] ) ;
 
     // --------- What is missing
 
@@ -370,6 +401,13 @@ const TextViewer =
         content = <pre className={ cn( 'p-4 font-mono text-sm' , wrapped ? 'whitespace-pre-wrap wrap-anywhere' : 'w-max min-w-full whitespace-pre' ) }>{ text }</pre> ;
     }
 
+    if ( content && display )
+    {
+        content = <div { ...sizeProps( display.text ) }>{ content }</div> ;
+    }
+
+    const isContrasted = showContrast && block.isContrasted ;
+
     return (
         <section
             aria-label = { name ?? labels.region ?? 'Text' }
@@ -385,6 +423,8 @@ const TextViewer =
                 { !( formatted && kind === TEXT_FORMATS.MARKDOWN ) && (
                     <TextButton disabled={ !text } icon={ MdWrapText } label={ labels.wrap ?? 'Wrap the lines' } onClick={ () => setWrap( !wrapped ) } pressed={ wrapped } tooltipAlign="start" />
                 ) }
+
+                { ( showContrast || showTextSize ) && <DisplayTools display={ block } showContrast={ showContrast } showTextSize={ showTextSize } /> }
 
                 <div className="ms-auto flex items-center gap-1">
                     <TextButton
@@ -414,9 +454,10 @@ const TextViewer =
                 )
                 : (
                     <section
+                        { ...contrastProps( isContrasted ) }
                         aria-label = { labels.region ?? 'Text' }
-                        className  = "min-h-0 flex-1 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2"
-                        onKeyDown  = { event => scrollWithKey( event , scroller.current ) }
+                        className  = { cn( 'min-h-0 flex-1 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2' , isContrasted && 'bg-base-100 text-base-content' ) }
+                        onKeyDown  = { event => handleTextSizeKey( event , display ) || scrollWithKey( event , scroller.current ) }
                         ref        = { scroller }
                         // biome-ignore lint/a11y/noNoninteractiveTabindex: what scrolls has to be reached with the keyboard.
                         tabIndex   = { 0 }

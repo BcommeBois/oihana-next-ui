@@ -209,7 +209,8 @@ three choices under the themes. For a control of your own, `useDisplay()` gives 
 colours do not : give stronger ones, after `themes/base.css`. Aim at 7:1 on `base-100`.
 
 ```css
-html[data-display-contrast="more"][data-theme="my-light"]
+[data-theme="my-light"][data-display-contrast="more"] ,
+[data-theme="my-light"] [data-display-contrast="more"]
 {
     --color-primary         : #A81412 ;
     --color-primary-content : #FFFFFF ;
@@ -221,6 +222,30 @@ The two themes of `themes/daisyui/oihana.css` have theirs.
 **To adapt a page :** `contrasted:` applies in more contrast, `border-base-content/20
 contrasted:border-base-content/60`. `border-base-300` and the fields follow by themselves. A block
 with a `data-theme` of its own keeps its normal colours.
+
+## A block alone
+
+The reader may want one text larger, and the rest of the page as it is. `DisplayScope` puts a small bar above it :
+
+```jsx
+import DisplayScope from 'oihana-next-ui/components/display/DisplayScope'
+
+<DisplayScope>
+    <Markdown>{ text }</Markdown>
+</DisplayScope>
+```
+
+- **Smaller, the size, larger** : 75, 100, 125, 150 and 200 %. A press on the size goes back to 100 %. And **the contrast**, the one
+  of the page, which is not there when the page has it already. `showTextSize={ false }` or `showContrast={ false }` leaves one out.
+- **Nothing is kept**, unless there is a `storageKey` : every block with this key has the same choice. Add the key to the `keepLocal`
+  of the version check, or a new version forgets it.
+- **The bar elsewhere** : `tools={ false }`, then `DisplayTools` and `DisplayContent` where you want them inside the scope.
+- **It adds to the page** : a page at 200 % and a block at 200 % make 400 %.
+- It is zoomed, by CSS. `md:` and the other breakpoints do not see it, a container query does. What opens out of the block has the
+  size of the page. Keep a map, a chart, a calendar or something to drag out of it.
+- It works without `display` on `ApplicationProviders`. It needs `themes/base.css`.
+
+[`TextViewer`](../../components/documents/README.md#a-text-file) has these tools in its own bar.
 
 ## A secondary text
 

@@ -87,6 +87,7 @@ A video or a sound of another site has a `url` in place of `src` — `{ poster ,
 
 - **Per file** : `poster`, `tracks`, `duration`, `startTime`, `resumeKey`, `caption`, and `source` for a PDF or a text that needs headers.
   **For all of them** : `videoProps`, `audioProps`, `pdfProps`, `textProps`, `embedProps`. The rest goes to `ImageViewer`.
+  `textProps={ { displayKey : 'reading' , showContrast : true , showTextSize : true } }` lets the reader enlarge the texts, and keeps the size from one to the next.
 - **Only the file shown is mounted.** Leaving a video stops it. The images next to the one shown are read ahead ; when
   the server writes down who opened a file, `preload={ 0 }` keeps it true.
 - **← and → always change the file** in an album, a video being played included : J and L skip in it, and the time bar has

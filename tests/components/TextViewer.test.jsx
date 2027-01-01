@@ -36,6 +36,17 @@ describe( 'TextViewer' , () =>
         expect( html ).not.toContain( 'Download' ) ;
     } ) ;
 
+    test( 'its size and its contrast are asked for' , () =>
+    {
+        const bar = props => render( <TextViewer source="/notes.md" { ...props } /> ) ;
+
+        expect( bar() ).not.toContain( 'role="group"' ) ;
+        expect( bar( { showTextSize : true } ) ).toContain( 'aria-label="Enlarge the text"' ) ;
+        expect( bar( { showTextSize : true } ) ).not.toContain( 'More contrast' ) ;
+        expect( bar( { showContrast : true } ) ).toContain( 'aria-label="More contrast"' ) ;
+        expect( bar( { showContrast : true } ) ).not.toContain( 'Enlarge the text' ) ;
+    } ) ;
+
     test( 'the same texts in both languages' , () =>
     {
         expect( Object.keys( textViewer.fr ) ).toEqual( Object.keys( textViewer.en ) ) ;

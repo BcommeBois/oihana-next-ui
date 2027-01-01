@@ -8,10 +8,22 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A text alone, larger or in more contrast (2027-01-01)
+
+- `TextViewer` has `showTextSize`, from 75 % to 200 %, and `showContrast` : they add their buttons to its bar, and change this text alone. With the focus on it, + and − change the size, 0 gives the normal one. `displayKey` keeps the choice on the device, for every text that has this key. All three are off : without them, nothing changes.
+- In the media viewer, give them in `textProps`. The keys are in the list of the shortcuts.
+- `components/display/DisplayScope` does the same for any part of a page, a `Markdown` for one : a small bar above, or `DisplayTools` and `DisplayContent` where you want them. New texts at `components.displayTools`.
+- The contrast is the one of the page, with the same colours. It needs `themes/base.css`, not `display` on `ApplicationProviders`.
+- `helpers/keyboard/handleTextSizeKey` answers the keys + − and 0 for a text of yours.
+
+### Changed - A code has no colours in more contrast (2027-01-01)
+
+- In more contrast, for the page or for a block, a coloured code has one ink : most of its colours were too pale to be read.
+
 ### Added - The reader chooses the contrast (2027-01-01)
 
 - With `display` on `ApplicationProviders`, the page follows the contrast the device asks for, and the reader may choose : the one of the device, normal, or more. It goes with the light theme and the dark one. `display={ { contrast : false } }` leaves it out. Without `display`, nothing changes.
-- In more contrast, the ground is white and the ink black, or nearly black and white in the dark, and the edges are seen, those of the fields included. It holds for any theme. The other colours are the ones of your theme : `themes/daisyui/oihana.css` has stronger ones for its two themes, a darker red in the light and a salmon one in the dark. For a theme of your own, add yours for `html[data-display-contrast="more"][data-theme="…"]`.
+- In more contrast, the ground is white and the ink black, or nearly black and white in the dark, and the edges are seen, those of the fields included. It holds for any theme. The other colours are the ones of your theme : `themes/daisyui/oihana.css` has stronger ones for its two themes, a darker red in the light and a salmon one in the dark. For a theme of your own, add yours for `[data-theme="…"][data-display-contrast="more"]`, and for `[data-theme="…"] [data-display-contrast="more"]`, a block of the page.
 - `ContrastSetting` is in the `SettingsPanel`, under the theme. `ThemeDropDown` shows the three choices under the themes.
 - `useDisplay()` gives `contrast`, `contrasts`, `setContrast( contrast )` and `isContrasted`. The variant `contrasted:` adapts a page. `useThemes().colors`, read by the charts, follows. `usePrefersMoreContrast()` says what the device asks for.
 - `getDisplayScript` opens the page in the right contrast. Give it the options of `display`, as before.

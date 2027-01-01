@@ -1,6 +1,7 @@
 'use client' ;
 
-import Markdown from '@/components/typography/Markdown' ;
+import DisplayScope from '@/components/display/DisplayScope' ;
+import Markdown     from '@/components/typography/Markdown' ;
 
 import useLang from '@/contexts/lang/useLang' ;
 import useI18n from '@/contexts/locale/useI18n' ;
@@ -65,6 +66,12 @@ const MarkdownPage = ( { demo = 'demo.display.markdown' , path = 'app.lab.markdo
 
                 <ExampleCard title={ t.simple }>
                     <Markdown>{ texts.simple }</Markdown>
+                </ExampleCard>
+
+                <ExampleCard text={ t.scopeText } title={ t.scope }>
+                    <DisplayScope>
+                        <Markdown>{ texts.complex }</Markdown>
+                    </DisplayScope>
                 </ExampleCard>
 
                 <ExampleCard title={ t.code }>

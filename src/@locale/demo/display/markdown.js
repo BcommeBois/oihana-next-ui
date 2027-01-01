@@ -3,6 +3,8 @@ const markdown =
     fr :
     {
         simple     : 'Un texte simple' ,
+        scope      : 'Un texte à agrandir ou à contraster, sans toucher au reste de la page (`DisplayScope`)' ,
+        scopeText  : 'Un appui sur le nombre revient à 100 %.' ,
         code       : 'Du code en couleurs (`showCopyButton` et `showLineNumbers`)' ,
         mockup     : 'Du code dans un cadre de terminal (`mockup`)' ,
         links      : 'Des liens et une image (`linkColor`)' ,
@@ -33,6 +35,8 @@ const markdown =
     en :
     {
         simple     : 'A simple text' ,
+        scope      : 'A text to enlarge or to contrast, without touching the rest of the page (`DisplayScope`)' ,
+        scopeText  : 'A press on the number goes back to 100 %.' ,
         code       : 'Coloured code (`showCopyButton` and `showLineNumbers`)' ,
         mockup     : 'Code in a terminal frame (`mockup`)' ,
         links      : 'Links and an image (`linkColor`)' ,

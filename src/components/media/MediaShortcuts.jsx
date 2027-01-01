@@ -77,6 +77,8 @@ const NAMES = Object.freeze(
     skip        : 'Back, forward 5 seconds' ,
     skipMore    : 'Back, forward 10 seconds' ,
     tenths      : 'From the beginning to 90%' ,
+    textNormal  : 'Normal size' ,
+    textSize    : 'Enlarge, reduce the text' ,
     volume      : 'Volume' ,
     zoom        : 'Zoom in, out' ,
 } ) ;

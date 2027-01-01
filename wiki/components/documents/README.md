@@ -202,7 +202,11 @@ coloured, any other text is shown as it is. The code that draws a Markdown or a 
 - **A CSV saved by Excel** has its accents, whatever the encoding, and its separator is found among `;`, `,`, tab and `|`.
 - **What is not well formed is plain from the start**, without an error : a JSON that does not parse, a quote never closed.
 - A JSON keeps its values as they are written : a long identifier is not rounded.
-- **The keys**, with the focus on the text : ↑ ↓, Page Up / Page Down, Home, End. `ref` gives `{ scroller }`, for a viewer around it.
+- **The size and the contrast of this text alone** : `showTextSize` (75 % to 200 %) and `showContrast`, both off. `displayKey`
+  keeps the choice on the device, for every text that has this key ; without it, the next file starts at 100 % again.
+  See [a block alone](../../display/application/README.md#a-block-alone).
+- **The keys**, with the focus on the text : ↑ ↓, Page Up / Page Down, Home, End, and with `showTextSize`, + − and 0.
+  `ref` gives `{ display , scroller }`, for a viewer around it.
 
 The parts, pure and tested : `helpers/files/textFormat`, `readText`, `decodeText`, `parseCsv`, `indentJson`.
 

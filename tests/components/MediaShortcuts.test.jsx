@@ -11,7 +11,7 @@ import viewerShortcuts from '../../src/helpers/media/viewerShortcuts' ;
 
 import { withLocale } from '../support/locale' ;
 
-const OPTIONS = { album : true , captions : true , info : true } ;
+const OPTIONS = { album : true , captions : true , info : true , textSize : true } ;
 
 const render = ( kind , lang ) => renderToStaticMarkup( withLocale( { components : { mediaViewer : mediaViewer[ lang ] } } , <MediaShortcuts shortcuts={ viewerShortcuts( kind , OPTIONS ) } /> ) ) ;
 
@@ -30,7 +30,7 @@ describe( 'MediaShortcuts' , () =>
 
     test( 'every shortcut has its text, in both languages' , () =>
     {
-        for ( const kind of [ 'audio' , 'image' , 'pdf' , 'video' ] )
+        for ( const kind of [ 'audio' , 'image' , 'pdf' , 'text' , 'video' ] )
         {
             for ( const album of [ true , false ] )
             {

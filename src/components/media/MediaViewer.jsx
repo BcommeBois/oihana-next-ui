@@ -113,6 +113,7 @@ import mediaKind , { MEDIA_KINDS } from '../../helpers/files/mediaKind' ;
 import viewableRanks               from '../../helpers/files/viewableRanks' ;
 import albumKey , { ALBUM_MOVES }  from '../../helpers/keyboard/albumKey' ;
 import isEditableTarget            from '../../helpers/keyboard/isEditableTarget' ;
+import handleTextSizeKey           from '../../helpers/keyboard/handleTextSizeKey' ;
 import scrollWithKey               from '../../helpers/keyboard/scrollWithKey' ;
 import nearestPosition             from '../../helpers/lists/nearestPosition' ;
 
@@ -239,7 +240,7 @@ const PanelButton = ( { label , open , ...rest } ) => (
  * @param {boolean|{ addressOf : Function , prefer : string }} [props.schema=false] - Read the items as schema.org medias. An object gives the options of {@link module:helpers/media/fromSchema} : declare its functions outside the component.
  * @param {boolean} [props.shortcuts=false] - The list of the keys, opened by a button or by « ? ». No button on a touch screen.
  * @param {boolean} [props.skipUnsupported=false] - Pass over the files nothing here can show, instead of showing their card.
- * @param {Object} [props.textProps] - Props of every `TextViewer` : `maxBytes`, `maxRows`… Its download button is left out like that of a PDF ; `showDownload : true` puts it back.
+ * @param {Object} [props.textProps] - Props of every `TextViewer` : `maxBytes`, `maxRows`, `showTextSize`, `showContrast`, and `displayKey` to keep them from one file to the next… Its download button is left out like that of a PDF ; `showDownload : true` puts it back.
  * @param {Object} [props.videoProps] - Props of every `VideoPlayer` : `autoPlay`, `controls`…
  * @param {Object} [props.rest] - Every other prop goes to {@link module:components/images/ImageViewer} : `className`, `caption`, `loop`, `preload`, `toolbar`, `zoom`…
  * @returns {React.JSX.Element}
@@ -423,7 +424,7 @@ const MediaViewer =
         }
         else if ( isText )
         {
-            scrollWithKey( event , reader.current?.scroller ) ;
+            handleTextSizeKey( event , reader.current?.display ) || scrollWithKey( event , reader.current?.scroller ) ;
         }
     } ;
 
@@ -482,6 +483,7 @@ const MediaViewer =
             captions   : item.tracks?.length > 0 ,
             fullscreen : videoCovers || viewerCovers ,
             info       : hasPanel ,
+            textSize   : textProps?.showTextSize === true ,
             zoom       : rest.zoom !== false ,
         } ) ;
 

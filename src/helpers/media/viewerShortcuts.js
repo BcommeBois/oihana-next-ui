@@ -25,6 +25,7 @@ const { AUDIO , IMAGE , PDF , TEXT , VIDEO } = MEDIA_KINDS ;
  * @param {boolean} [options.captions=false] - The video has captions.
  * @param {boolean} [options.fullscreen=true] - There is a full screen to go to.
  * @param {boolean} [options.info=false] - There is a panel with what is known of the file.
+ * @param {boolean} [options.textSize=false] - The size of a text can be changed.
  * @param {boolean} [options.zoom=true] - The image can be zoomed.
  * @returns {Array<{ combination : (boolean|undefined) , keys : string[] , name : string , range : (boolean|undefined) }>}
  *
@@ -34,7 +35,7 @@ const { AUDIO , IMAGE , PDF , TEXT , VIDEO } = MEDIA_KINDS ;
  * // [ { name : 'files' , keys : [ 'ArrowLeft' , 'ArrowRight' ] } , { name : 'ends' , keys : [ 'Home' , 'End' ] } , … ]
  * ```
  */
-const viewerShortcuts = ( kind , { album = false , captions = false , fullscreen = true , info = false , zoom = true } = {} ) =>
+const viewerShortcuts = ( kind , { album = false , captions = false , fullscreen = true , info = false , textSize = false , zoom = true } = {} ) =>
 {
     const isPlayer = kind === AUDIO || kind === VIDEO ;
     const isPdf    = kind === PDF ;
@@ -64,6 +65,8 @@ const viewerShortcuts = ( kind , { album = false , captions = false , fullscreen
 
         ( isPdf || ( kind === IMAGE && zoom ) ) && { name : 'zoom' , keys : [ '+' , '-' ] } ,
         kind === IMAGE && zoom && { name : 'fit' , keys : [ '0' ] } ,
+        isText && textSize && { name : 'textSize' , keys : [ '+' , '-' ] } ,
+        isText && textSize && { name : 'textNormal' , keys : [ '0' ] } ,
 
         info && { name : 'info' , keys : [ 'i' ] } ,
         fullscreen && { name : 'fullscreen' , keys : [ 'f' ] } ,

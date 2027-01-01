@@ -11,6 +11,7 @@ import chart      from './chart'
 import codeBlock  from './codeBlock'
 import connection from './connection'
 import dashboard  from './dashboard'
+import displayTools from './displayTools'
 import document   from './document'
 import pullToRefresh from './pullToRefresh'
 import outbox from './outbox'
@@ -87,6 +88,7 @@ const components =
     codeBlock ,
     connection ,
     dashboard ,
+    displayTools ,
     document ,
     pullToRefresh ,
     outbox ,

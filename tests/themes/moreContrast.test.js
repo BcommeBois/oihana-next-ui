@@ -11,12 +11,15 @@ const read = path => readFileSync( new URL( `../../src/themes/${ path }` , impor
 const base   = read( 'base.css' ) ;
 const oihana = read( 'daisyui/oihana.css' ) ;
 
-const MORE = 'html[data-display-contrast="more"]' ;
+const MORE = '[data-display-contrast="more"]' ;
+
+/** The page itself, or a block of it. */
+const within = mark => `${ mark }${ MORE } ,\n${ mark } ${ MORE }` ;
 
 /** The colours a rule gives : `--color-base-100` is `base-100`, and `--display-edge` is `edge`. */
 const colorsOf = ( css , selector ) =>
 {
-    const start = css.indexOf( `${ selector }\n{` ) ;
+    const start = css.indexOf( `\n${ selector }\n{` ) ;
 
     expect( start ).not.toBe( -1 ) ;
 
@@ -25,8 +28,8 @@ const colorsOf = ( css , selector ) =>
 
 const themes =
 [
-    { colors : { ...colorsOf( base , MORE ) , ...colorsOf( oihana , `${ MORE }[data-theme="oihana-ui-light"]` ) } , name : 'light' } ,
-    { colors : { ...colorsOf( base , `${ MORE }[data-dark="true"]` ) , ...colorsOf( oihana , `${ MORE }[data-theme="oihana-ui-dark"]` ) } , name : 'dark' } ,
+    { colors : { ...colorsOf( base , MORE ) , ...colorsOf( oihana , within( '[data-theme="oihana-ui-light"]' ) ) } , name : 'light' } ,
+    { colors : { ...colorsOf( base , within( '[data-dark="true"]' ) ) , ...colorsOf( oihana , within( '[data-theme="oihana-ui-dark"]' ) ) } , name : 'dark' } ,
 ] ;
 
 const COLORS  = [ 'primary' , 'secondary' , 'accent' , 'neutral' , 'info' , 'success' , 'warning' , 'error' ] ;
@@ -47,6 +50,11 @@ describe.each( themes )( 'more contrast, $name' , ( { colors } ) =>
         expect( chroma.contrast( colors[ 'base-content' ] , colors[ ground ] ) ).toBeGreaterThanOrEqual( 7 ) ;
         expect( chroma.contrast( colors.edge , colors[ ground ] ) ).toBeGreaterThanOrEqual( 3 ) ;
     } ) ;
+} ) ;
+
+test( 'a code has one ink' , () =>
+{
+    expect( base ).toMatch( /\[data-display-contrast="more"\] pre :is\( \.token , \.linenumber \)\s*\{\s*color : inherit !important ;/ ) ;
 } ) ;
 
 test( 'the edges take the stronger colour, and the grounds keep theirs' , async () =>

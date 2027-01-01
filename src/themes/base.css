@@ -14,8 +14,8 @@
  *     absence `ThemesProvider` warns about at startup ;
  *   - `text-large` and `text-larger` — the custom variants of a page read at 150 %
  *     and more, and at 200 %, when the reader chooses the size of the texts ;
- *   - `contrasted` — the custom variant of a page in more contrast, and the ground, the ink and
- *     the edges it has there, whatever the theme ;
+ *   - `contrasted` — the custom variant of a page in more contrast, or of a block of it, and the
+ *     ground, the ink and the edges it has there, whatever the theme ;
  *   - `text-muted` — the grey of a secondary text, readable on `base-100` and `base-200` ;
  *   - `.z-*` and `.rotate-*` — Tailwind 4 has neither of these scales, and the
  *     rotations write `transform` where Tailwind writes `rotate` : `Arrow`
@@ -92,14 +92,25 @@
    In percent : the size set in the browser still counts. The titles grow less than the texts,
    and the bigger they are, the less they grow. With one rate for all, `text-2xl` would be
    smaller than `text-xl` at 200 %. Over 0.4, a title would be smaller at 200 % than at 150 %.
-   `--theme()` reads the sizes of the application, if it has its own. */
+   `--theme()` reads the sizes of the application, if it has its own.
+
+   A block of the page (`DisplayContent`, `TextViewer`) is zoomed : what is in `rem` in it does not
+   know of any other size than the one of the page. Its titles follow both, as far as 200 %. */
 @layer base
 {
     html[data-display-text]
     {
-        --display-grown : calc( var(--display-text, 1) - 1 ) ;
+        font-size : calc( 100% * var(--display-text, 1) ) ;
+    }
 
-        font-size  : calc( 100% * var(--display-text, 1) ) ;
+    [data-display-zoom]
+    {
+        zoom : var(--display-zoom, 1) ;
+    }
+
+    html[data-display-text] , [data-display-zoom]
+    {
+        --display-grown : clamp( 0 , var(--display-text, 1) * var(--display-zoom, 1) - 1 , 1 ) ;
 
         /* biome-ignore-start lint/correctness/noMissingVarFunction: --theme() takes the name of a variable */
         --text-2xl : calc( --theme(--text-2xl inline, 1.5rem) * ( 1 - var(--display-grown) * 0.1 ) ) ;
@@ -118,12 +129,13 @@
    More contrast
    ============================= */
 
-/* Written by `getDisplayScript` and `DisplayProvider`, and absent otherwise.
+/* Written on `<html>` by `getDisplayScript` and `DisplayProvider`, on a block by `DisplayContent`
+   and `TextViewer`, and absent otherwise.
 
    Out of any layer : the themes of daisyUI are in one, and these win over each of them. The
-   other colours stay the ones of the theme. An application gives its own after this file, for
-   `html[data-display-contrast="more"][data-theme="…"]`. */
-html[data-display-contrast="more"]
+   other colours stay the ones of the theme. An application gives its own after this file, as
+   `themes/daisyui/oihana.css` does. */
+[data-display-contrast="more"]
 {
     --color-base-100     : #FFFFFF ;
     --color-base-200     : #F3F1EE ;
@@ -135,7 +147,8 @@ html[data-display-contrast="more"]
     --display-line       : color-mix( in oklab , var(--display-edge) 50% , transparent ) ;
 }
 
-html[data-display-contrast="more"][data-dark="true"]
+[data-dark="true"][data-display-contrast="more"] ,
+[data-dark="true"] [data-display-contrast="more"]
 {
     --color-base-100     : #0F1115 ;
     --color-base-200     : #1A1D24 ;
@@ -143,6 +156,12 @@ html[data-display-contrast="more"][data-dark="true"]
     --color-base-content : #FFFFFF ;
 
     --display-edge       : #8A93A3 ;
+}
+
+/* A code loses its colours, most of them too pale : it has the ink of its block. Over an inline style. */
+[data-display-contrast="more"] pre :is( .token , .linenumber )
+{
+    color : inherit !important ;
 }
 
 /* `border-base-300` and `border-base-200`, and not `bg-base-300` : an edge is darker than a ground. */
@@ -158,22 +177,22 @@ html[data-display-contrast="more"][data-dark="true"]
 {
     @layer daisyui.l1.l2.l3
     {
-        html[data-display-contrast="more"] :is( .input , .select , .textarea , .file-input ):not( :focus , :focus-within )
+        [data-display-contrast="more"] :is( .input , .select , .textarea , .file-input ):not( :focus , :focus-within )
         {
             --input-color : var(--display-edge) ;
         }
 
-        html[data-display-contrast="more"] :is( .checkbox , .radio ):not( :checked , [aria-checked="true"] )
+        [data-display-contrast="more"] :is( .checkbox , .radio ):not( :checked , [aria-checked="true"] )
         {
             border-color : var(--input-color, var(--display-edge)) ;
         }
 
-        html[data-display-contrast="more"] :is( .input , .textarea , .input input , .textarea textarea )::placeholder
+        [data-display-contrast="more"] :is( .input , .textarea , .input input , .textarea textarea )::placeholder
         {
             opacity : 0.7 ;
         }
 
-        html[data-display-contrast="more"] .menu-title
+        [data-display-contrast="more"] .menu-title
         {
             color : color-mix( in oklab , var(--color-base-content) 75% , transparent ) ;
         }
@@ -181,7 +200,7 @@ html[data-display-contrast="more"][data-dark="true"]
 
     @layer daisyui.l1.l2
     {
-        html[data-display-contrast="more"] .card-border
+        [data-display-contrast="more"] .card-border
         {
             border-color : var(--display-edge) ;
         }

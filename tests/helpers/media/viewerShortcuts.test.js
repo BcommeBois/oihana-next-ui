@@ -1,13 +1,14 @@
 import { describe , expect , test } from 'bun:test' ;
 
 import albumKey       from '../../../src/helpers/keyboard/albumKey' ;
+import handleTextSizeKey from '../../../src/helpers/keyboard/handleTextSizeKey' ;
 import scrollWithKey  from '../../../src/helpers/keyboard/scrollWithKey' ;
 import handlePdfKey   from '../../../src/helpers/pdf/handlePdfKey' ;
 import playerKeyAction from '../../../src/helpers/players/playerKeyAction' ;
 
 import viewerShortcuts , { COMMAND_KEY } from '../../../src/helpers/media/viewerShortcuts' ;
 
-const ALL = { album : true , captions : true , info : true } ;
+const ALL = { album : true , captions : true , info : true , textSize : true } ;
 
 const namesOf = ( kind , options ) => viewerShortcuts( kind , options ).map( ( { name } ) => name ) ;
 
@@ -22,6 +23,8 @@ const PLAYER = [ 'bounds' , 'captions' , 'mute' , 'play' , 'skip' , 'skipMore' ,
 const SCROLLER = { clientHeight : 100 , scrollHeight : 500 , scrollTo : noop , scrollTop : 0 } ;
 
 const READER = [ 'pageEnds' , 'pages' , 'rotate' , 'zoom' ] ;
+
+const SIZE = [ 'textNormal' , 'textSize' ] ;
 
 const TEXT = [ 'bounds' , 'scroll' , 'scrollPages' ] ;
 
@@ -44,7 +47,8 @@ describe( 'viewerShortcuts' , () =>
         expect( namesOf( 'video' , ALL ) ).not.toContain( 'skip' ) ;
         expect( namesOf( 'video' ) ).toEqual( expect.arrayContaining( [ 'skip' , 'bounds' ] ) ) ;
         expect( namesOf( 'pdf' , ALL ) ).not.toContain( 'ends' ) ;
-        expect( namesOf( 'text' , ALL ) ).toEqual( [ 'files' , 'scroll' , 'scrollPages' , 'bounds' , 'info' , 'fullscreen' , 'exit' , 'help' ] ) ;
+        expect( namesOf( 'text' , ALL ) ).toEqual( [ 'files' , 'scroll' , 'scrollPages' , 'bounds' , 'textSize' , 'textNormal' , 'info' , 'fullscreen' , 'exit' , 'help' ] ) ;
+        expect( namesOf( 'text' ) ).not.toContain( 'textSize' ) ;
     } ) ;
 
     test.each( [ 'audio' , 'video' , 'pdf' , 'image' , 'text' ] )( 'no key said for a %s does nothing' , kind =>
@@ -62,6 +66,10 @@ describe( 'viewerShortcuts' , () =>
                     else if ( kind === 'text' && TEXT.includes( name ) )
                     {
                         expect( scrollWithKey( eventOf( key ) , SCROLLER ) ).toBe( true ) ;
+                    }
+                    else if ( kind === 'text' && SIZE.includes( name ) )
+                    {
+                        expect( handleTextSizeKey( eventOf( key ) , { enlarge : noop , reduce : noop , reset : noop } ) ).toBe( true ) ;
                     }
                     else if ( PLAYER.includes( name ) )
                     {
