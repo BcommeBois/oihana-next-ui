@@ -8,7 +8,8 @@ import SplitPanel from '@/components/panels/SplitPanel' ;
 
 import Container from '@/display/Container' ;
 
-import useBreakpoint from '@/themes/hooks/useBreakpoint' ;
+import useBreakpoint       from '@/themes/hooks/useBreakpoint' ;
+import useScaledBreakpoint from '@/themes/hooks/useScaledBreakpoint' ;
 
 import useI18n from '@/contexts/locale/useI18n' ;
 
@@ -100,7 +101,7 @@ const InvoiceSection = ( { path } ) =>
 
     // Mirrors what SplitPanel does internally : above the breakpoint the panel is
     // pinned, so the "open" control has nothing left to do and is hidden.
-    const isPinned = useBreakpoint( 'lg' ) ;
+    const isPinned = useBreakpoint( useScaledBreakpoint( 'lg' ) ) ;
 
     const select = invoice =>
     {
@@ -202,7 +203,7 @@ const BreakpointSection = ( { path } ) =>
 
     const [ open , setOpen ] = useState( false ) ;
 
-    const isPinned = useBreakpoint( 'md' ) ;
+    const isPinned = useBreakpoint( useScaledBreakpoint( 'md' ) ) ;
 
     return (
         <Container className="flex flex-col gap-6 bg-base-200/60 p-8 rounded-box" maxWidth="max-w-7xl">

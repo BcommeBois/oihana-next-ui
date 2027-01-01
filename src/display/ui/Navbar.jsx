@@ -15,6 +15,8 @@ import { useMedia } from 'react-use' ;
 
 import cn from '../../themes/helpers/cn'
 
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
 import LangDropDown     from '../../components/dropDowns/LangDropDown';
 import TextSizeDropDown from '../../components/dropDowns/TextSizeDropDown';
 import ThemeDropDown    from '../../components/dropDowns/ThemeDropDown';
@@ -47,8 +49,14 @@ const OPT_IN = [ 'sound' , 'text' ] ;
  * From `sm` up, with `settings`. The query is in `rem`, as Tailwind writes the class : with bigger
  * texts in the browser, `640px` would open the settings in the view that is hidden.
  */
-const FROM_SMALL = 'hidden sm:contents' ;
-const SMALL      = '(min-width: 40rem)' ;
+const SMALL =
+{
+    sm    : { button : 'sm:hidden'  , others : 'hidden sm:contents'  , query : '(min-width: 40rem)' } ,
+    md    : { button : 'md:hidden'  , others : 'hidden md:contents'  , query : '(min-width: 48rem)' } ,
+    lg    : { button : 'lg:hidden'  , others : 'hidden lg:contents'  , query : '(min-width: 64rem)' } ,
+    xl    : { button : 'xl:hidden'  , others : 'hidden xl:contents'  , query : '(min-width: 80rem)' } ,
+    '2xl' : { button : '2xl:hidden' , others : 'hidden 2xl:contents' , query : '(min-width: 96rem)' } ,
+} ;
 
 /** The bubbles of the controls open under the bar, and stay in the window. */
 const TIP = { tooltipAlign : 'end' , tooltipPosition : 'bottom' } ;
@@ -64,7 +72,7 @@ const TIP = { tooltipAlign : 'end' , tooltipPosition : 'bottom' } ;
  * @param {Object} [props.controls] - Visibility of the end-section controls, keyed `fullscreen`, `lang`, `search`, `settings`, `sound`, `text` and `theme`. Each value is `true` (shown), `false` (not rendered), or a class name applied to a wrapper — `'hidden lg:inline-flex'` keeps a control off a hand-held screen without this component knowing the application's breakpoint. `fullscreen`, `lang` and `theme` are shown by default ; `sound` — the master switch of every signal, a `SoundButton` — is opt-in, and draws nothing without a `FeedbackProvider` ; `text`, the size of the texts (`TextSizeDropDown`), is opt-in too, and draws nothing without `display` on `ApplicationProviders` ; `settings` is the button of `folded`, and hides with it all that it unfolds ; `search` is shown when there is an `onSearch`. Ignored when `children` replaces the layout.
  * @param {string[]} [props.folded=[]] - The controls kept behind a settings button at the end of the bar, which unfolds them on its side (`ActionsReveal`) : `[ 'sound' , 'theme' ]`. They still answer to `controls`. None by default, and no button.
  * @param {boolean} [props.foldedOpen] - Whether the folded controls are out, decided by the application : to keep them in step with a sheet that shows the same settings on a small screen. The bar decides by itself without it. With `settings`, it is the state of their sheet too.
- * @param {'md'|'lg'|'xl'} [props.hideTitleFrom] - Width from which the title, link included, leaves the bar : the logo of a side menu that stays on screen says it already. Shown everywhere by default.
+ * @param {'md'|'lg'|'xl'|'2xl'} [props.hideTitleFrom] - Width from which the title, link included, leaves the bar : the logo of a side menu that stays on screen says it already. Shown everywhere by default.
  * @param {React.ReactNode} [props.left] - Extra content in the start section.
  * @param {( open : boolean ) => void} [props.onFoldedOpenChange] - Called when the folded controls come out or go back. With `foldedOpen`, asked to.
  * @param {Function} [props.onSearch] - Opens the search of the menu : a magnifying glass comes first among the controls. `Dashboard` gives it from `search.palette`.
@@ -111,6 +119,8 @@ const Navbar =
     }
     = useConfig( configPath ) ?? {} ;
 
+    const titleStep = useScaledBreakpoint( hideTitleFrom ) ;
+
     Component = Component ?? 'nav' ;
 
     /**
@@ -156,7 +166,9 @@ const Navbar =
 
     const hasFold = unfolded.length > 0 && controls?.settings !== false ;
 
-    const wide = useMedia( SMALL , false ) ;
+    const small = SMALL[ useScaledBreakpoint( 'sm' ) ] ;
+
+    const wide = useMedia( small.query , false ) ;
 
     const [ openState , setOpenState ] = useState( false ) ;
 
@@ -228,7 +240,7 @@ const Navbar =
             <div className={ cn( NAVBAR_START , 'gap-2 mx-1 min-w-0' , !center && 'w-auto flex-1' ) }>
                 { left }
                 <Link
-                    className = { cn( 'text-md font-heading min-w-0 truncate' , hiddenFrom[ hideTitleFrom ] ) }
+                    className = { cn( 'text-md font-heading min-w-0 truncate' , hiddenFrom[ titleStep ] ) }
                     href      = "/"
                 >
                     <span className={ titleClassName }>
@@ -249,8 +261,8 @@ const Navbar =
 
                 { settings ? (
                     <>
-                        <div className={ FROM_SMALL }>{ others }</div>
-                        <NavbarSettings className="sm:hidden" onOpenChange={ handleOpenChange } open={ !wide && open }>
+                        <div className={ small.others }>{ others }</div>
+                        <NavbarSettings className={ small.button } onOpenChange={ handleOpenChange } open={ !wide && open }>
                             { settings }
                         </NavbarSettings>
                     </>

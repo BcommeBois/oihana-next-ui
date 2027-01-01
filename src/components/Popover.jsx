@@ -25,6 +25,12 @@ export const RESPONSIVE = 'responsive' ;
 
 const GAP = 6 ;
 
+/** A panel taller than the screen scrolls, and does not hand the movement to the page. */
+const SCROLL = 'overflow-y-auto overscroll-contain' ;
+
+/** The buttons stay in view while the content scrolls. The shadow hides it in the padding under them. */
+const FOOTER = 'sticky bottom-3 z-10 mt-3 flex justify-end gap-2 border-t border-base-300 bg-base-100 pt-3 shadow-[0_0.75rem_0_var(--color-base-100)]' ;
+
 /**
  * Responsive popover that hosts arbitrary content (a calendar, a time picker, a
  * menu…) as either a dropdown anchored to a trigger or a modal, with an optional
@@ -38,6 +44,8 @@ const GAP = 6 ;
  *   scroll / resize.
  * - **modal** — portaled bottom-sheet on mobile (centered card on `sm`+), `w-fit`
  *   so it hugs the content. Dismissed on backdrop click / `Escape`.
+ *
+ * In both, a content taller than the screen scrolls inside the panel, its footer in view.
  *
  * `display='responsive'` (default) picks dropdown on `md`+ and modal below.
  *
@@ -139,7 +147,7 @@ const Popover =
     const cancelText = cancelLabel ?? cancelFromI18n ;
     const closeText  = closeLabel  ?? closeFromI18n ;
 
-    const isMdUp  = useBreakpoint( 'md' ) ;
+    const isMdUp  = useBreakpoint( 'md' , { scaled : true } ) ;
     const asModal = display === MODAL || ( display === RESPONSIVE && !isMdUp ) ;
 
     const shouldTrap = trapFocus ?? asModal ;
@@ -380,7 +388,7 @@ const Popover =
 
     const footer = showFooter
         ? (
-            <div className="mt-3 flex justify-end gap-2 border-t border-base-300 pt-3">
+            <div className={ FOOTER }>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={ onCancel }>
                     { cancelText }
                 </button>
@@ -410,7 +418,7 @@ const Popover =
                             'relative z-10 border-base-300 bg-base-100 p-3 shadow-xl' ,
                             fullScreen
                                 ? 'flex h-full w-full flex-col rounded-none border-0'
-                                : 'w-fit max-w-full border rounded-box' ,
+                                : cn( 'w-fit max-h-full max-w-full border rounded-box' , SCROLL ) ,
                             panelClassName ,
                         ) }
                         role            = "dialog"
@@ -459,7 +467,7 @@ const Popover =
                 ref             = { setPanelRef }
                 aria-label      = { ariaLabel }
                 aria-labelledby = { ariaLabelledBy }
-                className       = { cn( 'fixed z-60 w-fit max-w-[calc(100vw-12px)] border border-base-300 bg-base-100 p-3 shadow-lg rounded-box' , panelClassName ) }
+                className       = { cn( 'fixed z-60 w-fit max-h-[calc(100dvh-12px)] max-w-[calc(100vw-12px)] border border-base-300 bg-base-100 p-3 shadow-lg rounded-box' , SCROLL , panelClassName ) }
                 onMouseDown     = { markInside }
                 role            = "dialog"
                 style           = { coords ? { top : coords.top , left : coords.left } : { top : 0 , left : 0 , visibility : 'hidden' } }

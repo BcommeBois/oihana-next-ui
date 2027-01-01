@@ -87,6 +87,7 @@ export const getModalBoxClasses =
     //   its content changes (an emptying cart, a loading list…).
     // - `h-dvh` — `100vh` ignores the mobile URL bar, which pushes the bottom of the
     //   panel (a `footerNode` CTA, typically) under the fold on iOS.
+    // - `max-w-screen` — a width in `rem` grows with the texts, past the screen.
     const isSide = placement === 'start' || placement === 'end' ;
 
     return cn
@@ -96,7 +97,7 @@ export const getModalBoxClasses =
         {
             'max-w-none w-full max-h-none h-full rounded-none' : fullScreen ,
             'w-full max-w-none'                                : !fullScreen && fullWidth ,
-            'h-dvh max-h-none'                                 : !fullScreen && isSide ,
+            'h-dvh max-h-none max-w-screen'                    : !fullScreen && isSide ,
             [ width ]                                          : !fullScreen && !fullWidth && isSide && width ,
             'mx-auto'                                          : !fullScreen && !fullWidth && ( placement === 'top' || placement === 'bottom' ) ,
             [ maxWidth ]                                       : !fullScreen && !fullWidth && !isSide && maxWidth ,

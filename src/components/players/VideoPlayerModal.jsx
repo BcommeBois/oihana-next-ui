@@ -46,6 +46,8 @@ import useDialogOpen from '../../hooks/useDialogOpen' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
 import Modal     from '../modals/Modal' ;
 import SidePanel from '../panels/SidePanel' ;
 
@@ -75,6 +77,7 @@ const MODAL_FRAMES =
     md   : 'md:flex-none md:aspect-(--player-ratio) md:max-h-[calc(85vh-4rem)]' ,
     lg   : 'lg:flex-none lg:aspect-(--player-ratio) lg:max-h-[calc(85vh-4rem)]' ,
     xl   : 'xl:flex-none xl:aspect-(--player-ratio) xl:max-h-[calc(85vh-4rem)]' ,
+    '2xl' : '2xl:flex-none 2xl:aspect-(--player-ratio) 2xl:max-h-[calc(85vh-4rem)]' ,
 } ;
 
 /**
@@ -167,13 +170,16 @@ const VideoPlayerModal =
     const fullscreen = presentation === VIDEO_PLAYER_PRESENTATIONS.FULLSCREEN ;
     const panel      = presentation === VIDEO_PLAYER_PRESENTATIONS.PANEL ;
 
+    // The one `Modal` goes by, for the classes.
+    const step = useScaledBreakpoint( fullScreenBreakpoint ) ;
+
     const player = (
         <PlayerFrame
             { ...playerProps }
             aspectRatio    = { aspectRatio }
             className      = { playerClassName }
             controls       = { fullscreen && controls !== false ? { fullscreen : false , ...( typeof controls === 'object' ? controls : null ) } : controls }
-            frameClassName = { fullscreen || panel ? undefined : MODAL_FRAMES[ fullScreenBreakpoint ?? 'none' ] }
+            frameClassName = { fullscreen || panel ? undefined : MODAL_FRAMES[ step ?? 'none' ] }
             ref            = { playerRef }
             title          = { title }
         />

@@ -68,7 +68,9 @@ import useValue      from '../../hooks/useValue' ;
 
 import cn from '../../themes/helpers/cn' ;
 
-import { LG , MD , SM , XL } from '../../themes/enums/breakpoints' ;
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
+import { LG , MD , SM , XL , XXL } from '../../themes/enums/breakpoints' ;
 
 export const START = 'start' ;
 export const END   = 'end' ;
@@ -123,6 +125,17 @@ const CLASSES =
         start   : 'xl:grid-cols-[15rem_minmax(0,1fr)]' ,
         sticky  : 'xl:sticky xl:top-(--group-browser-top) xl:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] xl:self-start xl:overflow-y-auto xl:pe-2' ,
     } ,
+    [ XXL ] :
+    {
+        active  : '2xl:border-primary 2xl:bg-base-content/10' ,
+        back    : '2xl:hidden' ,
+        end     : '2xl:grid-cols-[minmax(0,1fr)_15rem]' ,
+        endList : '2xl:order-last' ,
+        hidden  : 'max-2xl:hidden' ,
+        row     : '2xl:min-h-9 2xl:text-sm' ,
+        start   : '2xl:grid-cols-[15rem_minmax(0,1fr)]' ,
+        sticky  : '2xl:sticky 2xl:top-(--group-browser-top) 2xl:max-h-[calc(100dvh-var(--group-browser-top)-1rem)] 2xl:self-start 2xl:overflow-y-auto 2xl:pe-2' ,
+    } ,
 } ;
 
 /** Where the focus goes once the choice is drawn. */
@@ -169,7 +182,7 @@ const isAbove = node => node.getBoundingClientRect().top < getScrollTop( node ) 
  * @param {Object}           props
  * @param {'start'|'end'}    [props.align='start']      - The side of the list.
  * @param {React.ReactNode}  [props.backLabel]          - The way back to the list, on a phone. Defaults to the i18n `back` key read at `path`.
- * @param {'sm'|'md'|'lg'|'xl'} [props.breakpoint='md'] - At and above this width, the list and the content are side by side.
+ * @param {'sm'|'md'|'lg'|'xl'|'2xl'} [props.breakpoint='md'] - At and above this width, the list and the content are side by side.
  * @param {React.ReactNode|((id: ?string, group: ?BrowsedGroup) => React.ReactNode)} props.children - The content, or a function called with the group shown ; with `null` during a search.
  * @param {string}           [props.className]
  * @param {?string}          [props.defaultValue=null]  - The first choice, when the component keeps it itself.
@@ -222,7 +235,7 @@ const GroupBrowser =
     const shown  = searching ? null : chosen ?? groups[ 0 ] ?? null ;
     const inside = searching || chosen !== null ;
 
-    const classes = CLASSES[ breakpoint ] ?? CLASSES[ MD ] ;
+    const classes = CLASSES[ useScaledBreakpoint( CLASSES[ breakpoint ] ? breakpoint : MD ) ] ;
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: a choice is drawn when one of the two changes.
     useEffect( () =>

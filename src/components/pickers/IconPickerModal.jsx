@@ -102,6 +102,17 @@ import useFinePointer from '../../themes/hooks/useFinePointer' ;
 import IconFamilyCards from './IconFamilyCards' ;
 import IconGrid        from './IconGrid' ;
 
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
+/** The height of the icons, from where the dialog stops covering the screen. */
+const BODY_HEIGHTS =
+{
+    md    : 'md:h-[60dvh] md:flex-none' ,
+    lg    : 'lg:h-[60dvh] lg:flex-none' ,
+    xl    : 'xl:h-[60dvh] xl:flex-none' ,
+    '2xl' : '2xl:h-[60dvh] 2xl:flex-none' ,
+} ;
+
 /** The group of all the icons, before the themes. */
 export const ALL_ICONS = '*' ;
 
@@ -156,6 +167,8 @@ const IconPickerModal =
     value ,
 }) =>
 {
+    const step = useScaledBreakpoint( 'md' ) ;
+
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
     const { formatNumber , locale } = useNumberFormat() ;
@@ -512,7 +525,7 @@ const IconPickerModal =
                 </div>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col sm:px-2 md:h-[60dvh] md:flex-none">
+            <div className={ cn( 'flex min-h-0 flex-1 flex-col sm:px-2' , BODY_HEIGHTS[ step ] ) }>
                 { many && (
                     // biome-ignore lint/a11y/noStaticElementInteractions: it listens to the keys of the buttons it holds.
                     <div className="shrink-0" onKeyDown={ onFoldKeyDown }>

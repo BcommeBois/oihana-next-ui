@@ -136,7 +136,7 @@ const AnchoredPanel =
     title ,
 }) =>
 {
-    const isMdUp = useBreakpoint( 'md' ) ;
+    const isMdUp = useBreakpoint( 'md' , { scaled : true } ) ;
 
     const { modalRef , open : openModal , close : closeModal } = useModal() ;
 

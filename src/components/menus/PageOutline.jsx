@@ -22,6 +22,8 @@ import useSections from '../../hooks/useSections' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
 /** With one title, there is nothing to choose. */
 const FEWEST = 2 ;
 
@@ -32,6 +34,7 @@ const COMPACT =
     md : { fold : 'md:hidden' , list : 'hidden md:block' } ,
     lg : { fold : 'lg:hidden' , list : 'hidden lg:block' } ,
     xl : { fold : 'xl:hidden' , list : 'hidden xl:block' } ,
+    '2xl' : { fold : '2xl:hidden' , list : 'hidden 2xl:block' } ,
 } ;
 
 /** How far each level is set back. */
@@ -169,6 +172,8 @@ const PageOutline =
     ...rest
 }) =>
 {
+    const step = useScaledBreakpoint( compactBelow ) ;
+
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
     const [ found , setFound ] = useState( NONE ) ;
@@ -381,7 +386,7 @@ const PageOutline =
 
     const name = label ?? labels.label ?? 'On this page' ;
 
-    const compact = COMPACT[ compactBelow ] ;
+    const compact = COMPACT[ step ] ;
 
     return (
         <nav { ...rest } aria-label={ name } className={ cn( 'print:hidden' , className ) } ref={ rootRef }>

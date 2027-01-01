@@ -21,7 +21,7 @@
 
 'use client' ;
 
-import { Suspense , useId , useEffect , useRef } from 'react' ;
+import { Suspense , useId , useEffect , useLayoutEffect , useRef } from 'react' ;
 
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
@@ -31,6 +31,8 @@ import cn from '../../themes/helpers/cn' ;
 import useResetScroll from '../../hooks/useResetScroll' ;
 
 import useDrawerFocus from './useDrawerFocus' ;
+
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
 
 import { breakpoints } from '../../themes/enums/breakpoints' ;
 
@@ -46,6 +48,22 @@ export const END   = 'end' ;
  * Important, to hold back a transition written in a `style` too, without erasing it.
  */
 const FREEZE_CLASSES = [ 'transition-none!' , '**:transition-none!' ] ;
+
+/** Holds back the transitions of an element for the time of two frames. */
+const freeze = element =>
+{
+    if ( !element )
+    {
+        return ;
+    }
+
+    element.classList.add( ...FREEZE_CLASSES ) ;
+
+    requestAnimationFrame( () =>
+    {
+        requestAnimationFrame( () => element.classList.remove( ...FREEZE_CLASSES ) ) ;
+    } ) ;
+} ;
 
 /**
  * Resets the content's scroll on a route change, and renders nothing.
@@ -68,7 +86,7 @@ const DrawerScrollReset = ( { options , target } ) =>
 /**
  * @param {Object} props
  * @param {DrawerAlign} [props.align='start'] - Sidebar placement.
- * @param {string} [props.breakpoint='lg'] - Responsive breakpoint for permanent sidebar.
+ * @param {string} [props.breakpoint='lg'] - Responsive breakpoint for permanent sidebar : `md`, `lg`, `xl` or `2xl`. Wider when the reader enlarges the texts.
  * @param {React.ReactNode} props.children - Page content.
  * @param {string} [props.className] - Additional class on root.
  * @param {string} [props.closeAriaLabel] - Aria label for overlay. Defaults to the i18n `close` key read at `path`, then `'Close sidebar'`.
@@ -87,7 +105,7 @@ const DrawerScrollReset = ( { options , target } ) =>
 const Drawer =
 ({
     align = START ,
-    breakpoint = 'lg' ,
+    breakpoint : breakpointAtDefault = 'lg' ,
     children ,
     className ,
     closeAriaLabel ,
@@ -106,9 +124,26 @@ const Drawer =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
+    // Larger texts need a wider screen to keep the menu beside the page.
+    const breakpoint = useScaledBreakpoint( breakpointAtDefault ) ;
+
     const drawerId   = useId() ;
     const contentRef = useRef( null ) ;
     const sideRef    = useRef( null ) ;
+
+    // The size of the texts moves the menu as a change of window does : at once.
+    const drawnRef = useRef( breakpoint ) ;
+
+    useLayoutEffect( () =>
+    {
+        if ( drawnRef.current !== breakpoint )
+        {
+            drawnRef.current = breakpoint ;
+
+            freeze( sideRef.current ) ;
+        }
+    }
+    , [ breakpoint ] ) ;
 
     // Handle responsive breakpoint changes
     useEffect( () =>
@@ -127,15 +162,7 @@ const Drawer =
             }
 
             // Disable transition during breakpoint change
-            const el = sideRef.current ;
-            if ( !el ) return ;
-
-            el.classList.add( ...FREEZE_CLASSES ) ;
-
-            requestAnimationFrame( () =>
-            {
-                requestAnimationFrame( () => el.classList.remove( ...FREEZE_CLASSES ) ) ;
-            } ) ;
+            freeze( sideRef.current ) ;
         } ;
 
         if ( mq.matches )
@@ -160,6 +187,7 @@ const Drawer =
         md : 'md:drawer-open' ,
         lg : 'lg:drawer-open' ,
         xl : 'xl:drawer-open' ,
+        '2xl' : '2xl:drawer-open' ,
     } ;
 
     const classNames = cn

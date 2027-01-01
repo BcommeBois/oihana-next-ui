@@ -20,7 +20,20 @@ import SearchResults from './SearchResults' ;
 import searchStatus  from './searchStatus' ;
 import useResultKeys from './useResultKeys' ;
 
-const BOX_CLASS = 'flex flex-col overflow-hidden p-0 sm:mt-[12dvh] sm:max-h-[70dvh]' ;
+import cn                  from '../../themes/helpers/cn' ;
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
+const BOX_CLASS = 'flex flex-col overflow-hidden p-0' ;
+
+/** The room around the dialog, from where it stops covering the screen. */
+const BOX_ROOMS =
+{
+    sm    : 'sm:mt-[12dvh] sm:max-h-[70dvh]' ,
+    md    : 'md:mt-[12dvh] md:max-h-[70dvh]' ,
+    lg    : 'lg:mt-[12dvh] lg:max-h-[70dvh]' ,
+    xl    : 'xl:mt-[12dvh] xl:max-h-[70dvh]' ,
+    '2xl' : '2xl:mt-[12dvh] 2xl:max-h-[70dvh]' ,
+} ;
 
 const CONTENT_CLASS = 'flex h-auto min-h-0 flex-1 flex-col overflow-hidden p-0' ;
 
@@ -88,6 +101,8 @@ const SearchPalette =
     ref ,
 }) =>
 {
+    const step = useScaledBreakpoint( 'sm' ) ;
+
     const {
         choose      = 'choose' ,
         clear       = 'Clear the search' ,
@@ -147,7 +162,7 @@ const SearchPalette =
             contentClassName     = { CONTENT_CLASS }
             fullScreenBreakpoint = "sm"
             maxWidth             = "max-w-xl"
-            modalBoxClassName    = { BOX_CLASS }
+            modalBoxClassName    = { cn( BOX_CLASS , BOX_ROOMS[ step ] ) }
             onClose              = { onClose }
             ref                  = { mergedRef }
             showFooter           = { false }

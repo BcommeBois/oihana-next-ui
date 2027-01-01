@@ -4,6 +4,8 @@ import { useCallback , useLayoutEffect , useState , useSyncExternalStore } from 
 
 import isObject from 'vegas-js-core/src/isPlainObject' ;
 
+import useDisplay from '../../../contexts/display/useDisplay' ;
+
 import useStoredValue from '../../../hooks/useStoredValue' ;
 
 import { DRAWER , OPEN , RAIL , SIDEBAR_ATTRIBUTE , TABLET , WIDE , resolveSidebarState , sidebarQueries } from './sidebarState' ;
@@ -29,7 +31,9 @@ const onServer = () => null ;
  */
 const useSidebarState = ( { breakpoint , storageKey , wide } ) =>
 {
-    const { beside , large } = sidebarQueries( { breakpoint , wide } ) ;
+    const { scale } = useDisplay() ;
+
+    const { beside , large } = sidebarQueries( { breakpoint , scale , wide } ) ;
 
     const subscribe = useCallback( notify =>
     {

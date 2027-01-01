@@ -40,6 +40,10 @@ import Popover from '../Popover' ;
 
 import { MdEditCalendar as DateTimeIcon , MdClose as ClearIcon , MdAccessTime as TimeFieldIcon } from 'react-icons/md' ;
 
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
+import rows , { ROW } from '../dates/calendar/rows' ;
+
 const ENTER = 'Enter' ;
 
 /** A press on `AM` / `PM` leaves the focus in the text : it is not left yet. */
@@ -247,7 +251,8 @@ const InputDateTimePicker =
     const [ draftTime , setDraftTime ] = useState( '' ) ;
     const [ draftMeridiem , setDraftMeridiem ] = useState( undefined ) ;
 
-    const isMdUp     = useBreakpoint( 'md' ) ;
+    const isMdUp     = useBreakpoint( 'md' , { scaled : true } ) ;
+    const row        = rows[ useScaledBreakpoint( ROW ) ] ;
     const footerMode = footer === true ? 'always' : ( !footer ? 'never' : footer ) ;
     const footerActive = footerMode === 'always'
         || ( footerMode === 'mobile' && !isMdUp )
@@ -471,7 +476,7 @@ const InputDateTimePicker =
                 applyLabel  = { applyLabel }
                 cancelLabel = { cancelLabel }
             >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                <div className={ cn( 'flex flex-col gap-4' , row.beside ) }>
                     <Calendar
                         value            = { draftDate }
                         min              = { min }

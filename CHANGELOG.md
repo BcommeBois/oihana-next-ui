@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - Larger texts, and the page takes the layout of a smaller screen (2027-01-01)
+
+- With `display` on `ApplicationProviders`, a page at 200 % on a screen of 1280 px has the room of one of 640 : the components of the library now present themselves that way, instead of squeezing side by side. At 100 %, or without `display`, every layout is the one of before.
+- The side menu of `Dashboard` (and `Drawer`) goes behind its button, `RailSidebar` into icons. `getSidebarScript` reads the size of the texts : put it after `getDisplayScript`.
+- `SplitPanel`, `SplitView`, `GroupBrowser`, `ResponsiveLinkTabs`, `PageOutline`, `PageHeader`, `Pagination`, `Masonry`, `SortableMasonry`, the calendars, the filters, the dialogs, the viewers, `SearchPalette` and the editors with a preview beside them wait for a wider screen. Give `breakpoint` and the like for 100 %. `md` is `xl` at 150 % and `2xl` at 200 %, never more than `2xl`.
+- New hook `themes/hooks/useScaledBreakpoint` and helper `themes/helpers/scaleBreakpoint`, for classes by breakpoint. `useBreakpoint` and `useBreakpoints` have the option `scaled`, for a width read in JavaScript. Off by default.
+- `breakpoint` of `Dashboard`, `Drawer` and `GroupBrowser`, and `hideTitleFrom` of `Navbar`, take `2xl` too.
+- 🚨 Beside a `SplitPanel`, a `useBreakpoint( 'lg' )` that tells whether the panel is pinned becomes `useBreakpoint( useScaledBreakpoint( 'lg' ) )`. The classes `md:` of an application still look at the screen alone.
+
+### Fixed - A floating panel taller than the screen can be read whole (2027-01-01)
+
+- `Popover`, and the pickers and filters built on it : a content taller than the screen scrolls inside the panel, at every size of text, with the Apply and Cancel buttons in view. It went past the screen, out of reach.
+- A side panel is never wider than the screen.
+
 ### Changed - What is in pixels follows the size of the texts (2027-01-01)
 
 - With `display` on `ApplicationProviders`, the sizes the library counts in pixels grow with the texts they hold. At 100 %, or without `display`, every size is the one of before.

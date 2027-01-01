@@ -5,6 +5,8 @@ import SidePanel from '../panels/SidePanel' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
 /**
  * How a viewer is shown in a dialog.
  * @type {Readonly<{ FULLSCREEN : string , MODAL : string , PANEL : string }>}
@@ -28,6 +30,7 @@ const MODAL_HEIGHTS =
     md   : 'md:h-[85vh]' ,
     lg   : 'lg:h-[85vh]' ,
     xl   : 'xl:h-[85vh]' ,
+    '2xl' : '2xl:h-[85vh]' ,
 } ;
 
 /**
@@ -41,6 +44,7 @@ const FIT_HEIGHTS =
     md   : 'md:max-h-[85vh]' ,
     lg   : 'lg:max-h-[85vh]' ,
     xl   : 'xl:max-h-[85vh]' ,
+    '2xl' : '2xl:max-h-[85vh]' ,
 } ;
 
 /**
@@ -54,6 +58,7 @@ const SHEET_PLACEMENTS =
     md : 'modal-bottom md:modal-middle' ,
     lg : 'modal-bottom lg:modal-middle' ,
     xl : 'modal-bottom xl:modal-middle' ,
+    '2xl' : 'modal-bottom 2xl:modal-middle' ,
 } ;
 
 /**
@@ -122,6 +127,9 @@ const ViewerDialog =
 {
     const fullscreen = presentation === VIEWER_PRESENTATIONS.FULLSCREEN ;
 
+    // The one `Modal` goes by, for the classes. It is given the other : it does the same.
+    const step = useScaledBreakpoint( fullScreenBreakpoint ) ;
+
     if ( presentation === VIEWER_PRESENTATIONS.PANEL )
     {
         return (
@@ -144,7 +152,7 @@ const ViewerDialog =
         ) ;
     }
 
-    const low = sheet && !fullscreen ? SHEET_PLACEMENTS[ fullScreenBreakpoint ] : undefined ;
+    const low = sheet && !fullscreen ? SHEET_PLACEMENTS[ step ] : undefined ;
 
     return (
         <Modal
@@ -156,7 +164,7 @@ const ViewerDialog =
             fullScreenBreakpoint = { fullscreen || low ? undefined : fullScreenBreakpoint }
             icon                 = { icon }
             maxWidth             = { maxWidth }
-            modalBoxClassName    = { cn( BOX_CLASS , low && SHEET_CLASS , !fullscreen && ( fit ? FIT_HEIGHTS : MODAL_HEIGHTS )[ fullScreenBreakpoint ?? 'none' ] ) }
+            modalBoxClassName    = { cn( BOX_CLASS , low && SHEET_CLASS , !fullscreen && ( fit ? FIT_HEIGHTS : MODAL_HEIGHTS )[ step ?? 'none' ] ) }
             onClose              = { onClose }
             ref                  = { ref }
             responsivePlacement  = { low }

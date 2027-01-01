@@ -49,6 +49,8 @@ import NO_LOCALE      from '../../contexts/locale/noLocale' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
 /**
  * @typedef {'aside' | 'top'} DashboardLayout
  */
@@ -78,6 +80,7 @@ const SIDE_CLASSES =
     md : 'md:overflow-visible' ,
     lg : 'lg:overflow-visible' ,
     xl : 'xl:overflow-visible' ,
+    '2xl' : '2xl:overflow-visible' ,
 } ;
 
 /** Under its breakpoint, the menu is a drawer : the button that opens it is the first of the page. Whole class names : Tailwind reads them in the source. */
@@ -86,6 +89,7 @@ const BESIDE =
     md : 'max-md:hidden' ,
     lg : 'max-lg:hidden' ,
     xl : 'max-xl:hidden' ,
+    '2xl' : 'max-2xl:hidden' ,
 } ;
 
 /** The entry of the open page, or the first one of the menu. */
@@ -100,7 +104,7 @@ const findEntry = side =>
 
 /**
  * @param {Object}          props
- * @param {string}          [props.breakpoint='lg']            - Responsive breakpoint for the sidebar drawer : `md`, `lg` or `xl`. `md` by default with `rail`.
+ * @param {string}          [props.breakpoint='lg']            - Responsive breakpoint for the sidebar drawer : `md`, `lg`, `xl` or `2xl`. `md` by default with `rail`. Wider when the reader enlarges the texts.
  * @param {React.ReactNode} props.children                     - Page content.
  * @param {string}          [props.configPath='ui.dashboard']  - Config context path.
  * @param {DashboardLayout} [props.layout='aside']             - Navbar layout mode.
@@ -163,6 +167,9 @@ const Dashboard =
 
     const bp = breakpoint ?? ( rail ? 'md' : 'lg' ) ;
 
+    // The drawer and the menu are given `bp` : they count the size of the texts themselves.
+    const step = useScaledBreakpoint( bp ) ;
+
     // An action cannot always be written in the config : what is given here completes it.
     const railOptions = rail && { ...( typeof railProp === 'object' && railProp ) , ...( typeof rail === 'object' && rail ) } ;
 
@@ -170,7 +177,7 @@ const Dashboard =
     (
         <button
             // The drawing is narrower than its button : with the new menu, it starts where the page does.
-            className  = { cn( 'btn btn-square btn-ghost' , hiddenFrom[ bp ] , rail && '-ms-1' ) }
+            className  = { cn( 'btn btn-square btn-ghost' , hiddenFrom[ step ] , rail && '-ms-1' ) }
             aria-label = { labels.open ?? 'Open sidebar' }
             onClick    = { openDrawer }
             type       = "button"
@@ -187,7 +194,7 @@ const Dashboard =
         ? <RailSidebar { ...railOptions } breakpoint={ bp } onAction={ closeDrawer } search={ withMenuSearch } />
         : <Sidebar onAction={ closeDrawer } search={ withMenuSearch } /> ) ;
 
-    const sideClass = rail ? SIDE_CLASSES[ bp ] : undefined ;
+    const sideClass = rail ? SIDE_CLASSES[ step ] : undefined ;
 
     const palette = withPalette && <NavigationPalette onOpenChange={ setPaletteOpen } open={ paletteOpen } recentPages={ recentPages } /> ;
 
@@ -198,7 +205,7 @@ const Dashboard =
             items =
             { [
                 { id : mainId , label : skipLabels.content ?? 'Skip to content' } ,
-                ...( showSidebar ? [ { className : BESIDE[ bp ] , find : findEntry , id : sideId , label : skipLabels.menu ?? 'Skip to menu' } ] : [] ) ,
+                ...( showSidebar ? [ { className : BESIDE[ step ] , find : findEntry , id : sideId , label : skipLabels.menu ?? 'Skip to menu' } ] : [] ) ,
             ] }
         />
     ) ;

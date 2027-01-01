@@ -15,6 +15,17 @@ import cn from '../../themes/helpers/cn'
 
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
+/** The editor and its preview, side by side. */
+const COLUMNS =
+{
+    md    : 'md:grid-cols-2' ,
+    lg    : 'lg:grid-cols-2' ,
+    xl    : 'xl:grid-cols-2' ,
+    '2xl' : '2xl:grid-cols-2' ,
+} ;
+
 /**
  * TextArea optimized for code editing with tab handling and optional syntax preview.
  *
@@ -42,6 +53,8 @@ const TextAreaCode =
     ...rest
 }) =>
 {
+    const step = useScaledBreakpoint( 'md' ) ;
+
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
     const [ value, setValue ] = useState( rest.defaultValue || '' ) ;
@@ -103,8 +116,8 @@ const TextAreaCode =
 
     return (
         <div className={ cn(
-            'grid gap-4',
-            isHorizontal ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
+            'grid grid-cols-1 gap-4' ,
+            isHorizontal && COLUMNS[ step ] ,
         )}>
             {/* Editor */}
             <div>

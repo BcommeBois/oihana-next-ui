@@ -23,6 +23,7 @@ import useStoredValue from '../../hooks/useStoredValue' ;
 import useValue       from '../../hooks/useValue' ;
 
 import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
+import useScaledBreakpoint     from '../../themes/hooks/useScaledBreakpoint' ;
 
 import { MD } from '../../themes/enums/breakpoints' ;
 
@@ -192,8 +193,11 @@ const SplitView =
     const size   = sizeControlled ? ownSize : kept?.size ?? ownSize ;
     const folded = collapsible && ( foldControlled ? ownFold : kept?.collapsed ?? ownFold ) ;
 
+    // Under it the zones follow each other. Larger texts need it wider.
+    const step = useScaledBreakpoint( breakpoint === null ? null : SPLIT[ breakpoint ] ? breakpoint : MD ) ;
+
     const vertical = orientation === VERTICAL ;
-    const split    = SPLIT[ breakpoint ?? 'none' ] ?? SPLIT[ MD ] ;
+    const split    = SPLIT[ step ] ?? SPLIT.none ;
     const side     = vertical ? VERTICAL : HORIZONTAL ;
     const axis     = split[ side ] ;
 

@@ -11,6 +11,7 @@ const hiddenFrom =
     md : 'md:hidden' ,
     lg : 'lg:hidden' ,
     xl : 'xl:hidden' ,
+    '2xl' : '2xl:hidden' ,
 } ;
 
 export default hiddenFrom ;

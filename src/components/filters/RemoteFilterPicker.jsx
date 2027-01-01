@@ -45,6 +45,7 @@ import useFilterLabels from './useFilterLabels' ;
 
 import usePagedSearch from '../../hooks/usePagedSearch' ;
 
+import cn            from '../../themes/helpers/cn' ;
 import useBreakpoint from '../../themes/hooks/useBreakpoint' ;
 
 /**
@@ -119,7 +120,10 @@ const RemoteFilterPicker =
 {
     const labels = useFilterLabels( path ) ;
 
-    const isMdUp = useBreakpoint( 'md' ) ;
+    const isMdUp = useBreakpoint( 'md' , { scaled : true } ) ;
+
+    // Capped on the dropdown : the sheet gives the list the room it has.
+    const cap = isMdUp && 'max-h-72' ;
 
     const [ query , setQuery ] = useState( '' ) ;
 
@@ -202,7 +206,7 @@ const RemoteFilterPicker =
 
             { usesBuckets
                 ? (
-                    <div className="min-h-0 flex-1 overflow-y-auto md:max-h-72">
+                    <div className={ cn( 'min-h-0 flex-1 overflow-y-auto' , cap ) }>
                         <div className="flex flex-col gap-0.5 p-2">
                             { allRow }
                             { buckets.map( bucket => row( String( bucket.value ) , bucket.label , bucket.count ) ) }
@@ -212,7 +216,7 @@ const RemoteFilterPicker =
                 : (
                     <InfiniteScroll
                         scrollable
-                        className  = "flex min-h-0 flex-1 flex-col gap-0.5 p-2 md:max-h-72"
+                        className  = { cn( 'flex min-h-0 flex-1 flex-col gap-0.5 p-2' , cap ) }
                         hasMore    = { hasMore }
                         loader     = { <div className="flex justify-center py-4"><span className="loading loading-spinner loading-sm" /></div> }
                         loading    = { loading }

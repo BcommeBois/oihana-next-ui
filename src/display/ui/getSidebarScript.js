@@ -1,6 +1,8 @@
 import toScriptLiteral from '../../helpers/toScriptLiteral' ;
 
-import { DRAWER , OPEN , RAIL , SIDEBAR_ATTRIBUTE , TABLET , WIDE , sidebarQueries } from './rail/sidebarState' ;
+import { breakpoints , breakpointsKeys , LG , MD } from '../../themes/enums/breakpoints' ;
+
+import { DRAWER , OPEN , RAIL , SIDEBAR_ATTRIBUTE , TABLET , WIDE } from './rail/sidebarState' ;
 
 /**
  * The inline script that knows, before the first paint, whether the side menu is open or in
@@ -9,6 +11,9 @@ import { DRAWER , OPEN , RAIL , SIDEBAR_ATTRIBUTE , TABLET , WIDE , sidebarQueri
  *
  * To put in the `<head>` of the root layout, with the same settings as the `rail` of
  * {@link module:display/ui/Dashboard}. `<html>` needs `suppressHydrationWarning`.
+ *
+ * ⚠️ After {@link module:contexts/display/getDisplayScript}, when there is one : the size of the
+ * texts says how much room is left for the menu.
  *
  * @module display/ui/getSidebarScript
  *
@@ -26,7 +31,10 @@ import { DRAWER , OPEN , RAIL , SIDEBAR_ATTRIBUTE , TABLET , WIDE , sidebarQueri
  */
 const getSidebarScript = ( { breakpoint , storageKey , wide } = {} ) =>
 {
-    const { beside , large } = sidebarQueries( { breakpoint , wide } ) ;
+    const px = key => Number.parseFloat( breakpoints[ key ] ) ;
+
+    const beside = px( breakpoint ) || px( MD ) ;
+    const large  = px( wide ) || px( LG ) ;
 
     const key = toScriptLiteral( storageKey ?? '' ) ;
 
@@ -37,7 +45,14 @@ const getSidebarScript = ( { breakpoint , storageKey , wide } = {} ) =>
 
     try { kept = JSON.parse( localStorage.getItem( ${ key } ) ) ; } catch ( error ) {}
 
-    var zone   = !matchMedia( '${ beside }' ).matches ? '${ DRAWER }' : matchMedia( '${ large }' ).matches ? '${ WIDE }' : '${ TABLET }' ;
+    var root  = document.documentElement ;
+    var scale = Number( root.style?.getPropertyValue( '--display-text' ) ) || 1 ;
+    var steps = ${ toScriptLiteral( breakpointsKeys.map( px ) ) } ;
+    var need  = ${ beside } * scale ;
+    var step  = scale > 1 ? steps.find( function ( width ) { return width >= need ; } ) || steps[ steps.length - 1 ] : ${ beside } ;
+    var isMin = function ( width ) { return matchMedia( '(min-width: ' + width + 'px)' ).matches ; } ;
+
+    var zone   = !isMin( step ) ? '${ DRAWER }' : isMin( ${ large } * scale ) ? '${ WIDE }' : '${ TABLET }' ;
     var choice = kept ? kept[ zone ] : null ;
 
     if ( choice !== '${ OPEN }' && choice !== '${ RAIL }' )
@@ -45,7 +60,7 @@ const getSidebarScript = ( { breakpoint , storageKey , wide } = {} ) =>
         choice = zone === '${ WIDE }' ? '${ OPEN }' : '${ RAIL }' ;
     }
 
-    document.documentElement.setAttribute( '${ SIDEBAR_ATTRIBUTE }' , zone === '${ DRAWER }' ? zone : choice ) ;
+    root.setAttribute( '${ SIDEBAR_ATTRIBUTE }' , zone === '${ DRAWER }' ? zone : choice ) ;
 })();
 ` ;
 } ;

@@ -50,6 +50,10 @@ stays mounted.
 Under `breakpoint` (`md`), the areas follow each other and the separator is gone. `breakpoint={ null }`
 splits them on every screen, which mostly makes sense one above the other.
 
+`breakpoint` is the width at 100 % : with [larger texts](../../display/application/README.md#the-size-of-the-texts),
+the areas wait for a wider screen. For a class or a width of yours that goes with it,
+`useScaledBreakpoint( 'md' )` gives the breakpoint in use.
+
 ### One above the other
 
 `orientation="vertical"` shares a height, so the root needs one. Give it from the same breakpoint, or

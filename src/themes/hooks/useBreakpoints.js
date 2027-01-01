@@ -13,6 +13,7 @@ from '../enums/breakpoints' ;
 /**
  * React hook that returns all breakpoint states.
  *
+ * @param {Object} [options] - The options of `useBreakpoint` : `{ scaled : true }` counts the size of the texts.
  * @returns {{ sm: boolean , md: boolean , lg: boolean , xl: boolean , '2xl': boolean }}
  *
  * @example
@@ -35,13 +36,13 @@ from '../enums/breakpoints' ;
  * return <MobileLayout /> ;
  * ```
  */
-const useBreakpoints = () =>
+const useBreakpoints = ( options ) =>
 {
-    const sm  = useBreakpoint( SM  ) ;
-    const md  = useBreakpoint( MD  ) ;
-    const lg  = useBreakpoint( LG  ) ;
-    const xl  = useBreakpoint( XL  ) ;
-    const xxl = useBreakpoint( XXL ) ;
+    const sm  = useBreakpoint( SM  , options ) ;
+    const md  = useBreakpoint( MD  , options ) ;
+    const lg  = useBreakpoint( LG  , options ) ;
+    const xl  = useBreakpoint( XL  , options ) ;
+    const xxl = useBreakpoint( XXL , options ) ;
 
     return {
         [ SM  ] : sm ,

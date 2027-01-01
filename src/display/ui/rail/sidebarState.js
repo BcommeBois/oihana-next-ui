@@ -6,6 +6,8 @@
 
 import { breakpoints , LG , MD } from '../../../themes/enums/breakpoints' ;
 
+import scaleBreakpoint from '../../../themes/helpers/scaleBreakpoint' ;
+
 /**
  * The attribute of `<html>` the styles of the menu read. Written before the first paint by
  * {@link module:display/ui/getSidebarScript}, then by {@link module:display/ui/RailSidebar}.
@@ -30,13 +32,14 @@ export const WIDE   = 'wide' ;
  *
  * @param {Object} [options]
  * @param {'md'|'lg'|'xl'}  [options.breakpoint='md'] - Where it leaves the drawer.
+ * @param {number} [options.scale=1] - How much bigger the texts are. The menu leaves the drawer at a breakpoint, as the classes of the page do ; it opens at the exact width.
  * @param {'lg'|'xl'|'2xl'} [options.wide='lg']       - Where it is open by default.
  * @returns {{ beside : string , large : string }} Media queries.
  */
-export const sidebarQueries = ( { breakpoint = MD , wide = LG } = {} ) =>
+export const sidebarQueries = ( { breakpoint = MD , scale = 1 , wide = LG } = {} ) =>
 ( {
-    beside : `(min-width: ${ breakpoints[ breakpoint ] ?? breakpoints[ MD ] })` ,
-    large  : `(min-width: ${ breakpoints[ wide ] ?? breakpoints[ LG ] })` ,
+    beside : `(min-width: ${ breakpoints[ scaleBreakpoint( breakpoints[ breakpoint ] ? breakpoint : MD , scale ) ] })` ,
+    large  : `(min-width: ${ Number.parseFloat( breakpoints[ wide ] ?? breakpoints[ LG ] ) * scale }px)` ,
 } ) ;
 
 /**

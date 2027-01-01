@@ -196,7 +196,7 @@ const Pagination =
     // --------- Compact mode (opt-in)
 
     const compactBreakpoint = compactBelow || 'md' ;
-    const isAtBreakpoint    = useBreakpoint( compactBreakpoint ) ;
+    const isAtBreakpoint    = useBreakpoint( compactBreakpoint , { scaled : true } ) ;
     const isCompact         = compact || ( !!compactBelow && ! isAtBreakpoint ) ;
 
     const jumpInputRef   = useRef( null ) ;

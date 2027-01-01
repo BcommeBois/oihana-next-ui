@@ -186,7 +186,23 @@ grow less than the texts.
 
 - `text-large:` applies from 150 %, `text-larger:` at 200 % : `grid-cols-3 text-large:grid-cols-1`.
 - A container query (`@md:`) follows by itself : it is measured in `rem`.
-- 🚨 `md:` and the other breakpoints do not follow. They look at the screen, never at the page.
+- The components of the library take the layout of a smaller screen : at 200 %, 1280 px have the room of
+  640. The side menu goes behind its button, two areas side by side follow each other, a dropdown becomes a
+  dialog. Give their `breakpoint` for 100 %.
+- 🚨 In your own code, `md:` and the other breakpoints do not follow. They look at the screen, never at the
+  page. Choose among whole classes with `useScaledBreakpoint`, or read a width with the option `scaled` :
+
+  ```jsx
+  import useBreakpoint       from 'oihana-next-ui/themes/hooks/useBreakpoint'
+  import useScaledBreakpoint from 'oihana-next-ui/themes/hooks/useScaledBreakpoint'
+
+  const ROW = { md : 'md:flex-row' , lg : 'lg:flex-row' , xl : 'xl:flex-row' , '2xl' : '2xl:flex-row' }
+
+  const row    = ROW[ useScaledBreakpoint( 'md' ) ]            // 'xl:flex-row' at 150 %
+  const isWide = useBreakpoint( 'md' , { scaled : true } )     // from 1152 px at 150 %
+  ```
+
+  The first drawing of a page that loads is the one of 100 % : the layout settles once React runs.
 - The components of the library follow, even where you give pixels : `pixelsPerHour` or `rowHeight` of
   a `Scheduler`, `height` of a chart, `cellSize` of a `CellGrid` are the values at 100 %. Do not
   multiply them yourself. The charts stop at 150 %, and the names of a base map do not grow.
@@ -408,7 +424,8 @@ its width to the page. **Opt-in** — without it, the shell is the one above, un
 
 **Before the first frame.** The server knows neither the screen nor the choice kept on the device.
 `getSidebarScript` writes the state on `<html>` before the first paint, as `getThemeScript` does for
-the theme. Give it the same `storageKey`, `breakpoint` and `wide` as `rail` :
+the theme. Give it the same `storageKey`, `breakpoint` and `wide` as `rail`, and put it after
+`getDisplayScript` : larger texts leave less room for the menu.
 
 ```jsx
 import getSidebarScript from 'oihana-next-ui/display/ui/getSidebarScript'

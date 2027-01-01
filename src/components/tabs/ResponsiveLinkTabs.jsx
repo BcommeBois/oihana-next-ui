@@ -55,7 +55,9 @@ import isModifiedClick from '../../helpers/events/isModifiedClick' ;
 import { markInPlace } from '../../helpers/routes/inPlaceNavigation' ;
 
 import cn             from '../../themes/helpers/cn' ;
+import useBreakpoint  from '../../themes/hooks/useBreakpoint' ;
 import useBreakpoints from '../../themes/hooks/useBreakpoints' ;
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
 
 import LinkTabs from './LinkTabs' ;
 
@@ -184,7 +186,7 @@ const CompactTabs = ( { activeOf , byParam = false , className , compactBelow , 
 
     const { formatNumber } = useNumberFormat() ;
 
-    const matches = useBreakpoints() ;
+    const matches = useBreakpoints( { scaled : true } ) ;
 
     const [ open , setOpen ] = useState( false ) ;
     const [ side , setSide ] = useState( null ) ;
@@ -192,7 +194,7 @@ const CompactTabs = ( { activeOf , byParam = false , className , compactBelow , 
     const requestClose = useCallback( () => setOpen( false ) , [] ) ;
 
     // The tabs are back : nothing was asked for, so the list goes without a movement.
-    const isWide = matches[ compactBelow ] ;
+    const isWide = useBreakpoint( compactBelow ) ;
 
     useEffect( () =>
     {
@@ -386,13 +388,15 @@ const CompactQueryTabs = ( { isActive , paramName , resetParams , ...props } ) =
 const ResponsiveLinkTabs =
 ({
     buttonClassName ,
-    compactBelow = 'sm' ,
+    compactBelow : compactAtDefault = 'sm' ,
     path = I18N_PATH ,
     placement = BOTTOM ,
     title ,
     ...props
 }) =>
 {
+    const compactBelow = useScaledBreakpoint( compactAtDefault ) ;
+
     const classes = COMPACT_CLASSES[ compactBelow ] ;
 
     if ( !classes )

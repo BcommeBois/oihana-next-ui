@@ -56,7 +56,8 @@ import useFilterLabels from './useFilterLabels' ;
 
 import foldText from '../../helpers/strings/foldText' ;
 
-import cn from '../../themes/helpers/cn' ;
+import cn            from '../../themes/helpers/cn' ;
+import useBreakpoint from '../../themes/hooks/useBreakpoint' ;
 
 /**
  * @typedef {Object} ChecklistOption
@@ -92,7 +93,7 @@ export const orderSelection = ( draft , ordered ) =>
  * @param {React.ReactNode}   [props.header]               - A control of the caller's above the search.
  * @param {Object}            [props.iconProps]            - How the icons of the data are drawn : `fade`, `fallback`, `plain`, `shape`… See `IconTile`.
  * @param {boolean}           props.isOpen                 - Whether the panel is open ; owned by the caller.
- * @param {string}            [props.listClassName='md:max-h-72'] - Height cap of the list on the dropdown.
+ * @param {string}            [props.listClassName]        - Height cap of the list, `max-h-72` on the dropdown by default.
  * @param {boolean}           [props.loading=false]        - The options are loading.
  * @param {Function}          props.onApply                - Called with the selected ids, in the options' order.
  * @param {Function}          [props.onClear]              - Also called by « Clear » : reset the `header`.
@@ -136,7 +137,7 @@ const ChecklistPanel =
     header ,
     iconProps ,
     isOpen ,
-    listClassName = 'md:max-h-72' ,
+    listClassName ,
     loading      = false ,
     onApply ,
     onClear ,
@@ -155,6 +156,8 @@ const ChecklistPanel =
     title ,
 }) =>
 {
+    const isMdUp = useBreakpoint( 'md' , { scaled : true } ) ;
+
     const labels = useFilterLabels( path ) ;
 
     const [ query , setQuery ] = useState( '' ) ;
@@ -265,7 +268,7 @@ const ChecklistPanel =
         </>
     ) ;
 
-    const listClasses = cn( 'flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2' , listClassName ) ;
+    const listClasses = cn( 'flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2' , listClassName ?? ( isMdUp && 'max-h-72' ) ) ;
 
     const footer = ( { size } ) => (
         <>

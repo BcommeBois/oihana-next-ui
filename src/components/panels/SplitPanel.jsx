@@ -11,6 +11,7 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import useValue      from '../../hooks/useValue' ;
 import useBreakpoint from '../../themes/hooks/useBreakpoint' ;
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
 
 import breakpoints , { LG } from '../../themes/enums/breakpoints' ;
 
@@ -93,7 +94,7 @@ const FREEZE_CLASS = 'transition-none' ;
  *
  * @param {Object} props
  * @param {SplitPanelAlign} [props.align='end'] - Edge the panel sits on.
- * @param {import('../../themes/enums/breakpoints').BreakpointKey} [props.breakpoint='lg'] - At and above this width the panel becomes a permanent column.
+ * @param {import('../../themes/enums/breakpoints').BreakpointKey} [props.breakpoint='lg'] - At and above this width the panel becomes a permanent column. Wider when the reader enlarges the texts : read `useBreakpoint( useScaledBreakpoint( 'lg' ) )` to know whether it is one.
  * @param {React.ReactNode} props.children - Main content, beside the panel.
  * @param {string} [props.className] - Extra classes on the root grid.
  * @param {string} [props.closeAriaLabel] - Accessible name of the dismiss overlay and of the corner button. Defaults to the i18n `close` key read at `path`, then `'Close panel'`.
@@ -127,7 +128,7 @@ const FREEZE_CLASS = 'transition-none' ;
 const SplitPanel =
 ({
     align = END ,
-    breakpoint = LG ,
+    breakpoint : breakpointAtDefault = LG ,
     children ,
     className ,
     closeAriaLabel ,
@@ -145,6 +146,9 @@ const SplitPanel =
 }) =>
 {
     const panelId = useId() ;
+
+    // Larger texts need a wider screen to keep the panel beside the content.
+    const breakpoint = useScaledBreakpoint( breakpointAtDefault ) ;
 
     // Same resolution order as `Modal` : the explicit prop first, then the i18n
     // bundle, then the English last resort — non-throwable, so the panel renders

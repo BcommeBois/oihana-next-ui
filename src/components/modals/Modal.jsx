@@ -6,6 +6,7 @@ import useI18n   from '../../contexts/locale/useI18n'
 import NO_LOCALE from '../../contexts/locale/noLocale'
 
 import useBreakpoint from '../../themes/hooks/useBreakpoint'
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint'
 
 import Button from '../Button'
 import Portal from '../Portal'
@@ -277,7 +278,7 @@ const Modal = ( props ) =>
     // Hooks must run unconditionally (same order on every render) : when no
     // breakpoint is requested we still call the hook with a fallback key and
     // simply ignore its result below.
-    const isAboveBreakpoint = useBreakpoint( fullScreenBreakpoint ?? 'md' ) ;
+    const isAboveBreakpoint = useBreakpoint( useScaledBreakpoint( fullScreenBreakpoint ?? 'md' ) ) ;
 
     const isFullScreen = fullScreen || ( fullScreenBreakpoint ? !isAboveBreakpoint : false ) ;
 

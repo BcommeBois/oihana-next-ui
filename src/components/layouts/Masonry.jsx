@@ -152,7 +152,7 @@ const Masonry =
     ...rest
 }) =>
 {
-    const { lg , md , sm , xl , [ XXL ] : xxl } = useBreakpoints() ;
+    const { lg , md , sm , xl , [ XXL ] : xxl } = useBreakpoints( { scaled : true } ) ;
 
     // --------- Determine current column count based on breakpoint
 

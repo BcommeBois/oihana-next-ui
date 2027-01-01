@@ -52,6 +52,9 @@ import useFilterLabels from './useFilterLabels' ;
 
 import foldText from '../../helpers/strings/foldText' ;
 
+import cn            from '../../themes/helpers/cn' ;
+import useBreakpoint from '../../themes/hooks/useBreakpoint' ;
+
 /**
  * @typedef {Object} FilterOptionEntry
  * @property {string}  id      - What is selected.
@@ -88,6 +91,8 @@ const SingleOptionFilter =
     title ,
 }) =>
 {
+    const isMdUp = useBreakpoint( 'md' , { scaled : true } ) ;
+
     const labels = useFilterLabels( path ) ;
 
     const [ query , setQuery ] = useState( '' ) ;
@@ -173,7 +178,7 @@ const SingleOptionFilter =
             { !loading && !error && (
                 // Scrolls within the room left between the search and the
                 // footer, only when it overflows ; capped on the dropdown.
-                <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2 md:max-h-72">
+                <div className={ cn( 'flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2' , isMdUp && 'max-h-72' ) }>
 
                     { !searching && (
                         <FilterOption

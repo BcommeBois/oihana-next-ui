@@ -336,6 +336,7 @@ const RailSidebar =
 
     return (
         <aside
+            data-waiting = { state === null ? '' : undefined }
             className = { cn( 'h-full flex flex-col w-[min(20rem,85vw)] bg-base-200 text-base-content touch-pan-y' , className , styles.side , ACTIVE[ active ] ?? styles.notch ) }
             ref       = { sideRef }
         >

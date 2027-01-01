@@ -52,6 +52,8 @@ import Divider    from '../Divider' ;
 import Typography from '../typography/Typography' ;
 import cn         from '../../themes/helpers/cn' ;
 
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
 /**
  * What the row and its right zone are given below each breakpoint : the row is
  * allowed to wrap, and the actions are given a full line's width — which is
@@ -142,6 +144,8 @@ const PageHeader =
     titleMotionOptions ,
 }) =>
 {
+    const step = useScaledBreakpoint( stackBelow ) ;
+
     // -------- Avatar / icon
 
     const hasAvatar = showAvatar && ( Icon || avatar ) ;
@@ -209,7 +213,7 @@ const PageHeader =
 
     // -------- Stacking — the right zone on its own line, below the breakpoint
 
-    const stack = PAGE_HEADER_STACK_CLASSES[ stackBelow ] ;
+    const stack = PAGE_HEADER_STACK_CLASSES[ step ] ;
 
     // -------- Guard — nothing to render
 

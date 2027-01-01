@@ -162,14 +162,14 @@ describe( 'the script of the first paint' , () =>
 
     afterEach( () => { Object.assign( globalThis , before ) ; } ) ;
 
-    const run = ( options , width , stored ) =>
+    const run = ( options , width , stored , scale = '' ) =>
     {
         let state ;
 
         // A width in pixels, against `(min-width: 768px)`.
-        globalThis.matchMedia   = query => ( { matches : width >= Number.parseInt( query.split( ':' )[ 1 ] , 10 ) } ) ;
+        globalThis.matchMedia   = query => ( { matches : width >= Number.parseFloat( query.split( ':' )[ 1 ] ) } ) ;
         globalThis.localStorage = { getItem : key => ( key === options.storageKey ? stored : null ) } ;
-        globalThis.document     = { documentElement : { setAttribute : ( name , value ) => { state = [ name , value ] ; } } } ;
+        globalThis.document     = { documentElement : { setAttribute : ( name , value ) => { state = [ name , value ] ; } , style : { getPropertyValue : name => ( name === '--display-text' ? scale : '' ) } } } ;
 
         new Function( getSidebarScript( options ) )() ;
 
@@ -196,6 +196,29 @@ describe( 'the script of the first paint' , () =>
         expect( run( { wide : 'xl' } , 1200 )[ 1 ] ).toBe( RAIL ) ;
         expect( run( { breakpoint : 'lg' } , 800 )[ 1 ] ).toBe( DRAWER ) ;
         expect( sidebarQueries( { breakpoint : 'nowhere' } ) ).toEqual( sidebarQueries() ) ;
+    } ) ;
+
+    test( 'with larger texts, it counts the room as the menu does' , () =>
+    {
+        expect( [ 1200 , 1279 , 1280 , 1535 , 1536 ].map( width => run( {} , width , null , '1.5' )[ 1 ] ) ).toEqual( [ DRAWER , DRAWER , RAIL , RAIL , OPEN ] ) ;
+        expect( [ 1280 , 1535 , 1536 , 2047 , 2048 ].map( width => run( {} , width , null , '2' )[ 1 ] ) ).toEqual( [ DRAWER , DRAWER , RAIL , RAIL , OPEN ] ) ;
+
+        for ( const options of [ {} , { breakpoint : 'lg' } , { breakpoint : 'xl' , wide : '2xl' } ] )
+        {
+            for ( const scale of [ 1 , 1.1 , 1.25 , 1.5 , 1.75 , 2 ] )
+            {
+                const { beside , large } = sidebarQueries( { ...options , scale } ) ;
+
+                for ( let width = 320 ; width <= 3200 ; width += 40 )
+                {
+                    const [ , state ] = run( options , width , null , String( scale ) ) ;
+
+                    const zone = !matchMedia( beside ).matches ? DRAWER : matchMedia( large ).matches ? WIDE : TABLET ;
+
+                    expect( [ scale , width , state ] ).toEqual( [ scale , width , resolveSidebarState( zone ) ] ) ;
+                }
+            }
+        }
     } ) ;
 
     test( 'a storage that cannot be read, or a key that closes the script, breaks nothing' , () =>

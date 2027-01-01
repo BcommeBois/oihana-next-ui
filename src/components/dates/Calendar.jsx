@@ -8,6 +8,11 @@ import useI18n       from '../../contexts/locale/useI18n' ;
 import useValue      from '../../hooks/useValue' ;
 import useBreakpoint from '../../themes/hooks/useBreakpoint' ;
 
+import cn                  from '../../themes/helpers/cn' ;
+import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+
+import rows , { ROW } from './calendar/rows' ;
+
 import dayjs from '../../helpers/date/configureDayjs' ;
 
 import getCalendarClasses , { CALENDAR_CELL_MAX , CALENDAR_CELL_MIN } from '../../themes/components/calendar' ;
@@ -146,7 +151,8 @@ const Calendar =
     const isRange = mode === RANGE ;
 
     // Responsive month count (auto: 2 on md+, 1 below).
-    const isMdUp     = useBreakpoint( 'md' ) ;
+    const isMdUp     = useBreakpoint( 'md' , { scaled : true } ) ;
+    const row        = rows[ useScaledBreakpoint( ROW ) ] ;
     const monthCount = months === 'auto' ? ( isMdUp ? 2 : 1 ) : ( Number( months ) === 2 ? 2 : 1 ) ;
 
     const [ rawValue , setRawValue ] = useValue( defaultValue , valueFromProps , onChangeFromProps ) ;
@@ -431,7 +437,7 @@ const Calendar =
                 ...rest.style ,
             }}
         >
-            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:gap-4">
+            <div className={ cn( 'flex min-w-0 flex-col gap-3' , row.body ) }>
 
                 { shortcutItems.length > 0 && (
                     <Shortcuts items={ shortcutItems } onSelect={ applyShortcut } activeId={ activeShortcutId } />
@@ -444,7 +450,7 @@ const Calendar =
                     per column : `update` is what animates a replacement in place,
                     and a keyed element that comes and goes is never tagged. */}
                 <Frame { ...frameProps }>
-                <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:gap-8">
+                <div className={ cn( 'flex min-w-0 flex-1 flex-col gap-4' , row.months ) }>
                     { monthsArr.map( ( month , i ) =>
                     {
                         if ( pickerIndex === i && pickerKind === MONTHS_VIEW )

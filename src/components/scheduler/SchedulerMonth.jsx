@@ -36,6 +36,8 @@ import Popover from '../Popover' ;
 
 import SchedulerEvent from './SchedulerEvent' ;
 
+import useBreakpoint from '../../themes/hooks/useBreakpoint' ;
+
 /** Milliseconds in a day — the exclusive end of an all-day span. */
 const DAY = 24 * 60 * 60 * 1000 ;
 
@@ -118,6 +120,9 @@ const SchedulerMonth =
     ...rest
 }) =>
 {
+    // Where the popover is a dropdown : under it, it covers the screen.
+    const isMdUp = useBreakpoint( 'md' , { scaled : true } ) ;
+
     const { lang } = useLang() ;
     const labels   = useI18n( path ) ;
 
@@ -257,7 +262,7 @@ const SchedulerMonth =
                 isOpen     = { openDay !== null }
                 onClose    = { () => setOpenDay( null ) }
                 placement  = { placement }
-                panelClassName = "md:w-72"
+                panelClassName = { isMdUp ? 'w-72' : undefined }
                 title      = { dayLabel }
             >
                 <div className="flex flex-col gap-2">

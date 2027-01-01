@@ -37,6 +37,15 @@
     }
 
     /*
+     * Until the page is hydrated, its classes count the texts at 100 % : with larger ones they may
+     * put the menu beside the page where it belongs to the drawer.
+     */
+    :root[data-sidebar="drawer"] &[data-waiting]
+    {
+        display : none ;
+    }
+
+    /*
      * daisyUI animates the width of whatever is in a drawer, a change of window included, and keeps
      * it as a picture ready to slide : its text would be blurred in a page drawn smaller.
      */

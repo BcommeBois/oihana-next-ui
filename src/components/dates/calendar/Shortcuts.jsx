@@ -2,6 +2,10 @@ import { useRef } from 'react' ;
 
 import cn from '../../../themes/helpers/cn' ;
 
+import useScaledBreakpoint from '../../../themes/hooks/useScaledBreakpoint' ;
+
+import rows , { ROW } from './rows' ;
+
 import useScrollFade from '../../../hooks/useScrollFade' ;
 
 /**
@@ -17,8 +21,7 @@ const WRAP =
     // overflowing chips then scroll *inside* the month's width instead of pushing
     // the whole calendar wide.
     'flex w-0 min-w-full flex-row flex-nowrap gap-2 overflow-x-auto pb-1 ' +
-    '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden ' +
-    'sm:w-auto sm:min-w-36 sm:flex-col sm:gap-1 sm:overflow-x-visible sm:pb-0 sm:border-r sm:border-base-300 sm:pr-3' ;
+    '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden' ;
 
 /**
  * The shortcuts list of the calendar (Today, Last 7 days, This month…).
@@ -38,10 +41,12 @@ const Shortcuts = ({ items , onSelect , activeId }) =>
 {
     const strip = useRef( null ) ;
 
+    const row = rows[ useScaledBreakpoint( ROW ) ] ;
+
     useScrollFade( strip ) ;
 
     return (
-        <div className={ WRAP } ref={ strip }>
+        <div className={ cn( WRAP , row.strip ) } ref={ strip }>
             { items.map( ( item , index ) =>
             {
                 if ( item.divider )
@@ -50,7 +55,7 @@ const Shortcuts = ({ items , onSelect , activeId }) =>
                         <div
                             key       = { `divider-${ index }` }
                             role      = "separator"
-                            className = "shrink-0 self-stretch w-px bg-base-300 sm:my-1 sm:h-px sm:w-full sm:self-auto"
+                            className = { cn( 'shrink-0 self-stretch w-px bg-base-300' , row.divider ) }
                         />
                     ) ;
                 }
@@ -61,7 +66,7 @@ const Shortcuts = ({ items , onSelect , activeId }) =>
                     <button
                         key       = { item.id ?? index }
                         type      = "button"
-                        className = { cn( 'btn btn-ghost btn-sm shrink-0 justify-start gap-2 font-normal sm:w-full' , item.id === activeId && 'btn-active' ) }
+                        className = { cn( 'btn btn-ghost btn-sm shrink-0 justify-start gap-2 font-normal' , row.item , item.id === activeId && 'btn-active' ) }
                         onClick   = { () => onSelect( item ) }
                     >
                         { Icon && <Icon className="size-4 shrink-0" /> }

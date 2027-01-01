@@ -147,7 +147,7 @@ const InputDateRangePicker =
     const { isDayDisabled } = useDisabledModel({ disabledDates , disabledMonths , disabledWeekdays , disabledYears , min , max }) ;
 
     // Footer (deferred commit) : whether it is active for the current viewport.
-    const isMdUp     = useBreakpoint( 'md' ) ;
+    const isMdUp     = useBreakpoint( 'md' , { scaled : true } ) ;
     const footerMode = footer === true ? 'always' : ( !footer ? 'never' : footer ) ;
     const footerActive = footerMode === 'always'
         || ( footerMode === 'mobile' && !isMdUp )

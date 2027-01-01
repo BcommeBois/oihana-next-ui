@@ -18,6 +18,11 @@ import TimeColumns      from '../../times/TimeColumns' ;
 
 import { END , START } from './ends' ;
 
+import cn                  from '../../../themes/helpers/cn' ;
+import useScaledBreakpoint from '../../../themes/hooks/useScaledBreakpoint' ;
+
+import rows , { ROW } from '../../dates/calendar/rows' ;
+
 const NONE = '—' ;
 
 const sameDay = ( date , other ) => Boolean( date && other ) && dayjs( date ).isSame( other , 'day' ) ;
@@ -70,6 +75,8 @@ const RangePanel =
     useSeconds = false ,
 }) =>
 {
+    const row = rows[ useScaledBreakpoint( ROW ) ] ;
+
     const { lang } = useLang() ;
 
     const { end , start } = draft ;
@@ -117,7 +124,7 @@ const RangePanel =
             />
 
             {/* On a small screen this part alone scrolls : the ends, the length and the buttons stay in view. */}
-            <div className="flex min-h-0 flex-col gap-4 overflow-y-auto sm:flex-row sm:items-start">
+            <div className={ cn( 'flex min-h-0 flex-col gap-4 overflow-y-auto' , row.beside ) }>
                 <Calendar
                     max = { max }
                     min = { min }

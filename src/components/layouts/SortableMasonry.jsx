@@ -133,7 +133,7 @@ const SortableMasonry =
     ...rest
 }) =>
 {
-    const { lg , md , sm , xl , [ XXL ] : xxl } = useBreakpoints() ;
+    const { lg , md , sm , xl , [ XXL ] : xxl } = useBreakpoints( { scaled : true } ) ;
 
     const currentColumns = resolveColumnCount( columns , { sm , md , lg , xl , xxl } ) ;
 
