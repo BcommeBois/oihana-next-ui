@@ -10,8 +10,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added - Settings folded behind a button, in the bar (2027-01-01)
 
-- `Navbar` takes `folded` (empty) : the controls kept behind a settings button at the end of the bar, which unfolds them on its side. In a `Dashboard` : `navbarProps={ { folded : [ 'sound' , 'theme' ] } }`. Without it, the bar does not change. `controls.settings` hides the button, and what it unfolds, at a width of your choosing.
-- `ActionsReveal` : this button, for your own. It unfolds the buttons it is given, and folds them on a second press or on Escape. Folded, they are out of reach of the keyboard.
+- `Navbar` takes `folded` (empty) : the controls kept behind a settings button at the end of the bar, which unfolds them on its side. In a `Dashboard` : `navbarProps={ { folded : [ 'sound' , 'theme' ] } }`. Without it, the bar does not change. `controls.settings` hides the button, and what it unfolds, at a width of your choosing. `foldedOpen` and `onFoldedOpenChange` give their state to the application, for a sheet that shows the same settings on a small screen : when the width changes, what is open goes from one to the other.
+- `ActionsReveal` : this button, for your own. It unfolds the buttons it is given, and folds them on a second press or on Escape. Folded, they are out of reach of the keyboard. Its state is its own, unless it is given `open`.
 - `TextSizeDropDown` : a button that opens the sizes of the texts. `Navbar` shows it with `controls={ { text : true } }`. Nothing is drawn without `display` on `ApplicationProviders`.
 - Applications with their own texts : add `components.buttons.settings`, `components.buttons.actions` and `components.dropdowns.textSize` if you use them. They are in English otherwise.
 

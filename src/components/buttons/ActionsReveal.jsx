@@ -13,6 +13,9 @@
  * The fold cuts what goes past it while it moves only : once open, the list of a dropdown and
  * a tooltip are whole.
  *
+ * Its state is its own, unless it is given `open` : then every press asks, through
+ * `onOpenChange`. It is what a bar needs when a small screen shows the same things in a sheet.
+ *
  * {@link module:components/panels/ToolbarDisclosure} is for the criteria of a list : it unfolds
  * downwards, and remembers.
  *
@@ -27,7 +30,7 @@
  * ```
  */
 
-import { useEffect , useId , useRef , useState } from 'react' ;
+import { useCallback , useEffect , useId , useRef , useState } from 'react' ;
 
 import { MdMoreHoriz } from 'react-icons/md' ;
 
@@ -52,6 +55,8 @@ const CLIP_OPEN = 'overflow-visible motion-safe:[transition:overflow_0s_300ms_al
  * @param {boolean} [props.defaultOpen=false] - Unfolded on arrival.
  * @param {React.ElementType} [props.icon] - The icon of the button, three dots by default.
  * @param {string} [props.label] - The name of the button. The one of `path` by default, « More actions ».
+ * @param {( open : boolean ) => void} [props.onOpenChange] - Called when it unfolds or folds. With `open`, asked to.
+ * @param {boolean} [props.open] - Unfolded or not, decided by its owner.
  * @param {string} [props.path='components.buttons.actions'] - i18n path of the name, its `title`.
  * @param {import('../../themes/components/button').ButtonSize} [props.size='md'] - The size of the button.
  * @param {import('../../themes/components/tooltip').TooltipAlignment} [props.tooltipAlign]
@@ -66,6 +71,8 @@ const ActionsReveal =
     defaultOpen = false ,
     icon = MdMoreHoriz ,
     label ,
+    onOpenChange ,
+    open : openProp ,
     path = 'components.buttons.actions' ,
     size = 'md' ,
     tooltipAlign ,
@@ -74,7 +81,16 @@ const ActionsReveal =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const [ open , setOpen ] = useState( defaultOpen ) ;
+    const [ openState , setOpenState ] = useState( defaultOpen ) ;
+
+    const open = openProp ?? openState ;
+
+    const request = useCallback( next =>
+    {
+        setOpenState( next ) ;
+        onOpenChange?.( next ) ;
+    }
+    , [ onOpenChange ] ) ;
 
     const id        = useId() ;
     const rootRef   = useRef( null ) ;
@@ -102,7 +118,7 @@ const ActionsReveal =
             if ( event.key === 'Escape' && !event.defaultPrevented && isOurs && !hasList )
             {
                 buttonRef.current?.focus( { preventScroll : true } ) ;
-                setOpen( false ) ;
+                request( false ) ;
             }
         } ;
 
@@ -111,7 +127,7 @@ const ActionsReveal =
 
         return () => document.removeEventListener( 'keydown' , handleEscape , true ) ;
     }
-    , [ id , open ] ) ;
+    , [ id , open , request ] ) ;
 
     return (
         <div className={ cn( 'flex flex-row-reverse items-center' , className ) } ref={ rootRef }>
@@ -121,7 +137,7 @@ const ActionsReveal =
                 aria-controls   = { id }
                 aria-expanded   = { open }
                 icon            = { icon }
-                onClick         = { () => setOpen( !open ) }
+                onClick         = { () => request( !open ) }
                 ref             = { buttonRef }
                 shape           = "square"
                 size            = { size }

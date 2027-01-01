@@ -11,6 +11,8 @@
  *
  * @param {Object} props
  * @param {string} [props.className] - Of the button : `'sm:hidden'` for a bar that shows the settings itself from there.
+ * @param {( open : boolean ) => void} props.onOpenChange - Asked to open or close the sheet.
+ * @param {boolean} props.open
  * @param {string} [props.path='app.settings'] - i18n path of the labels.
  */
 
@@ -81,7 +83,7 @@ const Choice = ( { checked , children , className , icon , ...rest } ) => (
     </button>
 ) ;
 
-const Settings = ( { close , labels } ) =>
+const Settings = ( { dismiss , labels } ) =>
 {
     const feedback = useFeedback() ;
 
@@ -91,10 +93,10 @@ const Settings = ( { close , labels } ) =>
     const { isFullscreen , toggleFullscreen } = useFullscreen() ;
     const { lang , languages , setLang }      = useLang() ;
 
-    // The page in full screen would cover the sheet : it goes away first.
+    // The page in full screen would cover the sheet : it goes away first. At once : a wider page would take the sheet away before the end of its fall.
     const onFullscreen = () =>
     {
-        close() ;
+        dismiss() ;
         toggleFullscreen() ;
     } ;
 
@@ -148,11 +150,25 @@ const Settings = ( { close , labels } ) =>
     ) ;
 } ;
 
-const SettingsMenu = ( { className , path = 'app.settings' } ) =>
+const SettingsMenu = ( { className , onOpenChange , open , path = 'app.settings' } ) =>
 {
     const labels = useI18n( path ) ?? {} ;
 
-    const [ open , setOpen ] = useState( false ) ;
+    // Only a sheet asked for slides in : the one that takes over from the bar, as the window narrows, is there at once.
+    const [ pressed , setPressed ] = useState( false ) ;
+
+    if ( pressed && !open )
+    {
+        setPressed( false ) ;
+    }
+
+    const dismiss = () => onOpenChange( false ) ;
+
+    const handleClick = () =>
+    {
+        setPressed( true ) ;
+        onOpenChange( true ) ;
+    } ;
 
     return (
         <>
@@ -161,13 +177,13 @@ const SettingsMenu = ( { className , path = 'app.settings' } ) =>
                 aria-label    = { labels.title }
                 className     = { className }
                 icon          = { MdTune }
-                onClick       = { () => setOpen( true ) }
+                onClick       = { handleClick }
                 shape         = "square"
                 style         = "ghost"
             />
             { open && (
-                <BottomSheet ariaLabel={ labels.title } onClose={ () => setOpen( false ) }>
-                    { ( { close } ) => <Settings close={ close } labels={ labels } /> }
+                <BottomSheet animate={ pressed } ariaLabel={ labels.title } onClose={ dismiss }>
+                    <Settings dismiss={ dismiss } labels={ labels } />
                 </BottomSheet>
             ) }
         </>

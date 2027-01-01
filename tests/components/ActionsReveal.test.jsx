@@ -83,6 +83,23 @@ describe( 'ActionsReveal' , () =>
         expect( isOpen() ).toBe( false ) ;
     } ) ;
 
+    test( 'its owner may hold its state' , () =>
+    {
+        const asked = [] ;
+
+        const { isOpen , press , pressEscape } = mount( { onOpenChange : next => asked.push( next ) , open : true } ) ;
+
+        press() ;
+        pressEscape() ;
+
+        expect( [ asked , isOpen() ] ).toEqual( [ [ false , false ] , true ] ) ;
+
+        const free = mount( { onOpenChange : next => asked.push( next ) } ) ;
+
+        free.press() ;
+        expect( [ asked.at( -1 ) , free.isOpen() ] ).toEqual( [ true , true ] ) ;
+    } ) ;
+
     test( 'Escape folds, and gives the focus back to the button' , () =>
     {
         const { pressEscape , inside , isOpen } = mount( { defaultOpen : true } ) ;
@@ -132,6 +149,12 @@ describe( 'Navbar , the folded controls' , () =>
         expect( html.split( THEME ) ).toHaveLength( 2 ) ;
         expect( html.indexOf( THEME ) ).toBeGreaterThan( html.indexOf( 'Réglages' ) ) ;
         expect( bar().split( THEME ) ).toHaveLength( 2 ) ;
+    } ) ;
+
+    test( '`foldedOpen` decides whether they are out' , () =>
+    {
+        expect( bar( { folded : [ 'theme' ] , foldedOpen : true } ) ).toContain( 'aria-expanded="true"' ) ;
+        expect( bar( { folded : [ 'theme' ] , foldedOpen : false } ) ).toContain( 'aria-expanded="false"' ) ;
     } ) ;
 
     test( '`controls.settings` places or takes away the button, and what it unfolds' , () =>

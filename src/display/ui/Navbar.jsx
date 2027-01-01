@@ -53,8 +53,10 @@ const TIP = { tooltipAlign : 'end' , tooltipPosition : 'bottom' } ;
  * @param {string} [props.configPath='navbar'] - Config context path.
  * @param {Object} [props.controls] - Visibility of the end-section controls, keyed `fullscreen`, `lang`, `search`, `settings`, `sound`, `text` and `theme`. Each value is `true` (shown), `false` (not rendered), or a class name applied to a wrapper — `'hidden lg:inline-flex'` keeps a control off a hand-held screen without this component knowing the application's breakpoint. `fullscreen`, `lang` and `theme` are shown by default ; `sound` — the master switch of every signal, a `SoundButton` — is opt-in, and draws nothing without a `FeedbackProvider` ; `text`, the size of the texts (`TextSizeDropDown`), is opt-in too, and draws nothing without `display` on `ApplicationProviders` ; `settings` is the button of `folded`, and hides with it all that it unfolds ; `search` is shown when there is an `onSearch`. Ignored when `children` replaces the layout.
  * @param {string[]} [props.folded=[]] - The controls kept behind a settings button at the end of the bar, which unfolds them on its side (`ActionsReveal`) : `[ 'sound' , 'theme' ]`. They still answer to `controls`. None by default, and no button.
+ * @param {boolean} [props.foldedOpen] - Whether the folded controls are out, decided by the application : to keep them in step with a sheet that shows the same settings on a small screen. The bar decides by itself without it.
  * @param {'md'|'lg'|'xl'} [props.hideTitleFrom] - Width from which the title, link included, leaves the bar : the logo of a side menu that stays on screen says it already. Shown everywhere by default.
  * @param {React.ReactNode} [props.left] - Extra content in the start section.
+ * @param {( open : boolean ) => void} [props.onFoldedOpenChange] - Called when the folded controls come out or go back. With `foldedOpen`, asked to.
  * @param {Function} [props.onSearch] - Opens the search of the menu : a magnifying glass comes first among the controls. `Dashboard` gives it from `search.palette`.
  * @param {import('../layout/position').PositionValue} [props.position] - CSS position.
  * @param {React.Ref} [props.ref] - Forwarded ref.
@@ -73,8 +75,10 @@ const Navbar =
      configPath = 'ui.navbar' ,
      controls ,
      folded = [] ,
+     foldedOpen ,
      hideTitleFrom : hideTitleFromProp ,
      left ,
+     onFoldedOpenChange ,
      onSearch ,
      position : positionProp ,
      ref ,
@@ -194,7 +198,9 @@ const Navbar =
                 { renderControls( false ) }
 
                 { unfolded.length > 0 && renderControl( 'settings' ,
-                    <ActionsReveal icon={ MdSettings } path="components.buttons.settings" { ...TIP }>{ unfolded }</ActionsReveal>
+                    <ActionsReveal icon={ MdSettings } onOpenChange={ onFoldedOpenChange } open={ foldedOpen } path="components.buttons.settings" { ...TIP }>
+                        { unfolded }
+                    </ActionsReveal>
                 ) }
 
                 { right }

@@ -246,6 +246,10 @@ export default Layout ;
   bar, which unfolds them on its side : `[ 'sound' , 'theme' , 'text' ]`. They still answer to
   `controls`, and `controls.settings` hides the button and what it unfolds : `'hidden sm:inline-flex'`
   on a phone, where there is no room to unfold.
+- `navbarProps.foldedOpen` and `onFoldedOpenChange` — to hold that state yourself. With a sheet for
+  the same settings on a phone, one state for both lets them go from one to the other when the
+  width changes : `foldedOpen={ wide && open }` in the bar, `open && !wide` for the sheet. Give the
+  sheet `animate={ false }` then : nobody asked for it.
 - `search` — finding a page of the menu, **opt-in** : `{ menu : true }` puts a field above it,
   `{ palette : true }` a dialog behind `⌘K` and a magnifying glass in the navbar. `recentPages`
   keeps the last pages opened : [finding a page](../../contexts/navigation/README.md#finding-a-page).
