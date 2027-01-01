@@ -58,6 +58,7 @@ import cn             from '../../themes/helpers/cn' ;
 import useBreakpoint  from '../../themes/hooks/useBreakpoint' ;
 import useBreakpoints from '../../themes/hooks/useBreakpoints' ;
 import useScaledBreakpoint from '../../themes/hooks/useScaledBreakpoint' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 import LinkTabs from './LinkTabs' ;
 
@@ -300,7 +301,7 @@ const CompactTabs = ( { activeOf , byParam = false , className , compactBelow , 
                 aria-expanded = { open }
                 aria-haspopup = "dialog"
                 className     = { cn(
-                    'flex h-12 w-full cursor-pointer items-center gap-2.5 rounded-field border border-base-300 bg-base-200 px-3 text-left text-base-content' ,
+                    'flex h-12 text-large:h-auto text-large:min-h-12 text-large:py-1.5 w-full cursor-pointer items-center gap-2.5 rounded-field border border-base-300 bg-base-200 px-3 text-left text-base-content' ,
                     COMPACT_CLASSES[ compactBelow ].button ,
                     className ,
                 ) }
@@ -312,7 +313,7 @@ const CompactTabs = ( { activeOf , byParam = false , className , compactBelow , 
                 type          = "button"
             >
                 { drawIcon( current?.Icon ) }
-                <span className="min-w-0 truncate font-semibold">{ current ? current.label ?? current.id : heading }</span>
+                <span className={ cn( 'min-w-0 font-semibold' , TRUNCATE_NAME ) }>{ current ? current.label ?? current.id : heading }</span>
                 { current && drawCount( current , 'text-muted' ) }
                 <span className="sr-only">{ change }</span>
                 <MdUnfoldMore aria-hidden="true" className="ms-auto size-5 shrink-0 text-base-content/70" />
@@ -323,7 +324,7 @@ const CompactTabs = ( { activeOf , byParam = false , className , compactBelow , 
                     { ( { close } ) => (
                         <>
                             <div className="flex items-center gap-3 px-1 pb-3">
-                                <span className="min-w-0 flex-1 truncate font-semibold">{ heading }</span>
+                                <span className={ cn( 'min-w-0 flex-1 font-semibold' , TRUNCATE_NAME ) }>{ heading }</span>
                                 <button
                                     aria-label = { closeLabel }
                                     className  = "btn btn-circle btn-ghost btn-sm shrink-0"

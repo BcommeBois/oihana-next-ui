@@ -70,6 +70,7 @@ import withKnownDuration from '../../helpers/players/withKnownDuration' ;
 import { PLAYER_ACTIONS } from '../../helpers/players/playerKeyAction' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 import Loading from '../Loading' ;
 
@@ -287,8 +288,8 @@ const AudioPlayer =
                         }
                     </div>
                     <div className="min-w-0 flex-1">
-                        { title && <p className="truncate font-medium">{ title }</p> }
-                        { description && <p className="truncate text-sm text-muted">{ description }</p> }
+                        { title && <p className={ cn( 'font-medium' , TRUNCATE_NAME ) }>{ title }</p> }
+                        { description && <p className={ cn( 'text-sm text-muted' , TRUNCATE_NAME ) }>{ description }</p> }
                     </div>
                 </div>
             ) }

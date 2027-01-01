@@ -501,7 +501,7 @@ const SchedulerTimeline =
                                 >
 
                                     <div className={ SCHEDULER_TIMELINE_RESOURCE }>
-                                        { renderResource ? renderResource( resource ) : <span className="truncate text-sm font-medium">{ resource.name }</span> }
+                                        { renderResource ? renderResource( resource ) : <span className="truncate text-sm font-medium" title={ resource.name }>{ resource.name }</span> }
                                     </div>
 
                                     {/* The keyboard answer to « create » is a command in the

@@ -68,6 +68,10 @@ import usePagedSearch  from '../../hooks/usePagedSearch' ;
 
 import getChoiceCardClasses from '../../themes/components/choiceCard' ;
 
+import cn from '../../themes/helpers/cn' ;
+
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
+
 /**
  * The layout of a row, under the choice card look.
  * @type {string}
@@ -264,9 +268,9 @@ const PagedPickerModal =
                                 { renderAvatar?.( row , rowTitle ) }
 
                                 <span className="flex min-w-0 flex-1 flex-col">
-                                    <span className="truncate text-sm font-medium">{ rowTitle }</span>
+                                    <span className={ cn( 'text-sm font-medium' , TRUNCATE_NAME ) }>{ rowTitle }</span>
                                     { notEmpty( subtitle ) &&
-                                        <span className="truncate text-xs text-muted">{ subtitle }</span>
+                                        <span className={ cn( 'text-xs text-muted' , TRUNCATE_NAME ) }>{ subtitle }</span>
                                     }
                                 </span>
 

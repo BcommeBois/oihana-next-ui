@@ -132,7 +132,7 @@ const SlotPickerPanel =
             {/* What was chosen, said in words at the bottom of the screen — the
                 highlighted button may be three rows up, and on a phone it is
                 often off screen by the time a thumb reaches the action. */}
-            <span className="min-w-0 flex-1 truncate text-sm first-letter:uppercase">
+            <span className="min-w-0 flex-1 truncate text-large:whitespace-normal text-sm first-letter:uppercase">
                 { draft ? describeSpan( draft , { labels , lang } ) : <span className="text-muted">{ labels?.slots?.prompt }</span> }
             </span>
 

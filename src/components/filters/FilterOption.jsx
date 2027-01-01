@@ -29,6 +29,7 @@ import FilterMark from './FilterMark' ;
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 /**
  * One value is picked : the row shows a tick.
@@ -90,7 +91,7 @@ const FilterOption = ( { checked = false , className , color , count , iconProps
 
             <FilterMark color={ color } iconProps={ iconProps } iconSpace={ iconSpace } iconSrc={ iconSrc } />
 
-            <span className={ cn( 'min-w-0 flex-1 truncate text-sm' , muted && 'italic text-muted' ) }>
+            <span className={ cn( 'min-w-0 flex-1 text-sm' , TRUNCATE_NAME , muted && 'italic text-muted' ) }>
                 { label }
             </span>
 

@@ -158,6 +158,23 @@
     white-space   : nowrap ;
     cursor        : pointer ;
 
+    /* Larger texts : a name may take two lines, see TRUNCATE_NAME. */
+    :root[data-display-text~="large"] &
+    {
+        height        : auto ;
+        min-height    : 2.5rem ;
+        padding-block : .375rem ;
+
+        & > .label
+        {
+            display            : -webkit-box ;
+            -webkit-box-orient : vertical ;
+            -webkit-line-clamp : 2 ;
+            overflow-wrap      : break-word ;
+            white-space        : normal ;
+        }
+    }
+
     &::before
     {
         content       : "" ;

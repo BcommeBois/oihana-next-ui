@@ -23,6 +23,10 @@ import
     SCHEDULER_EVENT_INTERACTIVE ,
 } from '../../themes/components/scheduler' ;
 
+import cn from '../../themes/helpers/cn' ;
+
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
+
 import EmptyState from '../EmptyState' ;
 
 /**
@@ -169,7 +173,7 @@ const SchedulerAgenda =
                         // sit inside a `<button>`, which only takes phrasing.
                         const card = (
                             <>
-                                <span className="block truncate font-semibold">{ event.title }</span>
+                                <span className={ cn( 'block font-semibold' , TRUNCATE_NAME ) }>{ event.title }</span>
 
                                 { ( segment.continuesBefore || segment.continuesAfter ) && (
                                     <span className={ `block text-xs ${ SCHEDULER_EVENT_CONTINUES }` }>

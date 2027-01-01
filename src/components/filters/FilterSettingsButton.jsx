@@ -49,6 +49,7 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import { serializeHiddenFilters } from '../../helpers/filters/hiddenFilters' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 import { FILTER_LABELS_PATH } from './useFilterLabels' ;
 
@@ -223,7 +224,7 @@ const FilterSettingsButton =
 
                                     { Icon && <Icon aria-hidden="true" className="size-4 shrink-0 text-base-content/50" /> }
 
-                                    <span className="min-w-0 flex-1 truncate text-sm">
+                                    <span className={ cn( 'min-w-0 flex-1 text-sm' , TRUNCATE_NAME ) }>
                                         { option.label }
                                     </span>
 

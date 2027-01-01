@@ -8,6 +8,8 @@ import {
     getBarListValueClasses ,
 } from '../../themes/components/barList' ;
 
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
+
 import Link from '../links/Link' ;
 
 /**
@@ -104,7 +106,7 @@ const BarListRow =
 
             <span className={ getBarListLabelClasses({ className : labelClassName }) }>
                 { icon ? <span aria-hidden="true" className="flex shrink-0 items-center">{ icon }</span> : null }
-                <span className="truncate">{ name }</span>
+                <span className={ TRUNCATE_NAME }>{ name }</span>
             </span>
         </>
     ) ;

@@ -44,6 +44,7 @@ import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 /**
  * @param {Object}          props
@@ -142,9 +143,9 @@ const PickerTrigger =
                     { content ?? ( title
                         ? (
                             <>
-                                <span className="truncate text-sm font-medium">{ title }</span>
-                                { subtitle && <span className="truncate text-xs text-muted">{ subtitle }</span> }
-                                { note     && <span className="truncate text-xs text-muted">{ note }</span> }
+                                <span className={ cn( 'text-sm font-medium' , TRUNCATE_NAME ) }>{ title }</span>
+                                { subtitle && <span className={ cn( 'text-xs text-muted' , TRUNCATE_NAME ) }>{ subtitle }</span> }
+                                { note     && <span className={ cn( 'text-xs text-muted' , TRUNCATE_NAME ) }>{ note }</span> }
                                 { badges   && <span className="mt-1 flex flex-wrap items-center gap-1">{ badges }</span> }
                             </>
                           )

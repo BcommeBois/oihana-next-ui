@@ -12,6 +12,7 @@ import Checkbox from '../checkboxes/Checkbox' ;
 import useI18n from '../../contexts/locale/useI18n' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 import { SELECTION_ALL , SELECTION_SOME } from '../../helpers/selections/selectionState' ;
 
@@ -156,7 +157,7 @@ const SelectionBar =
                 />
             ) }
 
-            <span aria-live="polite" className="min-w-0 truncate text-sm font-medium tabular-nums">{ text }</span>
+            <span aria-live="polite" className={ cn( 'min-w-0 text-sm font-medium tabular-nums' , TRUNCATE_NAME ) }>{ text }</span>
 
             { children && (
                 <div className="ms-auto flex flex-wrap items-center gap-1">

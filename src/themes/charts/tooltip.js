@@ -13,13 +13,13 @@ import dayjs from '../../helpers/date/configureDayjs' ;
 
 import cn from '../helpers/cn' ;
 
-export const CHART_TOOLTIP       = 'rounded-box border border-base-300 bg-base-100 px-3 py-2 shadow-lg text-sm text-base-content' ;
+export const CHART_TOOLTIP       = 'rounded-box border border-base-300 bg-base-100 px-3 py-2 shadow-lg text-sm text-base-content text-large:max-w-[calc(100vw-1rem)]' ;
 export const CHART_TOOLTIP_TITLE = 'font-semibold mb-1' ;
 export const CHART_TOOLTIP_LIST  = 'flex flex-col gap-1' ;
-export const CHART_TOOLTIP_ITEM  = 'flex items-center gap-2 whitespace-nowrap' ;
+export const CHART_TOOLTIP_ITEM  = 'flex items-center gap-2 whitespace-nowrap text-large:whitespace-normal' ;
 export const CHART_TOOLTIP_CHIP  = 'size-3 shrink-0 rounded-full' ;
 export const CHART_TOOLTIP_LABEL = 'text-muted' ;
-export const CHART_TOOLTIP_VALUE = 'ml-auto pl-3 font-medium tabular-nums' ;
+export const CHART_TOOLTIP_VALUE = 'ml-auto pl-3 font-medium whitespace-nowrap tabular-nums' ;
 
 /**
  * What the bubble becomes once it places itself.

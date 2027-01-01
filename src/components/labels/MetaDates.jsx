@@ -7,7 +7,7 @@
  * ⚠️ **The pair wraps.** « Created : 17/09/2026 at 10:32:05 » and its
  * modified twin need some 330 px together — more than a phone leaves once a
  * header has taken its share. Each date keeps its own line
- * (`whitespace-nowrap`) and the pair falls onto two rows when it must ; a
+ * (`whitespace-nowrap`, until 150 % of text size) and the pair falls onto two rows when it must ; a
  * full-height rule between them, which is what a `divider-horizontal` draws,
  * turned into a stray vertical bar the moment the labels broke.
  *
@@ -100,7 +100,7 @@ const MetaDates =
     const createdElement = showCreated && createdValue != null &&
     (
         <DateLabel
-            className   = "whitespace-nowrap"
+            className   = "whitespace-nowrap text-large:whitespace-normal"
             datePattern = { dayPattern }
             Icon        = { CreatedIcon }
             label       = { created }
@@ -115,7 +115,7 @@ const MetaDates =
     const modifiedElement = showModified && modifiedValue != null &&
     (
         <DateLabel
-            className   = "whitespace-nowrap"
+            className   = "whitespace-nowrap text-large:whitespace-normal"
             datePattern = { dayPattern }
             Icon        = { ModifiedIcon }
             label       = { modified }

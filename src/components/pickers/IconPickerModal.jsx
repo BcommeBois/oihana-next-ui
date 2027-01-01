@@ -99,6 +99,8 @@ import useNumberFormat from '../../hooks/useNumberFormat' ;
 import cn             from '../../themes/helpers/cn' ;
 import useFinePointer from '../../themes/hooks/useFinePointer' ;
 
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
+
 import IconFamilyCards from './IconFamilyCards' ;
 import IconGrid        from './IconGrid' ;
 
@@ -339,8 +341,8 @@ const IconPickerModal =
                 { PickedIcon ? <PickedIcon aria-hidden size="1.75rem" /> : <IconDrawing className="size-7" src={ value?.src } /> }
             </span>
             <span className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-medium text-base-content first-letter:uppercase">{ selected?.entry.key ?? value?.name ?? labels.none ?? 'No icon chosen' }</span>
-                { pickedFamily && <span className="truncate">{ pickedFamily }</span> }
+                <span className="truncate text-large:whitespace-normal text-large:wrap-break-word text-sm font-medium text-base-content first-letter:uppercase">{ selected?.entry.key ?? value?.name ?? labels.none ?? 'No icon chosen' }</span>
+                { pickedFamily && <span className={ TRUNCATE_NAME }>{ pickedFamily }</span> }
             </span>
             { clearLabel && value && (
                 <Button aria-label={ clearLabel } onClick={ clear } shape="circle" size="sm" style="ghost" title={ clearLabel } type="button">
@@ -389,7 +391,7 @@ const IconPickerModal =
         return (
             <>
                 <p aria-live="polite" className="flex items-baseline gap-2 px-0.5 pb-2 text-sm font-semibold">
-                    <span className="min-w-0 truncate">{ heading }</span>
+                    <span className={ cn( 'min-w-0' , TRUNCATE_NAME ) }>{ heading }</span>
                     <span className="shrink-0 text-xs font-normal text-muted tabular-nums">{ formatNumber( items.length , { maximumFractionDigits : 0 } ) }</span>
                 </p>
 

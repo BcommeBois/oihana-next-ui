@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - A long name takes two lines in larger texts (2027-01-01)
+
+- With `display` on `ApplicationProviders`, from 150 %, the names the library cuts on one line take two : the titles of `LinkCard` and of the audio player, the options of the filters, the rows of the pickers, of `BarList`, `CheckMatrix`, `PathTree`, `MapMarkerList` and of the files, the events of the agenda, the entries of `RailSidebar`. At 100 %, or without `display`, one line as before.
+- `titleClassName` of `LinkCard` still replaces the cut, at every size.
+- The planning, `CellGrid`, the badges and the chips stay on one line : their height is counted.
+- The labels of `FieldTable`, the dates of `MetaDates` and the lines of a chart tooltip wrap from 150 %, instead of running out of a narrow screen. A day or an hour is never cut in two.
+- The name of a resource of `SchedulerTimeline` is in full in its native tooltip, at every size.
+- For a name of yours, `TRUNCATE_NAME` of `themes/typography/textOverflow`.
+
 ### Changed - Larger texts, and the page takes the layout of a smaller screen (2027-01-01)
 
 - With `display` on `ApplicationProviders`, a page at 200 % on a screen of 1280 px has the room of one of 640 : the components of the library now present themselves that way, instead of squeezing side by side. At 100 %, or without `display`, every layout is the one of before.

@@ -23,6 +23,7 @@ import nextIndex  from '../../helpers/keyboard/nextIndex' ;
 import cn from '../../themes/helpers/cn' ;
 
 import { getMapMarkerClassNames } from '../../themes/components/map' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 import IconDrawing from '../icons/IconDrawing' ;
 
@@ -232,7 +233,7 @@ const MapMarkerList =
                                 { children ?? icon }
                             </span>
                             <span className="flex min-w-0 flex-col">
-                                <span className="truncate text-sm">
+                                <span className={ cn( 'text-sm' , TRUNCATE_NAME ) }>
                                     { title ?? item.name ?? format( labels.unnamed ?? 'Place {0}' , index + 1 ) }
                                 </span>
                                 { description && (

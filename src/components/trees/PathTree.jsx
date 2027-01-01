@@ -93,6 +93,7 @@ import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import Checkbox from '../checkboxes/Checkbox' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 /**
  * Reads the key of a leaf when the caller names none.
@@ -204,7 +205,7 @@ const PathTree =
                             isOpen && 'rotate-90' ,
                         ) } />
                         <MdFolder className="size-4 text-base-content/60 shrink-0" />
-                        <span className={ cn( 'font-mono truncate' , depth === 0 && 'font-semibold' ) }>
+                        <span className={ cn( 'font-mono text-start' , TRUNCATE_NAME , depth === 0 && 'font-semibold' ) }>
                             { node.key }
                         </span>
                         <span className="badge badge-ghost badge-xs tabular-nums ml-auto shrink-0">

@@ -3,6 +3,7 @@
 import Loading from '../Loading' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 import Checkbox from './Checkbox' ;
 
@@ -185,8 +186,8 @@ const CheckMatrix =
                                     <div className="flex min-w-0 flex-col">
                                         <div className="flex min-w-0 items-center gap-2">
                                             <div className="flex min-w-0 flex-col">
-                                                <span className="max-w-full truncate text-sm font-medium text-base-content">{ row.title }</span>
-                                                { row.subtitle && <span className="max-w-full truncate text-xs text-muted">{ row.subtitle }</span> }
+                                                <span className={ cn( 'max-w-full text-sm font-medium text-base-content' , TRUNCATE_NAME ) }>{ row.title }</span>
+                                                { row.subtitle && <span className={ cn( 'max-w-full text-xs text-muted' , TRUNCATE_NAME ) }>{ row.subtitle }</span> }
                                             </div>
                                             { row.adornment }
                                             { row.busy && <Loading animation="spinner" className="shrink-0" size="xs" /> }

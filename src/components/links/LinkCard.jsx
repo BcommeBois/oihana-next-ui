@@ -77,6 +77,7 @@ import { FLEX } from '../layouts/Layout' ;
 import SlideDown from '../../motions/SlideDown' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 /**
  * @typedef {import('../layouts/Layout').LayoutDisplay} LayoutDisplay
@@ -160,7 +161,7 @@ const NARROW_ICON_EDGE = 'max-sm:[--icon-inset:0.5rem] max-sm:has-[.btn-sm]:[--i
  * @param {React.ReactNode}   [props.right]                 - The actions.
  * @param {string}            [props.rightClassName]        - Class names for the actions' container.
  * @param {React.ReactNode}   [props.title]                 - The title. A title, not a record to read one from.
- * @param {string}            [props.titleClassName]        - REPLACES the title's default `truncate`.
+ * @param {string}            [props.titleClassName]        - REPLACES the title's default cut : one line, two from 150 % of text size.
  * @param {string}            [props.titleExtraClassName]   - Appended to the title's classes, whatever `titleClassName` does.
  * @param {React.ReactNode}   [props.top]                   - Replaces the automatic cover.
  *
@@ -224,7 +225,7 @@ const LinkCard =
     const titleClassNames = cn
     (
         'text-base font-medium transition-colors duration-200' ,
-        titleClassName ?? 'truncate' ,
+        titleClassName ?? TRUNCATE_NAME ,
         uri && 'group-hover:text-primary' ,
         titleExtraClassName ,
     ) ;

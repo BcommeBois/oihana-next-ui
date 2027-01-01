@@ -16,6 +16,16 @@ export const ELLIPSIS = 'text-ellipsis' ;
 export const CLIP     = 'text-clip' ;
 
 /**
+ * A name to be read : on one line, and on two from 150 %, when the reader chooses larger texts.
+ *
+ * For a box whose height is free. In a button, add `text-start`. Not with `first-letter:`, which
+ * a clamped box may ignore.
+ *
+ * @type {string}
+ */
+export const TRUNCATE_NAME = 'truncate text-large:line-clamp-2 text-large:whitespace-normal text-large:wrap-break-word' ;
+
+/**
  * Valid text overflow values.
  * @type {TextOverflowValue[]}
  */

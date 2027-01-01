@@ -206,6 +206,15 @@ grow less than the texts.
 - The components of the library follow, even where you give pixels : `pixelsPerHour` or `rowHeight` of
   a `Scheduler`, `height` of a chart, `cellSize` of a `CellGrid` are the values at 100 %. Do not
   multiply them yourself. The charts stop at 150 %, and the names of a base map do not grow.
+- A long name cut on one line takes two from 150 %, except where the height is counted : the planning,
+  `CellGrid`, the badges and the chips. For a name of yours, in a box whose height is free :
+
+  ```jsx
+  import { TRUNCATE_NAME } from 'oihana-next-ui/themes/typography/textOverflow'
+
+  <span className={ cn( 'text-sm' , TRUNCATE_NAME ) }>{ name }</span>
+  ```
+
 - 🚨 In your own code, what is in pixels does not follow : `text-[13px]`, `<Icon size={ 20 } />`. Write it
   in `rem`, or multiply it by `useDisplay().scale`, `1.5` at 150 %.
 

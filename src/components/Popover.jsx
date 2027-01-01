@@ -430,7 +430,7 @@ const Popover =
                             that will never reach the top of a phone. */}
                         { fullScreen && (
                             <div className="mb-2 flex shrink-0 items-center gap-2 border-b border-base-300 pb-2">
-                                <span className="min-w-0 flex-1 truncate text-base font-semibold first-letter:uppercase">{ title }</span>
+                                <span className="min-w-0 flex-1 truncate text-large:whitespace-normal text-large:wrap-break-word text-base font-semibold first-letter:uppercase">{ title }</span>
                                 <button
                                     type       = "button"
                                     className  = "btn btn-ghost btn-sm btn-square"

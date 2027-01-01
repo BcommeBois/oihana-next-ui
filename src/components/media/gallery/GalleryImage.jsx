@@ -8,6 +8,7 @@ import mediaKind , { MEDIA_KINDS } from '../../../helpers/files/mediaKind' ;
 import galleryImage                from '../../../helpers/media/galleryImage' ;
 
 import cn from '../../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../../themes/typography/textOverflow' ;
 
 import fileTypeIcon from '../fileTypeIcon' ;
 
@@ -79,7 +80,7 @@ const GalleryImage = ( { className , eager = false , item , onReady , priority =
         return (
             <span className="flex size-full min-w-0 flex-col items-center justify-center gap-2 p-1 text-muted">
                 <Icon aria-hidden="true" className={ small ? 'size-6' : 'size-16' } />
-                { !small && item.title && <span className="max-w-full truncate px-4 text-sm">{ item.title }</span> }
+                { !small && item.title && <span className={ cn( 'max-w-full px-4 text-center text-sm' , TRUNCATE_NAME ) }>{ item.title }</span> }
             </span>
         ) ;
     }

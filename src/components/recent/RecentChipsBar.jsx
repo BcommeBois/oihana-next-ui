@@ -11,6 +11,7 @@ import format from 'vegas-js-core/src/strings/fastformat' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import cn        from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 import BottomSheet from '../modals/BottomSheet' ;
 
@@ -199,7 +200,7 @@ const RecentChipsBar = (
                                             onClick   = { close }
                                         >
                                             { before( item ) }
-                                            <span className="min-w-0 truncate text-sm font-medium">{ item.name }</span>
+                                            <span className={ cn( 'min-w-0 text-sm font-medium' , TRUNCATE_NAME ) }>{ item.name }</span>
                                             { after( item ) }
                                         </Link>
                                         <button

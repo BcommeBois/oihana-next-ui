@@ -27,6 +27,7 @@ import useFilterLabels          from './useFilterLabels' ;
 import useNumberFormat from '../../hooks/useNumberFormat' ;
 
 import cn from '../../themes/helpers/cn' ;
+import { TRUNCATE_NAME } from '../../themes/typography/textOverflow' ;
 
 /**
  * The height of a row, in pixels : the side the menu opens on is chosen from it.
@@ -144,7 +145,7 @@ const MenuFilterPanel =
                         >
                             { Icon && <Icon size="1rem" aria-hidden="true" className="shrink-0" /> }
                             <FilterMark color={ color } iconProps={ iconProps } iconSpace={ illustrated } iconSrc={ iconSrc } />
-                            <span className="min-w-0 flex-1 truncate">{ name ?? format( labels.unknown , id ) }</span>
+                            <span className={ cn( 'min-w-0 flex-1' , TRUNCATE_NAME ) }>{ name ?? format( labels.unknown , id ) }</span>
                             { typeof count === 'number' && (
                                 <span className="shrink-0 text-xs opacity-80 tabular-nums">
                                     { formatNumber( count , { maximumFractionDigits : 0 } ) }
