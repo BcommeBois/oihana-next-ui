@@ -124,6 +124,7 @@ import { FaBarsProgress         as ProgressIcon       } from "react-icons/fa6";
 import { RiProgress5Line        as RadialProgressIcon } from "react-icons/ri";
 import { IoMdRadioButtonOn      as RadioIcon          } from "react-icons/io";
 import { TbHandFinger           as ChoosePickerIcon   } from "react-icons/tb";
+import { MdOutlineFactCheck     as ChoicesIcon        } from "react-icons/md";
 import { TbFilter               as FilterCriterionIcon } from "react-icons/tb";
 import { LuSlidersHorizontal    as RangeIcon          } from "react-icons/lu";
 import { MdOutlineStarRate      as RatingIcon         } from "react-icons/md";
@@ -247,6 +248,7 @@ const navigation =
                 items :
                 [
                     { id : 'checkboxes' , type : LINK  , Icon : CheckBoxIcon  , path  : '/components/checkboxes' } ,
+                    { id : 'choices'    , type : LINK  , Icon : ChoicesIcon   , path  : '/components/choices'    } ,
                     { id : 'colors'     , type : LINK  , Icon : ColorIcon     , path  : '/components/colors'     } ,
                     { id : 'dates'      , type : LINK  , Icon : DatesIcon     , path  : '/components/dates'      } ,
                     { id : 'filters'    , type : LINK  , Icon : FilterCriterionIcon , path  : '/components/filters' } ,

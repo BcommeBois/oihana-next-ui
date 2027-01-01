@@ -1,0 +1,119 @@
+'use client' ;
+
+/**
+ * ChoiceTile — one answer drawn as a tile : its mark, its name, a sentence under
+ * it, and a tick once it is chosen. A real radio or checkbox stands inside, out of
+ * sight : the keyboard and a screen reader find what they know.
+ *
+ * For a few answers to be seen all at once. A group of them is a
+ * {@link module:components/choices/ChoiceTiles} ; use the tile alone for a single
+ * yes or no, or for a layout of your own. Radios then go in a `role="radiogroup"`
+ * that has a name, and share their `name`.
+ *
+ * The tile keeps its size when it is chosen : the tick has its place while it is hidden,
+ * and a `label` given as a string has the room of its bold.
+ *
+ * @module components/choices/ChoiceTile
+ */
+
+import { MdCheckCircle } from 'react-icons/md' ;
+
+import getChoiceCardClasses from '../../themes/components/choiceCard' ;
+import cn                   from '../../themes/helpers/cn' ;
+
+const CHECKBOX = 'checkbox' ;
+
+/**
+ * The layout of the tile. `relative` holds the hidden control : placed further out, it
+ * would make a scrolling window taller, and reaching it would move the whole window.
+ *
+ * `rounded-field` stands beside the `rounded-box` of the card, and wins : Tailwind writes it after.
+ */
+const LAYOUT = 'relative flex h-full min-h-12 min-w-0 items-center gap-3 rounded-field px-3 py-2' ;
+
+const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary' ;
+
+/** Opaque, for the tile to stand out on the ground of a `FormZone`. */
+const REST = 'border-base-300 bg-base-100 hover:bg-base-100' ;
+
+/** The `primary` wash of the choice card, on `base-100` rather than on what is behind. */
+const CHECKED = 'bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-base-100))]' ;
+
+/** As tall as the tile, for the whole tile to scroll into view when the keyboard reaches it. */
+const CONTROL = 'sr-only inset-y-0 h-full scroll-my-2' ;
+
+/** An unseen bold copy of the name, in the same cell : the tile has the same height, chosen or not. */
+const BOLD_ROOM = 'after:invisible after:font-semibold after:content-[attr(data-text)] after:[grid-area:1/1]' ;
+
+/**
+ * @param {Object}          props
+ * @param {boolean}         [props.checked=false]
+ * @param {string}          [props.className] - Additional classes of the tile.
+ * @param {boolean}         [props.disabled=false]
+ * @param {React.ReactNode} [props.helper]    - A sentence under the name.
+ * @param {React.ReactNode} props.label       - The name of the answer.
+ * @param {React.ReactNode} [props.mark]      - An icon, a dot of colour, an image. Decorative : a screen reader does not read it.
+ * @param {string}          [props.name]      - The name of the group, for a `radio`.
+ * @param {( checked : boolean , event : React.ChangeEvent ) => void} [props.onChange]
+ * @param {'checkbox'|'radio'} [props.type='checkbox']
+ * @param {string|number}   [props.value]     - What a form sends.
+ *
+ * @returns {React.ReactElement}
+ *
+ * @example
+ * ```jsx
+ * <ChoiceTile
+ *     checked  = { gift }
+ *     helper   = "With a card of your own."
+ *     label    = "Gift wrapping"
+ *     mark     = { <MdCardGiftcard size={ 24 } /> }
+ *     onChange = { setGift }
+ * />
+ * ```
+ */
+const ChoiceTile =
+({
+    checked  = false ,
+    className ,
+    disabled = false ,
+    helper ,
+    label ,
+    mark ,
+    name ,
+    onChange ,
+    type = CHECKBOX ,
+    value ,
+}) =>
+(
+    <label className={ getChoiceCardClasses( { checked , className : [ LAYOUT , FOCUS , checked ? CHECKED : REST , className ] , disabled } ) }>
+
+        <input
+            checked   = { checked }
+            className = { CONTROL }
+            disabled  = { disabled }
+            name      = { name }
+            onChange  = { event => onChange?.( event.target.checked , event ) }
+            type      = { type }
+            value     = { value }
+        />
+
+        { mark && <span aria-hidden="true" className="flex shrink-0 items-center">{ mark }</span> }
+
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-break-word">
+
+            <span className={ cn( 'grid grid-cols-1 text-sm' , BOLD_ROOM ) } data-text={ typeof label === 'string' ? label : '' }>
+                <span className={ cn( 'min-w-0 [grid-area:1/1]' , checked && 'font-semibold' ) }>{ label }</span>
+            </span>
+
+            { helper && <span className="text-xs text-base-content/70">{ helper }</span> }
+
+        </span>
+
+        <MdCheckCircle aria-hidden="true" className={ cn( 'size-5 shrink-0 text-primary' , !checked && 'opacity-0' ) } />
+
+    </label>
+) ;
+
+ChoiceTile.displayName = 'ChoiceTile' ;
+
+export default ChoiceTile ;

@@ -10,6 +10,7 @@ import card           from './card'
 import carousel       from './carousel'
 import charts         from './charts'
 import checkboxes     from './checkboxes'
+import choices        from './choices'
 import circulars      from './circulars'
 import collapse       from './collapse'
 import colors         from './colors'
@@ -115,6 +116,7 @@ const lab =
     carousel       ,
     charts         ,
     checkboxes     ,
+    choices        ,
     circulars      ,
     collapse       ,
     colors         ,

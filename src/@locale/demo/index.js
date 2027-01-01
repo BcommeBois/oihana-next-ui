@@ -8,6 +8,7 @@ import field     from './field' ;
 import grids     from './grids' ;
 import buttons   from './buttons' ;
 import charts    from './charts' ;
+import choices   from './choices' ;
 import colors    from './colors' ;
 import filters   from './filters' ;
 import forms     from './forms' ;
@@ -52,6 +53,7 @@ const demo =
     barcodes ,
     buttons ,
     charts  ,
+    choices ,
     colors  ,
     dates ,
     display ,

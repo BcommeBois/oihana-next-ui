@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Choose among a few answers in tiles (2027-01-01)
+
+- `ChoiceTiles` : a question whose answers are seen all at once, each one in a tile with its icon, its name and its sentence. One answer, or several with `multiple` ; a value that is in no option is kept. One, two or three `columns`, always one on a phone, or a grid of your own with `gridClassName`.
+- `ChoiceTile` : one of these tiles alone, a real radio or checkbox drawn as a card. It keeps its size when it is chosen.
+- In a `FormZone`, name the group with `aria-label` : the title is already written above.
+
 ## [0.84.0] — 2026-12-31
 
 **Take a picture of the page, and draw on it.** `FileDropzone` can capture the page without its dialog, then the picture is cropped, annotated and kept. `ImageAnnotator` draws on any image : arrows, texts, shapes, a pen, a highlighter, stamps, and areas to hide that are gone from the file. Both are off by default in the drop zone.
