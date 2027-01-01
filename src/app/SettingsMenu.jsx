@@ -21,6 +21,7 @@ import { MdBrightnessAuto , MdCheck , MdDarkMode , MdFullscreen , MdFullscreenEx
 import Button from '../components/Button' ;
 import Flag   from '../components/icons/Flag' ;
 
+import ChoiceTiles      from '../components/choices/ChoiceTiles' ;
 import SegmentedControl from '../components/SegmentedControl' ;
 
 import BottomSheet from '../components/modals/BottomSheet' ;
@@ -48,6 +49,13 @@ const THEMES =
     { icon : MdLightMode      , value : LIGHT } ,
     { icon : MdDarkMode       , value : DARK } ,
 ] ;
+
+/**
+ * Side by side, the icon goes above the name and the tick in the corner : on one line, a third of
+ * the sheet has no room for the name. The width is in `rem` : with bigger texts, they go back to rows.
+ */
+const THEME_GRID = 'grid-cols-1 @2xs:grid-cols-3' ;
+const THEME_TILE = '@2xs:flex-col @2xs:justify-center @2xs:gap-1 @2xs:text-center @2xs:[&>svg]:absolute @2xs:[&>svg]:end-1.5 @2xs:[&>svg]:top-1.5' ;
 
 const languageName = code => new Intl.DisplayNames( [ code ] , { type : 'language' } ).of( code ) ?? code ;
 
@@ -98,14 +106,16 @@ const Settings = ( { close , labels } ) =>
 
             <Row icon={ isFullscreen ? MdFullscreenExit : MdFullscreen } label={ labels.fullscreen } onClick={ onFullscreen } state={ isFullscreen ? labels.on : labels.off } />
 
-            <fieldset className="mt-2 border-t border-base-300 pt-2">
-                <legend className="sr-only">{ labels.theme }</legend>
-                { THEMES.map( ( { icon : Icon , value } ) => (
-                    <Choice checked={ value === theme } icon={ <Icon aria-hidden="true" className={ ICON_CLASS } /> } key={ value } onClick={ () => setTheme( value ) }>
-                        { labels[ value ] }
-                    </Choice>
-                ) ) }
-            </fieldset>
+            <div className="mt-2 border-t border-base-300 px-3 pt-3 pb-1">
+                <ChoiceTiles
+                    aria-label    = { labels.theme }
+                    className     = "@container"
+                    gridClassName = { THEME_GRID }
+                    onChange      = { setTheme }
+                    options       = { THEMES.map( ( { icon : Icon , value } ) => ( { className : THEME_TILE , label : labels[ value ] , mark : <Icon className={ ICON_CLASS } /> , value } ) ) }
+                    value         = { theme }
+                />
+            </div>
 
             <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-base-300 px-3 py-3">
                 <span className="grow">{ labels.textSize }</span>
