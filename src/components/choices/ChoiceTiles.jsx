@@ -53,7 +53,7 @@ const COLUMNS =
  * @param {1|2|3}    [props.columns=1]       - Columns from `sm` up. One below it.
  * @param {boolean}  [props.disabled=false]  - No answer can be chosen.
  * @param {React.ReactNode} [props.error]    - What is wrong, under the tiles. It takes the place of `helper`.
- * @param {string}   [props.gridClassName]   - Another grid, such as `grid-cols-2` for short names.
+ * @param {string}   [props.gridClassName]   - Another grid, such as `grid-cols-2` for short names. Leave `columns` out with it.
  * @param {React.ReactNode} [props.helper]   - A sentence under the tiles.
  * @param {React.ReactNode} [props.label]    - The title of the group.
  * @param {boolean}  [props.multiple=false]  - Several answers : checkboxes, and `value` is an array.
@@ -140,7 +140,7 @@ const ChoiceTiles =
                         { ...tile }
                         checked  = { chosen.includes( option ) }
                         disabled = { disabled || tile.disabled }
-                        key      = { String( option ) }
+                        key      = { `${ typeof option }-${ option }` }
                         name     = { name ?? id }
                         onChange = { checked => choose( option , checked ) }
                         type     = { multiple ? 'checkbox' : 'radio' }

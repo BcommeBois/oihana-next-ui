@@ -84,9 +84,27 @@ describe( 'ChoiceTile' , () =>
         expect( classes ).not.toContain( 'hover:border-primary/40' ) ;
     } ) ;
 
+    test( 'alone in a column, it takes the height of its content' , () =>
+    {
+        const html = render() ;
+
+        expect( classesOf( html , 'label' ).filter( name => /^(min-)?h-/.test( name ) ) ).toEqual( [] ) ;
+        expect( html ).toContain( 'min-h-7.5' ) ;
+    } ) ;
+
+    test( 'an unknown state is not chosen' , () =>
+    {
+        const { props } = findElement( ChoiceTile( { checked : null , label : 'At home' } ) , ( { type } ) => type === 'input' ) ;
+
+        expect( props.checked ).toBe( false ) ;
+    } ) ;
+
     test( 'className has the last word' , () =>
     {
-        expect( classesOf( render( { className : 'min-h-20' } ) , 'label' ) ).not.toContain( 'min-h-12' ) ;
+        const classes = classesOf( render( { className : 'px-5' } ) , 'label' ) ;
+
+        expect( classes ).toContain( 'px-5' ) ;
+        expect( classes ).not.toContain( 'px-3' ) ;
     } ) ;
 
     test( 'onChange gets the state, then the event' , () =>

@@ -76,6 +76,19 @@ describe( 'ChoiceTiles' , () =>
         expect( press( { options , value : 1 } , '' ) ).toEqual( [ '' ] ) ;
     } ) ;
 
+    test( 'a number and its text are two answers' , () =>
+    {
+        const options = [ { label : 'Number' , value : 0 } , { label : 'Text' , value : '0' } ] ;
+
+        expect( inputsOf( render( { options , value : 0 } ) ).map( input => input.includes( 'checked=""' ) ) ).toEqual( [ true , false ] ) ;
+
+        const { current , unmount } = runHook( () => ChoiceTiles( { options } ) ) ;
+        const keyOf = value => findElement( current , element => element.type === ChoiceTile && element.props.value === value ).key ;
+
+        expect( keyOf( 0 ) ).not.toBe( keyOf( '0' ) ) ;
+        unmount() ;
+    } ) ;
+
     test( 'several answers : adds, removes, and keeps what is in no option' , () =>
     {
         const value = [ 'gone' , 'home' ] ;

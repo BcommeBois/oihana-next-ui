@@ -29,9 +29,15 @@ const CHECKBOX = 'checkbox' ;
  *
  * `rounded-field` stands beside the `rounded-box` of the card, and wins : Tailwind writes it after.
  */
-const LAYOUT = 'relative flex h-full min-h-12 min-w-0 items-center gap-3 rounded-field px-3 py-2' ;
+const LAYOUT = 'relative flex min-w-0 items-center gap-3 rounded-field px-3 py-2' ;
 
 const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary' ;
+
+/**
+ * 48 px high with the padding and the border of the tile. On the text, not on the tile : a tile
+ * with a minimum of its own would be squeezed under its content in a column that scrolls.
+ */
+const TEXT = 'flex min-h-7.5 min-w-0 flex-1 flex-col justify-center gap-0.5 wrap-break-word' ;
 
 /** Opaque, for the tile to stand out on the ground of a `FormZone`. */
 const REST = 'border-base-300 bg-base-100 hover:bg-base-100' ;
@@ -88,7 +94,7 @@ const ChoiceTile =
     <label className={ getChoiceCardClasses( { checked , className : [ LAYOUT , FOCUS , checked ? CHECKED : REST , className ] , disabled } ) }>
 
         <input
-            checked   = { checked }
+            checked   = { Boolean( checked ) }
             className = { CONTROL }
             disabled  = { disabled }
             name      = { name }
@@ -99,7 +105,7 @@ const ChoiceTile =
 
         { mark && <span aria-hidden="true" className="flex shrink-0 items-center">{ mark }</span> }
 
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-break-word">
+        <span className={ TEXT }>
 
             <span className={ cn( 'grid grid-cols-1 text-sm' , BOLD_ROOM ) } data-text={ typeof label === 'string' ? label : '' }>
                 <span className={ cn( 'min-w-0 [grid-area:1/1]' , checked && 'font-semibold' ) }>{ label }</span>
