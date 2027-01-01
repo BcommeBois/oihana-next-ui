@@ -202,6 +202,9 @@ texts, the language. It draws its content alone, for a sheet, a window or a page
 
 `onClose` is called before full screen, which would cover the sheet. Leave it out in a page.
 
+For the bar of the application, there is no sheet to write : give the panel to `navbarProps.settings`,
+in [the chrome](#the-chrome).
+
 With children, it holds those and nothing else :
 
 ```jsx
@@ -277,18 +280,19 @@ export default Layout ;
   (the navbar across the whole width, above the drawer).
 - `navbarProps.controls` — the built-in buttons : `fullscreen`, `lang` and `theme` shown by
   default, `sound` and `text` (the size of the texts) **opt-in**. `navbarProps.right` adds the application's own. A class in place of `true`
-  hides one at a width : `{ theme : 'hidden sm:inline-flex' }`, with a `sm:hidden` button in `right` that opens
-  a `BottomSheet`, keeps a phone's bar light.
+  hides one at a width : `{ theme : 'hidden sm:inline-flex' }`.
 - `navbarProps.themeMenu` — **opt-in** : the theme is chosen in a list, the one of the device
   included, in place of the button.
 - `navbarProps.folded` — **opt-in** : the controls kept behind a settings button at the end of the
   bar, which unfolds them on its side : `[ 'sound' , 'theme' , 'text' ]`. They still answer to
   `controls`, and `controls.settings` hides the button and what it unfolds : `'hidden sm:inline-flex'`
   on a phone, where there is no room to unfold.
-- `navbarProps.foldedOpen` and `onFoldedOpenChange` — to hold that state yourself. With a sheet for
-  the same settings on a phone, one state for both lets them go from one to the other when the
-  width changes : `foldedOpen={ wide && open }` in the bar, `open && !wide` for the sheet. Give the
-  sheet `animate={ false }` then : nobody asked for it.
+- `navbarProps.settings` — **opt-in** : the settings of a phone, `<SettingsPanel />` most often. Under
+  `sm`, the bar keeps the search, `right` and one button, which opens them in a sheet. The other
+  controls leave it, whatever `controls` says : put in the panel what a phone needs. What is open goes
+  from `folded` to the sheet when the width changes, and back.
+- `navbarProps.foldedOpen` and `onFoldedOpenChange` — to hold that state yourself, the one of `folded`
+  and of the sheet of `settings`.
 - `search` — finding a page of the menu, **opt-in** : `{ menu : true }` puts a field above it,
   `{ palette : true }` a dialog behind `⌘K` and a magnifying glass in the navbar. `recentPages`
   keeps the last pages opened : [finding a page](../../contexts/navigation/README.md#finding-a-page).

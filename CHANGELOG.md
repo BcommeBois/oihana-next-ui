@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - The settings of a small screen, in a sheet (2027-01-01)
+
+- `Navbar` takes `settings` (none) : under `sm`, the bar keeps the search, `right` and one button, which opens them in a sheet. In a `Dashboard` : `navbarProps={ { folded : [ 'sound' , 'theme' ] , settings : <SettingsPanel /> } }`. The other controls leave the bar there, so put in the panel what a phone needs. From `sm` up, nothing changes.
+- When the width changes, the settings that are open go from the bar to the sheet, and back. There is nothing to write for it.
+- The sheet gives the `SettingsPanel` its title, and closes before full screen.
+- Applications with their own texts : add `components.buttons.settings` if you use it. It is in English otherwise.
+
 ### Added - A panel of settings, ready to use (2027-01-01)
 
 - `SettingsPanel` : the sound, full screen, the theme, the size of the texts and the language, one under the other. Put it in a `BottomSheet`, a `Modal` or a page. A setting that cannot be changed is not drawn. `onClose` closes what holds it before full screen, which would cover it.

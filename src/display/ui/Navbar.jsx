@@ -7,9 +7,11 @@
 
 'use client' ;
 
-import { Fragment } from 'react' ;
+import { Fragment , useState } from 'react' ;
 
 import { MdSettings } from 'react-icons/md' ;
+
+import { useMedia } from 'react-use' ;
 
 import cn from '../../themes/helpers/cn'
 
@@ -24,7 +26,8 @@ import ThemeButton      from '../../components/buttons/ThemeButton';
 
 import NavigationSearchButton from './navigation/NavigationSearchButton' ;
 
-import hiddenFrom from './hiddenFrom' ;
+import hiddenFrom     from './hiddenFrom' ;
+import NavbarSettings from './NavbarSettings' ;
 
 import useConfig from '../../contexts/config/useConfig' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
@@ -40,6 +43,13 @@ from '../../themes/components/navbar' ;
 /** The controls drawn only when `controls` asks for them. */
 const OPT_IN = [ 'sound' , 'text' ] ;
 
+/**
+ * From `sm` up, with `settings`. The query is in `rem`, as Tailwind writes the class : with bigger
+ * texts in the browser, `640px` would open the settings in the view that is hidden.
+ */
+const FROM_SMALL = 'hidden sm:contents' ;
+const SMALL      = '(min-width: 40rem)' ;
+
 /** The bubbles of the controls open under the bar, and stay in the window. */
 const TIP = { tooltipAlign : 'end' , tooltipPosition : 'bottom' } ;
 
@@ -53,7 +63,7 @@ const TIP = { tooltipAlign : 'end' , tooltipPosition : 'bottom' } ;
  * @param {string} [props.configPath='navbar'] - Config context path.
  * @param {Object} [props.controls] - Visibility of the end-section controls, keyed `fullscreen`, `lang`, `search`, `settings`, `sound`, `text` and `theme`. Each value is `true` (shown), `false` (not rendered), or a class name applied to a wrapper — `'hidden lg:inline-flex'` keeps a control off a hand-held screen without this component knowing the application's breakpoint. `fullscreen`, `lang` and `theme` are shown by default ; `sound` — the master switch of every signal, a `SoundButton` — is opt-in, and draws nothing without a `FeedbackProvider` ; `text`, the size of the texts (`TextSizeDropDown`), is opt-in too, and draws nothing without `display` on `ApplicationProviders` ; `settings` is the button of `folded`, and hides with it all that it unfolds ; `search` is shown when there is an `onSearch`. Ignored when `children` replaces the layout.
  * @param {string[]} [props.folded=[]] - The controls kept behind a settings button at the end of the bar, which unfolds them on its side (`ActionsReveal`) : `[ 'sound' , 'theme' ]`. They still answer to `controls`. None by default, and no button.
- * @param {boolean} [props.foldedOpen] - Whether the folded controls are out, decided by the application : to keep them in step with a sheet that shows the same settings on a small screen. The bar decides by itself without it.
+ * @param {boolean} [props.foldedOpen] - Whether the folded controls are out, decided by the application : to keep them in step with a sheet that shows the same settings on a small screen. The bar decides by itself without it. With `settings`, it is the state of their sheet too.
  * @param {'md'|'lg'|'xl'} [props.hideTitleFrom] - Width from which the title, link included, leaves the bar : the logo of a side menu that stays on screen says it already. Shown everywhere by default.
  * @param {React.ReactNode} [props.left] - Extra content in the start section.
  * @param {( open : boolean ) => void} [props.onFoldedOpenChange] - Called when the folded controls come out or go back. With `foldedOpen`, asked to.
@@ -61,6 +71,7 @@ const TIP = { tooltipAlign : 'end' , tooltipPosition : 'bottom' } ;
  * @param {import('../layout/position').PositionValue} [props.position] - CSS position.
  * @param {React.Ref} [props.ref] - Forwarded ref.
  * @param {React.ReactNode} [props.right] - Extra content in the end section.
+ * @param {React.ReactNode} [props.settings] - The settings of a small screen, a `SettingsPanel` most often. Under `sm`, the bar keeps the search, `right` and one button, which opens them in a sheet : the other controls leave it, so put in the panel what a phone needs. From `sm` up, nothing changes. When the width changes, the settings that are open go from `folded` to the sheet, and back. None by default.
  * @param {import('../../themes/filters/shadow').ShadowValue} [props.shadow] - Box shadow.
  * @param {boolean} [props.themeMenu=false] - The theme is chosen in a list, the one of the device included (`ThemeDropDown`), in place of the button that goes from light to dark.
  * @param {string} [props.titleClassName] - The additional title class names.
@@ -83,6 +94,7 @@ const Navbar =
      position : positionProp ,
      ref ,
      right ,
+     settings ,
      shadow  : shadowProp ,
      themeMenu = false ,
      titleClassName : titleClassNameProp ,
@@ -123,7 +135,7 @@ const Navbar =
             : <Fragment key={ key }>{ control }</Fragment> ;
     } ;
 
-    /** In the order of the bar. */
+    /** In the order of the bar. The search comes first. */
     const allControls =
     {
         search     : onSearch && <NavigationSearchButton onClick={ onSearch } { ...TIP } /> ,
@@ -139,7 +151,45 @@ const Navbar =
         .map( ( [ key , control ] ) => renderControl( key , control , !OPT_IN.includes( key ) ) )
         .filter( Boolean ) ;
 
+    const shown    = renderControls( false ) ;
     const unfolded = renderControls( true ) ;
+
+    const hasFold = unfolded.length > 0 && controls?.settings !== false ;
+
+    const wide = useMedia( SMALL , false ) ;
+
+    const [ openState , setOpenState ] = useState( false ) ;
+
+    const open = foldedOpen ?? openState ;
+
+    const handleOpenChange = next =>
+    {
+        setOpenState( next ) ;
+        onFoldedOpenChange?.( next ) ;
+    } ;
+
+    // The sheet has nothing to become in the bar : it does not come back later by itself.
+    if ( settings && wide && openState && !hasFold )
+    {
+        setOpenState( false ) ;
+    }
+
+    const isFoldOpen = settings ? wide && open : open ;
+
+    const isSearch = ( { key } ) => key === 'search' ;
+
+    const others =
+    (
+        <>
+            { shown.filter( control => !isSearch( control ) ) }
+
+            { hasFold && renderControl( 'settings' ,
+                <ActionsReveal icon={ MdSettings } onOpenChange={ handleOpenChange } open={ isFoldOpen } path="components.buttons.settings" { ...TIP }>
+                    { unfolded }
+                </ActionsReveal>
+            ) }
+        </>
+    ) ;
 
     const { title } = useI18n() ;
 
@@ -195,13 +245,16 @@ const Navbar =
 
             <div className={ cn( NAVBAR_END , 'gap-1 mx-2' , !center && 'w-auto shrink-0' ) }>
 
-                { renderControls( false ) }
+                { shown.filter( isSearch ) }
 
-                { unfolded.length > 0 && renderControl( 'settings' ,
-                    <ActionsReveal icon={ MdSettings } onOpenChange={ onFoldedOpenChange } open={ foldedOpen } path="components.buttons.settings" { ...TIP }>
-                        { unfolded }
-                    </ActionsReveal>
-                ) }
+                { settings ? (
+                    <>
+                        <div className={ FROM_SMALL }>{ others }</div>
+                        <NavbarSettings className="sm:hidden" onOpenChange={ handleOpenChange } open={ !wide && open }>
+                            { settings }
+                        </NavbarSettings>
+                    </>
+                ) : others }
 
                 { right }
 

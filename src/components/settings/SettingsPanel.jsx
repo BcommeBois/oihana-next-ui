@@ -5,7 +5,8 @@
  * the theme, the size of the texts, the language.
  *
  * It draws its content alone : put it in a {@link module:components/modals/BottomSheet}, a
- * `Modal`, or a page of its own.
+ * `Modal`, or a page of its own. The `settings` of a {@link module:components/Navbar} put it in a
+ * sheet on a small screen, and give it `onClose` and `title`.
  *
  * With children, it holds those and nothing else : the settings of the library in the order
  * you want, and yours, in {@link module:components/settings/SettingRow}.
@@ -19,8 +20,8 @@
  * @param {Object} props
  * @param {React.ReactNode} [props.children] - The settings, in place of the five of the library.
  * @param {string} [props.className]
- * @param {() => void} [props.onClose] - Closes what holds the panel, at once. Called before full screen, which would cover it. Leave it out in a page.
- * @param {React.ReactNode} [props.title] - A title above. None by default.
+ * @param {() => void} [props.onClose] - Closes what holds the panel, at once. Called before full screen, which would cover it. Leave it out in a page, and in the `settings` of a `Navbar`.
+ * @param {React.ReactNode} [props.title] - A title above. None by default, « Settings » in the `settings` of a `Navbar` : `title={ false }` takes it away.
  *
  * @returns {React.ReactElement}
  *
@@ -42,6 +43,8 @@
  * ```
  */
 
+import { use } from 'react' ;
+
 import cn from '../../themes/helpers/cn' ;
 
 import SettingsContext   from './context' ;
@@ -58,27 +61,33 @@ import ThemeSetting      from './ThemeSetting' ;
 const LINES = '[&>*+*]:mt-2 [&>*+*]:border-t [&>*+*]:border-base-300 [&>*+*]:pt-2 [&>[data-switch]+[data-switch]]:mt-0 [&>[data-switch]+[data-switch]]:border-t-0 [&>[data-switch]+[data-switch]]:pt-0' ;
 
 const SettingsPanel = ( { children , className , onClose , title } ) =>
-(
-    <SettingsContext value={ { onClose } }>
-        <div className={ cn( 'flex min-w-0 flex-col' , className ) }>
+{
+    const sheet = use( SettingsContext ) ;
 
-            { title && <h2 className="px-3 pb-2 font-heading text-lg font-semibold">{ title }</h2> }
+    const heading = title ?? sheet.title ;
 
-            <div className={ cn( 'flex min-w-0 flex-col' , LINES ) }>
-                { children ?? (
-                    <>
-                        <SoundSetting />
-                        <FullscreenSetting />
-                        <ThemeSetting />
-                        <TextSizeSetting />
-                        <LangSetting />
-                    </>
-                ) }
+    return (
+        <SettingsContext value={ { onClose : onClose ?? sheet.onClose } }>
+            <div className={ cn( 'flex min-w-0 flex-col' , className ) }>
+
+                { heading && <h2 className="px-3 pb-2 font-heading text-lg font-semibold">{ heading }</h2> }
+
+                <div className={ cn( 'flex min-w-0 flex-col' , LINES ) }>
+                    { children ?? (
+                        <>
+                            <SoundSetting />
+                            <FullscreenSetting />
+                            <ThemeSetting />
+                            <TextSizeSetting />
+                            <LangSetting />
+                        </>
+                    ) }
+                </div>
+
             </div>
-
-        </div>
-    </SettingsContext>
-) ;
+        </SettingsContext>
+    ) ;
+} ;
 
 SettingsPanel.displayName = 'SettingsPanel' ;
 

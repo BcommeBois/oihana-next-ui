@@ -20,17 +20,13 @@
  * @returns {React.ReactElement}
  */
 
-import { useState } from 'react' ;
-
 import { usePathname } from 'next/navigation' ;
-
-import { useMedia } from 'react-use' ;
 
 import ApplicationProviders from '../display/ApplicationProviders' ;
 
 import Dashboard from '../display/ui/Dashboard' ;
 
-import SettingsMenu from './SettingsMenu' ;
+import SettingsPanel from '../components/settings/SettingsPanel' ;
 
 import config       from '../@configs' ;
 import languages    from '../@configs/languages' ;
@@ -54,31 +50,20 @@ const FEEDBACK_STORAGE_KEY = 'oihana-next-ui:lab:feedback' ;
  */
 const FULLSCREEN_STORAGE_KEY = 'oihana-next-ui:lab:fullscreen' ;
 
-const FROM_SMALL = 'hidden sm:inline-flex' ;
-
-/** The width of `sm`, in `rem` as Tailwind writes it : it follows the size of text set in the browser. */
-const SMALL = '(min-width: 40rem)' ;
-
 /**
  * The lab's navbar shows the sound switch, off by default elsewhere : the
  * signals, scanner and scan field pages all make sounds. The theme is chosen in a
  * list, and so is the size of the texts : both off by default too. The three are
  * behind the settings button.
  *
- * On a phone, the bar keeps the search ; the other controls are in a sheet.
+ * On a phone, the bar keeps the search ; the settings are in a sheet.
  * @type {Object}
  */
 const NAVBAR_PROPS =
 {
-    controls :
-    {
-        fullscreen : FROM_SMALL ,
-        lang       : FROM_SMALL ,
-        settings   : FROM_SMALL ,
-        sound      : true ,
-        text       : true ,
-    } ,
+    controls  : { sound : true , text : true } ,
     folded    : [ 'sound' , 'theme' , 'text' ] ,
+    settings  : <SettingsPanel /> ,
     themeMenu : true ,
 } ;
 
@@ -99,31 +84,6 @@ const FULLSCREEN_LOCK_ESCAPE = true ;
 
 /** Pages shown in a frame, with a chrome of their own. */
 const PREVIEW = '/preview/' ;
-
-/**
- * The chrome, whose settings are out of the bar or in a sheet. One state for both : when the width
- * of the window changes, the settings that are open go from one to the other.
- */
-const Chrome = ( { children } ) =>
-{
-    const wide = useMedia( SMALL , false ) ;
-
-    const [ open , setOpen ] = useState( false ) ;
-
-    const navbarProps =
-    {
-        ...NAVBAR_PROPS ,
-        foldedOpen         : wide && open ,
-        onFoldedOpenChange : setOpen ,
-        right              : <SettingsMenu className="sm:hidden" onOpenChange={ setOpen } open={ !wide && open } /> ,
-    } ;
-
-    return (
-        <Dashboard navbarProps={ navbarProps } recentPages={ RECENT_PAGES }>
-            { children }
-        </Dashboard>
-    ) ;
-} ;
 
 const Application = ( { children , initialLang } ) =>
 {
@@ -146,7 +106,7 @@ const Application = ( { children , initialLang } ) =>
     >
         { bare
             ? children
-            : <Chrome>{ children }</Chrome> }
+            : <Dashboard navbarProps={ NAVBAR_PROPS } recentPages={ RECENT_PAGES }>{ children }</Dashboard> }
     </ApplicationProviders>
     ) ;
 } ;
