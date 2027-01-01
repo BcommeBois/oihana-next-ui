@@ -33,10 +33,10 @@ describe( 'ChoiceTile' , () =>
         const rest   = classesOf( render() , 'label' ) ;
         const chosen = classesOf( render( { checked : true } ) , 'label' ) ;
 
-        expect( rest ).toEqual( expect.arrayContaining( [ 'rounded-field' , 'border-base-300' , 'bg-base-100' , 'hover:border-primary/40' , 'hover:bg-base-100' ] ) ) ;
-        expect( chosen ).toEqual( expect.arrayContaining( [ 'rounded-field' , 'border-primary' , 'bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-base-100))]' ] ) ) ;
+        expect( rest ).toEqual( expect.arrayContaining( [ 'rounded-(--radius-field)' , 'border-base-300' , 'bg-base-100' , 'hover:border-primary/40' ] ) ) ;
+        expect( chosen ).toEqual( expect.arrayContaining( [ 'rounded-(--radius-field)' , 'border-primary' , 'bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-base-100))]' ] ) ) ;
 
-        for ( const replaced of [ 'border-base-300/60' , 'hover:bg-base-200/30' ] )
+        for ( const replaced of [ 'rounded-box' , 'border-base-300/60' , 'hover:bg-base-200/30' ] )
         {
             expect( rest ).not.toContain( replaced ) ;
         }
@@ -45,7 +45,7 @@ describe( 'ChoiceTile' , () =>
         expect( chosen.filter( name => name.startsWith( 'hover:' ) ) ).toEqual( [] ) ;
     } ) ;
 
-    test( 'nothing moves when it is chosen : the tick and the bold keep their room' , () =>
+    test( 'nothing moves when it is chosen : the tick keeps its place, the name its width' , () =>
     {
         const rest   = render() ;
         const chosen = render( { checked : true } ) ;
@@ -54,13 +54,11 @@ describe( 'ChoiceTile' , () =>
         expect( tickOf( chosen ) ).not.toContain( 'opacity-0' ) ;
         expect( tickOf( rest ).filter( name => name !== 'opacity-0' ) ).toEqual( tickOf( chosen ) ) ;
 
-        for ( const html of [ rest , chosen ] )
-        {
-            expect( html ).toContain( 'data-text="At home"' ) ;
-        }
+        expect( rest ).toContain( '<span class="text-sm">At home</span>' ) ;
+        expect( chosen ).toContain( '<span class="text-sm [-webkit-text-stroke:0.035em_currentColor]">At home</span>' ) ;
 
-        expect( chosen ).toMatch( /<span class="[^"]*\sfont-semibold">At home<\/span>/ ) ;
-        expect( rest ).not.toMatch( /\sfont-semibold">At home/ ) ;
+        // A heavier weight has wider letters.
+        expect( chosen ).not.toMatch( /font-(medium|semibold|bold)/ ) ;
     } ) ;
 
     test( 'the mark is decorative, the mark and the sentence are optional' , () =>
@@ -70,7 +68,7 @@ describe( 'ChoiceTile' , () =>
         expect( html ).toMatch( /<span aria-hidden="true"[^>]*><i data-mark/ ) ;
         expect( html ).toContain( '>In two days.</span>' ) ;
 
-        expect( render().match( /<span/g ) ).toHaveLength( 3 ) ;
+        expect( render().match( /<span/g ) ).toHaveLength( 2 ) ;
     } ) ;
 
     test( 'disabled, it is dimmed and does not answer the pointer' , () =>
@@ -105,6 +103,14 @@ describe( 'ChoiceTile' , () =>
 
         expect( classes ).toContain( 'px-5' ) ;
         expect( classes ).not.toContain( 'px-3' ) ;
+    } ) ;
+
+    test( 'className changes the corners and the ground, under the pointer too' , () =>
+    {
+        const classes = classesOf( render( { className : 'rounded-2xl bg-base-200' } ) , 'label' ) ;
+
+        expect( classes.filter( name => name.startsWith( 'rounded-' ) ) ).toEqual( [ 'rounded-2xl' ] ) ;
+        expect( classes.filter( name => name.includes( 'bg-' ) ) ).toEqual( [ 'bg-base-200' ] ) ;
     } ) ;
 
     test( 'onChange gets the state, then the event' , () =>

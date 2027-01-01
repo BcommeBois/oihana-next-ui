@@ -52,6 +52,9 @@ const InputLongTitlesDemo = ( { path = 'demo.inputs.longTitles' } = {} ) =>
                     <Input label={ <>{ t.address } { badge }</> } />
                     <Input label={ <>{ t.word } { badge }</> } />
                 </div>
+                <div className="flex max-w-28!">
+                    <Input className="flex-1" label={ t.word } />
+                </div>
             </div>
 
         </Container>

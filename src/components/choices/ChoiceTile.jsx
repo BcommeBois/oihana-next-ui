@@ -10,15 +10,15 @@
  * yes or no, or for a layout of your own. Radios then go in a `role="radiogroup"`
  * that has a name, and share their `name`.
  *
- * The tile keeps its size when it is chosen : the tick has its place while it is hidden,
- * and a `label` given as a string has the room of its bold.
+ * Nothing moves when it is chosen : the tick has its place while it is hidden, and the
+ * name is thickened without taking more room.
  *
  * @module components/choices/ChoiceTile
  */
 
 import { MdCheckCircle } from 'react-icons/md' ;
 
-import getChoiceCardClasses from '../../themes/components/choiceCard' ;
+import getChoiceCardClasses , { CHOICE_CARD , CHOICE_CARD_HOVER } from '../../themes/components/choiceCard' ;
 import cn                   from '../../themes/helpers/cn' ;
 
 const CHECKBOX = 'checkbox' ;
@@ -26,10 +26,17 @@ const CHECKBOX = 'checkbox' ;
 /**
  * The layout of the tile. `relative` holds the hidden control : placed further out, it
  * would make a scrolling window taller, and reaching it would move the whole window.
- *
- * `rounded-field` stands beside the `rounded-box` of the card, and wins : Tailwind writes it after.
  */
-const LAYOUT = 'relative flex min-w-0 items-center gap-3 rounded-field px-3 py-2' ;
+const LAYOUT = 'relative flex min-w-0 items-center gap-3 px-3 py-2' ;
+
+/**
+ * Takes the place of the shape of the choice card, whose `rounded-box` would stay beside any other
+ * corner. Written this way, the corners give way to those of `className`, `rounded-box` included.
+ */
+const SHAPE = 'cursor-pointer rounded-(--radius-field) border transition-colors' ;
+
+/** The border alone : a ground of its own would hide the one of `className`. */
+const HOVER = 'hover:border-primary/40' ;
 
 const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary' ;
 
@@ -40,7 +47,7 @@ const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ha
 const TEXT = 'flex min-h-7.5 min-w-0 flex-1 flex-col justify-center gap-0.5 wrap-break-word' ;
 
 /** Opaque, for the tile to stand out on the ground of a `FormZone`. */
-const REST = 'border-base-300 bg-base-100 hover:bg-base-100' ;
+const REST = 'border-base-300 bg-base-100' ;
 
 /** The `primary` wash of the choice card, on `base-100` rather than on what is behind. */
 const CHECKED = 'bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-base-100))]' ;
@@ -48,8 +55,8 @@ const CHECKED = 'bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-base
 /** As tall as the tile, for the whole tile to scroll into view when the keyboard reaches it. */
 const CONTROL = 'sr-only inset-y-0 h-full scroll-my-2' ;
 
-/** An unseen bold copy of the name, in the same cell : the tile has the same height, chosen or not. */
-const BOLD_ROOM = 'after:invisible after:font-semibold after:content-[attr(data-text)] after:[grid-area:1/1]' ;
+/** A bold that does not widen the letters, as `font-semibold` does : a word would go to the next line. */
+const BOLD = '[-webkit-text-stroke:0.035em_currentColor]' ;
 
 /**
  * @param {Object}          props
@@ -91,7 +98,16 @@ const ChoiceTile =
     value ,
 }) =>
 (
-    <label className={ getChoiceCardClasses( { checked , className : [ LAYOUT , FOCUS , checked ? CHECKED : REST , className ] , disabled } ) }>
+    <label
+        className = { getChoiceCardClasses
+        ({
+            after     : { [ CHOICE_CARD ] : false , [ CHOICE_CARD_HOVER ] : false } ,
+            before    : { [ SHAPE ] : true } ,
+            checked ,
+            className : [ LAYOUT , FOCUS , checked ? CHECKED : REST , !checked && !disabled && HOVER , className ] ,
+            disabled ,
+        }) }
+    >
 
         <input
             checked   = { Boolean( checked ) }
@@ -107,9 +123,7 @@ const ChoiceTile =
 
         <span className={ TEXT }>
 
-            <span className={ cn( 'grid grid-cols-1 text-sm' , BOLD_ROOM ) } data-text={ typeof label === 'string' ? label : '' }>
-                <span className={ cn( 'min-w-0 [grid-area:1/1]' , checked && 'font-semibold' ) }>{ label }</span>
-            </span>
+            <span className={ cn( 'text-sm' , checked && BOLD ) }>{ label }</span>
 
             { helper && <span className="text-xs text-base-content/70">{ helper }</span> }
 

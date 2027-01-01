@@ -81,9 +81,15 @@ describe( 'the title of a field' , () =>
         // What is beside it gives its room first, an icon apart.
         expect( renderToStaticMarkup( <FieldTitle>Anticonstitutionnellement<b>*</b></FieldTitle> ) ).toContain( ':shrink-[99]' ) ;
         expect( renderToStaticMarkup( <FieldTitle>Adresse<b>*</b></FieldTitle> ) ).not.toContain( ':shrink-[99]' ) ;
+    } ) ;
 
-        // Alone, it has the whole width.
-        expect( renderToStaticMarkup( <FieldTitle>Anticonstitutionnellement</FieldTitle> ) ).toContain( '<span data-text="">' ) ;
+    test( 'a long word alone wraps, rather than widening a field in a row' , () =>
+    {
+        const draw = text => renderToStaticMarkup( <FieldTitle>{ text }</FieldTitle> ) ;
+
+        expect( draw( 'Anticonstitutionnellement' ) ).toContain( '<span class="min-w-16! wrap-anywhere" data-text="">' ) ;
+        expect( draw( 'Anticonstitutionnellement' ) ).not.toContain( ':shrink-[99]' ) ;
+        expect( draw( 'Adresse électronique' ) ).toContain( '<span data-text="">' ) ;
     } ) ;
 
     test( 'sends a badge under the title when it has no room beside it' , () =>

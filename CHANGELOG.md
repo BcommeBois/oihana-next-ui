@@ -10,9 +10,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added - Choose among a few answers in tiles (2027-01-01)
 
-- `ChoiceTiles` : a question whose answers are seen all at once, each one in a tile with its icon, its name and its sentence. One answer, or several with `multiple` ; a value that is in no option is kept. One, two or three `columns`, always one on a phone, or a grid of your own with `gridClassName`.
-- `ChoiceTile` : one of these tiles alone, a real radio or checkbox drawn as a card. It keeps its size when it is chosen.
+- `ChoiceTiles` : a question whose answers are seen all at once, each one in a tile with its icon, its name and its sentence. One answer, or several with `multiple` ; a value that is in no option is kept. One, two or three `columns`, always one on a phone, or a grid of your own with `gridClassName`, given without `columns`.
+- `ChoiceTile` : one of these tiles alone, a real radio or checkbox drawn as a card. Nothing moves when it is chosen. It has the height of its content, 48 px at least. Put inside another element, it fills it with `className="h-full"`. `className` also changes its corners and its ground.
 - In a `FormZone`, name the group with `aria-label` : the title is already written above.
+
+### Fixed - Title of a field (2027-01-01)
+
+- A single word of 16 letters or more, alone in the title of a narrow field, no longer widens the field when it is in a row. It wraps.
 
 ## [0.84.0] — 2026-12-31
 

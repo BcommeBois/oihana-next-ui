@@ -10,6 +10,9 @@ const LONG_WORD = /[^\s-]{16}/ ;
 /** Such a word is cut when it does not fit beside the rest, and only then. `wrap-anywhere`, for it not to widen the field. */
 const MAY_BREAK = 'min-w-16 wrap-anywhere' ;
 
+/** Alone, it wins over the `min-w-0` of a single text : in a row that is tight, it would shrink to a letter a line. */
+const MAY_BREAK_ALONE = 'min-w-16! wrap-anywhere' ;
+
 /** The rest gives its room first, as far as its own words let it. */
 const REST_FIRST = '[&>:not(img,svg,.shrink-0,[data-text])]:shrink-[99]' ;
 
@@ -29,7 +32,9 @@ const holdTexts = node =>
         // Between two elements, a space is not drawn. One that does not break is.
         if ( /[^ \t\r\n]/.test( text ) )
         {
-            parts.push( <span className={ !alone && LONG_WORD.test( text ) ? MAY_BREAK : undefined } data-text="" key={ `text-${ parts.length }` }>{ text }</span> ) ;
+            const breaks = alone ? MAY_BREAK_ALONE : MAY_BREAK ;
+
+            parts.push( <span className={ LONG_WORD.test( text ) ? breaks : undefined } data-text="" key={ `text-${ parts.length }` }>{ text }</span> ) ;
         }
 
         text = '' ;
@@ -55,7 +60,7 @@ const holdTexts = node =>
 
 /**
  * The title above a field. Too long for its field, it wraps, inside a word when it has
- * to ; beside something else in a row, it never gets narrower than its longest word.
+ * to, and does not widen it ; beside something else in a row, it never gets narrower than its longest word.
  *
  * So does a text beside an icon, an `svg` or an `img`. Beside anything else, a star or a badge, it
  * wraps between its words, and inside a word of 16 letters or more that is longer than the room left.
