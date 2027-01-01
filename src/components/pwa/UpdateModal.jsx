@@ -117,7 +117,7 @@ const UpdateModal =
         <Modal
             ref                  = { modalRef }
             title                = { t.title ?? 'Update available' }
-            icon                 = { <MdSystemUpdateAlt size={ 20 } /> }
+            icon                 = { <MdSystemUpdateAlt size="1.25rem" /> }
             maxWidth             = "max-w-md"
             modalBoxClassName    = "text-base-content"
             fullScreenBreakpoint = "md"

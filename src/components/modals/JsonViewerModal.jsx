@@ -109,7 +109,7 @@ const JsonViewerModal =
             agree                = { agree ?? t.agree ?? 'Close' }
             agreeColor           = "neutral"
             fullScreenBreakpoint = "md"
-            icon                 = { <MdDataObject size={ 20 } /> }
+            icon                 = { <MdDataObject size="1.25rem" /> }
             maxWidth             = "max-w-4xl"
             portal
             ref                  = { ref }

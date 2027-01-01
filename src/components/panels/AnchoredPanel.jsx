@@ -174,7 +174,7 @@ const AnchoredPanel =
                         onClick    = { () => onClose?.() }
                         aria-label = { closeText }
                     >
-                        <MdClose size={ 20 } aria-hidden="true" />
+                        <MdClose size="1.25rem" aria-hidden="true" />
                     </button>
                 }
                 footerNode           = { sheetFooter ?? ( footer && (

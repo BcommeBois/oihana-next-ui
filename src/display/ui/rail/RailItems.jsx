@@ -21,7 +21,7 @@ import styles from './styles/rail.module.css' ;
 const RailTitle = ( { item : { className , Icon , label } } ) =>
 (
     <li className={ cn( styles.caption , className ) }>
-        { Icon && <Icon aria-hidden size={ 16 } /> }
+        { Icon && <Icon aria-hidden size="1rem" /> }
         <span>{ label }</span>
     </li>
 ) ;

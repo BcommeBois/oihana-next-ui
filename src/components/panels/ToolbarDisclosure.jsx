@@ -128,7 +128,7 @@ const ToolbarDisclosure =
                     ) }
                     onClick       = { toggle }
                 >
-                    <ToggleIcon aria-hidden="true" size={ 18 } />
+                    <ToggleIcon aria-hidden="true" size="1.125rem" />
                     <span className="hidden sm:inline">{ label ?? toolbarLabel }</span>
                     { activeCount > 0 &&
                         <span className="badge badge-xs badge-primary">{ activeCount }</span>

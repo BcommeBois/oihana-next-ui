@@ -43,6 +43,25 @@ export const GRID = 'grid' ;
  */
 export const chartKinds = [ CARTESIAN , RADIAL , GRID ] ;
 
+/** Multiplies every length of an object, and leaves the rest. */
+const scaleLengths = ( lengths , textScale ) => textScale === 1 ? lengths : Object.fromEntries
+(
+    Object.entries( lengths ).map( ( [ key , value ] ) => [ key , typeof value === 'number' ? value * textScale : value ] ) ,
+) ;
+
+/** The same for an axis, where a number is not always a length : a rotation, a count of ticks. */
+const scaleAxis = ( axis , textScale ) =>
+{
+    if ( !axis || textScale === 1 )
+    {
+        return axis ;
+    }
+
+    const { legendOffset , tickPadding , tickSize } = axis ;
+
+    return { ...axis , ...scaleLengths( { legendOffset , tickPadding , tickSize } , textScale ) } ;
+} ;
+
 /**
  * Resolves a chart's margin and axes in one pass.
  *
@@ -55,6 +74,7 @@ export const chartKinds = [ CARTESIAN , RADIAL , GRID ] ;
  * @param {string} [props.kind='cartesian'] - `'cartesian'`, `'radial'` or `'grid'`.
  * @param {Object} [props.margin] - Explicit margin overrides, merged last.
  * @param {boolean} [props.outsideLabels=false] - Radial only — labels drawn outside the plotted shape.
+ * @param {number} [props.textScale=1] - What the margin and the distances of an axis are multiplied by, to hold bigger texts. The explicit ones too.
  * @param {boolean} [props.weekdayLabels=false] - Grid only — spelled-out weekday names down the left.
  * @param {Object|boolean} [props.xAxis] - The x axis config.
  * @param {string} [props.xAxisPosition='bottom'] - `'bottom'` or `'top'` ; a heatmap labels its columns on top.
@@ -72,6 +92,7 @@ export const getChartLayout = ( {
     kind = CARTESIAN ,
     margin ,
     outsideLabels = false ,
+    textScale = 1 ,
     weekdayLabels = false ,
     xAxis ,
     xAxisPosition = 'bottom' ,
@@ -94,24 +115,26 @@ export const getChartLayout = ( {
         resolvedMargin = getChartMargin( { xAxis , yAxis , margin } ) ;
     }
 
+    const scaledMargin = scaleLengths( resolvedMargin , textScale ) ;
+
     // Nothing to draw an axis on.
     if ( kind === RADIAL )
     {
-        return { margin : resolvedMargin , axisBottom : null , axisTop : null , axisLeft : null } ;
+        return { margin : scaledMargin , axisBottom : null , axisTop : null , axisLeft : null } ;
     }
 
-    const axisX = getChartAxis
+    const axisX = scaleAxis( getChartAxis
     ({
         axis     : xAxis ?? {} ,
         margin   : resolvedMargin ,
         position : xAxisPosition ,
         scale    : xScaleType ,
-    }) ;
+    }) , textScale ) ;
 
-    const axisLeft = getChartAxis( { axis : yAxis ?? {} , margin : resolvedMargin , position : 'left' } ) ;
+    const axisLeft = scaleAxis( getChartAxis( { axis : yAxis ?? {} , margin : resolvedMargin , position : 'left' } ) , textScale ) ;
 
     return {
-        margin     : resolvedMargin ,
+        margin     : scaledMargin ,
         axisBottom : xAxisPosition === 'bottom' ? axisX : null ,
         axisTop    : xAxisPosition === 'top'    ? axisX : null ,
         axisLeft ,

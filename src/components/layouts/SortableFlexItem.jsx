@@ -98,7 +98,7 @@ const SortableFlexItem =
                     ref                  = { handleRef }
                     type                 = "button"
                 >
-                    <MdDragIndicator size={ 14 } />
+                    <MdDragIndicator size="0.875rem" />
                 </button>
             )}
             { children }

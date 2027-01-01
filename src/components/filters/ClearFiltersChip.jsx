@@ -66,7 +66,7 @@ const ClearFiltersChip = ( { className , count , label , onClick , path } ) =>
             className  = { cn( CLEAR_FILTERS_CHIP , className ) }
             onClick    = { onClick }
         >
-            <MdClose size={ 14 } aria-hidden="true" className="shrink-0" />
+            <MdClose size="0.875rem" aria-hidden="true" className="shrink-0" />
             { text }
         </button>
     ) ;

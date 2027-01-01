@@ -4,6 +4,7 @@ import { useMemo , useState } from 'react' ;
 
 import useI18n from '../../contexts/locale/useI18n' ;
 import useLang from '../../contexts/lang/useLang' ;
+import useDisplay from '../../contexts/display/useDisplay' ;
 
 import useDropdownPosition from '../../themes/hooks/useDropdownPosition' ;
 
@@ -120,6 +121,8 @@ const SchedulerMonth =
     const { lang } = useLang() ;
     const labels   = useI18n( path ) ;
 
+    const { scale : textScale } = useDisplay() ;
+
     const [ openDay , setOpenDay ] = useState( null ) ;
 
     // One hook for forty-two possible anchors : the returned ref is a plain one,
@@ -211,7 +214,7 @@ const SchedulerMonth =
                                     </span>
 
                                     {/* The rails are an overlay ; this is the room they need. */}
-                                    <span style={{ height : week.rails * MONTH_RAIL_HEIGHT }} aria-hidden="true" />
+                                    <span style={{ height : week.rails * MONTH_RAIL_HEIGHT * textScale }} aria-hidden="true" />
 
                                     { dots.length > 0 && (
                                         <span className={ SCHEDULER_MONTH_DOTS } aria-hidden="true">
@@ -229,7 +232,7 @@ const SchedulerMonth =
                         } ) }
                     </div>
 
-                    <div className={ SCHEDULER_MONTH_RAILS } style={{ top : MONTH_HEADER_HEIGHT }}>
+                    <div className={ SCHEDULER_MONTH_RAILS } style={{ top : MONTH_HEADER_HEIGHT * textScale }}>
                         { week.bars.map( bar => (
                             <SchedulerEvent
                                 key             = { `${ bar.event.id }-${ bar.column }` }

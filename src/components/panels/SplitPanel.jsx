@@ -337,7 +337,7 @@ const SplitPanel =
                             className  = "btn btn-sm btn-circle btn-ghost absolute top-2 end-2 z-1"
                             aria-label = { closeLabel }
                         >
-                            <CloseIcon size={ 18 } />
+                            <CloseIcon size="1.125rem" />
                         </label>
                     ) }
 

@@ -11,6 +11,10 @@
  * the opening : judged on that, it opens downward and overflows a moment later.
  * Estimate the full panel instead.
  *
+ * **It is an estimate for texts at their default size.** A panel is as large as
+ * its texts, so the figure is multiplied by what one `rem` is worth on the page :
+ * nothing to do in a caller when the reader enlarges them.
+ *
  * - **direction** — `top` / `bottom` : the side where the panel fits, else the
  *   roomier one. `left` / `right` likewise, when one of them is preferred.
  * - **placement** — along a top / bottom panel : against the edge that has room
@@ -19,6 +23,17 @@
  *
  * @module themes/helpers/resolveDropdownPosition
  */
+
+import { ROOT_FONT_SIZE } from './toRem' ;
+
+/** How much bigger than their default size the texts of the page are. */
+const getRootScale = () =>
+{
+    const root = globalThis.document?.documentElement ;
+    const size = root ? Number.parseFloat( globalThis.getComputedStyle?.( root )?.fontSize ) : Number.NaN ;
+
+    return size > 0 ? size / ROOT_FONT_SIZE : 1 ;
+} ;
 
 /**
  * @typedef {'top'|'bottom'|'left'|'right'} DropdownDirection
@@ -106,6 +121,7 @@ export const resolveVerticalPlacement = ( rect , panelHeight , viewportHeight ) 
  * @param {number}            [options.panelHeight=140]            - Estimated FULL panel height in px.
  * @param {DropdownDirection} [options.preferredDirection='bottom'] - The axis to open on, and the fallback.
  * @param {DropdownPlacement} [options.preferredPlacement='end']    - Kept for an axis other than the four sides.
+ * @param {number}            [options.rootScale]                  - How much bigger than 16 px the texts of the page are. Read from the page.
  * @param {number}            [options.viewportWidth]              - Defaults to `window.innerWidth`.
  * @param {number}            [options.viewportHeight]             - Defaults to `window.innerHeight`.
  *
@@ -118,15 +134,19 @@ export const resolveVerticalPlacement = ( rect , panelHeight , viewportHeight ) 
  */
 const resolveDropdownPosition = ( rect ,
 {
-    panelWidth         = 176 ,
-    panelHeight        = 140 ,
+    panelWidth         : widthAtDefault  = 176 ,
+    panelHeight        : heightAtDefault = 140 ,
     preferredDirection = 'bottom' ,
     preferredPlacement = 'end' ,
+    rootScale          = getRootScale() ,
     viewportWidth ,
     viewportHeight ,
 }
 = {} ) =>
 {
+    const panelWidth  = widthAtDefault  * rootScale ;
+    const panelHeight = heightAtDefault * rootScale ;
+
     const vw = viewportWidth  ?? window.innerWidth ;
     const vh = viewportHeight ?? window.innerHeight ;
 

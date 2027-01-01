@@ -128,7 +128,7 @@ const RecentChipsBar = (
                                 type       = "button"
                                 onClick    = { () => onRemove( item.key ) }
                             >
-                                <MdClose aria-hidden size={ 12 } />
+                                <MdClose aria-hidden size="0.75rem" />
                             </button>
                         </span>
                     ) ;

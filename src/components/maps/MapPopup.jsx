@@ -17,7 +17,8 @@ import { withoutPointFields } from '../../helpers/geo/pointFields' ;
 
 import focusFirst from '../../helpers/keyboard/focusFirst' ;
 
-import cn from '../../themes/helpers/cn' ;
+import cn    from '../../themes/helpers/cn' ;
+import toRem from '../../themes/helpers/toRem' ;
 
 import { getMapPopupClassNames } from '../../themes/components/map' ;
 import getButtonClassNames from '../../themes/components/button' ;
@@ -25,7 +26,7 @@ import getButtonClassNames from '../../themes/components/button' ;
 import { Popup } from './engine' ;
 
 /** MapLibre caps a popup at 240px, which is narrow for anything but a sentence. */
-const DEFAULT_MAX_WIDTH = '320px' ;
+const DEFAULT_MAX_WIDTH = 320 ;
 
 /** Enough to clear a marker of the usual size without floating away from it. */
 const DEFAULT_OFFSET = 14 ;
@@ -90,7 +91,7 @@ export const spreadOffset = ( distance ) => ({
  * @param {boolean} [props.focusAfterOpen=true] - Move the focus into the bubble as it opens.
  * @param {number} props.latitude - Latitude in WGS 84.
  * @param {number} props.longitude - Longitude in WGS 84.
- * @param {string|number} [props.maxWidth='320px'] - Ceiling on the bubble's width.
+ * @param {string|number} [props.maxWidth=320] - Ceiling on the bubble's width. A number is in pixels for texts at 100 %, and grows with them.
  * @param {number|number[]|Object} [props.offset=14] - Distance from the point, in pixels. A number is spread over the eight anchors so the bubble always moves *away* ; an array or an object is handed to the engine as is.
  * @param {Function} [props.onClose] - Called when the bubble closes, however it closed.
  * @param {string} [props.path='components.alert'] - i18n path the close label is read from.
@@ -173,7 +174,7 @@ const MapPopup =
             closeOnMove  = { closeOnMove }
             latitude     = { latitude }
             longitude    = { longitude }
-            maxWidth     = { typeof maxWidth === 'number' ? `${ maxWidth }px` : maxWidth }
+            maxWidth     = { toRem( maxWidth ) }
             offset       = { typeof offset === 'number' ? spreadOffset( offset ) : offset }
             onClose      = { onClose }
             { ...withoutPointFields( rest ) }

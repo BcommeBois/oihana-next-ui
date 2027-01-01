@@ -4,6 +4,7 @@ import { useEffect , useMemo , useRef } from 'react' ;
 
 import useI18n    from '../../contexts/locale/useI18n' ;
 import useLang    from '../../contexts/lang/useLang' ;
+import useDisplay from '../../contexts/display/useDisplay' ;
 import useNow     from '../../hooks/useNow' ;
 import useTimeDrag , { CREATE , MOVE , RESIZE_END , RESIZE_START } from '../../hooks/useTimeDrag' ;
 
@@ -59,6 +60,9 @@ import
 import Tooltip from '../Tooltip' ;
 
 import SchedulerEvent from './SchedulerEvent' ;
+
+/** A one-minute event still has to be visible and clickable. */
+const MIN_BLOCK_HEIGHT = 14 ;
 
 /** Minutes in a day, the ceiling of every bound here. */
 const DAY_MINUTES = 24 * 60 ;
@@ -138,7 +142,7 @@ const DAY_MINUTES = 24 * 60 ;
  * @param {(event: Object, to: Object) => void} [props.onEventResize] - Called once on release, with `{ start , end }`.
  * @param {boolean} [props.resizable=false] - Let a block's edges be pulled.
  * @param {string} [props.path='components.scheduler'] - i18n path the labels are read from.
- * @param {number} [props.pixelsPerHour=48] - Zoom.
+ * @param {number} [props.pixelsPerHour=48] - Zoom, for texts at 100 %. It grows with them.
  * @param {(event: Object, context: Object) => React.ReactNode} [props.renderEvent] - Renders an event, in place of the default block.
  * @param {string} [props.scrollTime='08:00'] - Where the grid lands on mount.
  * @param {number} [props.slotDuration=30] - Minutes between two rules. The hour is drawn stronger than the half.
@@ -183,14 +187,20 @@ const SchedulerTimeGrid =
     const { lang } = useLang() ;
     const labels   = useI18n( path ) ;
 
+    // What is counted in pixels follows the size of the texts it holds.
+    const { scale : textScale } = useDisplay() ;
+
+    const hourHeight = pixelsPerHour * textScale ;
+    const minHeight  = MIN_BLOCK_HEIGHT * textScale ;
+
     const axisRef = useRef( null ) ;
     const bodyRef = useRef( null ) ;
     const now     = useNow({ enabled : nowIndicator }) ;
 
     const scale = useMemo
     (
-        () => createTimeScale({ dayStart , dayEnd , pixelsPerHour , snapMinutes }) ,
-        [ dayStart , dayEnd , pixelsPerHour , snapMinutes ] ,
+        () => createTimeScale({ dayStart , dayEnd , pixelsPerHour : hourHeight , snapMinutes }) ,
+        [ dayStart , dayEnd , hourHeight , snapMinutes ] ,
     ) ;
 
     const days = useMemo( () =>
@@ -236,6 +246,7 @@ const SchedulerTimeGrid =
         bodyRef ,
         createDuration ,
         days ,
+        minSize  : minHeight ,
         onCreate : onEventCreate ,
         onMove   : onEventMove ,
         onResize : onEventResize ,
@@ -257,12 +268,12 @@ const SchedulerTimeGrid =
 
         for ( let minute = dayStart ; minute <= dayEnd ; minute += step )
         {
-            list.push({ minute , offset : ( minute - dayStart ) * pixelsPerHour / 60 , hour : minute % 60 === 0 }) ;
+            list.push({ minute , offset : ( minute - dayStart ) * hourHeight / 60 , hour : minute % 60 === 0 }) ;
         }
 
         return list ;
     }
-    , [ dayStart , dayEnd , slotDuration , pixelsPerHour ] ) ;
+    , [ dayStart , dayEnd , slotDuration , hourHeight ] ) ;
 
     // Land on the working hours rather than on midnight, once, on mount.
     useEffect( () =>
@@ -320,7 +331,7 @@ const SchedulerTimeGrid =
 
         // An edge is only offered where it is real : the middle day of a
         // three-day event has no start to pull, and the last has no end.
-        const pullStart = stretchy && !segment.continuesBefore && height >= TIMEGRID_BOTH_HANDLES_HEIGHT ;
+        const pullStart = stretchy && !segment.continuesBefore && height >= TIMEGRID_BOTH_HANDLES_HEIGHT * textScale ;
         const pullEnd   = stretchy && !segment.continuesAfter ;
 
         const position =
@@ -397,7 +408,7 @@ const SchedulerTimeGrid =
         // Half an hour at the default zoom is twenty-four pixels — less than two
         // lines of text need. What does not fit is not printed at all, rather than
         // printed and cut through the middle.
-        const stacked = height >= TIMEGRID_STACKED_HEIGHT ;
+        const stacked = height >= TIMEGRID_STACKED_HEIGHT * textScale ;
 
         const { className : eventClassName , style } = getSchedulerEventClasses
         ({
@@ -504,7 +515,7 @@ const SchedulerTimeGrid =
                         className = "relative grid flex-1 gap-y-0.5 p-1"
                         style     = {{
                             gridTemplateColumns : `repeat( ${ days.length } , minmax(0, 1fr) )` ,
-                            minHeight           : MONTH_RAIL_HEIGHT ,
+                            minHeight           : MONTH_RAIL_HEIGHT * textScale ,
                         }}
                     >
                         { band.bars.map( bar => (
@@ -522,7 +533,7 @@ const SchedulerTimeGrid =
                 </div>
             ) }
 
-            <div ref={ bodyRef } className={ SCHEDULER_TIMEGRID_BODY } style={{ height }}>
+            <div ref={ bodyRef } className={ SCHEDULER_TIMEGRID_BODY } style={{ height : typeof height === 'number' ? height * textScale : height }}>
 
                 {/* Twenty-four numbers down the side, and every block already says
                     its own hours : read out, this is a wall between the reader and
@@ -610,8 +621,7 @@ const SchedulerTimeGrid =
                                         event ,
                                         // What is left behind while its copy follows the pointer.
                                         ghost    : drag.preview?.id === event.id ,
-                                        // A one-minute event still has to be visible and clickable.
-                                        height   : Math.max( 14 , bottom - top ) ,
+                                        height   : Math.max( minHeight , bottom - top ) ,
                                         left     : item.left ,
                                         segment  : item ,
                                         top ,

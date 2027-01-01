@@ -14,7 +14,7 @@ const RailIcon = ( { Icon , label } ) =>
 {
     if ( Icon )
     {
-        return <Icon aria-hidden className={ styles.icon } size={ 20 } /> ;
+        return <Icon aria-hidden className={ styles.icon } size="1.25rem" /> ;
     }
 
     return label ? <span aria-hidden className={ styles.letter }>{ [ ...label ][ 0 ] }</span> : null ;

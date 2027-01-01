@@ -67,7 +67,7 @@ const FormZone =
             <div className={ cn( 'flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-base-200 px-4 py-2' , hasFields && 'border-b border-base-300' ) }>
 
                 <div className="flex min-w-0 items-center gap-2">
-                    { Icon && <Icon aria-hidden className="shrink-0 text-base-content/60" size={ 18 } /> }
+                    { Icon && <Icon aria-hidden className="shrink-0 text-base-content/60" size="1.125rem" /> }
                     <Title className="text-sm font-semibold" id={ titleId }>{ title }</Title>
                     { detail && <span className="shrink-0 text-xs text-muted tabular-nums">{ detail }</span> }
                 </div>

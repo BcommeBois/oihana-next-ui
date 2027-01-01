@@ -128,7 +128,7 @@ const SingleOptionFilter =
     const searchBox = (
         <div className="border-b border-base-300/60 p-2">
             <label className="input input-sm flex w-full items-center gap-2">
-                <MdSearch size={ 16 } className="shrink-0 text-base-content/50" aria-hidden="true" />
+                <MdSearch size="1rem" className="shrink-0 text-base-content/50" aria-hidden="true" />
                 <input
                     type         = "text"
                     autoComplete = "off"

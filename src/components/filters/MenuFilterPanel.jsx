@@ -142,7 +142,7 @@ const MenuFilterPanel =
                             className    = { cn( 'flex items-center gap-2' , id === applied && 'menu-active' ) }
                             onClick      = { () => select( id ) }
                         >
-                            { Icon && <Icon size={ 16 } aria-hidden="true" className="shrink-0" /> }
+                            { Icon && <Icon size="1rem" aria-hidden="true" className="shrink-0" /> }
                             <FilterMark color={ color } iconProps={ iconProps } iconSpace={ illustrated } iconSrc={ iconSrc } />
                             <span className="min-w-0 flex-1 truncate">{ name ?? format( labels.unknown , id ) }</span>
                             { typeof count === 'number' && (

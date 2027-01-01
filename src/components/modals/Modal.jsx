@@ -152,7 +152,7 @@ const Modal = ( props ) =>
 
         // Header
         closeClassName ,
-        closeIcon= <CloseIcon size={20}/>,
+        closeIcon= <CloseIcon size="1.25rem"/>,
         closeTitle ,
         ariaLabel ,
         title,

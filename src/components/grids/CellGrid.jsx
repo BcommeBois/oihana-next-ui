@@ -43,7 +43,7 @@
  *
  * @param {Object} props
  * @param {string} [props.ariaLabel] - The grid's name. Defaults to the bundle's « Plan ».
- * @param {number} [props.cellSize=44] - The side of a cell, in pixels — 44 is the least a finger wants.
+ * @param {number} [props.cellSize=44] - The side of a cell, in pixels — 44 is the least a finger wants. It grows with the texts of the page.
  * @param {Cell[]} [props.cells=[]]
  * @param {string} [props.className] - Classes on the viewport ; set its height here (`h-80` by default).
  * @param {Array<React.ReactNode>} [props.colLabels] - The columns' names, for the axis and the coordinates. Defaults to 1, 2, 3…
@@ -98,6 +98,8 @@ import pinchScale , { clampOffset , zoomAround }          from '../../helpers/gr
 
 import { CELL_ACTIVE , CELL_BASE , CELL_COLORS , CELL_DISABLED , CELL_PLAIN , CELL_SELECTED , SWATCH_COLORS , ZONE_COLORS , ZONE_PLAIN } from '../../themes/components/cellGrid' ;
 
+import useDisplay from '../../contexts/display/useDisplay' ;
+
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 
@@ -125,7 +127,7 @@ const distance = ( a , b ) => Math.hypot( a.x - b.x , a.y - b.y ) ;
 const CellGrid =
 ({
     ariaLabel ,
-    cellSize = 44 ,
+    cellSize : cellSizeFromProps = 44 ,
     cells = [] ,
     className ,
     colLabels ,
@@ -153,11 +155,20 @@ const CellGrid =
     zones = [] ,
 }) =>
 {
+    // What is counted in pixels follows the size of the texts it holds.
+    const { scale : textScale } = useDisplay() ;
+
+    const axes     = AXES * textScale ;
+    const cellSize = cellSizeFromProps * textScale ;
+    const pad      = PAD * textScale ;
+    const zoneHead = ZONE_HEAD * textScale ;
+    const zonePad  = ZONE_PAD * textScale ;
+
     // Where the cells start : after the air, the axes' band when they are shown, and — down — the
     // band the first zone keeps for its name.
-    const head    = zones.length > 0 ? ZONE_HEAD + ZONE_PAD : 0 ;
-    const gutterX = showAxes ? PAD + AXES : PAD ;
-    const gutterY = ( showAxes ? PAD + AXES : PAD ) + head ;
+    const head    = zones.length > 0 ? zoneHead + zonePad : 0 ;
+    const gutterX = showAxes ? pad + axes : pad ;
+    const gutterY = ( showAxes ? pad + axes : pad ) + head ;
 
     const labels = useI18n( path , NO_LOCALE , false ) ?? {} ;
 
@@ -178,9 +189,9 @@ const CellGrid =
     // The plan width the zoom was last fitted to : a plan that changed size is fitted again.
     const fittedFor = useRef( null ) ;
 
-    const edge = zones.length > 0 ? ZONE_PAD : gap ;
+    const edge = zones.length > 0 ? zonePad : gap ;
 
-    const full = { height : plane.height + gutterY + PAD + edge , width : plane.width + gutterX + PAD + edge } ;
+    const full = { height : plane.height + gutterY + pad + edge , width : plane.width + gutterX + pad + edge } ;
 
     const coordinate = useCallback( cell => cell.code ?? `${ rowLabels?.[ cell.row ] ?? letter( cell.row ) }-${ colLabels?.[ cell.col ] ?? String( cell.col + 1 ).padStart( 2 , '0' ) }` , [ colLabels , rowLabels ] ) ;
 
@@ -457,22 +468,22 @@ const CellGrid =
                                     aria-hidden = "true"
                                     className   = { cn( 'absolute rounded-box border border-dashed' , ZONE_COLORS[ zone.color ] ?? ZONE_PLAIN ) }
                                     key         = { zone.id }
-                                    style       = { { height : rect.height + 2 * ZONE_PAD + ZONE_HEAD , left : gutterX + rect.x - ZONE_PAD , top : gutterY + rect.y - ZONE_PAD - ZONE_HEAD , width : rect.width + 2 * ZONE_PAD } }
+                                    style       = { { height : rect.height + 2 * zonePad + zoneHead , left : gutterX + rect.x - zonePad , top : gutterY + rect.y - zonePad - zoneHead , width : rect.width + 2 * zonePad } }
                                 >
-                                    <span className="absolute left-1.5 top-0.5 text-[10px] font-medium uppercase tracking-wide text-muted" style={ { lineHeight : `${ ZONE_HEAD - 2 }px` } }>{ zone.label }</span>
+                                    <span className="absolute left-1.5 top-0.5 text-[0.625rem] font-medium uppercase tracking-wide text-muted" style={ { lineHeight : `${ zoneHead - 2 }px` } }>{ zone.label }</span>
                                 </div>
                             ) ;
                         } ) }
 
                         {/* The axes : a position is its own identity here. */}
-                        { showAxes && <div aria-hidden="true" className="absolute left-0 top-0 text-[10px] text-muted">
+                        { showAxes && <div aria-hidden="true" className="absolute left-0 top-0 text-[0.625rem] text-muted">
                             { Array.from( { length : cols } , ( _ , col ) => (
                                 // biome-ignore lint/suspicious/noArrayIndexKey: the column number is the label's identity.
-                                <span className="absolute flex items-center justify-center" key={ col } style={ { height : AXES - gap , left : gutterX + col * ( cellSize + gap ) , top : PAD , width : cellSize } }>{ colLabels?.[ col ] ?? col + 1 }</span>
+                                <span className="absolute flex items-center justify-center" key={ col } style={ { height : axes - gap , left : gutterX + col * ( cellSize + gap ) , top : pad , width : cellSize } }>{ colLabels?.[ col ] ?? col + 1 }</span>
                             ) ) }
                             { Array.from( { length : rows } , ( _ , row ) => (
                                 // biome-ignore lint/suspicious/noArrayIndexKey: the row number is the label's identity.
-                                <span className="absolute flex items-center justify-center" key={ row } style={ { height : cellSize , left : PAD , top : gutterY + row * ( cellSize + gap ) , width : AXES - gap } }>{ rowLabels?.[ row ] ?? letter( row ) }</span>
+                                <span className="absolute flex items-center justify-center" key={ row } style={ { height : cellSize , left : pad , top : gutterY + row * ( cellSize + gap ) , width : axes - gap } }>{ rowLabels?.[ row ] ?? letter( row ) }</span>
                             ) ) }
                         </div> }
 
@@ -512,7 +523,7 @@ const CellGrid =
                                                 : (
                                                     <>
                                                         <span className="truncate px-1 font-medium">{ cell.label ?? name }</span>
-                                                        { cell.badge !== undefined && cell.badge !== null && <span className="text-[10px] text-muted">{ cell.badge }</span> }
+                                                        { cell.badge !== undefined && cell.badge !== null && <span className="text-[0.625rem] text-muted">{ cell.badge }</span> }
                                                     </>
                                                 ) }
                                         </button>

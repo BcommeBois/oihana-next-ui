@@ -82,9 +82,9 @@ const FilterOption = ( { checked = false , className , color , count , iconProps
             <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
                 { multiple && !muted
                     ? ( checked
-                        ? <MdCheckBox size={ 16 } className="text-primary" />
-                        : <MdCheckBoxOutlineBlank size={ 16 } className="text-base-content/60" /> )
-                    : checked && <MdCheck size={ 16 } className="text-primary" />
+                        ? <MdCheckBox size="1rem" className="text-primary" />
+                        : <MdCheckBoxOutlineBlank size="1rem" className="text-base-content/60" /> )
+                    : checked && <MdCheck size="1rem" className="text-primary" />
                 }
             </span>
 

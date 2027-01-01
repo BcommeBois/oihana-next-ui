@@ -154,7 +154,7 @@ const FilterSettingsButton =
                     onClick    = { openPanel }
                     aria-label = { labels.trigger }
                 >
-                    <MdTune size={ 18 } aria-hidden="true" />
+                    <MdTune size="1.125rem" aria-hidden="true" />
                 </button>
             </Tooltip>
 
@@ -173,7 +173,7 @@ const FilterSettingsButton =
                         onClick    = { closeModal }
                         aria-label = { labels.close }
                     >
-                        <MdClose size={ 20 } aria-hidden="true" />
+                        <MdClose size="1.25rem" aria-hidden="true" />
                     </button>
                 }
                 footerNode           = {

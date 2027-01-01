@@ -390,7 +390,7 @@ const PageOutline =
                 <details className={ cn( 'group rounded-box bg-base-200' , compact?.fold ) } ref={ foldRef }>
                     <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-box px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                         { name }
-                        <MdExpandMore aria-hidden className="shrink-0 group-open:rotate-180 motion-safe:transition-transform" size={ 20 } />
+                        <MdExpandMore aria-hidden className="shrink-0 group-open:rotate-180 motion-safe:transition-transform" size="1.25rem" />
                     </summary>
                     <div className="px-4 pb-3">{ list }</div>
                 </details>

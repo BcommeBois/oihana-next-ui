@@ -13,6 +13,8 @@ import ChartPointerContext from '../../contexts/chartPointer/context' ;
 import useI18n   from '../../contexts/locale/useI18n' ;
 import NO_LOCALE from '../../contexts/locale/noLocale' ;
 
+import useChartScale from '../../hooks/useChartScale' ;
+
 import isChartDataEmpty from '../../helpers/charts/isChartDataEmpty' ;
 
 import cn from '../../themes/helpers/cn' ;
@@ -137,7 +139,7 @@ const LEADING_POSITIONS = [ 'top' , 'left' ] ;
  * @param {string} [props.emptyLabel] - Title of the default empty state. Defaults to the i18n `empty` key read at `components.chart`, then `'No data'`.
  * @param {Object} [props.emptyProps] - Spread onto the default `EmptyState` — `icon`, `description`, `actions`, `announce`, `size`… Ignored when `emptyState` replaces it. Every chart takes it too.
  * @param {React.ReactNode} [props.emptyState] - Replaces the default empty state entirely.
- * @param {number|string} [props.height=400] - Height in px, or any CSS length. Ignored when `aspect` is set.
+ * @param {number|string} [props.height=400] - Height in px, or any CSS length. Ignored when `aspect` is set. In px it grows with the texts of the page, up to 150 % ; a CSS length is left as it is.
  * @param {number|string} [props.maxHeight] - Ceiling on the frame's height, in px or any CSS length. **This is what makes `aspect` usable on a circular chart** : a radial shape is sized by the smaller inner dimension, so a box with a fixed height wastes on a phone exactly what it saves on a desktop — the circle shrinks with the width while the box keeps its height, and the room left over becomes two empty bands. `aspect` ties the box to the width instead, and `maxHeight` keeps it from turning a wide card into a square one.
  * @param {Object} [props.legend] - The legend to draw, as resolved by `useChartLegend` — a list of names, or a `scale` for a quantitative chart. `null` or omitted draws none, and the frame then renders exactly as it did before it could.
  * @param {boolean} [props.loading=false] - Show a skeleton instead of the chart.
@@ -209,7 +211,9 @@ const ChartFrame =
         onPointerMove : track( rest.onPointerMove ) ,
     } ;
 
-    const length = ( value ) => ( typeof value === 'number' ? `${ value }px` : value ) ;
+    const textScale = useChartScale() ;
+
+    const length = ( value ) => ( typeof value === 'number' ? `${ value * textScale }px` : value ) ;
 
     const style = aspect
         ? { aspectRatio : aspect , maxHeight : length( maxHeight ) }

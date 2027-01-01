@@ -8,6 +8,8 @@
 
 import { useMemo } from 'react' ;
 
+import useChartScale from './useChartScale' ;
+
 import useThemeColors from '../themes/hooks/useThemeColors' ;
 
 import { buildChartTheme , CHART_COLOR_KEYS , LABEL_OUTLINE_COLOR , LABEL_OUTLINE_WIDTH } from '../themes/charts/theme' ;
@@ -21,7 +23,7 @@ import { buildChartTheme , CHART_COLOR_KEYS , LABEL_OUTLINE_COLOR , LABEL_OUTLIN
  *
  * @param {Object} [props]
  * @param {string} [props.fontFamily='inherit'] - Font family for every chart text.
- * @param {number} [props.fontSize=12] - Base font size in px.
+ * @param {number} [props.fontSize=12] - Base font size in px. Like any size of `overrides`, it grows with the texts of the page.
  * @param {number|string} [props.labelFontWeight=500] - Weight of the data labels only, not the axis or legend text.
  * @param {string} [props.labelOutlineColor='rgb(255 255 255 / 0.85)'] - Halo around the data labels. Light whatever the theme — see `buildChartTheme`.
  * @param {number} [props.labelOutlineWidth=2] - Width of that halo. `0` removes it, for a chart writing its labels on the page background.
@@ -59,6 +61,8 @@ const useChartTheme = ( {
 {
     const colors = useThemeColors( CHART_COLOR_KEYS ) ;
 
+    const textScale = useChartScale() ;
+
     // `useThemeColors` returns a fresh object on every render, so the
     // individual values are the dependencies, not the map itself.
     const { text , muted , grid , border , surface } = colors ?? {} ;
@@ -74,10 +78,11 @@ const useChartTheme = ( {
             labelOutlineColor ,
             labelOutlineWidth ,
             overrides ,
+            textScale ,
             tickFontWeight ,
             tickOutlineWidth ,
         }) ,
-        [ text , muted , grid , border , surface , fontFamily , fontSize , labelFontWeight , labelOutlineColor , labelOutlineWidth , overrides , tickFontWeight , tickOutlineWidth ] ,
+        [ text , muted , grid , border , surface , fontFamily , fontSize , labelFontWeight , labelOutlineColor , labelOutlineWidth , overrides , textScale , tickFontWeight , tickOutlineWidth ] ,
     ) ;
 } ;
 

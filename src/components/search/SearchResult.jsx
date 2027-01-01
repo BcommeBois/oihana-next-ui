@@ -6,7 +6,7 @@ import cn from '../../themes/helpers/cn' ;
 
 import LinkPending , { pendingOptions } from '../links/LinkPending' ;
 
-const ICON_SIZE = 20 ;
+const ICON_SIZE = '1.25rem' ;
 
 const PARENTS_SEPARATOR = ' › ' ;
 

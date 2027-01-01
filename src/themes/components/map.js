@@ -31,6 +31,12 @@
  * - [[data-dark=true]_&_.maplibregl-ctrl-group]:bg-base-100! | [[data-dark=true]_&_.maplibregl-ctrl-group_button+button]:border-base-content/20!
  * - [[data-dark=true]_&_.maplibregl-ctrl-group_.maplibregl-ctrl-icon]:not-forced-colors:invert
  *
+ * ## Texts and buttons of the engine, given in pixels : in `rem` they follow the size of the texts
+ * - [&_.maplibregl-map]:text-[0.75rem]! | [&_.maplibregl-map]:leading-[1.25rem]!
+ * - [&_.maplibregl-ctrl-scale]:text-[0.625rem]!
+ * - [&_.maplibregl-ctrl-group_button]:size-[1.8125rem]!
+ * - [&_button:not(.maplibregl-ctrl-globe,.maplibregl-ctrl-globe-enabled)>.maplibregl-ctrl-icon]:bg-size-[1.8125rem]!
+ *
  * ## Popup — every one of these needs its `!`, see `getMapPopupClassNames`
  * - [&_.maplibregl-popup-content]:bg-base-100! | [&_.maplibregl-popup-content]:text-base-content!
  * - [&_.maplibregl-popup-content]:rounded-box! | [&_.maplibregl-popup-content]:p-0!
@@ -129,6 +135,11 @@ export const getMapClassNames = ({ beforeClassName , className } = {}) => cn
 (
     beforeClassName ,
     'relative isolate w-full overflow-hidden rounded-box' ,
+    '[&_.maplibregl-map]:text-[0.75rem]!' ,
+    '[&_.maplibregl-map]:leading-[1.25rem]!' ,
+    '[&_.maplibregl-ctrl-scale]:text-[0.625rem]!' ,
+    '[&_.maplibregl-ctrl-group_button]:size-[1.8125rem]!' ,
+    '[&_button:not(.maplibregl-ctrl-globe,.maplibregl-ctrl-globe-enabled)>.maplibregl-ctrl-icon]:bg-size-[1.8125rem]!' ,
     '[&_.maplibregl-ctrl-attrib]:bg-base-100/75!' ,
     '[&_.maplibregl-ctrl-attrib]:text-base-content!' ,
     '[&_.maplibregl-ctrl-attrib_a]:text-base-content/80!' ,

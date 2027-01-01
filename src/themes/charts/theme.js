@@ -77,6 +77,21 @@ export const CHART_COLOR_KEYS =
     surface : 'base-100' ,
 } ;
 
+/** Multiplies every `fontSize` in pixels of a theme, however deep. */
+const scaleFontSizes = ( value , textScale ) =>
+{
+    if ( textScale === 1 || value?.constructor !== Object )
+    {
+        return value ;
+    }
+
+    return Object.fromEntries( Object.entries( value ).map( ( [ key , item ] ) =>
+    [
+        key ,
+        key === 'fontSize' && typeof item === 'number' ? item * textScale : scaleFontSizes( item , textScale ) ,
+    ] ) ) ;
+} ;
+
 /**
  * Builds the nivo `theme` object from resolved DaisyUI colors.
  *
@@ -93,6 +108,7 @@ export const CHART_COLOR_KEYS =
  * @param {string} [props.labelOutlineColor='rgb(255 255 255 / 0.85)'] - Halo drawn around the data labels. Light whatever the theme — see above.
  * @param {number} [props.labelOutlineWidth=2] - Width of that halo. `0` removes it, which is what a chart writing its labels on the page background wants.
  * @param {Object} [props.overrides] - Deeply merged on top of the result.
+ * @param {number} [props.textScale=1] - What every font size in pixels is multiplied by, those of `overrides` included.
  * @param {number|string} [props.tickFontWeight=500] - Weight of the axis tick labels.
  * @param {number} [props.tickOutlineWidth=2] - Halo drawn around the tick labels, in the surface color. `0` removes it.
  *
@@ -111,6 +127,7 @@ export const buildChartTheme = ( {
     labelOutlineColor = LABEL_OUTLINE_COLOR ,
     labelOutlineWidth = LABEL_OUTLINE_WIDTH ,
     overrides ,
+    textScale = 1 ,
     tickFontWeight = 500 ,
     tickOutlineWidth = 2 ,
 } = {} ) =>
@@ -262,7 +279,7 @@ export const buildChartTheme = ( {
         } ,
     } ;
 
-    return overrides ? mergeDeep( theme , overrides ) : theme ;
+    return scaleFontSizes( overrides ? mergeDeep( theme , overrides ) : theme , textScale ) ;
 } ;
 
 export default buildChartTheme ;

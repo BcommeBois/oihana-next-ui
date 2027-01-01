@@ -123,6 +123,10 @@ while the box keeps its height, and what is left over becomes two empty bands.
 as it is wide. `aspect` takes precedence over `height` — the two are alternatives, and
 `maxHeight` is the ceiling on either.
 
+When the reader [enlarges the texts](../../display/application/README.md#the-size-of-the-texts), the
+texts of the chart, its margins and a height in pixels follow, up to 150 %. A CSS length and `aspect`
+stay as you give them.
+
 ## The legend
 
 **It is HTML, drawn by `ChartFrame` under the chart, not inside the SVG.** nivo places its

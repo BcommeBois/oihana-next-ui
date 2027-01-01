@@ -441,8 +441,8 @@ const ImageCompare =
                         axis.icons ,
                     ) }
                 >
-                    <Start className={ vertical ? '-mb-1.5' : '-mr-1.5' } size={ 18 } />
-                    <End   className={ vertical ? '-mt-1.5' : '-ml-1.5' } size={ 18 } />
+                    <Start className={ vertical ? '-mb-1.5' : '-mr-1.5' } size="1.125rem" />
+                    <End   className={ vertical ? '-mt-1.5' : '-ml-1.5' } size="1.125rem" />
                 </span>
             </div>
         </div>

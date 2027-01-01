@@ -13,7 +13,8 @@ import { usePathname } from 'next/navigation' ;
 import isObject   from 'vegas-js-core/src/isPlainObject' ;
 import notEmpty   from 'vegas-js-core/src/strings/notEmpty' ;
 
-import cn from '../../../themes/helpers/cn' ;
+import cn    from '../../../themes/helpers/cn' ;
+import toRem from '../../../themes/helpers/toRem' ;
 
 import Badge       from '../../../components/Badge' ;
 import LinkPending , { pendingOptions } from '../../../components/links/LinkPending' ;
@@ -84,7 +85,7 @@ const MENU_ACTIVE = /(^|\s)menu-active(\s|$)/ ;
  * @property {string} [activeClassName] - Override for the default
  *   active-link style applied when the current pathname matches `path`.
  * @property {React.ComponentType<{ size?: number }>} [Icon] - Icon component.
- * @property {number} [iconSize=20] - Icon size in pixels.
+ * @property {number} [iconSize=20] - Icon size in pixels, for texts at 100 %. It grows with them.
  * @property {string} [label] - Link text content.
  * @property {Function} [onAction] - Callback fired on click.
  * @property {string} [path] - Navigation path. Without one the item is a button, for its `onAction`.
@@ -163,8 +164,8 @@ const Link =
     (
         <>
             { pendingIndicator
-                ? <LinkPending { ...pendingOptions( pendingIndicator ) }>{ Icon && <Icon size={ iconSize } /> }</LinkPending>
-                : Icon && <Icon size={ iconSize } /> }
+                ? <LinkPending { ...pendingOptions( pendingIndicator ) }>{ Icon && <Icon size={ toRem( iconSize ) } /> }</LinkPending>
+                : Icon && <Icon size={ toRem( iconSize ) } /> }
             { label }
             { getBadge( badge ) }
         </>

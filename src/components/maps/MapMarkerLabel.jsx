@@ -8,6 +8,8 @@
 
 import { useCallback , useEffect , useRef } from 'react' ;
 
+import useDisplay from '../../contexts/display/useDisplay' ;
+
 import { getMapMarkerLabelClassNames } from '../../themes/components/map' ;
 
 import { useMapInstance } from './context' ;
@@ -45,9 +47,11 @@ const MapMarkerLabel = ( { children , clickRef , latitude , longitude , order = 
     }
     , [ clickRef ] ) ;
 
-    // A marker that moves, or a name that changes, is placed again.
+    const { scale } = useDisplay() ;
+
+    // A marker that moves, a name that changes or grows, is placed again.
     // biome-ignore lint/correctness/useExhaustiveDependencies: these change what is measured.
-    useEffect( () => map && holder.current ? holdLabel( map , holder.current , order ) : undefined , [ children , latitude , longitude , map , order ] ) ;
+    useEffect( () => map && holder.current ? holdLabel( map , holder.current , order ) : undefined , [ children , latitude , longitude , map , order , scale ] ) ;
 
     return (
         <span aria-hidden="true" className={ getMapMarkerLabelClassNames( { interactive : !!clickRef } ) } ref={ hold }>

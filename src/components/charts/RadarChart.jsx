@@ -15,6 +15,7 @@ import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion'
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
 import usePalette from '../../hooks/usePalette' ;
+import useChartScale   from '../../hooks/useChartScale' ;
 import useChartTheme   from '../../hooks/useChartTheme' ;
 
 import { RADIAL } from '../../themes/charts/layout' ;
@@ -132,6 +133,8 @@ const RadarChart =
     ...rest
 }) =>
 {
+    const textScale = useChartScale() ;
+
     const theme = useChartTheme( { overrides : themeOverrides } ) ;
 
     const resolvedKeys = useMemo
@@ -212,7 +215,7 @@ const RadarChart =
                 dotSize        = { dotSize }
                 enableDots     = { enableDots }
                 fillOpacity    = { fillOpacity }
-                gridLabelOffset = { 16 }
+                gridLabelOffset = { 16 * textScale }
                 gridLevels     = { gridLevels }
                 gridShape      = { gridShape }
                 indexBy        = { indexBy }

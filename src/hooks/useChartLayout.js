@@ -8,6 +8,8 @@
 
 import { useMemo } from 'react' ;
 
+import useChartScale from './useChartScale' ;
+
 import { CARTESIAN , getChartLayout } from '../themes/charts/layout' ;
 
 /**
@@ -20,6 +22,9 @@ import { CARTESIAN , getChartLayout } from '../themes/charts/layout' ;
  * The legend is not among them : `useChartLegend` builds it and `ChartFrame`
  * draws it in HTML, so it is neither placed from the margin nor taken out of
  * it.
+ *
+ * Both follow the size of the texts of the page, see {@link module:hooks/useChartScale} —
+ * a margin given in pixels too, since it holds texts that grow.
  *
  * @param {Object} [props] - See {@link getChartLayout} for every option.
  * @param {string} [props.kind='cartesian'] - `'cartesian'`, `'radial'` or `'grid'`.
@@ -51,29 +56,36 @@ const useChartLayout = ( {
     xAxisPosition = 'bottom' ,
     xScaleType ,
     yAxis ,
-} = {} ) => useMemo
-(
-    () => getChartLayout
-    ({
-        kind ,
-        margin ,
-        outsideLabels ,
-        weekdayLabels ,
-        xAxis ,
-        xAxisPosition ,
-        xScaleType ,
-        yAxis ,
-    }) ,
-    [
-        kind ,
-        margin ,
-        outsideLabels ,
-        weekdayLabels ,
-        xAxis ,
-        xAxisPosition ,
-        xScaleType ,
-        yAxis ,
-    ] ,
-) ;
+} = {} ) =>
+{
+    const textScale = useChartScale() ;
+
+    return useMemo
+    (
+        () => getChartLayout
+        ({
+            kind ,
+            margin ,
+            outsideLabels ,
+            textScale ,
+            weekdayLabels ,
+            xAxis ,
+            xAxisPosition ,
+            xScaleType ,
+            yAxis ,
+        }) ,
+        [
+            kind ,
+            margin ,
+            outsideLabels ,
+            textScale ,
+            weekdayLabels ,
+            xAxis ,
+            xAxisPosition ,
+            xScaleType ,
+            yAxis ,
+        ] ,
+    ) ;
+} ;
 
 export default useChartLayout ;

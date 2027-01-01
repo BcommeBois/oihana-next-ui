@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - What is in pixels follows the size of the texts (2027-01-01)
+
+- With `display` on `ApplicationProviders`, the sizes the library counts in pixels grow with the texts they hold. At 100 %, or without `display`, every size is the one of before.
+- `Scheduler` : the hours, the days, the lanes and the rails of the month grow with the texts, and dragging lands where it is drawn. `pixelsPerHour`, `pixelsPerDay`, `rowHeight` and a `height` in pixels are the values at 100 %.
+- Charts : the texts, the margins, a `height` and a `maxHeight` in pixels grow up to 150 %. Past it the texts would be over each other. A CSS length (`'36rem'`, `'50vh'`) and `aspect` stay as you give them. New hook `hooks/useChartScale`, for a chart of yours.
+- `CellGrid` : the cells, their bands and their texts. `cellSize` is the value at 100 %. With `fit`, the plan still opens at the zoom that shows its whole width.
+- Maps : the buttons, the scale, the source credit and the width of a `MapPopup`. The names drawn by the base map do not follow.
+- Floating panels open on the side where they fit at their real size, the font size set in the browser included.
+- The icons of the library are in `rem`. An `iconSize` in pixels of the navigation follows too. New helper `themes/helpers/toRem`.
+
 ### Added - A text alone, larger or in more contrast (2027-01-01)
 
 - `TextViewer` has `showTextSize`, from 75 % to 200 %, and `showContrast` : they add their buttons to its bar, and change this text alone. With the focus on it, + and − change the size, 0 gives the normal one. `displayKey` keeps the choice on the device, for every text that has this key. All three are off : without them, nothing changes.

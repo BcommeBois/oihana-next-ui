@@ -328,7 +328,7 @@ const CompactTabs = ( { activeOf , byParam = false , className , compactBelow , 
                                     onClick    = { close }
                                     type       = "button"
                                 >
-                                    <MdClose aria-hidden="true" size={ 20 } />
+                                    <MdClose aria-hidden="true" size="1.25rem" />
                                 </button>
                             </div>
                             { drawList( close ) }

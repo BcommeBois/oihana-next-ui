@@ -15,6 +15,7 @@ import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion'
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
 import usePalette from '../../hooks/usePalette' ;
+import useChartScale   from '../../hooks/useChartScale' ;
 import useChartTheme   from '../../hooks/useChartTheme' ;
 import useThemeColors  from '../../themes/hooks/useThemeColors' ;
 
@@ -28,6 +29,9 @@ import { tooltipValue } from '../../themes/charts/tooltip' ;
 
 import ChartFrame   from './ChartFrame' ;
 import ChartTooltip from './ChartTooltip' ;
+
+/** Where nivo starts the names of the days, in pixels from the grid. */
+const WEEKDAY_OFFSET = 75 ;
 
 /**
  * Time range heatmap.
@@ -117,6 +121,8 @@ const TimeRangeChart =
     ...rest
 }) =>
 {
+    const textScale = useChartScale() ;
+
     const theme = useChartTheme( { overrides : themeOverrides } ) ;
 
     const colors = usePalette( { palette , count : steps , sequential : true } ) ;
@@ -190,6 +196,8 @@ const TimeRangeChart =
                 to             = { to }
                 tooltip        = { tooltip }
                 valueFormat    = { valueFormat }
+                // The names of the days hang from there : bigger, they start further.
+                weekdayLegendOffset = { WEEKDAY_OFFSET * textScale }
                 weekdayTicks   = { weekdayTicks }
                 { ...rest }
                 { ...nivoProps }

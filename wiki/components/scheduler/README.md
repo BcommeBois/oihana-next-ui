@@ -254,6 +254,9 @@ answer disappear) and the *names*. Derivation stays as a fallback — useful to 
 payload, never to plan with. An event pointing at a row nobody declared lands in an
 `UNASSIGNED` row rather than vanishing.
 
+**`rowHeight`, `pixelsPerHour` and `pixelsPerDay` are the values at 100 %.** They grow with the texts
+when the reader [enlarges them](../../display/application/README.md#the-size-of-the-texts).
+
 **Opening hours are read, not reinvented.** A resource whose source carries an
 `openingHoursSpecification` gets its closed hours shaded, straight from schema.org. A
 resource declaring nothing is **not shaded** — silence is not a closure — and two touching

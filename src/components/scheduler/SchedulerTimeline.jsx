@@ -4,6 +4,7 @@ import { useEffect , useMemo , useRef } from 'react' ;
 
 import useI18n from '../../contexts/locale/useI18n' ;
 import useLang from '../../contexts/lang/useLang' ;
+import useDisplay from '../../contexts/display/useDisplay' ;
 import useNow  from '../../hooks/useNow' ;
 import useTimeDrag , { CREATE , HORIZONTAL , MOVE , RESIZE_END , RESIZE_START } from '../../hooks/useTimeDrag' ;
 
@@ -90,7 +91,7 @@ const MINUTE = 60 * 1000 ;
  * @param {(event: Object, to: Object) => void} [props.onEventMove] - Called once on release, with `{ start , end , resourceId }`.
  * @param {(event: Object, to: Object) => void} [props.onEventResize] - Called once on release, with `{ start , end }`.
  * @param {string} [props.path='components.scheduler'] - i18n path the labels are read from.
- * @param {number} [props.pixelsPerDay=160] - Zoom of a multi-day axis.
+ * @param {number} [props.pixelsPerDay=160] - Zoom of a multi-day axis, for texts at 100 %. It grows with them, as the two below.
  * @param {number} [props.pixelsPerHour=60] - Zoom of a one-day axis.
  * @param {(event: Object, context: Object) => React.ReactNode} [props.renderEvent] - Renders a block, in place of the default.
  * @param {(resource: Object) => React.ReactNode} [props.renderResource] - Renders a row's head, in place of its name.
@@ -145,6 +146,14 @@ const SchedulerTimeline =
     const { lang } = useLang() ;
     const labels   = useI18n( path ) ;
 
+    // What is counted in pixels follows the size of the texts it holds.
+    const { scale : textScale } = useDisplay() ;
+
+    const dayWidth   = pixelsPerDay * textScale ;
+    const hourWidth  = pixelsPerHour * textScale ;
+    const laneHeight = rowHeight * textScale ;
+    const narrow     = TIMELINE_NARROW * textScale ;
+
     const axisRef = useRef( null ) ;
     const bodyRef = useRef( null ) ;
     const now     = useNow({ enabled : nowIndicator }) ;
@@ -173,11 +182,11 @@ const SchedulerTimeline =
     {
         const start = single ? days[ 0 ] + dayStart * MINUTE : window.start ;
         const end   = single ? days[ 0 ] + dayEnd * MINUTE : window.end ;
-        const size  = single ? ( dayEnd - dayStart ) / 60 * pixelsPerHour : days.length * pixelsPerDay ;
+        const size  = single ? ( dayEnd - dayStart ) / 60 * hourWidth : days.length * dayWidth ;
 
         return createSpanScale({ end , size , snapMinutes , start }) ;
     }
-    , [ days , dayEnd , dayStart , pixelsPerDay , pixelsPerHour , single , snapMinutes , window ] ) ;
+    , [ days , dayEnd , dayStart , dayWidth , hourWidth , single , snapMinutes , window ] ) ;
 
     /** The marks along the head : hours of a day, or the days themselves. */
     const ticks = useMemo( () =>
@@ -242,6 +251,7 @@ const SchedulerTimeline =
         bodyRef ,
         createDuration ,
         lanes       : rows.length ,
+        minSize     : 14 * textScale ,
         // What an arrow key changed. **The row is named every time**, not only when
         // it changes : a lane on a timeline is a resource, and moving between two
         // of them leaves the hours untouched — an announcement of the span alone
@@ -333,7 +343,7 @@ const SchedulerTimeline =
             // Below a couple of dozen pixels there is no room for a padding, a
             // radius and a rule : kept, they make a legitimate sliver look like a
             // rendering fault.
-            className : `${ SCHEDULER_TIMELINE_EVENT } ${ size < TIMELINE_NARROW ? SCHEDULER_TIMELINE_EVENT_NARROW : '' } ${ stretchy ? 'group' : '' }` ,
+            className : `${ SCHEDULER_TIMELINE_EVENT } ${ size < narrow ? SCHEDULER_TIMELINE_EVENT_NARROW : '' } ${ stretchy ? 'group' : '' }` ,
             color     : event.color ,
             dragging ,
             ghost ,
@@ -357,7 +367,7 @@ const SchedulerTimeline =
         // inside it — the way a Gantt chart labels a task. It is a sibling and
         // not a child, since the block clips its own overflow, and it takes no
         // pointer events so it never stands between the reader and the bar.
-        const aside = showNarrowLabels && size < TIMELINE_NARROW && !dragging
+        const aside = showNarrowLabels && size < narrow && !dragging
             ? (
                 <span
                     key       = { `${ key }-label` }
@@ -416,7 +426,7 @@ const SchedulerTimeline =
                     </>
                 ) }
 
-                { size >= TIMELINE_NARROW && <span className="truncate">{ event.title }</span> }
+                { size >= narrow && <span className="truncate">{ event.title }</span> }
             </Tooltip> ,
             aside ,
         ] ;
@@ -487,7 +497,7 @@ const SchedulerTimeline =
                                     aria-label = { resource.name }
                                     className  = { SCHEDULER_TIMELINE_ROW }
                                     role       = "group"
-                                    style      = {{ height : lanes * rowHeight }}
+                                    style      = {{ height : lanes * laneHeight }}
                                 >
 
                                     <div className={ SCHEDULER_TIMELINE_RESOURCE }>

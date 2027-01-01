@@ -187,8 +187,11 @@ grow less than the texts.
 - `text-large:` applies from 150 %, `text-larger:` at 200 % : `grid-cols-3 text-large:grid-cols-1`.
 - A container query (`@md:`) follows by itself : it is measured in `rem`.
 - 🚨 `md:` and the other breakpoints do not follow. They look at the screen, never at the page.
-- 🚨 What is in pixels does not follow : `text-[13px]`, the height of a chart. `useDisplay().scale` is
-  the ratio to multiply it by, `1.5` at 150 %.
+- The components of the library follow, even where you give pixels : `pixelsPerHour` or `rowHeight` of
+  a `Scheduler`, `height` of a chart, `cellSize` of a `CellGrid` are the values at 100 %. Do not
+  multiply them yourself. The charts stop at 150 %, and the names of a base map do not grow.
+- 🚨 In your own code, what is in pixels does not follow : `text-[13px]`, `<Icon size={ 20 } />`. Write it
+  in `rem`, or multiply it by `useDisplay().scale`, `1.5` at 150 %.
 
 ## The contrast
 

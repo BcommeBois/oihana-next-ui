@@ -332,7 +332,7 @@ const GroupBrowser =
                                         onClick      = { () => choose( group ) }
                                         type         = "button"
                                     >
-                                        { Icon && <Icon aria-hidden className={ cn( 'shrink-0 text-base-content/70' , muted && 'opacity-50' ) } size={ 18 } /> }
+                                        { Icon && <Icon aria-hidden className={ cn( 'shrink-0 text-base-content/70' , muted && 'opacity-50' ) } size="1.125rem" /> }
                                         <span className={ cn( 'min-w-0 flex-1 wrap-break-word font-medium' , muted && 'text-muted' ) }>{ name }</span>
                                         { count !== undefined && count !== null && <span className="shrink-0 text-xs text-muted tabular-nums">{ count }</span> }
                                     </button>

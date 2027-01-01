@@ -90,6 +90,7 @@ export const HORIZONTAL = 'horizontal' ;
  * @param {number} [props.lanes] - How many rows the cross axis holds. Horizontal only.
  * @param {'vertical'|'horizontal'} [props.orientation='vertical'] - Which way time runs. Vertical, the cross axis names days ; horizontal, it names resources.
  * @param {number} [props.minDuration] - Shortest span a gesture may produce. Defaults to one snap step.
+ * @param {number} [props.minSize=14] - Shortest length the preview is drawn at, in pixels. Pass the one of the blocks, or the preview is not the size of what it moves.
  * @param {Function} [props.onAdjust] - `( preview|null ) => void`, called on every keyboard step and with `null` when one is abandoned. Where an announcement belongs.
  * @param {Function} [props.onCreate] - `( { start , end , lane } ) => void`, called once on release.
  * @param {Function} [props.onMove] - `( event , { start , end , lane } ) => void`, called once on release.
@@ -122,7 +123,7 @@ export const HORIZONTAL = 'horizontal' ;
  */
 const useTimeDrag = ( props = {} ) =>
 {
-    const { axisRef , bodyRef , createDuration , days , lanes , minDuration , onAdjust , onCreate , onMove , onResize , orientation = VERTICAL , scale } = props ;
+    const { axisRef , bodyRef , createDuration , days , lanes , minDuration , minSize = 14 , onAdjust , onCreate , onMove , onResize , orientation = VERTICAL , scale } = props ;
 
     // Which pointer coordinate carries time, and which one names a lane. Every
     // difference between a time grid and a resource timeline reduces to this.
@@ -229,12 +230,12 @@ const useTimeDrag = ( props = {} ) =>
             offset : head ,
             segmentEnd ,
             segmentStart ,
-            size   : Math.max( 14 , tail - head ) ,
+            size   : Math.max( minSize , tail - head ) ,
             span   : span ?? 1 ,
             start ,
         } ;
     }
-    , [ scale ] ) ;
+    , [ minSize , scale ] ) ;
 
     /**
      * Where the gesture would land, given a pointer position.

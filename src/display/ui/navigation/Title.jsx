@@ -15,7 +15,8 @@
  * ```
  */
 
-import cn from '../../../themes/helpers/cn' ;
+import cn    from '../../../themes/helpers/cn' ;
+import toRem from '../../../themes/helpers/toRem' ;
 
 /**
  * Renders a section title inside a navigation menu.
@@ -23,7 +24,7 @@ import cn from '../../../themes/helpers/cn' ;
  * @param {Object} props
  * @param {string} [props.className] - Additional class names.
  * @param {React.ComponentType<{ size?: number }>} [props.Icon] - Optional icon component.
- * @param {number} [props.iconSize=16] - Icon size in pixels.
+ * @param {number} [props.iconSize=16] - Icon size in pixels, for texts at 100 %. It grows with them.
  * @param {string} [props.label] - Section heading text.
  *
  * @returns {React.ReactElement}
@@ -40,7 +41,7 @@ const NavigationTitle =
         { Icon
             ? (
                 <span className="flex flex-row items-center gap-2">
-                    <Icon size={ iconSize } />
+                    <Icon size={ toRem( iconSize ) } />
                     { label }
                 </span>
             )

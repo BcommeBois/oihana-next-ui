@@ -97,7 +97,7 @@ const SortableGridItem =
                     ref                  = { handleRef }
                     type                 = "button"
                 >
-                    <MdDragIndicator size={ 16 } />
+                    <MdDragIndicator size="1rem" />
                 </button>
             )}
         </Component>

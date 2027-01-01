@@ -163,7 +163,7 @@ const IconGrid = ( { items , label , onChoose , onLeave , onSelect , ref , value
                         title         = { name }
                         type          = "button"
                     >
-                        <Icon aria-hidden size={ 24 } />
+                        <Icon aria-hidden size="1.5rem" />
                     </button>
                 ) ) }
             </div>

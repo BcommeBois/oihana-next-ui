@@ -359,7 +359,7 @@ const RailSidebar =
                                 tip        = { folded ? searchLabel : undefined }
                                 type       = "button"
                             >
-                                <SearchIcon aria-hidden size={ 20 } />
+                                <SearchIcon aria-hidden size="1.25rem" />
                             </FloatingTip>
                         }
                         listRef         = { listRef }
@@ -375,8 +375,8 @@ const RailSidebar =
             <div className={ styles.foot } data-empty={ ( place === 'edge' && !versionText ) || undefined } data-toggle={ place }>
                 { place !== 'edge' && (
                     <FloatingTip { ...foldProps } className={ styles.fold } tip={ folded ? foldLabel : undefined }>
-                        <CollapseIcon aria-hidden className={ styles.wide } size={ 24 } />
-                        <ExpandIcon aria-hidden className={ styles.compact } size={ 24 } />
+                        <CollapseIcon aria-hidden className={ styles.wide } size="1.5rem" />
+                        <ExpandIcon aria-hidden className={ styles.compact } size="1.5rem" />
                         <span className={ styles.label }>{ collapseLabel }</span>
                     </FloatingTip>
                 ) }
@@ -387,7 +387,7 @@ const RailSidebar =
 
             { place === 'edge' && (
                 <FloatingTip { ...foldProps } className={ cn( styles.edge , 'bg-base-100' ) } tip={ foldLabel }>
-                    <EdgeIcon aria-hidden size={ 20 } />
+                    <EdgeIcon aria-hidden size="1.25rem" />
                 </FloatingTip>
             ) }
 

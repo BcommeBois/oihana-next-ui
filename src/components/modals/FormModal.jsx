@@ -211,7 +211,7 @@ const FormModal =
                             onClick    = { requestClose }
                             type       = "button"
                         >
-                            <CloseIcon aria-hidden size={ 20 } />
+                            <CloseIcon aria-hidden size="1.25rem" />
                         </button>
                     </>
                 }

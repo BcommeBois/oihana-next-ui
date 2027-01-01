@@ -87,7 +87,7 @@ const SortableListRow =
             ref                  = { handleRef }
             type                 = "button"
         >
-            <MdDragIndicator size={ 20 } />
+            <MdDragIndicator size="1.25rem" />
         </button>
     ) : null ;
 

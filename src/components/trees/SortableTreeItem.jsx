@@ -122,7 +122,7 @@ const SortableTreeItem =
                     type       = "button"
                     { ...grip }
                 >
-                    <MdDragIndicator size={ 16 } />
+                    <MdDragIndicator size="1rem" />
                 </button>
             )}
 
@@ -134,7 +134,7 @@ const SortableTreeItem =
                     onClick       = { onToggle }
                     type          = "button"
                 >
-                    { collapsed ? <MdChevronRight size={ 18 } /> : <MdExpandMore size={ 18 } /> }
+                    { collapsed ? <MdChevronRight size="1.125rem" /> : <MdExpandMore size="1.125rem" /> }
                 </button>
             ) : (
                 <span aria-hidden="true" className="flex-none w-6" />

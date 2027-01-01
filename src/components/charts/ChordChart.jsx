@@ -18,6 +18,7 @@ import isChordDataValid from '../../helpers/charts/isChordDataValid' ;
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
 import usePalette from '../../hooks/usePalette' ;
+import useChartScale   from '../../hooks/useChartScale' ;
 import useChartTheme   from '../../hooks/useChartTheme' ;
 
 import { RADIAL } from '../../themes/charts/layout' ;
@@ -145,6 +146,8 @@ const ChordChart =
     // data-label one. The halo the theme puts on `labels.text` is light
     // whatever the theme : in dark mode it would circle light text in white
     // and thicken it into a blot. This chart has no label on a mark to lose.
+    const textScale = useChartScale() ;
+
     const theme = useChartTheme( { labelOutlineWidth : 0 , overrides : themeOverrides } ) ;
 
     const colors = usePalette( { palette , count : keys?.length ?? 0 } ) ;
@@ -254,7 +257,7 @@ const ChordChart =
                     data              = { data }
                     innerRadiusRatio  = { innerRadiusRatio }
                     keys              = { keys }
-                    labelOffset       = { labelOffset }
+                    labelOffset       = { labelOffset * textScale }
                     labelRotation     = { labelRotation }
                     labelTextColor    = { canvas ? { theme : 'labels.text.fill' } : 'currentColor' }
                     margin            = { resolvedMargin }

@@ -15,6 +15,7 @@ import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion'
 import useChartLayout  from '../../hooks/useChartLayout' ;
 import useChartLegend  from '../../hooks/useChartLegend' ;
 import usePalette from '../../hooks/usePalette' ;
+import useChartScale   from '../../hooks/useChartScale' ;
 import useChartTheme   from '../../hooks/useChartTheme' ;
 
 import { CARTESIAN } from '../../themes/charts/layout' ;
@@ -137,6 +138,8 @@ const BarChart =
     ...rest
 }) =>
 {
+    const textScale = useChartScale() ;
+
     const theme = useChartTheme( { overrides : themeOverrides } ) ;
 
     const resolvedKeys = useMemo
@@ -225,8 +228,8 @@ const BarChart =
                 indexBy            = { indexBy }
                 keys               = { resolvedKeys }
                 label              = { valueFormat ? undefined : label }
-                labelSkipHeight    = { 14 }
-                labelSkipWidth     = { 20 }
+                labelSkipHeight    = { 14 * textScale }
+                labelSkipWidth     = { 20 * textScale }
                 labelTextColor     = {{ from : 'color' , modifiers : [ [ 'darker' , 1.8 ] ] }}
                 layout             = { layout }
                 margin             = { resolvedMargin }

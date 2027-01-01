@@ -323,7 +323,7 @@ const IconPickerModal =
     const preview = (
         <span className="flex w-72 min-w-0 max-w-full items-center gap-3 @sm:w-auto">
             <span className={ cn( 'flex size-11 shrink-0 items-center justify-center rounded-box' , picked ? 'bg-primary/10 text-base-content' : 'border border-dashed border-base-content/40' ) }>
-                { PickedIcon ? <PickedIcon aria-hidden size={ 28 } /> : <IconDrawing className="size-7" src={ value?.src } /> }
+                { PickedIcon ? <PickedIcon aria-hidden size="1.75rem" /> : <IconDrawing className="size-7" src={ value?.src } /> }
             </span>
             <span className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-medium text-base-content first-letter:uppercase">{ selected?.entry.key ?? value?.name ?? labels.none ?? 'No icon chosen' }</span>

@@ -91,7 +91,7 @@ const FilterChip =
 
     const content = (
         <>
-            { Icon && <Icon size={ 11 } aria-hidden="true" className="shrink-0 text-base-content/40" /> }
+            { Icon && <Icon size="0.6875rem" aria-hidden="true" className="shrink-0 text-base-content/40" /> }
             { children }
             { typeof count === 'number' && (
                 <span className="text-muted tabular-nums">
@@ -126,7 +126,7 @@ const FilterChip =
                 className  = "btn btn-ghost btn-circle btn-xs"
                 onClick    = { onClear }
             >
-                <MdClose size={ 14 } aria-hidden="true" />
+                <MdClose size="0.875rem" aria-hidden="true" />
             </button>
 
         </span>

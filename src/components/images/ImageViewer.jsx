@@ -1276,7 +1276,7 @@ const ImageViewer =
 
                     { !hasCustom && broken && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted" role="alert">
-                            <MdBrokenImage aria-hidden="true" size={ 48 } />
+                            <MdBrokenImage aria-hidden="true" size="3rem" />
                             <span className="text-sm">{ labels.failed ?? 'This image could not be read.' }</span>
                         </div>
                     ) }

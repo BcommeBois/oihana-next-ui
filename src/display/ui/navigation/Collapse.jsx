@@ -8,7 +8,8 @@
 
 import { use , useCallback , useMemo , useState } from 'react' ;
 
-import cn from '../../../themes/helpers/cn' ;
+import cn    from '../../../themes/helpers/cn' ;
+import toRem from '../../../themes/helpers/toRem' ;
 
 import NavigationContext from '../../../contexts/navigation/context' ;
 import findActiveLinkPath from '../../../contexts/navigation/helpers/findActiveLinkPath' ;
@@ -64,7 +65,7 @@ const PLAIN_CURRENT_CLASSNAME = cn
  * @param {string} [props.activeAncestorClassName] - Override for the
  *   default active-ancestor style applied to the `<summary>`.
  * @param {React.ComponentType<{ size?: number }>} [props.Icon] - Icon component.
- * @param {number} [props.iconSize=20] - Icon size in pixels.
+ * @param {number} [props.iconSize=20] - Icon size in pixels, for texts at 100 %. It grows with them.
  * @param {Object[]} [props.items] - Nested navigation items.
  * @param {string} [props.label] - Collapse header text.
  * @param {Function} [props.onAction] - Callback propagated to child items.
@@ -193,7 +194,7 @@ const Collapse =
                     aria-label   = { isOpen ? paged?.getBackLabel?.( label ) : undefined }
                     className    = { summaryClassName }
                 >
-                    { Icon && <Icon size={ iconSize } /> }
+                    { Icon && <Icon size={ toRem( iconSize ) } /> }
                     { label }
                 </summary>
                 <Menu
