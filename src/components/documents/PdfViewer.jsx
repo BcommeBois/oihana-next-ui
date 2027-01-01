@@ -32,6 +32,9 @@
  * dialog sits in the browser's top layer, above everything in `body`, and
  * its box carries a transform that would pin a `fixed` element to the box.
  *
+ * **Inverted colours** (`toolbarProps={ { showInvert : true } }`) : the pages light on dark, for
+ * the screen alone — what is printed or downloaded is the document as it is.
+ *
  * **Print** prints from inside the page, on a phone as on a desktop : every
  * page drawn at `printDpi` into one reused canvas, kept as a JPEG, and handed
  * to the browser's dialog ; a document past `printLimit` pages is refused
@@ -147,12 +150,12 @@ const pdfName = name =>
  * @param {string} [props.path='components.document'] - i18n path the labels are read from.
  * @param {number} [props.printDpi=150] - The resolution the pages are printed at. 300 is print quality, four times the work.
  * @param {number} [props.printLimit=200] - Past this many pages, printing from the page is refused ; « open in a tab » remains.
- * @param {React.Ref} [props.ref] - An imperative handle : `goTo`, `zoomIn`, `zoomOut`, `setFit`, `rotate`, `download`, `print`, `openInTab`, `toggleFullscreen`, `toggleThumbnails`, `openSearch`, and `pdf`, the open pdf.js document.
+ * @param {React.Ref} [props.ref] - An imperative handle : `goTo`, `zoomIn`, `zoomOut`, `setFit`, `rotate`, `download`, `print`, `openInTab`, `toggleFullscreen`, `toggleInverted`, `toggleThumbnails`, `openSearch`, and `pdf`, the open pdf.js document.
  * @param {boolean} [props.renderAnnotationLayer=true] - Links and form fields.
  * @param {boolean} [props.renderTextLayer=true] - Selectable text.
  * @param {import('../../helpers/pdf/toPdfSource').PdfSource} [props.source] - The document : a url, `{ url , headers }`, a `File`, a `Blob`, a buffer. `null` shows the empty state.
  * @param {'top'|'bottom'|'both'|false} [props.toolbar='top'] - Where the viewer draws its own `PdfToolbar` — above, below, both, or not at all.
- * @param {Object} [props.toolbarProps] - Props of the toolbar the viewer draws : `tooltips`, `showZoom`, `showFit`, `showThumbnails`, `showSearch`, `showRotate`, `showOpenInTab`, `showPrint`, `showDownload`, `showFullscreen`.
+ * @param {Object} [props.toolbarProps] - Props of the toolbar the viewer draws : `tooltips`, `showZoom`, `showFit`, `showThumbnails`, `showSearch`, `showRotate`, `showOpenInTab`, `showPrint`, `showDownload`, `showFullscreen`, and `showInvert`, the only one that is off.
  * @param {number} [props.zoom] - The zoom (controlled).
  */
 const PdfViewer =
@@ -463,6 +466,12 @@ const PdfViewer =
 
     const toggleThumbnails = useCallback( () => setThumbnailsOpen( value => !value ) , [] ) ;
 
+    // --------- Inverted colours
+
+    const [ inverted , setInverted ] = useState( false ) ;
+
+    const toggleInverted = useCallback( () => setInverted( value => !value ) , [] ) ;
+
     // --------- Search : the words of every page, read once ; the matches, per text item
 
     const [ searchOpen , setSearchOpen ] = useState( false ) ;
@@ -563,6 +572,11 @@ const PdfViewer =
 
         const current = matches[ matchIndex ] ;
 
+        // Inverted with the page, the light yellows are nearly black on black : darker ones come out lighter.
+        const marks = inverted
+            ? { current : 'bg-amber-700/60' , other : 'bg-yellow-600/50' }
+            : { current : 'bg-amber-300/70' , other : 'bg-yellow-200/70' } ;
+
         const escapeHtml = text => text.replace( /&/g , '&amp;' ).replace( /</g , '&lt;' ).replace( />/g , '&gt;' ) ;
 
         return ( { itemIndex , pageNumber , str } ) =>
@@ -585,14 +599,14 @@ const PdfViewer =
                 // The text layer's glyphs are transparent over the canvas : a <mark> must keep them so, or its own black text
                 // covers the page. And the colour is the page's, not the theme's : a PDF page is white in every theme, so a
                 // light fixed yellow reads on it where a theme's « warning » may be a dark amber.
-                html += `<mark class="${ isCurrent ? 'bg-amber-300/70' : 'bg-yellow-200/70' } rounded-xs text-transparent">${ escapeHtml( str.slice( match.offset , match.offset + match.length ) ) }</mark>` ;
+                html += `<mark class="${ isCurrent ? marks.current : marks.other } rounded-xs text-transparent">${ escapeHtml( str.slice( match.offset , match.offset + match.length ) ) }</mark>` ;
                 cursor = match.offset + match.length ;
             }
 
             return html + escapeHtml( str.slice( cursor ) ) ;
         } ;
     }
-    , [ matchIndex , matches , query ] ) ;
+    , [ inverted , matchIndex , matches , query ] ) ;
 
     // --------- The document as a file : download, print, open in a tab
 
@@ -787,11 +801,12 @@ const PdfViewer =
         rotate ,
         setFit ,
         toggleFullscreen ,
+        toggleInverted ,
         toggleThumbnails ,
         zoomIn ,
         zoomOut ,
     } )
-    , [ download , goTo , openInTab , openSearch , pdf , print , rotate , toggleFullscreen , toggleThumbnails , zoomIn , zoomOut ] ) ;
+    , [ download , goTo , openInTab , openSearch , pdf , print , rotate , toggleFullscreen , toggleInverted , toggleThumbnails , zoomIn , zoomOut ] ) ;
 
     const state = useMemo( () => (
     {
@@ -803,6 +818,7 @@ const PdfViewer =
         fit ,
         fullscreen ,
         goTo ,
+        inverted ,
         labels ,
         matchIndex ,
         matches ,
@@ -824,12 +840,13 @@ const PdfViewer =
         sizes ,
         thumbnailsOpen ,
         toggleFullscreen ,
+        toggleInverted ,
         toggleThumbnails ,
         zoom ,
         zoomIn ,
         zoomOut ,
     } )
-    , [ canZoomIn , canZoomOut , closeSearch , download , engine , fit , fullscreen , goTo , labels , matchIndex , matches , nextMatch , openInTab , openSearch , page , pages , pdf , previousMatch , print , printing , query , rotate , rotation , searchOpen , sizes , thumbnailsOpen , toggleFullscreen , toggleThumbnails , zoom , zoomIn , zoomOut ] ) ;
+    , [ canZoomIn , canZoomOut , closeSearch , download , engine , fit , fullscreen , goTo , inverted , labels , matchIndex , matches , nextMatch , openInTab , openSearch , page , pages , pdf , previousMatch , print , printing , query , rotate , rotation , searchOpen , sizes , thumbnailsOpen , toggleFullscreen , toggleInverted , toggleThumbnails , zoom , zoomIn , zoomOut ] ) ;
 
     // --------- Render
 
@@ -920,6 +937,7 @@ const PdfViewer =
                                         Page                  = { engine.Page }
                                         customTextRenderer    = { textRenderer }
                                         height                = { Math.round( pageWidth * oriented[ number - 1 ].height / oriented[ number - 1 ].width ) }
+                                        inverted              = { inverted }
                                         key                   = { number }
                                         margin                = { margin }
                                         onVisibleChange       = { onVisibleChange }

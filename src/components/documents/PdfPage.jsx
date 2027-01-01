@@ -22,6 +22,7 @@
  * @param {React.ElementType} props.Page - `react-pdf`'s `Page`, from the engine.
  * @param {Function} [props.customTextRenderer] - `react-pdf`'s : the HTML of each text item, for highlighting.
  * @param {number} props.height - The placeholder's height, in CSS pixels.
+ * @param {boolean} [props.inverted=false] - Light on dark.
  * @param {string} [props.margin='120%'] - How far from the viewport a page is already drawn, as a `rootMargin` height.
  * @param {Function} [props.onVisibleChange] - `( pageNumber , visible ) => void` when the page is mounted or unmounted.
  * @param {number} props.pageNumber - 1-based.
@@ -35,11 +36,16 @@
 
 import { useEffect , useRef , useState } from 'react' ;
 
+import { INVERTED_PAGE } from './context' ;
+
+import cn from '../../themes/helpers/cn' ;
+
 const PdfPage =
 ({
     Page ,
     customTextRenderer ,
     height ,
+    inverted = false ,
     margin = '120%' ,
     onVisibleChange ,
     pageNumber ,
@@ -100,7 +106,7 @@ const PdfPage =
 
     return (
         <div
-            className  = "relative shrink-0 bg-white shadow-md"
+            className  = { cn( 'relative shrink-0 bg-white shadow-md' , inverted && INVERTED_PAGE ) }
             data-page  = { pageNumber }
             ref        = { setNode }
             style      = { { height , width } }

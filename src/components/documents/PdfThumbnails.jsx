@@ -19,14 +19,14 @@ import { useEffect , useRef , useState } from 'react' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
-import { usePdfViewer } from './context' ;
+import { INVERTED_PAGE , usePdfViewer } from './context' ;
 
 import cn from '../../themes/helpers/cn' ;
 
 /**
  * One miniature, drawn while near the column's viewport.
  */
-const Miniature = ( { Thumbnail , current , height , label , number , onClick , pdf , root , rotation , width } ) =>
+const Miniature = ( { Thumbnail , current , height , inverted , label , number , onClick , pdf , root , rotation , width } ) =>
 {
     const element = useRef( null ) ;
 
@@ -68,7 +68,7 @@ const Miniature = ( { Thumbnail , current , height , label , number , onClick , 
             className    = { cn( 'flex shrink-0 flex-col items-center gap-1 rounded-box p-1 text-xs' , current ? 'bg-primary/15 ring-2 ring-primary' : 'hover:bg-base-content/10' ) }
             ref          = { element }
         >
-            <span className="block bg-white shadow-sm" style={ { height , width } }>
+            <span className={ cn( 'block bg-white shadow-sm' , inverted && INVERTED_PAGE ) } style={ { height , width } }>
                 { visible && (
                     <Thumbnail
                         onItemClick = { onClick }
@@ -98,7 +98,7 @@ const PdfThumbnails = ( { className , width = 112 } ) =>
         return null ;
     }
 
-    const { engine , goTo , labels , page , pages , pdf , rotation , sizes } = viewer ;
+    const { engine , goTo , inverted , labels , page , pages , pdf , rotation , sizes } = viewer ;
 
     const sideways = rotation % 180 !== 0 ;
 
@@ -118,6 +118,7 @@ const PdfThumbnails = ( { className , width = 112 } ) =>
                         Thumbnail = { engine.Thumbnail }
                         current   = { number === page }
                         height    = { Math.round( width * ratio ) }
+                        inverted  = { inverted }
                         key       = { number }
                         label     = { format( labels.goToPage ?? 'Page {0} of {1}' , number , pages ) }
                         number    = { number }

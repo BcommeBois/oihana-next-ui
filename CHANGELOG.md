@@ -16,6 +16,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - The contrast is the one of the page, with the same colours. It needs `themes/base.css`, not `display` on `ApplicationProviders`.
 - `helpers/keyboard/handleTextSizeKey` answers the keys + − and 0 for a text of yours.
 
+### Added - The colours of a PDF, inverted (2027-01-01)
+
+- `PdfToolbar` has `showInvert` : a button shows the pages and the thumbnails light on dark. In a viewer, `toolbarProps={ { showInvert : true } }`, and in the media viewer, in `pdfProps`. Off by default : without it, nothing changes.
+- The hues stay : a red is a light red. The photos become negatives, so nothing inverts by itself, not even in the dark theme. What is printed or downloaded is the document as it is.
+- `usePdfViewer()` gives `inverted` and `toggleInverted`, which is on the `ref` of the viewer too. New text at `components.document.invert`.
+
 ### Changed - A code has no colours in more contrast (2027-01-01)
 
 - In more contrast, for the page or for a block, a coloured code has one ink : most of its colours were too pale to be read.

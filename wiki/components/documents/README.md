@@ -127,10 +127,11 @@ before it is fully downloaded, where a `fetch` by hand would wait for the last b
 `toolbar="top"` (default), `"bottom"` or `"both"` draws `PdfToolbar` ; `false` draws none.
 `toolbarProps` chooses what it shows — `showZoom`, `showFit`, `showThumbnails`, `showSearch`,
 `showRotate`, `showOpenInTab`, `showPrint`, `showDownload`, `showFullscreen` — and `tooltips`
-(on by default, opening below a top bar and above a bottom one). Inside the
+(on by default, opening below a top bar and above a bottom one). `showInvert`, off by default, adds
+the inverted colours, [below](#inverted-colours). Inside the
 viewer, a toolbar of your own reads the viewer through `usePdfViewer()` — page and pages,
 zoom, fit, full screen, and the gestures `goTo`, `zoomIn`, `zoomOut`, `setFit`, `download`,
-`print`, `toggleFullscreen` :
+`print`, `toggleInverted`, `toggleFullscreen` :
 
 ```jsx
 import PdfToolbar from 'oihana-next-ui/components/documents/PdfToolbar' ;
@@ -145,6 +146,17 @@ open pdf.js document) for a button that lives outside it.
 
 The words — the toolbar's names, the states, the password dialog — come from the
 `components.document` bundle (fr / en) ; `path` points at another.
+
+### Inverted colours
+
+```jsx
+<PdfViewer className="h-96" source="/notice.pdf" toolbarProps={ { showInvert : true } } />
+```
+
+A button shows the pages and the thumbnails light on dark, and a press again brings them back. The hues stay : a red is a light
+red. A PDF is an image : **its photos become negatives**, which is why nothing inverts by itself, not even in the dark theme.
+
+What is printed, downloaded or opened in a tab is the document as it is.
 
 ### In a panel
 

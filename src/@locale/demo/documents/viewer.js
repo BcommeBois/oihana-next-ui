@@ -16,7 +16,7 @@ const viewer =
         viewer :
         {
             title   : 'La visionneuse' ,
-            text    : 'Toutes les pages dans une colonne qui défile, la page courante suivie au défilement, le zoom par paliers. Seules les pages proches de l’écran sont dessinées : les autres gardent un espace blanc de leur taille. Les vignettes, la recherche (sans souci de casse ni d’accents, Entrée pour l’occurrence suivante), la rotation ; imprimer depuis la page, à 150 dpi, ou ouvrir le document dans un onglet ; plein écran couvre la fenêtre de l’application avec la visionneuse. Au clavier, la visionneuse ayant le focus : Page précédente / suivante, Début / Fin, + / −, r, Ctrl+F.' ,
+            text    : 'Toutes les pages dans une colonne qui défile, la page courante suivie au défilement, le zoom par paliers. Seules les pages proches de l’écran sont dessinées : les autres gardent un espace blanc de leur taille. Les vignettes, la recherche (sans souci de casse ni d’accents, Entrée pour l’occurrence suivante), la rotation, les couleurs inversées (showInvert) ; imprimer depuis la page, à 150 dpi, ou ouvrir le document dans un onglet ; plein écran couvre la fenêtre de l’application avec la visionneuse. Au clavier, la visionneuse ayant le focus : Page précédente / suivante, Début / Fin, + / −, r, Ctrl+F.' ,
             fit     : 'Ajustement' ,
             fits    : { width : 'largeur' , page : 'page' , none : 'réelle' } ,
             toolbar : 'Barre d’outils' ,
@@ -36,6 +36,7 @@ const viewer =
                     showThumbnails : 'Vignettes' ,
                     showSearch     : 'Recherche' ,
                     showRotate     : 'Rotation' ,
+                    showInvert     : 'Couleurs inversées' ,
                     showPrint      : 'Imprimer' ,
                     showOpenInTab  : 'Ouvrir dans un onglet' ,
                     showDownload   : 'Télécharger' ,
@@ -98,7 +99,7 @@ const viewer =
         viewer :
         {
             title   : 'The viewer' ,
-            text    : 'Every page in a scrolling column, the current page followed as you scroll, zoom by steps. Only the pages near the screen are drawn: the others keep a white placeholder of their size. Thumbnails, search (case and accents ignored, Enter for the next match), rotation; print from the page, at 150 dpi, or open the document in a tab; full screen covers the application’s window with the viewer. With the keyboard, the viewer focused: Page Up / Down, Home / End, + / −, r, Ctrl+F.' ,
+            text    : 'Every page in a scrolling column, the current page followed as you scroll, zoom by steps. Only the pages near the screen are drawn: the others keep a white placeholder of their size. Thumbnails, search (case and accents ignored, Enter for the next match), rotation, inverted colours (showInvert); print from the page, at 150 dpi, or open the document in a tab; full screen covers the application’s window with the viewer. With the keyboard, the viewer focused: Page Up / Down, Home / End, + / −, r, Ctrl+F.' ,
             fit     : 'Fit' ,
             fits    : { width : 'width' , page : 'page' , none : 'actual' } ,
             toolbar : 'Toolbar' ,
@@ -118,6 +119,7 @@ const viewer =
                     showThumbnails : 'Thumbnails' ,
                     showSearch     : 'Search' ,
                     showRotate     : 'Rotate' ,
+                    showInvert     : 'Inverted colours' ,
                     showPrint      : 'Print' ,
                     showOpenInTab  : 'Open in a tab' ,
                     showDownload   : 'Download' ,

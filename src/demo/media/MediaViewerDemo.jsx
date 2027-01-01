@@ -129,6 +129,9 @@ const MEDIAS =
     } ,
 ] ;
 
+/** The colours of a PDF can be inverted. */
+const PDF_PROPS = Object.freeze( { toolbarProps : { showInvert : true } } ) ;
+
 /** The size of the texts, kept from one to the next. */
 const TEXT_PROPS = Object.freeze( { displayKey : 'oihana-next-ui:lab:reading' , showContrast : true , showTextSize : true } ) ;
 
@@ -310,6 +313,7 @@ const MediaViewerDemo = ( { path = 'demo.media.mediaViewer' } = {} ) =>
                     navigation
                     navigationPosition = { large ? NAVIGATION_POSITIONS.BOTH : NAVIGATION_POSITIONS.TOOLBAR }
                     onIndexChange      = { setShown }
+                    pdfProps           = { PDF_PROPS }
                     schema
                     shortcuts
                     skipUnsupported    = { skipped }

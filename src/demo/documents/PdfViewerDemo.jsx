@@ -35,7 +35,7 @@ const MB = 1024 * 1024 ;
 const FITS     = [ 'width' , 'page' , 'none' ] ;
 
 /** The toolbar's switches, in the bar's order. */
-const TOOLS = [ 'tooltips' , 'showZoom' , 'showFit' , 'showThumbnails' , 'showSearch' , 'showRotate' , 'showPrint' , 'showOpenInTab' , 'showDownload' , 'showFullscreen' ] ;
+const TOOLS = [ 'tooltips' , 'showZoom' , 'showFit' , 'showThumbnails' , 'showSearch' , 'showRotate' , 'showInvert' , 'showPrint' , 'showOpenInTab' , 'showDownload' , 'showFullscreen' ] ;
 const TOOLBARS = [ 'top' , 'bottom' , 'both' , 'none' ] ;
 
 /**

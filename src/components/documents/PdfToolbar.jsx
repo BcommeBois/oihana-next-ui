@@ -10,7 +10,7 @@
  *
  * Four groups, from the start : **page** (first, previous, a field, « of n »,
  * next, last), **zoom** (out, the factor, in, fit to width, whole page),
- * **view** (thumbnails, search, rotate) and at the end **document** (print,
+ * **view** (thumbnails, search, rotate, and the inverted colours when asked for) and at the end **document** (print,
  * open in a tab, download, full screen). Each button is an icon with its name
  * as `title`, and as a tooltip — below the bar when it sits on top, above it
  * when it sits at the bottom. On a narrow screen the fit buttons, the zoom
@@ -23,6 +23,7 @@
  * @param {boolean} [props.showDownload=true]
  * @param {boolean} [props.showFit=true] - The fit-to-width and whole-page buttons.
  * @param {boolean} [props.showFullscreen=true]
+ * @param {boolean} [props.showInvert=false] - Light on dark, for the pages and the thumbnails. The photos become negatives.
  * @param {boolean} [props.showOpenInTab=true] - The browser's own reader, in a tab.
  * @param {boolean} [props.showPrint=true]
  * @param {boolean} [props.showRotate=true]
@@ -36,6 +37,7 @@
 import { useEffect , useState } from 'react' ;
 
 import {
+    MdContrast ,
     MdCropPortrait ,
     MdDownload ,
     MdFirstPage ,
@@ -94,6 +96,7 @@ const PdfToolbar =
     showDownload = true ,
     showFit = true ,
     showFullscreen = true ,
+    showInvert = false ,
     showOpenInTab = true ,
     showPrint = true ,
     showRotate = true ,
@@ -123,7 +126,7 @@ const PdfToolbar =
         return null ;
     }
 
-    const { canZoomIn , canZoomOut , download , fit , fullscreen , goTo , labels , openInTab , openSearch , print , printing , rotate , searchOpen , setFit , thumbnailsOpen , toggleFullscreen , toggleThumbnails , zoom , zoomIn , zoomOut } = viewer ;
+    const { canZoomIn , canZoomOut , download , fit , fullscreen , goTo , inverted , labels , openInTab , openSearch , print , printing , rotate , searchOpen , setFit , thumbnailsOpen , toggleFullscreen , toggleInverted , toggleThumbnails , zoom , zoomIn , zoomOut } = viewer ;
 
     const ready = pages > 0 ;
 
@@ -189,11 +192,12 @@ const PdfToolbar =
                 </div>
             ) }
 
-            { ( showThumbnails || showSearch || showRotate ) && (
+            { ( showThumbnails || showSearch || showRotate || showInvert ) && (
                 <div className="flex items-center gap-1">
                     { showThumbnails && <PdfToolButton { ...shared } active={ thumbnailsOpen } className="hidden sm:inline-flex" disabled={ !ready } icon={ MdGridView } label={ labels.thumbnails } onClick={ toggleThumbnails } style={ thumbnailsOpen ? undefined : 'ghost' } /> }
                     { showSearch && <PdfToolButton { ...shared } active={ searchOpen } disabled={ !ready } icon={ MdSearch } label={ labels.search } onClick={ openSearch } style={ searchOpen ? undefined : 'ghost' } /> }
                     { showRotate && <PdfToolButton { ...shared } disabled={ !ready } icon={ MdRotate90DegreesCw } label={ labels.rotate } onClick={ rotate } /> }
+                    { showInvert && <PdfToolButton { ...shared } active={ inverted } aria-pressed={ inverted } disabled={ !ready } icon={ MdContrast } label={ labels.invert ?? 'Inverted colours' } onClick={ toggleInverted } style={ inverted ? undefined : 'ghost' } /> }
                 </div>
             ) }
 
