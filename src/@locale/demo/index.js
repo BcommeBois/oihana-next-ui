@@ -39,6 +39,7 @@ import scenarios from './scenarios' ;
 import scheduler from './scheduler' ;
 import search    from './search' ;
 import shared    from './shared' ;
+import settings  from './settings' ;
 import signals   from './signals' ;
 import stats     from './stats' ;
 import storage   from './storage' ;
@@ -87,6 +88,7 @@ const demo =
     scheduler ,
     search ,
     shared ,
+    settings ,
     signals ,
     stats ,
     storage ,

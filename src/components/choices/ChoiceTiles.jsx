@@ -35,6 +35,14 @@ const COLUMNS =
     3 : 'grid-cols-1 sm:grid-cols-3' ,
 } ;
 
+/** The same, by the width of the group : tiles that are `stacked` fit side by side on a phone. */
+const STACKED_COLUMNS =
+{
+    1 : 'grid-cols-1' ,
+    2 : 'grid-cols-1 @2xs:grid-cols-2' ,
+    3 : 'grid-cols-1 @2xs:grid-cols-3' ,
+} ;
+
 /**
  * @typedef {Object} ChoiceTileOption
  * @property {string}          [className] - Additional classes of its tile, such as `sm:col-span-2`.
@@ -50,7 +58,7 @@ const COLUMNS =
  * @param {string}   [props.aria-label]      - The name of the group, without a `label`.
  * @param {string}   [props.aria-labelledby] - The id of the title of the group, without a `label`.
  * @param {string}   [props.className]       - Additional classes of the group.
- * @param {1|2|3}    [props.columns=1]       - Columns from `sm` up. One below it.
+ * @param {1|2|3}    [props.columns=1]       - Columns from `sm` up. One below it. With `stacked`, once the group is 288 px wide.
  * @param {boolean}  [props.disabled=false]  - No answer can be chosen.
  * @param {React.ReactNode} [props.error]    - What is wrong, under the tiles. It takes the place of `helper`.
  * @param {string}   [props.gridClassName]   - Another grid, such as `grid-cols-2` for short names. Leave `columns` out with it.
@@ -60,6 +68,7 @@ const COLUMNS =
  * @param {string}   [props.name]            - The name of the controls in a form. Unique by default.
  * @param {( value : any ) => void} [props.onChange] - Called with the new `value` : the one of an option, or a new array.
  * @param {ChoiceTileOption[]} [props.options=[]]
+ * @param {boolean}  [props.stacked=false]   - The `mark` above the name : two or three short names stay side by side on a phone. They go back to rows when the group is narrow, or the texts are bigger.
  * @param {string|number|Array<string|number>} [props.value] - With `multiple`, what is in no option is kept.
  *
  * @returns {React.ReactElement}
@@ -100,6 +109,7 @@ const ChoiceTiles =
     name ,
     onChange ,
     options = [] ,
+    stacked  = false ,
     value ,
 }) =>
 {
@@ -123,18 +133,20 @@ const ChoiceTiles =
         onChange?.( checked ? [ ...chosen , option ] : chosen.filter( item => item !== option ) ) ;
     } ;
 
+    const grids = stacked ? STACKED_COLUMNS : COLUMNS ;
+
     return (
         // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is one of two, and both take a name.
         <div
             aria-describedby = { message ? messageId : undefined }
             aria-label       = { label ? undefined : ariaLabel }
             aria-labelledby  = { label ? labelId : ariaLabelledBy }
-            className        = { cn( 'flex min-w-0 flex-col gap-2' , className ) }
+            className        = { cn( 'flex min-w-0 flex-col gap-2' , stacked && '@container' , className ) }
             role             = { multiple ? 'group' : 'radiogroup' }
         >
             { label && <FieldTitle as="span" id={ labelId }>{ label }</FieldTitle> }
 
-            <div className={ cn( 'grid gap-2' , COLUMNS[ columns ] ?? COLUMNS[ 1 ] , gridClassName ) }>
+            <div className={ cn( 'grid gap-2' , grids[ columns ] ?? grids[ 1 ] , gridClassName ) }>
                 { options.map( ( { value : option , ...tile } ) => (
                     <ChoiceTile
                         { ...tile }
@@ -143,6 +155,7 @@ const ChoiceTiles =
                         key      = { `${ typeof option }-${ option }` }
                         name     = { name ?? id }
                         onChange = { checked => choose( option , checked ) }
+                        stacked  = { stacked }
                         type     = { multiple ? 'checkbox' : 'radio' }
                         value    = { option ?? '' }
                     />

@@ -63,6 +63,15 @@ const tiles =
             message : 'Choisissez un mode de livraison.' ,
         } ,
 
+        stacked :
+        {
+            title  : 'L’icône au-dessus du nom (`stacked`)' ,
+            text   : 'Trois noms courts restent côte à côte sur un téléphone. Quand la place manque, ou que les textes grandissent, ils passent l’un sous l’autre.' ,
+            home   : 'Domicile' ,
+            locker : 'Relais' ,
+            store  : 'Magasin' ,
+        } ,
+
         zone :
         {
             title : 'Dans une `FormZone`' ,
@@ -155,6 +164,15 @@ const tiles =
             title   : 'With an error (`error`)' ,
             text    : 'The message takes the place of `helper`.' ,
             message : 'Choose a delivery.' ,
+        } ,
+
+        stacked :
+        {
+            title  : 'The icon above the name (`stacked`)' ,
+            text   : 'Three short names stay side by side on a phone. When there is no room, or the texts grow, they go one under the other.' ,
+            home   : 'Home' ,
+            locker : 'Locker' ,
+            store  : 'Store' ,
         } ,
 
         zone :

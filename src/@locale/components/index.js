@@ -15,6 +15,7 @@ import document   from './document'
 import pullToRefresh from './pullToRefresh'
 import outbox from './outbox'
 import scanList   from './scanList'
+import settings   from './settings'
 import signature  from './signature'
 import textViewer from './textViewer'
 import timeline   from './timeline'
@@ -90,6 +91,7 @@ const components =
     pullToRefresh ,
     outbox ,
     scanList ,
+    settings ,
     signature ,
     textViewer ,
     timeline ,

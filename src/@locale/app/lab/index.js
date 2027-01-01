@@ -80,6 +80,7 @@ import radios         from './radios'
 import scanField      from './scanField'
 import scanner        from './scanner'
 import schedulerWeek  from './schedulerWeek'
+import settings       from './settings'
 import signals        from './signals'
 import skeleton       from './skeleton'
 import embeds         from './embeds'
@@ -196,6 +197,7 @@ const lab =
     scanField      ,
     scanner        ,
     schedulerWeek ,
+    settings       ,
     signals        ,
     skeleton       ,
     textareas      ,

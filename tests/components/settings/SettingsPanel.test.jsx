@@ -1,0 +1,242 @@
+import '../../support/react' ;
+
+import { afterEach , describe , expect , test } from 'bun:test' ;
+
+import { renderToStaticMarkup } from 'react-dom/server' ;
+
+import ChoiceTiles       from '../../../src/components/choices/ChoiceTiles' ;
+import SegmentedControl  from '../../../src/components/SegmentedControl' ;
+import Toggle            from '../../../src/components/checkboxes/Toggle' ;
+import SettingsContext   from '../../../src/components/settings/context' ;
+import FullscreenSetting from '../../../src/components/settings/FullscreenSetting' ;
+import LangSetting       from '../../../src/components/settings/LangSetting' ;
+import SettingRow        from '../../../src/components/settings/SettingRow' ;
+import SettingsPanel     from '../../../src/components/settings/SettingsPanel' ;
+import SoundSetting      from '../../../src/components/settings/SoundSetting' ;
+import TextSizeSetting   from '../../../src/components/settings/TextSizeSetting' ;
+import ThemeSetting      from '../../../src/components/settings/ThemeSetting' ;
+
+import DisplayContext    from '../../../src/contexts/display/context' ;
+import FeedbackContext   from '../../../src/contexts/feedback/context' ;
+import FullscreenContext from '../../../src/contexts/fullscreen/context' ;
+import LangContext       from '../../../src/contexts/lang/context' ;
+import ThemesContext     from '../../../src/contexts/themes/context' ;
+
+import { findElement , runHook } from '../../support/hook' ;
+import { withLocale }            from '../../support/locale' ;
+
+const nothing = () => {} ;
+
+const display    = { levels : [ 100 , 150 ] , reset : nothing , scale : 1.5 , setText : nothing , text : 150 } ;
+const feedback   = { setSound : nothing , sound : true } ;
+const fullscreen = { isFullscreen : false , toggleFullscreen : nothing } ;
+const lang       = { lang : 'fr' , languages : [ 'fr' , 'en' ] , setLang : nothing } ;
+const themes     = { setTheme : nothing , theme : 'dark' } ;
+
+const draw = ( element , { locale = {} , ...values } = {} ) =>
+{
+    const all = { display , feedback , fullscreen , lang , themes , ...values } ;
+
+    return renderToStaticMarkup( withLocale( locale ,
+        <ThemesContext value={ all.themes }>
+            <LangContext value={ all.lang }>
+                <FullscreenContext value={ all.fullscreen }>
+                    <FeedbackContext value={ all.feedback }>
+                        { all.display ? <DisplayContext value={ all.display }>{ element }</DisplayContext> : element }
+                    </FeedbackContext>
+                </FullscreenContext>
+            </LangContext>
+        </ThemesContext>
+    ) ) ;
+} ;
+
+/** The element a setting draws, with what its contexts give. */
+const partOf = ( Setting , type , contexts ) =>
+{
+    const { current , unmount } = runHook( () => Setting( {} ) , new Map( contexts ) ) ;
+
+    unmount() ;
+
+    return findElement( current , element => element.type === type ) ;
+} ;
+
+const globals = { document : globalThis.document } ;
+
+/** A browser where a page goes full screen, or not. */
+const browser = fullscreenEnabled =>
+{
+    globalThis.document = { documentElement : { requestFullscreen : nothing } , fullscreenEnabled } ;
+} ;
+
+afterEach( () =>
+{
+    if ( globals.document === undefined )
+    {
+        delete globalThis.document ;
+    }
+    else
+    {
+        globalThis.document = globals.document ;
+    }
+} ) ;
+
+describe( 'SettingsPanel' , () =>
+{
+    test( 'holds the settings of the library, in English when nothing names them' , () =>
+    {
+        const html = draw( <SettingsPanel /> ) ;
+
+        const places = [ 'Sound' , 'aria-label="Theme"' , 'Size of the texts' , 'Language' ].map( text => html.indexOf( text ) ) ;
+
+        expect( places ).not.toContain( -1 ) ;
+        expect( places ).toEqual( [ ...places ].sort( ( a , b ) => a - b ) ) ;
+        expect( html ).not.toContain( '<h2' ) ;
+    } ) ;
+
+    test( 'reads its texts in the application, one by one' , () =>
+    {
+        const html = draw( <SettingsPanel title="Réglages" /> , { locale : { components : { settings : { sound : 'Son' } } } } ) ;
+
+        expect( html ).toMatch( /<h2[^>]*>Réglages<\/h2>/ ) ;
+        expect( html ).toContain( 'Son' ) ;
+        expect( html ).toContain( 'aria-label="Theme"' ) ;
+    } ) ;
+
+    test( 'with children, holds them and nothing else' , () =>
+    {
+        const html = draw( <SettingsPanel><ThemeSetting /><SettingRow label="Dense rows" onChange={ nothing } /></SettingsPanel> ) ;
+
+        expect( html ).toContain( 'Dense rows' ) ;
+        expect( html ).toContain( 'aria-label="Theme"' ) ;
+        expect( html ).not.toContain( 'Sound' ) ;
+        expect( html ).not.toContain( '<fieldset' ) ;
+    } ) ;
+
+    test( 'a setting that cannot be changed leaves nothing, not even an empty box' , () =>
+    {
+        const html = draw( <SettingsPanel><SoundSetting /><TextSizeSetting /><LangSetting /><FullscreenSetting /></SettingsPanel> , { display : null , feedback : null , lang : { ...lang , languages : [ 'fr' ] } } ) ;
+
+        expect( html ).toMatch( /^<div[^>]*><div[^>]*><\/div><\/div>$/ ) ;
+    } ) ;
+} ) ;
+
+describe( 'the settings' , () =>
+{
+    test( 'the theme, in three tiles' , () =>
+    {
+        const chosen = [] ;
+        const html   = draw( <ThemeSetting /> ) ;
+
+        expect( html.match( /type="radio"/g ) ).toHaveLength( 3 ) ;
+        expect( html ).toMatch( /<input(?=[^>]*value="dark")(?=[^>]*checked="")/ ) ;
+
+        partOf( ThemeSetting , ChoiceTiles , [ [ ThemesContext , { ...themes , setTheme : value => chosen.push( value ) } ] ] ).props.onChange( 'light' ) ;
+
+        expect( chosen ).toEqual( [ 'light' ] ) ;
+    } ) ;
+
+    test( 'the size of the texts' , () =>
+    {
+        const chosen = [] ;
+
+        expect( draw( <TextSizeSetting /> ) ).toMatch( /role="group"/ ) ;
+
+        const control = partOf( TextSizeSetting , SegmentedControl , [ [ DisplayContext , { ...display , setText : value => chosen.push( value ) } ] ] ) ;
+
+        expect( control.props.items.map( ( { key } ) => key ) ).toEqual( [ 100 , 150 ] ) ;
+        expect( control.props.value ).toBe( 150 ) ;
+
+        control.props.onChange( 100 ) ;
+
+        expect( chosen ).toEqual( [ 100 ] ) ;
+    } ) ;
+
+    test( 'the language, each one named in its own' , () =>
+    {
+        const chosen = [] ;
+        const html   = draw( <LangSetting /> ) ;
+
+        expect( html ).toMatch( /<button aria-pressed="true"[^>]*lang="fr"/ ) ;
+        expect( html ).toMatch( /<button aria-pressed="false"[^>]*lang="en"/ ) ;
+        expect( html ).toContain( 'français' ) ;
+        expect( html ).toContain( 'English' ) ;
+
+        const contexts = new Map( [ [ LangContext , { ...lang , setLang : code => chosen.push( code ) } ] ] ) ;
+        const hook     = runHook( () => LangSetting( {} ) , contexts ) ;
+
+        findElement( hook.current , ( { props , type } ) => type === 'button' && props.lang === 'en' ).props.onClick() ;
+        hook.unmount() ;
+
+        expect( chosen ).toEqual( [ 'en' ] ) ;
+    } ) ;
+
+    test( 'the sound' , () =>
+    {
+        const chosen = [] ;
+        const row    = partOf( SoundSetting , SettingRow , [ [ FeedbackContext , { ...feedback , setSound : value => chosen.push( value ) } ] ] ) ;
+
+        expect( row.props.checked ).toBe( true ) ;
+
+        row.props.onChange( false ) ;
+
+        expect( chosen ).toEqual( [ false ] ) ;
+    } ) ;
+
+    test( 'full screen closes what holds the panel first' , () =>
+    {
+        browser( true ) ;
+
+        const calls    = [] ;
+        const contexts = panel =>
+        [
+            [ FullscreenContext , { ...fullscreen , toggleFullscreen : () => calls.push( 'full screen' ) } ] ,
+            [ SettingsContext , panel ] ,
+        ] ;
+
+        partOf( FullscreenSetting , SettingRow , contexts( { onClose : () => calls.push( 'closed' ) } ) ).props.onChange( true ) ;
+
+        expect( calls ).toEqual( [ 'closed' , 'full screen' ] ) ;
+
+        partOf( FullscreenSetting , SettingRow , contexts( {} ) ).props.onChange( true ) ;
+
+        expect( calls ).toEqual( [ 'closed' , 'full screen' , 'full screen' ] ) ;
+    } ) ;
+
+    test( 'full screen is not there where the browser has none' , () =>
+    {
+        browser( false ) ;
+
+        expect( partOf( FullscreenSetting , SettingRow , [ [ FullscreenContext , fullscreen ] ] ) ).toBeNull() ;
+    } ) ;
+} ) ;
+
+describe( 'SettingRow' , () =>
+{
+    test( 'is a switch, named by its label' , () =>
+    {
+        const html = renderToStaticMarkup( <SettingRow checked helper="More rows." label="Dense rows" onChange={ nothing } /> ) ;
+
+        const id = /<label[^>]* for="([^"]+)"/.exec( html )[ 1 ] ;
+
+        expect( html ).toMatch( new RegExp( `<input(?=[^>]*id="${ id }")(?=[^>]*role="switch")(?=[^>]*checked="")` ) ) ;
+        expect( html ).toContain( 'Dense rows' ) ;
+        expect( html ).toContain( 'More rows.' ) ;
+    } ) ;
+
+    test( 'gives the new state, not the event' , () =>
+    {
+        const chosen = [] ;
+
+        findElement( SettingRow( { label : 'Dense rows' , onChange : value => chosen.push( value ) } ) , ( { type } ) => type === Toggle ).props.onChange( { target : { checked : true } } ) ;
+
+        expect( chosen ).toEqual( [ true ] ) ;
+    } ) ;
+
+    test( 'without onChange, holds the control it is given' , () =>
+    {
+        const html = renderToStaticMarkup( <SettingRow label="View"><em>list</em></SettingRow> ) ;
+
+        expect( html ).toContain( '<em>list</em>' ) ;
+        expect( html ).not.toContain( '<input' ) ;
+    } ) ;
+} ) ;

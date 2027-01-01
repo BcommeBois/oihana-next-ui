@@ -143,4 +143,19 @@ describe( 'ChoiceTiles' , () =>
         expect( disabled( render() ) ).toEqual( [ false , false , true ] ) ;
         expect( disabled( render( { disabled : true } ) ) ).toEqual( [ true , true , true ] ) ;
     } ) ;
+
+    test( 'stacked : the columns and the tiles follow the width of the group' , () =>
+    {
+        const plain   = render( { columns : 3 } ) ;
+        const stacked = render( { columns : 3 , stacked : true } ) ;
+
+        expect( gridOf( stacked ) ).toEqual( expect.arrayContaining( [ 'grid-cols-1' , '@2xs:grid-cols-3' ] ) ) ;
+        expect( gridOf( stacked ) ).not.toContain( 'sm:grid-cols-3' ) ;
+        expect( rootOf( stacked ) ).toContain( '@container' ) ;
+        expect( stacked.match( /@2xs:flex-col/g ) ).toHaveLength( OPTIONS.length ) ;
+        expect( stacked.match( /@2xs:absolute/g ) ).toHaveLength( OPTIONS.length ) ;
+
+        expect( gridOf( plain ) ).toContain( 'sm:grid-cols-3' ) ;
+        expect( plain ).not.toContain( '@' ) ;
+    } ) ;
 } ) ;

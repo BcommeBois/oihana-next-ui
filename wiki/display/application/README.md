@@ -189,6 +189,45 @@ grow less than the texts.
 - 🚨 What is in pixels does not follow : `text-[13px]`, the height of a chart. `useDisplay().scale` is
   the ratio to multiply it by, `1.5` at 150 %.
 
+## A panel of settings
+
+`SettingsPanel` holds what the reader may choose : the sound, full screen, the theme, the size of the
+texts, the language. It draws its content alone, for a sheet, a window or a page :
+
+```jsx
+<BottomSheet ariaLabel="Settings" onClose={ hide }>
+    <SettingsPanel onClose={ hide } title="Settings" />
+</BottomSheet>
+```
+
+`onClose` is called before full screen, which would cover the sheet. Leave it out in a page.
+
+With children, it holds those and nothing else :
+
+```jsx
+const { setVibration , vibration } = useFeedback() ;
+
+<SettingsPanel>
+    <ThemeSetting />
+    <TextSizeSetting />
+    <SettingRow checked={ vibration } icon={ MdVibration } label="Vibration" onChange={ setVibration } />
+    <SettingRow label="View">
+        <SegmentedControl ariaLabel="View" items={ views } onChange={ setView } value={ view } />
+    </SettingRow>
+</SettingsPanel>
+```
+
+| Setting | Not drawn |
+|---|---|
+| `ThemeSetting` | — |
+| `TextSizeSetting` | without `display` on `ApplicationProviders` |
+| `LangSetting` | when there is one language |
+| `SoundSetting` | without a `FeedbackProvider` |
+| `FullscreenSetting` | where the browser has none, on an iPhone for one |
+
+They are imported one by one, from `oihana-next-ui/components/settings/…`. Their texts are read in
+`components.settings`, in English otherwise.
+
 ## What is kept on the device
 
 | Key | Kept by | Set it |

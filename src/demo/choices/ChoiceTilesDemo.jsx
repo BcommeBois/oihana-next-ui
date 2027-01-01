@@ -73,7 +73,7 @@ const Mark = ( { color = 'bg-base-content/10 text-base-content/70' , Icon } ) =>
  */
 const ChoiceTilesDemo = ( { path = 'demo.choices.tiles' } ) =>
 {
-    const { delivery , dialog , disabled , error , garment , interests , long , rhythm , single , zone } = useI18n( path ) ;
+    const { delivery , dialog , disabled , error , garment , interests , long , rhythm , single , stacked , zone } = useI18n( path ) ;
 
     const { modalRef , open } = useModal() ;
 
@@ -138,6 +138,17 @@ const ChoiceTilesDemo = ( { path = 'demo.choices.tiles' } ) =>
                     onChange      = { setSize }
                     options       = { [ ...GARMENT_SIZES , { className : 'col-span-2' , label : garment.measure , value : 'measure' } ] }
                     value         = { size }
+                />
+            </ExampleCard>
+
+            <ExampleCard text={ stacked.text } title={ stacked.title }>
+                <ChoiceTiles
+                    columns  = { 3 }
+                    label    = { delivery.label }
+                    onChange = { setCarrier }
+                    options  = { DELIVERIES.map( ( { Icon , value } ) => ( { label : stacked[ value ] , mark : <Icon size={ 24 } /> , value } ) ) }
+                    stacked
+                    value    = { carrier }
                 />
             </ExampleCard>
 

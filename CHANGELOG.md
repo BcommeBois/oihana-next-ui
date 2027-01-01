@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - A panel of settings, ready to use (2027-01-01)
+
+- `SettingsPanel` : the sound, full screen, the theme, the size of the texts and the language, one under the other. Put it in a `BottomSheet`, a `Modal` or a page. A setting that cannot be changed is not drawn. `onClose` closes what holds it before full screen, which would cover it.
+- With children, it holds those and nothing else, in your order : `ThemeSetting`, `TextSizeSetting`, `LangSetting`, `SoundSetting`, `FullscreenSetting`, and `SettingRow` for a setting of your own, with a switch or another control at the end.
+- `ChoiceTiles` and `ChoiceTile` take `stacked` (off) : the icon above the name, so that two or three short names stay side by side on a phone. It follows the width of the group, not the one of the screen.
+- Applications with their own texts : add `components.settings` if you use the panel. It is in English otherwise.
+
 ### Added - Settings folded behind a button, in the bar (2027-01-01)
 
 - `Navbar` takes `folded` (empty) : the controls kept behind a settings button at the end of the bar, which unfolds them on its side. In a `Dashboard` : `navbarProps={ { folded : [ 'sound' , 'theme' ] } }`. Without it, the bar does not change. `controls.settings` hides the button, and what it unfolds, at a width of your choosing. `foldedOpen` and `onFoldedOpenChange` give their state to the application, for a sheet that shows the same settings on a small screen : when the width changes, what is open goes from one to the other.

@@ -59,6 +59,14 @@ const CONTROL = 'sr-only inset-y-0 h-full scroll-my-2' ;
 const BOLD = '[-webkit-text-stroke:0.035em_currentColor]' ;
 
 /**
+ * The icon above the name, the tick in the corner : on one line, a narrow tile has no room for the
+ * name. In `rem`, like the texts : when they grow, the tile goes back to one line.
+ */
+const STACKED = '@2xs:flex-col @2xs:justify-center @2xs:gap-1 @2xs:text-center' ;
+
+const STACKED_TICK = '@2xs:absolute @2xs:end-1.5 @2xs:top-1.5' ;
+
+/**
  * @param {Object}          props
  * @param {boolean}         [props.checked=false]
  * @param {string}          [props.className] - Additional classes of the tile.
@@ -68,6 +76,7 @@ const BOLD = '[-webkit-text-stroke:0.035em_currentColor]' ;
  * @param {React.ReactNode} [props.mark]      - An icon, a dot of colour, an image. Decorative : a screen reader does not read it.
  * @param {string}          [props.name]      - The name of the group, for a `radio`.
  * @param {( checked : boolean , event : React.ChangeEvent ) => void} [props.onChange]
+ * @param {boolean}         [props.stacked=false] - The `mark` above the name, once what holds the tile is 288 px wide : an element with the class `@container`, such as a `ChoiceTiles` that is `stacked`.
  * @param {'checkbox'|'radio'} [props.type='checkbox']
  * @param {string|number}   [props.value]     - What a form sends.
  *
@@ -94,6 +103,7 @@ const ChoiceTile =
     mark ,
     name ,
     onChange ,
+    stacked  = false ,
     type = CHECKBOX ,
     value ,
 }) =>
@@ -104,7 +114,7 @@ const ChoiceTile =
             after     : { [ CHOICE_CARD ] : false , [ CHOICE_CARD_HOVER ] : false } ,
             before    : { [ SHAPE ] : true } ,
             checked ,
-            className : [ LAYOUT , FOCUS , checked ? CHECKED : REST , !checked && !disabled && HOVER , className ] ,
+            className : [ LAYOUT , FOCUS , checked ? CHECKED : REST , !checked && !disabled && HOVER , stacked && STACKED , className ] ,
             disabled ,
         }) }
     >
@@ -129,7 +139,7 @@ const ChoiceTile =
 
         </span>
 
-        <MdCheckCircle aria-hidden="true" className={ cn( 'size-5 shrink-0 text-primary' , !checked && 'opacity-0' ) } />
+        <MdCheckCircle aria-hidden="true" className={ cn( 'size-5 shrink-0 text-primary' , stacked && STACKED_TICK , !checked && 'opacity-0' ) } />
 
     </label>
 ) ;
