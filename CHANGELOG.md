@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.85.0] — 2027-01-01
+
+**Choose among a few answers, all seen at once.** `ChoiceTiles` shows each answer in a tile with its icon, its name and its sentence, for one answer or several. `ChoiceTile` is one of these tiles alone.
+
+**To check when upgrading :**
+
+- Titles of fields : in a narrow field that is in a row, a single word of 16 letters or more now wraps. The field is no longer widened by it.
+- Nothing to install, and nothing else changes for what you already use.
+
 ### Added - Choose among a few answers in tiles (2027-01-01)
 
 - `ChoiceTiles` : a question whose answers are seen all at once, each one in a tile with its icon, its name and its sentence. One answer, or several with `multiple` ; a value that is in no option is kept. One, two or three `columns`, always one on a phone, or a grid of your own with `gridClassName`, given without `columns`.
