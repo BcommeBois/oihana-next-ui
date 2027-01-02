@@ -13,6 +13,8 @@ import format from 'vegas-js-core/src/strings/fastformat' ;
 
 import FieldTitle from '../labels/FieldTitle' ;
 
+import joinIds from '../helpers/joinIds' ;
+
 import cn from '../../themes/helpers/cn' ;
 
 import getButtonClassNames , { CIRCLE , GHOST } from '../../themes/components/button' ;
@@ -262,6 +264,7 @@ const FileDropzone =
     const { locale } = useNumberFormat() ;
 
     const labelId  = useId() ;
+    const errorId  = useId() ;
     const helperId = useId() ;
 
     const zoneRef   = useRef( null ) ;
@@ -913,7 +916,7 @@ const FileDropzone =
 
             <button
                 aria-busy        = { pending || undefined }
-                aria-describedby = { [ label && labelId , helper && helperId ].filter( Boolean ).join( ' ' ) || undefined }
+                aria-describedby = { joinIds( label && labelId , helper && helperId , error && errorId ) }
                 className        = { cn(
                     'flex w-full flex-col items-center justify-center gap-2 rounded-box border-2 border-dashed p-8 text-center transition-colors' ,
                     'outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus' ,
@@ -1047,7 +1050,7 @@ const FileDropzone =
 
             { files.failed && <ErrorLine role="alert">{ labels.previewFailed ?? 'The viewer could not open. Try again.' }</ErrorLine> }
 
-            { error && <ErrorLine>{ error }</ErrorLine> }
+            { error && <ErrorLine id={ errorId }>{ error }</ErrorLine> }
 
             { screen.error && screen.error !== answered && <ErrorLine role="alert">{ labels.captureFailed ?? 'The page could not be captured. Try again, or choose an image.' }</ErrorLine> }
 

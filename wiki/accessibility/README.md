@@ -85,6 +85,15 @@ Never a text or an icon in pixels. What follows by itself, what does not, and `u
   the library. The grey is `text-muted`, never `text-base-content/60`.
 - **`primary` as a text** is under it in the two themes, 2.71:1 in the dark one. Keep it for the
   ground of a button. In more contrast, it is over 7:1 on `base-100`.
+- **The edge of a field** is light, as daisyUI draws it, and strong in more contrast. For an application without this
+  setting, or one that wants strong edges for everyone, the theme gives it :
+
+  ```css
+  [data-theme="my-light"] { --field-edge : color-mix( in oklab , var(--color-base-content) 60% , transparent ) ; }
+  [data-theme="my-dark"]  { --field-edge : color-mix( in oklab , var(--color-base-content) 50% , transparent ) ; }
+  ```
+
+  These two hold 3:1 on the three grounds of the themes of the library. Check yours. A field with a `color`, or in error, keeps its own.
 - **A chart** has a legend written beside it, and `Delta` a sign beside its colour. A `Status` is only a
   dot : write what it means next to it.
 
@@ -103,6 +112,14 @@ Never a text or an icon in pixels. What follows by itself, what does not, and `u
   [data-theme="my-dark"] { --display-focus : #FF8A7E ; }
   ```
 
+- **The focus does not stay under a bar.** The page scrolls it out from under the bar of a `Dashboard` that stays at the
+  top, and from under a fixed `Dock`. For a bar of yours, on what scrolls :
+
+  ```jsx
+  <div className="overflow-y-auto [--focus-room-top:4.5rem]">…</div>
+  ```
+
+  At the bottom, `--focus-room-bottom`, or `useFocusRoom( height )` for a height you measure.
 - **The first Tab** of a `Dashboard` shows links to the content and to the menu. `SkipLinks` does it for another layout.
 - **A window keeps the focus** until it closes, then gives it back to its button.
 - **A group is one stop** : the arrows move in `Tabs`, `IconGrid`, `IndexRail` or a context menu.
@@ -113,8 +130,8 @@ Never a text or an icon in pixels. What follows by itself, what does not, and `u
 ## A screen reader
 
 - **A button with an icon has a name** : its `title`, or its `tooltip`.
-- **A field is read with its label**, and most with their help and their error. `error` marks an `Input` as wrong, and the
-  fields made from it, `TextArea`, `FileInput` and `InputPin`. The others : [3.3.1](standards.md#what-one-understands).
+- **A field is read with its label, its help and its error**, and `error` marks it as wrong. What a few of them cannot say :
+  [3.3.1](standards.md#what-one-understands).
 - **The titles of a long page** are a menu of their own with `PageOutline`.
 - **A message is announced** when it comes : a toast, an `Alert`, the page of a `Pagination`, an item that is moved. An empty
   list is, when `EmptyState` has `announce`.

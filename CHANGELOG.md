@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The focus under a bar, and the error of the fields (2027-01-02)
+
+- With the keyboard, what takes the focus does not stay under the bar of a `Dashboard` any more, nor under a fixed `Dock` : the page scrolls it out. `--focus-room-top` and `--focus-room-bottom` do it for a bar of yours, and so does the new hook `useFocusRoom`.
+- `Checkbox`, `Toggle` and `Radio` are read with their help or their error, and keep an `aria-describedby` of yours. So is `FileDropzone` with its error.
+- `Checkbox`, `Toggle`, `Select`, `RadioGroup`, `ChoiceTiles`, `SingleRange` and `DualRange` tell a screen reader they are wrong when they have an `error`. `ChoiceTile` takes `invalid`.
+- `RadioGroup` with `useFieldset` has the role `radiogroup`, as without it.
+
+### Added - A stronger edge for the fields (2027-01-02)
+
+- `--field-edge`, in a theme, is the edge of the inputs, selects, text areas, checkboxes and radios. Nothing changes without it, and more contrast wins over it.
+
 ### Documentation - Accessibility : the standards, and where the library stands (2027-01-02)
 
 - New page `wiki/accessibility/standards.md` : WCAG 2.2, EN 301 549, the RGAA and the European directive, who has to follow them, and each criterion of levels A and AA with what is done, what is missing and what is left to the application.

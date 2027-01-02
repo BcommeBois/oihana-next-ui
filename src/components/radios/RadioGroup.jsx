@@ -152,7 +152,13 @@ const RadioGroup = ({
     if ( useFieldset )
     {
         return (
-            <fieldset aria-describedby={ error || helper ? helperId : undefined } className={ cn( 'fieldset w-full', className ) }>
+            <fieldset
+                aria-describedby = { error || helper ? helperId : undefined }
+                aria-invalid     = { hasError || undefined }
+                className        = { cn( 'fieldset w-full', className ) }
+                // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: HTML allows it on a fieldset, and it takes `aria-invalid`.
+                role             = "radiogroup"
+            >
                 { legend && <legend className="fieldset-legend">{ legend }</legend> }
                 { radioGroup }
             </fieldset>
@@ -163,6 +169,7 @@ const RadioGroup = ({
         <div
             aria-describedby = { error || helper ? helperId : undefined }
             aria-labelledby  = { label ? labelId : undefined }
+            aria-invalid     = { hasError || undefined }
             className        = { cn( 'flex flex-col gap-2', className ) }
             role             = "radiogroup"
         >

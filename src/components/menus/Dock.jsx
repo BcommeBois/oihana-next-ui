@@ -82,6 +82,8 @@ import { useCallback , useEffect , useRef , useState } from 'react' ;
 import cn             from '../../themes/helpers/cn' ;
 import getDockClasses from '../../themes/components/dock' ;
 
+import useFocusRoom from '../../hooks/useFocusRoom' ;
+
 import Button   from '../Button' ;
 import DockItem from './DockItem' ;
 
@@ -164,6 +166,8 @@ const Dock =
         return () => observer.disconnect() ;
     }
     , [ fixed ] ) ;
+
+    useFocusRoom( fixed ? height : 0 ) ;
 
     // A `fixed` element sits in the layout viewport, which the virtual keyboard does not shrink :
     // the dock would stay under the keyboard. The visual viewport says how much is really shown.

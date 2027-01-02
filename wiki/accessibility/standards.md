@@ -63,7 +63,7 @@ buttons and the hidden focus were measured in the lab, on the page of the fields
 | 1.4.4 Texts at 200 % | Partly | With the zoom of the browser, and with [the setting](README.md#larger-texts). The charts stop at 150 %, and so do some names of a `Dock` |
 | 1.4.5 Images of texts | Done | The texts are texts |
 | 1.4.10 Narrow page, without scrolling sideways | Partly | The dashboards of the lab hold at 390 px with texts at 200 %. A table, a planning, a map and a chart may scroll, as the criterion allows |
-| 1.4.11 Contrast of the controls, 3:1 | Partly | 🚨 The edge of a field, a select or a checkbox is at 1.75:1 in the dark theme, 1.44:1 in the light one. In more contrast : 5.74:1 and 4.25:1. The focus holds 3:1 |
+| 1.4.11 Contrast of the controls, 3:1 | Partly | In more contrast, the edges hold it, and the W3C [accepts a setting of the reader](https://www.w3.org/WAI/WCAG22/Techniques/general/G174) for this criterion, when its button is seen and the page it gives holds the others. Without `display`, 🚨 the edge of a field, a select or a checkbox is at 1.75:1 in the dark theme, 1.44:1 in the light one : give [`--field-edge`](README.md#colours). The focus holds 3:1 |
 | 1.4.12 Space in the texts | Partly | The setting gives the values of the criterion. What has a counted height cuts a name earlier : the planning, `CellGrid`, the badges, the chips |
 | 1.4.13 What shows under the pointer | Partly | 🚨 The bubble of a `Tooltip` goes when the pointer moves onto it. With `float`, Escape closes it ; without, it does not. Put nothing in it that is not said elsewhere |
 
@@ -84,7 +84,7 @@ buttons and the hidden focus were measured in the lab, on the page of the fields
 | 2.4.5 Two ways to a page | Partly | The menu, and the search of a `Dashboard` when you turn `search` on |
 | 2.4.6 Titles and labels | Yours | |
 | 2.4.7 The focus is seen | Done | `outline-focus`, and a test refuses a pale outline |
-| 2.4.11 The focus is not hidden *(2.2)* | Partly | 🚨 In a `Dashboard`, going back with Shift and Tab may leave a button behind the bar at the top |
+| 2.4.11 The focus is not hidden *(2.2)* | Partly | What takes the focus is scrolled out from under the bar of a `Dashboard` and a fixed `Dock`. For a bar of yours, [give its height](README.md#the-keyboard). Not checked : the header that stays at the top of a `Modal` |
 | 2.5.1 Gestures | Partly | The image viewer and the maps have buttons to zoom. A `SwipeableListItem` needs yours |
 | 2.5.2 A press one can take back | Partly | A button acts when the finger leaves it. The − and + of `InputCounter`, and the keys of a `NumericKeypad` that repeat, act as it lands : the other key takes it back |
 | 2.5.3 The name says the label | Yours | With both, `aria-label` holds the words one reads |
@@ -101,7 +101,7 @@ buttons and the hidden focus were measured in the lab, on the page of the fields
 | 3.2.1, 3.2.2 Nothing changes by surprise | Yours | A field only calls you. Do not change page in its `onChange` |
 | 3.2.3, 3.2.4 The same place, the same name | Yours | |
 | 3.2.6 Help at the same place *(2.2)* | Yours | If you offer help, keep it there on every page |
-| 3.3.1 The error is told | Partly | 🚨 The text of the error is always written. `Input` and the fields made from it, `TextArea`, `FileInput` and `InputPin` also tell a screen reader they are wrong. `Select`, `RadioGroup`, `ChoiceTiles`, `DualRange` and `SignaturePad` only link the text ; `Checkbox`, `Toggle`, `Radio`, `InputTags` and `FileDropzone` do not |
+| 3.3.1 The error is told | Partly | The text of an error is always written, read with its field, and the field told wrong where its role takes it : a radio leaves it to its group, a `FileDropzone` and a `SignaturePad` only have the text. 🚨 `AudioRecorder` and `PhotoCapture` only show theirs : say it in an `Alert` too |
 | 3.3.2 Labels and help | Done | `label` and `helper`. Give a `label` to each field |
 | 3.3.3 How to correct | Yours | Write what is expected, not « invalid » |
 | 3.3.4 Before what cannot be undone | Partly | `ConfirmModal`, `ConfirmTypedModal`, `RevokeButton`, `useUndo`. To you to place them |
@@ -124,11 +124,10 @@ texts (1.4.6), fewer animations (2.3.3). They are there for comfort. The level i
 
 ## What is missing, in order
 
-1. The edge of the fields in normal contrast (1.4.11).
-2. The focus behind the bar of a `Dashboard` (2.4.11).
-3. Moving an item without dragging (2.5.7).
-4. The error of a checkbox, a radio, a select and the tags, told to a screen reader (3.3.1).
-5. The bubble of a `Tooltip` one can move onto and close (1.4.13).
+1. Moving an item without dragging (2.5.7).
+2. The bubble of a `Tooltip` one can move onto and close (1.4.13).
+3. The error of `AudioRecorder` and `PhotoCapture`, told to a screen reader (3.3.1).
+4. The focus behind the header of a `Modal`, to check (2.4.11).
 
 ## To publish a statement
 

@@ -53,7 +53,7 @@ const REST = 'border-base-300 bg-base-100' ;
 const CHECKED = 'bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-base-100))]' ;
 
 /** As tall as the tile, for the whole tile to scroll into view when the keyboard reaches it. */
-const CONTROL = 'sr-only inset-y-0 h-full scroll-my-2' ;
+const CONTROL = 'sr-only inset-y-0 h-full scroll-mt-[calc(var(--focus-room-top,0px)+0.5rem)] scroll-mb-[calc(var(--focus-room-bottom,0px)+0.5rem)]' ;
 
 /** A bold that does not widen the letters, as `font-semibold` does : a word would go to the next line. */
 const BOLD = '[-webkit-text-stroke:0.035em_currentColor]' ;
@@ -72,6 +72,7 @@ const STACKED_TICK = '@2xs:absolute @2xs:end-1.5 @2xs:top-1.5' ;
  * @param {string}          [props.className] - Additional classes of the tile.
  * @param {boolean}         [props.disabled=false]
  * @param {React.ReactNode} [props.helper]    - A sentence under the name.
+ * @param {boolean}         [props.invalid=false] - Tells a screen reader the answer is wrong. For a `checkbox` : a group of radios says it itself.
  * @param {React.ReactNode} props.label       - The name of the answer.
  * @param {React.ReactNode} [props.mark]      - An icon, a dot of colour, an image. Decorative : a screen reader does not read it.
  * @param {string}          [props.name]      - The name of the group, for a `radio`.
@@ -99,6 +100,7 @@ const ChoiceTile =
     className ,
     disabled = false ,
     helper ,
+    invalid  = false ,
     label ,
     mark ,
     name ,
@@ -120,13 +122,14 @@ const ChoiceTile =
     >
 
         <input
-            checked   = { Boolean( checked ) }
-            className = { CONTROL }
-            disabled  = { disabled }
-            name      = { name }
-            onChange  = { event => onChange?.( event.target.checked , event ) }
-            type      = { type }
-            value     = { value }
+            aria-invalid = { ( invalid && type === CHECKBOX ) || undefined }
+            checked      = { Boolean( checked ) }
+            className    = { CONTROL }
+            disabled     = { disabled }
+            name         = { name }
+            onChange     = { event => onChange?.( event.target.checked , event ) }
+            type         = { type }
+            value        = { value }
         />
 
         { mark && <span aria-hidden="true" className="flex shrink-0 items-center">{ mark }</span> }

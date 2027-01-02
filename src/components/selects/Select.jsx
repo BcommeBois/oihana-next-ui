@@ -109,14 +109,15 @@ const Select = ({
             <div className="join">
                 <select
                     aria-describedby = { error || helper ? helperId : undefined }
-                    id           = { fieldId }
-                    className    = { selectClasses }
-                    ref          = { selectRef }
-                    required     = { required }
-                    disabled     = { disabled }
-                    defaultValue = { defaultValue }
-                    value        = { value }
-                    onChange     = { onChange }
+                    aria-invalid     = { hasError || undefined }
+                    id               = { fieldId }
+                    className        = { selectClasses }
+                    ref              = { selectRef }
+                    required         = { required }
+                    disabled         = { disabled }
+                    defaultValue     = { defaultValue }
+                    value            = { value }
+                    onChange         = { onChange }
                     { ...selectProps }
                 >
                     { children }

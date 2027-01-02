@@ -146,6 +146,7 @@ const SingleRange =
                     <input
                         type="range"
                         aria-describedby={ error || helper ? helperId : undefined }
+                        aria-invalid={ hasError || undefined }
                         id={ fieldId }
                         name={ name }
                         className={ cn( rangeClasses, !isVertical && 'w-full' ) }

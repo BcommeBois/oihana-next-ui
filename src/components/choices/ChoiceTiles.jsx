@@ -143,9 +143,10 @@ const ChoiceTiles =
     const grid = stacked ? STACKED_COLUMNS[ columns ] ?? STACKED_COLUMNS[ 1 ] : getGridCols( across ) ;
 
     return (
-        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is one of two, and both take a name.
+        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is one of two : both take a name, and the group of radios alone an error.
         <div
             aria-describedby = { message ? messageId : undefined }
+            aria-invalid     = { ( !multiple && Boolean( error ) ) || undefined }
             aria-label       = { label ? undefined : ariaLabel }
             aria-labelledby  = { label ? labelId : ariaLabelledBy }
             className        = { cn( 'flex min-w-0 flex-col gap-2' , stacked && '@container' , className ) }
@@ -159,6 +160,7 @@ const ChoiceTiles =
                         { ...tile }
                         checked  = { chosen.includes( option ) }
                         disabled = { disabled || tile.disabled }
+                        invalid  = { multiple && Boolean( error ) }
                         key      = { `${ typeof option }-${ option }` }
                         name     = { name ?? id }
                         onChange = { checked => choose( option , checked ) }

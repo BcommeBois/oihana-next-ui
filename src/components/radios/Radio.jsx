@@ -1,5 +1,9 @@
 'use client' ;
 
+import { useId } from 'react' ;
+
+import joinIds from '../helpers/joinIds' ;
+
 import cn from '../../themes/helpers/cn' ;
 import getRadioClasses from '../../themes/components/radio' ;
 import getChoiceLabelClasses from '../../themes/components/choiceLabel' ;
@@ -67,9 +71,12 @@ const Radio =
     radioClassName,
     radioRef,
     id,
+    'aria-describedby' : describedBy,
     ...radioProps
 }) =>
 {
+    const helperId = `${ useId() }-helper` ;
+
     const hasError = Boolean( error ) ;
 
     const radioClasses = getRadioClasses({
@@ -79,8 +86,10 @@ const Radio =
     }) ;
 
     const radioElement = (
+        // No `aria-invalid` : a radio does not take it, its group does.
         <input
             type="radio"
+            aria-describedby={ joinIds( describedBy , ( error || helper ) && helperId ) }
             id={ id }
             name={ name }
             value={ value }
@@ -101,7 +110,7 @@ const Radio =
     ) ;
 
     const helperOrError = ( error || helper ) && (
-        <p className={ cn(
+        <p id={ helperId } className={ cn(
             'text-xs mt-1',
             error ? 'text-error' : 'text-muted'
         )}>

@@ -205,6 +205,7 @@ const DualRange =
         disabled,
         style              : { zIndex : z },
         'aria-describedby' : error || helper ? helperId : undefined,
+        'aria-invalid'     : hasError || undefined,
         'aria-label'       : ariaLabel,
         'aria-valuetext'   : String( fmt( thumbValue ) ),
     }) ;

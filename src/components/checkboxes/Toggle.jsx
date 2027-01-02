@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useId } from 'react'
 
+import joinIds from '../helpers/joinIds' ;
+
 import cn from '../../themes/helpers/cn'
 
 import getToggleClasses from '../../themes/components/toggle'
@@ -60,11 +62,13 @@ const Toggle =
     toggleRef : _ignore , // Extracted so it never reaches the DOM
     ref ,
 
+    'aria-describedby' : describedBy ,
     ...rest
 }) =>
 {
     const fallbackId = useId() ;
     const inputId    = id || fallbackId ;
+    const helperId   = `${ inputId }-helper` ;
     const hasError   = Boolean( error ) ;
 
     // --------- Refs management
@@ -98,7 +102,7 @@ const Toggle =
     ) ;
 
     const helperOrError = ( error || helper ) && (
-        <p className={ cn( 'text-xs mt-1' , error ? 'text-error' : 'text-muted' ) }>
+        <p className={ cn( 'text-xs mt-1' , error ? 'text-error' : 'text-muted' ) } id={ helperId }>
             { error || helper }
         </p>
     ) ;
@@ -118,16 +122,18 @@ const Toggle =
                 { labelPosition === 'left' && labelText }
 
                 <input
-                    checked        = { checked }
-                    className      = { toggleClasses }
-                    defaultChecked = { defaultChecked }
-                    disabled       = { disabled }
-                    id             = { inputId }
-                    name           = { name }
-                    onChange       = { onChange }
-                    ref            = { mergedRef }
-                    type           = "checkbox"
-                    value          = { value }
+                    aria-describedby = { joinIds( describedBy , ( error || helper ) && helperId ) }
+                    aria-invalid     = { hasError || undefined }
+                    checked          = { checked }
+                    className        = { toggleClasses }
+                    defaultChecked   = { defaultChecked }
+                    disabled         = { disabled }
+                    id               = { inputId }
+                    name             = { name }
+                    onChange         = { onChange }
+                    ref              = { mergedRef }
+                    type             = "checkbox"
+                    value            = { value }
                     { ...rest }
                 />
 
