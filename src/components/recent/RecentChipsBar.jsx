@@ -4,7 +4,7 @@ import { useState } from 'react' ;
 
 import Link from 'next/link' ;
 
-import { MdClose , MdDeleteSweep , MdExpandLess , MdHistory } from 'react-icons/md' ;
+import { MdClose , MdDeleteOutline , MdDeleteSweep , MdExpandLess , MdHistory } from 'react-icons/md' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
@@ -42,8 +42,8 @@ const LINE  = { xs : 'flex' , md : 'hidden' } ;
  *
  * Under the `md` breakpoint, where a row of chips would wrap over several
  * lines, it folds into one line : the last entry viewed, and a button that
- * opens the whole list in a bottom sheet. Nothing is drawn while the list is
- * empty.
+ * opens the whole list in a bottom sheet, where a bin removes an entry : a cross
+ * would read as « close ». Nothing is drawn while the list is empty.
  *
  * The bar knows nothing of where the list is kept : give it the `items` of
  * {@link module:hooks/useRecentList} and its `remove` / `clear`. Two slots per
@@ -203,7 +203,7 @@ const RecentChipsBar = (
                             </div>
                             <ul className="flex flex-col divide-y divide-base-300/60 border-t border-base-300/60">
                                 { items.map( item => (
-                                    <li className="flex items-center gap-2 py-2" key={ item.key }>
+                                    <li className="flex items-center gap-2 py-1" key={ item.key }>
                                         <Link
                                             className = "flex min-w-0 flex-1 items-center gap-2 px-1"
                                             href      = { hrefOf( item ) }
@@ -215,7 +215,7 @@ const RecentChipsBar = (
                                         </Link>
                                         <button
                                             aria-label = { removeLabel( item ) }
-                                            className  = "btn btn-circle btn-ghost btn-sm"
+                                            className  = "btn btn-circle btn-ghost size-10"
                                             type       = "button"
                                             onClick    = { () =>
                                             {
@@ -227,7 +227,7 @@ const RecentChipsBar = (
                                                 }
                                             } }
                                         >
-                                            <MdClose aria-hidden className="size-4" />
+                                            <MdDeleteOutline aria-hidden className="size-5" />
                                         </button>
                                     </li>
                                 ) ) }

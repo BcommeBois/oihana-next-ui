@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - A button of a sheet answers a finger that slips (2027-01-01)
+
+- In a `BottomSheet`, `Sidebar`, `RailSidebar` and any surface of `useSwipeToClose`, a press whose finger slipped by more than 3 px clicked nothing : a button, a link, or the arrow that opens a group of the side menu. A finger and a pen may now slip by 15 px. A mouse keeps its 3 px, on a touch device too.
+- A swipe closes only past that distance, however fast it is : a press either clicks or closes, never both. A flick beyond it still closes.
+- A swipe closes from 80 px of travel, as documented : it took 83. It also closes when the finger waits before it lets go, where nothing happened.
+- New in `helpers/gestures/ignoreDragClick` : `TOUCH_DRAG_DISTANCE` and `getDragDistance`. 🚨 `isClosingSwipe` reads `initial` and `xy` of the state of `useDrag`, in place of `movement`.
+
+### Changed - `RecentChipsBar` : a bin in the sheet of a phone (2027-01-01)
+
+- In the list a phone opens, the button that removes an entry is a bin, over 40 px instead of 32. Its cross, at the bottom of a sheet, read as « close ». From `md` up, the chips keep their cross.
+
 ### Changed - The grids of cards follow the size of the texts (2027-01-01)
 
 - With `display` on `ApplicationProviders` and larger texts, `Layout`, `ItemsLayout`, `SortableGrid` and `SortableFlex` take what their objects by breakpoint say of the room that is left : `{ xs : 1 , md : 2 , xl : 3 }` on a screen of 1280 px is two columns at 150 %, one at 200 %. At 100 %, or without `display`, the classes are the ones of before.

@@ -67,7 +67,7 @@
  * @param {boolean} [props.showHandle=true] - The grab bar, which says the sheet can be pulled down where no label could.
  * @param {number} [props.threshold=80] - Downward travel, in pixels, past which it closes.
  * @param {Object} [props.transition] - The `motion` transition of the rise and the fall.
- * @param {number} [props.velocityThreshold=0.5] - Downward velocity that closes it whatever the distance — a flick.
+ * @param {number} [props.velocityThreshold=0.5] - Downward velocity that closes it before that distance — a flick. A travel short enough to click never closes.
  *
  * @example
  * ```jsx
@@ -96,7 +96,7 @@ import cn from '../../themes/helpers/cn' ;
  */
 export const SHEET_SWIPE_DISTANCE = SWIPE_DISTANCE ;
 
-/** Downward velocity that closes it whatever the distance — a flick. @type {number} */
+/** Downward velocity that closes it before that distance — a flick. @type {number} */
 export const SHEET_SWIPE_VELOCITY = SWIPE_VELOCITY ;
 
 /**
