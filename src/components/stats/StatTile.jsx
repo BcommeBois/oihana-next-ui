@@ -36,7 +36,7 @@ const StatTile = ( { children , className , href , icon : Icon , title } ) =>
 {
     const classes = cn(
         'flex flex-col gap-1 bg-base-100 p-4' ,
-        href && 'transition-colors hover:bg-base-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40' ,
+        href && 'transition-colors hover:bg-base-200/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus' ,
         className ,
     ) ;
 

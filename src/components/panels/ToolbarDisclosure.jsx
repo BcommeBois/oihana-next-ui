@@ -140,7 +140,7 @@ const ToolbarDisclosure =
                     }
                     <ChevronIcon
                         aria-hidden = "true"
-                        className   = { cn( 'transition-transform duration-300' , open && 'rotate-180' ) }
+                        className   = { cn( 'transition-transform duration-300 motion-reduce:transition-none' , open && 'rotate-180' ) }
                         size        = { 18 }
                     />
                 </button>
@@ -150,7 +150,7 @@ const ToolbarDisclosure =
             {/* The fold. The top gap lives INSIDE it, so it vanishes when closed. */}
             <div
                 className = { cn(
-                    'grid transition-[grid-template-rows] duration-300 ease-out' ,
+                    'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none' ,
                     open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]' ,
                 ) }
             >

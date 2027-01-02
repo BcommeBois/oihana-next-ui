@@ -208,7 +208,7 @@ const TabGroup = ( { tab , activeOf , hrefOf , indicatorId , routeKey , scroll }
                 >
                     { tab.Icon && <tab.Icon className="size-4" aria-hidden="true" /> }
                     { tab.label }
-                    <MdKeyboardArrowDown className={ cn( 'size-4 opacity-60 transition-transform' , isOpen && 'rotate-180' ) } aria-hidden="true" />
+                    <MdKeyboardArrowDown className={ cn( 'size-4 opacity-60 transition-transform motion-reduce:transition-none' , isOpen && 'rotate-180' ) } aria-hidden="true" />
                     { active && <Indicator color={ tab.color } indicatorId={ indicatorId } /> }
                 </button>
             ) }

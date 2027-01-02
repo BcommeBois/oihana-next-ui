@@ -406,7 +406,7 @@ export const getCategoryBarMarker =
 
                 ...getCategoryBarMarkerHeight( size ) ,
 
-                ...animated === true && { 'transition-all duration-300 ease-in-out' : true } ,
+                ...animated === true && { 'transition-all duration-300 ease-in-out motion-reduce:transition-none' : true } ,
 
                 ...after ,
             } ,
@@ -472,7 +472,7 @@ export const getCategoryBarMeasure =
 
                 ...ring === true && { 'ring-1 ring-base-100' : true } ,
 
-                ...animated === true && { 'transition-all duration-300 ease-in-out' : true } ,
+                ...animated === true && { 'transition-all duration-300 ease-in-out motion-reduce:transition-none' : true } ,
 
                 ...after ,
             } ,

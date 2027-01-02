@@ -38,7 +38,7 @@ const SHAPE = 'cursor-pointer rounded-(--radius-field) border transition-colors'
 /** The border alone : a ground of its own would hide the one of `className`. */
 const HOVER = 'hover:border-primary/40' ;
 
-const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary' ;
+const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus contrasted:has-focus-visible:outline-3' ;
 
 /**
  * 48 px high with the padding and the border of the tile. On the text, not on the tile : a tile

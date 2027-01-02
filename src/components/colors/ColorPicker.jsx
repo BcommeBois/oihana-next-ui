@@ -252,7 +252,7 @@ const ColorPicker =
                                 type       = "button"
                                 onClick    = { () => setHex( color ) }
                                 aria-label = { format( presetLabel , color ) }
-                                className  = "rounded outline-offset-2 transition-transform hover:scale-110 focus-visible:outline"
+                                className  = "rounded outline-offset-2 transition-transform hover:scale-110 motion-reduce:transition-none focus-visible:outline"
                             >
                                 <ColorIndicator color={ color } size="md" />
                             </button>

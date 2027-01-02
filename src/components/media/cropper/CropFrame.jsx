@@ -190,7 +190,7 @@ const CropFrame = ( { labels , min , round = false , scale , state } ) =>
                         { ...gestures( handle ) }
                     >
                         <span className={ cn(
-                            'rounded-full border border-black/40 bg-white shadow-sm group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary group-focus-visible:outline-solid' ,
+                            'rounded-full border border-black/40 bg-white shadow-sm group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary contrasted:group-focus-visible:outline-3 group-focus-visible:outline-solid' ,
                             corner ? 'size-3.5' : handle.x === 0 ? 'h-1.5 w-6' : 'h-6 w-1.5' ,
                         ) } />
                     </button>

@@ -430,7 +430,7 @@ const LinkCard =
     (
         'group card relative bg-base-200 shadow-sm' ,
         left && 'card-side' ,
-        uri && 'cursor-pointer transition-[transform,box-shadow] duration-500 ease-out hover:shadow-lg hover:-translate-y-0.5' ,
+        uri && 'cursor-pointer transition-[transform,box-shadow] duration-500 ease-out motion-reduce:transition-shadow hover:shadow-lg hover:-translate-y-0.5' ,
         ( hasImage || top ) && 'overflow-hidden' ,
         disabledClassNames ,
         className ,

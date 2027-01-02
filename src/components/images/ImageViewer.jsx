@@ -53,8 +53,8 @@
  *
  * A viewer on a page that holds the keyboard — after a click, after Tab, or
  * while one of its buttons has the focus — is outlined : with several viewers
- * on a page, it says which one the keys go to. 1 px of the primary colour at
- * 40 % by default ; `className` changes it, the rest staying as it is :
+ * on a page, it says which one the keys go to. 1 px of the colour of the focus
+ * by default ; `className` changes it, the rest staying as it is :
  *
  * ```jsx
  * <ImageViewer className="h-96 focus-within:outline-secondary/60" … />   // another colour
@@ -222,7 +222,7 @@ const DEFAULT_SIZES = '100vw' ;
  * `focus-within:outline-secondary/60`.
  * @type {string}
  */
-const FOCUS_RING = 'outline-hidden focus-within:outline-solid focus-within:outline-1 focus-within:-outline-offset-1 focus-within:outline-primary/40' ;
+const FOCUS_RING = 'outline-hidden focus-within:outline-solid focus-within:outline-1 focus-within:-outline-offset-1 focus-within:outline-focus' ;
 
 /**
  * The size of an image brought within the frame, its proportions kept, and
@@ -1255,7 +1255,7 @@ const ImageViewer =
                                 alt       = { item.alt ?? item.title ?? '' }
                                 className = { cn(
                                     'absolute top-0 left-0 max-w-none origin-top-left' ,
-                                    smooth && !moving && 'transition-transform duration-150 ease-out' ,
+                                    smooth && !moving && 'transition-transform duration-150 ease-out motion-reduce:transition-none' ,
                                     !loaded && 'invisible' ,
                                 ) }
                                 decoding  = "async"

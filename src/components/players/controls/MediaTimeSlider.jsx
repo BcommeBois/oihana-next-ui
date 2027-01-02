@@ -50,7 +50,7 @@ const KNOB_ROOM = 'mx-[calc(var(--size-selector,.25rem)*2)]' ;
  * The ring of the slider, that cannot be seen on it.
  * @type {string}
  */
-const RING_CLASS = 'rounded-selector outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-current' ;
+const RING_CLASS = 'rounded-selector outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-current contrasted:has-focus-visible:outline-3' ;
 
 /**
  * The time slider of a player, with the part already loaded behind it.

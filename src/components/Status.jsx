@@ -111,6 +111,11 @@ const Status =
         animationClass = 'animate-ping' ;
     }
 
+    if ( animationClass )
+    {
+        animationClass += ' motion-reduce:animate-none' ;
+    }
+
     // --------- Palette colour, or a colour of its own
 
     const free = Boolean( color ) && !colors.includes( color ) ;

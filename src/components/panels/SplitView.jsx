@@ -408,7 +408,7 @@ const SplitView =
                     aria-valuenow    = { folded ? 0 : Math.round( size ) }
                     className        = { cn
                     (
-                        'absolute inset-0 flex touch-none items-center justify-center rounded-field focus-visible:outline-2 focus-visible:outline-primary' ,
+                        'absolute inset-0 flex touch-none items-center justify-center rounded-field focus-visible:outline-2 focus-visible:outline-focus' ,
                         !folded && ( vertical ? 'cursor-row-resize' : 'cursor-col-resize' ) ,
                     ) }
                     onDoubleClick    = { reset }
@@ -448,7 +448,7 @@ const SplitView =
                         className     = { cn
                         (
                             'absolute top-1/2 left-1/2 flex size-6 -translate-1/2 cursor-pointer items-center justify-center rounded-full border border-base-content/20 contrasted:border-base-content/60 bg-base-100 pointer-coarse:size-9' ,
-                            'hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary' ,
+                            'hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-focus' ,
                         ) }
                         onClick       = { () => fold( !folded ) }
                         title         = { foldLabel }

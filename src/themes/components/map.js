@@ -246,7 +246,7 @@ export const getMapMarkerClassNames = ({ beforeClassName , className , color = P
     'flex items-center justify-center rounded-full ring-2 ring-base-100 shadow-md' ,
     color && ( markerColorMap[ color ] ?? markerColorMap[ PRIMARY ] ) ,
     markerSizeMap[ size ] ?? markerSizeMap[ MD ] ,
-    interactive && 'cursor-pointer transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content' ,
+    interactive && 'cursor-pointer transition-transform hover:scale-110 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content' ,
     className ,
 ) ;
 
@@ -324,7 +324,7 @@ export const getMapClusterClassNames = ({ beforeClassName , className , color = 
 (
     beforeClassName ,
     'flex items-center justify-center rounded-full ring-2 ring-base-100 shadow-md' ,
-    'cursor-pointer font-semibold tabular-nums transition-transform hover:scale-110' ,
+    'cursor-pointer font-semibold tabular-nums transition-transform hover:scale-110 motion-reduce:transition-none' ,
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content' ,
     color && ( markerColorMap[ color ] ?? markerColorMap[ PRIMARY ] ) ,
     clusterSizeSteps[ getMapClusterStep( count ) ].className ,

@@ -158,7 +158,7 @@ const LangDropDown =
                                     aria-current = { isCurrent ? 'true' : undefined }
                                     disabled     = { isCurrent }
                                     className    = { cn(
-                                        'btn btn-block capitalize font-medium justify-start gap-3 transition-all' ,
+                                        'btn btn-block capitalize font-medium justify-start gap-3 transition-all motion-reduce:transition-colors' ,
                                         isCurrent ? 'bg-base-content/15 text-base-content pointer-events-none' : 'btn-ghost hover:bg-base-200 active:scale-95'
                                     ) }
                                     lang         = { code }

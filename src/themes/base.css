@@ -17,6 +17,7 @@
  *   - `contrasted` — the custom variant of a page in more contrast, or of a block of it, and the
  *     ground, the ink and the edges it has there, whatever the theme ;
  *   - `text-muted` — the grey of a secondary text, readable on `base-100` and `base-200` ;
+ *   - `outline-focus` — the outline of what holds the keyboard, as `focus-visible:outline-focus` ;
  *   - `.z-*` and `.rotate-*` — Tailwind 4 has neither of these scales, and the
  *     rotations write `transform` where Tailwind writes `rotate` : `Arrow`
  *     draws its tip with `rotate-225`, `InputAddressSearch` raises its
@@ -46,6 +47,17 @@
 @theme inline
 {
     --text-color-muted : color-mix( in oklab , var(--color-base-content) 75% , transparent ) ;
+}
+
+/* =============================
+   Outline of the focus
+   ============================= */
+
+/* The `primary` of the theme, 3:1 at least on the three grounds. A theme whose own does not reach
+   it gives another colour in `--display-focus`, as the dark one of `themes/daisyui/oihana.css`. */
+@theme inline
+{
+    --outline-color-focus : var(--display-focus, var(--color-primary)) ;
 }
 
 /* =============================
@@ -142,6 +154,9 @@
     --color-base-300     : #E4E0DA ;
     --color-base-content : #000000 ;
 
+    /* The outline of the focus, the strongest there is. */
+    --display-focus      : var(--color-base-content) ;
+
     /* The edge of a control, 3:1 at least on the three grounds, and a line between two rows. */
     --display-edge       : #767676 ;
     --display-line       : color-mix( in oklab , var(--display-edge) 50% , transparent ) ;
@@ -162,6 +177,19 @@
 [data-display-contrast="more"] pre :is( .token , .linenumber )
 {
     color : inherit !important ;
+}
+
+/* The focus is thicker, the one of daisyUI too. What outlines another element than the one
+   focused (`group-focus-visible:`, `has-focus-visible:`) says it with `contrasted:`. */
+[data-display-contrast="more"] :focus-visible
+{
+    outline-width : 3px ;
+}
+
+/* A link is not told by its colour alone, nor under the mouse only. */
+[data-display-contrast="more"] .link:not( :disabled )
+{
+    text-decoration-line : underline ;
 }
 
 /* `border-base-300` and `border-base-200`, and not `bg-base-300` : an edge is darker than a ground. */

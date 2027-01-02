@@ -91,7 +91,7 @@ const AnnotatorOptions = ( { color , colors , filled , image , kind , labels , l
                                     <button
                                         aria-label   = { name }
                                         aria-pressed = { color === value }
-                                        className    = "grid h-8 w-8 min-w-5 cursor-pointer place-items-center rounded-full outline-hidden focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary focus-visible:outline-solid aria-pressed:ring-2 aria-pressed:ring-base-content"
+                                        className    = "grid h-8 w-8 min-w-5 cursor-pointer place-items-center rounded-full outline-hidden focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus focus-visible:outline-solid aria-pressed:ring-2 aria-pressed:ring-base-content"
                                         key          = { value }
                                         onClick      = { () => onColor( value ) }
                                         title        = { name }

@@ -85,7 +85,7 @@ const PasswordStrengthBar =
         <div className={ cn( 'flex flex-col gap-1' , className ) }>
             <div className="h-1.5 w-full rounded-full bg-base-300 overflow-hidden">
                 <div
-                    className = { cn( 'h-full transition-all duration-200' , STRENGTH_BAR_COLOR[ strength.level ] ) }
+                    className = { cn( 'h-full transition-all duration-200 motion-reduce:transition-none' , STRENGTH_BAR_COLOR[ strength.level ] ) }
                     style     = { { width : `${ ( strength.score / PASSWORD_RULES_COUNT ) * 100 }%` } }
                 />
             </div>

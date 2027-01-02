@@ -465,7 +465,7 @@ const AnnotatorSurface =
             aria-describedby = { helpId }
             aria-label       = { labels.board ?? 'The image and its annotations' }
             className        = { cn(
-                'relative min-h-0 min-w-0 flex-1 touch-none overflow-hidden outline-hidden select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid' ,
+                'relative min-h-0 min-w-0 flex-1 touch-none overflow-hidden outline-hidden select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid' ,
                 panning || dragging ? 'cursor-grab [&_*]:cursor-grab' : tool === SELECT ? 'cursor-default' : 'cursor-crosshair' ,
             ) }
             data-board

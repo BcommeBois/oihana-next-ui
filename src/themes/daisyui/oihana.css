@@ -61,6 +61,9 @@
     --color-warning-content   : #ECEFF4 ;
     --color-error             : #9E4048 ;
     --color-error-content     : #ECEFF4 ;
+
+    /* Said here too, for a light block of a dark page. */
+    --display-focus           : #E12A27 ;
 }
 
 @plugin "daisyui/theme"
@@ -95,6 +98,9 @@
     --color-warning-content   : #2E3440 ;
     --color-error             : #E17F87 ;
     --color-error-content     : #2E3440 ;
+
+    /* `primary` is too dark here to outline the focus : 2.71:1 on `base-100`, for 3 asked. */
+    --display-focus           : #FF8A7E ;
 }
 
 /* The same two themes in more contrast, for the page or for a block of it, over the ground and the ink of `themes/base.css` :

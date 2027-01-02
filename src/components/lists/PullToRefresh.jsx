@@ -175,10 +175,10 @@ const PullToRefresh =
             >
                 { refreshing
                     ? <span className="loading loading-spinner loading-sm" />
-                    : <MdArrowDownward aria-hidden="true" className={ cn( 'size-5 transition-transform' , ready && 'rotate-180' ) } /> }
+                    : <MdArrowDownward aria-hidden="true" className={ cn( 'size-5 transition-transform motion-reduce:transition-none' , ready && 'rotate-180' ) } /> }
                 <span>{ word }</span>
             </div>
-            <div className={ cn( !pulling.current && 'transition-transform duration-200 ease-out' ) } style={ { transform : `translateY(${ distance }px)` } }>
+            <div className={ cn( !pulling.current && 'transition-transform duration-200 ease-out motion-reduce:transition-none' ) } style={ { transform : `translateY(${ distance }px)` } }>
                 { children }
             </div>
         </div>

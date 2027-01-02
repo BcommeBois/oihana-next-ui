@@ -916,7 +916,7 @@ const FileDropzone =
                 aria-describedby = { [ label && labelId , helper && helperId ].filter( Boolean ).join( ' ' ) || undefined }
                 className        = { cn(
                     'flex w-full flex-col items-center justify-center gap-2 rounded-box border-2 border-dashed p-8 text-center transition-colors' ,
-                    'outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary' ,
+                    'outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus' ,
                     zoneLooks[ hover ] ,
                     error && hover === 'idle' && 'border-error' ,
                     ( disabled || full ) && 'cursor-not-allowed opacity-50 hover:border-base-content/25 hover:bg-transparent' ,

@@ -123,7 +123,7 @@ const TrimTrack = ( { duration , labels , onMove , onSeek , peaks , position , r
                 style                = { { left : at( value ) } }
                 tabIndex             = { 0 }
             >
-                <span className={ cn( 'absolute inset-y-0 grid w-3 place-items-center bg-primary group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary group-focus-visible:outline-solid' , grip ) }>
+                <span className={ cn( 'absolute inset-y-0 grid w-3 place-items-center bg-primary group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary contrasted:group-focus-visible:outline-3 group-focus-visible:outline-solid' , grip ) }>
                     <span className="h-6 w-0.5 rounded-full bg-primary-content" />
                 </span>
             </div>

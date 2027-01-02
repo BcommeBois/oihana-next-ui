@@ -215,7 +215,7 @@ export const getBarListTrackClasses =
         ...before ,
 
         ...interactive === true && {
-            'cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content/40' : true ,
+            'cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content' : true ,
         } ,
 
         ...after ,

@@ -358,7 +358,7 @@ const PageOutline =
             className    = { cn
             (
                 '-ms-px block border-s-2 py-1 pe-2 text-sm text-muted transition-colors wrap-anywhere pointer-coarse:py-3' ,
-                'hover:text-base-content focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary' ,
+                'hover:text-base-content focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus' ,
                 PADDINGS[ Math.min( level - highest , PADDINGS.length - 1 ) ] ,
                 id === current ? 'border-primary font-medium text-base-content' : 'border-transparent' ,
             ) }
@@ -393,7 +393,7 @@ const PageOutline =
 
             { ( compact || compactBelow === true ) && (
                 <details className={ cn( 'group rounded-box bg-base-200' , compact?.fold ) } ref={ foldRef }>
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-box px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-box px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
                         { name }
                         <MdExpandMore aria-hidden className="shrink-0 group-open:rotate-180 motion-safe:transition-transform" size="1.25rem" />
                     </summary>

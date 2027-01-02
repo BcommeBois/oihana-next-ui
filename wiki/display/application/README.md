@@ -260,6 +260,8 @@ colours do not : give stronger ones, after `themes/base.css`. Aim at 7:1 on `bas
 
 The two themes of `themes/daisyui/oihana.css` have theirs.
 
+The focus is then thicker, in black or white, and every `link` of daisyUI is underlined. Nothing to write.
+
 **To adapt a page :** `contrasted:` applies in more contrast, `border-base-content/20
 contrasted:border-base-content/60`. `border-base-300` and the fields follow by themselves. A block
 with a `data-theme` of its own keeps its normal colours.

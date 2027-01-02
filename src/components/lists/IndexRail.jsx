@@ -712,7 +712,7 @@ const IndexRail =
             { cn
             (
                 'group flex min-w-7 shrink-0 cursor-pointer touch-none flex-col justify-center rounded-field outline-none select-none pointer-coarse:min-w-11 print:hidden' ,
-                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary' ,
+                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus' ,
                 className ,
             ) }
             onKeyDown            = { onKeyDown }

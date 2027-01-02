@@ -22,7 +22,7 @@ const FileName = ( { busy = false , label = 'See “{0}”' , name , onOpen } ) 
         aria-label = { format( label , name ) }
         className  = { cn(
             'max-w-full self-start text-start text-sm after:absolute after:inset-0 after:rounded-box hover:underline' ,
-            'focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary' ,
+            'focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus contrasted:focus-visible:after:outline-3' ,
             busy ? 'cursor-progress' : 'cursor-pointer' ,
         ) }
         onClick    = { onOpen }

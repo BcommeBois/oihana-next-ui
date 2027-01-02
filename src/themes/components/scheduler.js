@@ -97,9 +97,9 @@ export const SCHEDULER_EVENT = 'flex-1 min-w-0 rounded-field border border-base-
  * the dark. One outline, everywhere, so a reader crossing an agenda, a month and
  * a grid is following the same mark.
  *
- * @safelist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content/40
+ * @safelist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content
  */
-export const SCHEDULER_FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content/40' ;
+export const SCHEDULER_FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content' ;
 
 /**
  * The same ring, drawn **inside** the element.
@@ -108,9 +108,9 @@ export const SCHEDULER_FOCUS = 'focus-visible:outline-2 focus-visible:outline-of
  * over the card beside it, and on a busy day the ring of the focused block reads
  * as a border of the one next to it. Inside, it belongs to what it marks.
  *
- * @safelist focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-base-content/40
+ * @safelist focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-base-content
  */
-export const SCHEDULER_FOCUS_INSET = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-base-content/40' ;
+export const SCHEDULER_FOCUS_INSET = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-base-content' ;
 
 /**
  * An event card that opens something.

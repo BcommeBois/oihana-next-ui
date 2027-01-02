@@ -41,7 +41,7 @@ export const getTimeColumnsClasses =
 /** A single scrollable column (fixed height, thin scrollbar). `relative` so the
  *  selected cell's `offsetTop` is measured against the column, not a far ancestor. */
 export const TIME_COLUMN =
-    'relative flex h-48 w-14 flex-col gap-0.5 overflow-y-auto scroll-smooth px-1 ' +
+    'relative flex h-48 w-14 flex-col gap-0.5 overflow-y-auto scroll-smooth motion-reduce:scroll-auto px-1 ' +
     '[scrollbar-width:thin] [&::-webkit-scrollbar]:w-1' ;
 
 /**

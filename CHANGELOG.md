@@ -8,6 +8,24 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed - The focus and the links in more contrast (2027-01-02)
+
+- In more contrast, the outline of the focus is black or white and 3 px wide, the one of daisyUI included, and every `link` is underlined, `link-hover` too. In normal contrast, the links do not change.
+- New class `outline-focus`, as `focus-visible:outline-focus`, from `themes/base.css` : the `primary` of the theme, or the colour a theme gives in `--display-focus`.
+
+### Fixed - The outline of the focus is seen in the dark theme (2027-01-02)
+
+- It was at 2.71:1 on the page, for 3 asked. In `oihana-ui-dark`, it is now a lighter red, `#FF8A7E`. 🚨 A dark theme of yours with a dark `primary` needs `--display-focus` too.
+- `StatTile`, `ImageViewer`, the rows of `BarList` and the events of `Scheduler` had a pale outline. It is now full, in both themes.
+
+### Fixed - Less motion, when the device asks for it (2027-01-02)
+
+- What still moved stops : `Status` with `bounce`, `ping` or `animate`, the cards that rise, the arrows that turn, the fold of `ToolbarDisclosure`, the bars of `CategoryBar` and of the strength of a password, the markers of a map, `PullToRefresh`, the zoom of `ImageViewer`, the smooth scrolling of the page and of the hours. The colours still fade.
+
+### Added - A page on accessibility in the wiki (2027-01-02)
+
+- `wiki/accessibility` : what the reader may set, the colours, the keyboard, screen readers, motion, what stays in your hands, and the known limits.
+
 ### Fixed - A button of a sheet answers a finger that slips (2027-01-01)
 
 - In a `BottomSheet`, `Sidebar`, `RailSidebar` and any surface of `useSwipeToClose`, a press whose finger slipped by more than 3 px clicked nothing : a button, a link, or the arrow that opens a group of the side menu. A finger and a pen may now slip by 15 px. A mouse keeps its 3 px, on a touch device too.

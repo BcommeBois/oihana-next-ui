@@ -6,7 +6,7 @@ import cn from '../../themes/helpers/cn' ;
 
 import ApplicationContext from './context' ;
 
-const DEFAULT_CLASSNAME = 'flex flex-col py-4 px-3 lg:p-8 space-y-2 lg:space-y-4 scroll-smooth overflow-y-scroll' ;
+const DEFAULT_CLASSNAME = 'flex flex-col py-4 px-3 lg:p-8 space-y-2 lg:space-y-4 scroll-smooth motion-reduce:scroll-auto overflow-y-scroll' ;
 
 // Straight in the frame of a `Drawer` or a `Dashboard`, which scrolls by itself, the box does not have to : nothing
 // sticks in a box that scrolls. Below `lg` it still does, sideways, for a content wider than the screen.

@@ -33,7 +33,7 @@ export const CLEAR_FILTERS_MIN = 2 ;
  * The pill.
  * @type {string}
  */
-export const CLEAR_FILTERS_CHIP = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-error/40 bg-error/5 py-1 pl-3 pr-2.5 text-xs font-medium text-error transition-all duration-150 hover:border-error/60 hover:bg-error/15 active:scale-95 active:bg-error/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error' ;
+export const CLEAR_FILTERS_CHIP = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-error/40 bg-error/5 py-1 pl-3 pr-2.5 text-xs font-medium text-error transition-all duration-150 motion-reduce:transition-colors hover:border-error/60 hover:bg-error/15 active:scale-95 active:bg-error/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error' ;
 
 /**
  * @param {Object}   props

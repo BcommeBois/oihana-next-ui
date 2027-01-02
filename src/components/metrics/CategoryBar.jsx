@@ -310,7 +310,7 @@ const CategoryBar =
 
             { marked ? (
                 <div
-                    className = { cn( 'absolute flex w-2 -translate-x-1/2 justify-center' , marker.animated && 'transition-all duration-300 ease-in-out' ) }
+                    className = { cn( 'absolute flex w-2 -translate-x-1/2 justify-center' , marker.animated && 'transition-all duration-300 ease-in-out motion-reduce:transition-none' ) }
                     style     = {{ left : `${ domain > 0 ? ( markerValue / domain ) * 100 : 0 }%` }}
                 >
                     <Band

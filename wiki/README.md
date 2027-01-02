@@ -17,6 +17,12 @@ file can say : the shape of a group, and the recipes.
   the client, the order of the stack, the theme and the language agreed before the first frame,
   the keys kept on the device — and the release that empties them.
 
+### Accessibility
+
+- [`accessibility`](accessibility/README.md) — what the library does for everyone, in one page : what the
+  reader may set, the colours, the keyboard, screen readers, motion, what stays in your hands, and
+  the known limits.
+
 ### Components
 
 - [`components/barcodes`](components/barcodes/README.md) — QR codes and linear barcodes drawn

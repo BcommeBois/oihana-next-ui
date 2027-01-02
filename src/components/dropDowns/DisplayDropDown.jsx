@@ -308,7 +308,7 @@ const DisplayDropDownView =
                                     aria-current = { isActive ? 'true' : undefined }
                                     disabled     = { isActive }
                                     className    = { cn(
-                                        'btn btn-block btn-sm justify-start gap-3 font-medium transition-all' ,
+                                        'btn btn-block btn-sm justify-start gap-3 font-medium transition-all motion-reduce:transition-colors' ,
                                         isActive
                                             ? 'bg-base-content/15 text-base-content pointer-events-none'
                                             : 'btn-ghost hover:bg-base-200 active:scale-95'

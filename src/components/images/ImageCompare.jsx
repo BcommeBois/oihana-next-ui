@@ -437,7 +437,7 @@ const ImageCompare =
                     className = { cn
                     (
                         'relative flex size-9 items-center justify-center rounded-full border border-base-content/20 contrasted:border-base-content/60 bg-base-100 text-base-content shadow-md' ,
-                        'group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary' ,
+                        'group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary contrasted:group-focus-visible:outline-3' ,
                         axis.icons ,
                     ) }
                 >

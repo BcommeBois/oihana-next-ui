@@ -16,7 +16,7 @@ A modular Next.js UI component library built with React 19, Tailwind CSS v4 and 
 - 📱 PWA ready
 - 📴 Works offline — actions queued and sent when the network is back, records kept and searched
   on the device, a page served when a navigation fails ([offline](#offline))
-- ♿ Accessible components
+- ♿ Accessible components — [what is done, and what is yours](wiki/accessibility/README.md)
 - 🧩 Composable and themeable
 
 ## Installation
