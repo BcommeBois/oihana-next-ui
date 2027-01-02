@@ -164,7 +164,8 @@ const PhotoCapture =
 
     const { formatNumber } = useNumberFormat() ;
 
-    const labelId = useId() ;
+    const labelId   = useId() ;
+    const messageId = useId() ;
 
     const cameraRef  = useRef( null ) ;
     const galleryRef = useRef( null ) ;
@@ -370,9 +371,10 @@ const PhotoCapture =
     return (
         // biome-ignore lint/a11y/useSemanticElements: a fieldset draws a frame and a legend this field does not have.
         <div
-            aria-labelledby = { label ? labelId : undefined }
-            className       = { cn( 'flex flex-col gap-3' , className ) }
-            role            = "group"
+            aria-describedby = { error || helper ? messageId : undefined }
+            aria-labelledby  = { label ? labelId : undefined }
+            className        = { cn( 'flex flex-col gap-3' , className ) }
+            role             = "group"
         >
             { label && (
                 <div className="flex items-baseline justify-between gap-2">
@@ -493,9 +495,9 @@ const PhotoCapture =
 
             { camera.modal }
 
-            { error && <ErrorLine>{ error }</ErrorLine> }
+            { error && <ErrorLine id={ messageId }>{ error }</ErrorLine> }
 
-            { !error && helper && <p className="text-xs text-muted">{ helper }</p> }
+            { !error && helper && <p className="text-xs text-muted" id={ messageId }>{ helper }</p> }
         </div>
     ) ;
 } ;

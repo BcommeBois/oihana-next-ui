@@ -8,7 +8,9 @@ import Checkbox     from '../../src/components/checkboxes/Checkbox' ;
 import Toggle       from '../../src/components/checkboxes/Toggle' ;
 import ChoiceTiles  from '../../src/components/choices/ChoiceTiles' ;
 import InputTags    from '../../src/components/inputs/InputTags' ;
+import AudioRecorder from '../../src/components/media/AudioRecorder' ;
 import FileDropzone from '../../src/components/media/FileDropzone' ;
+import PhotoCapture from '../../src/components/media/PhotoCapture' ;
 import Radio        from '../../src/components/radios/Radio' ;
 import RadioGroup   from '../../src/components/radios/RadioGroup' ;
 import DualRange    from '../../src/components/ranges/DualRange' ;
@@ -47,6 +49,8 @@ const FIELDS =
     { Field : RadioGroup  , invalid : true  , name : 'RadioGroup, in a fieldset'    , props : { name : 'n' , options : OPTIONS , useFieldset : true } , tag : 'fieldset' } ,
     { Field : ChoiceTiles , invalid : true  , name : 'ChoiceTiles'                  , props : { options : OPTIONS } , find : html => tagsOf( html , 'div' ).slice( 0 , 1 ) } ,
     { Field : FileDropzone , invalid : false , name : 'FileDropzone, a button'      , find : html => tagsOf( html , 'button' ).slice( 0 , 1 ) } ,
+    { Field : AudioRecorder , invalid : false , name : 'AudioRecorder, a group'     , find : html => tagsOf( html , 'div' ).slice( 0 , 1 ) } ,
+    { Field : PhotoCapture  , invalid : false , name : 'PhotoCapture, a group'      , find : html => tagsOf( html , 'div' ).slice( 0 , 1 ) } ,
 ] ;
 
 describe.each( FIELDS )( '$name' , ( { Field , find , invalid , props , tag } ) =>

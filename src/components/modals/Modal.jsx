@@ -439,7 +439,14 @@ const Modal = ( props ) =>
 
     const contentClasses = hasCustomFooter
         ? cn( 'flex-1 min-h-0 overflow-y-auto p-2 py-4' , contentClassName )
-        : cn( 'overflow-y-auto h-full p-2 py-4'         , contentClassName ) ;
+        : cn
+        (
+            'overflow-y-auto h-full p-2 py-4' ,
+            // The header and the footer stay over the content : what takes the focus is scrolled out from under them.
+            showHeader && '[--focus-room-top:5.5rem]' ,
+            showFooter && '[--focus-room-bottom:5.5rem]' ,
+            contentClassName ,
+        ) ;
 
     const headerClasses = hasCustomFooter
         ? cn( 'shrink-0 bg-base-100 border-b border-base-300/60 z-10 p-2 pb-3' , headerClassName )

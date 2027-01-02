@@ -305,7 +305,7 @@ html[data-display-font="readable"]
 }
 
 /* What takes the focus is scrolled out from under a bar that stays on the page. A `Dock` gives the
-   bottom itself. A window and a popover scroll on their own, over the bars. */
+   bottom itself. A window and a popover scroll on their own, over the bars, and the bar is under nothing. */
 @layer base
 {
     :focus-visible
@@ -318,7 +318,7 @@ html[data-display-font="readable"]
         --focus-room-top : 4.5rem ;
     }
 
-    dialog , [popover]
+    dialog , [popover] , .drawer-content > .navbar
     {
         --focus-room-bottom : 0px ;
         --focus-room-top    : 0px ;

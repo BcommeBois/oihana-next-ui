@@ -64,8 +64,8 @@ describe( 'what takes the focus' , () =>
         expect( ruleOf( '.drawer-content:has( > .navbar:is( .sticky , .fixed ) )' ) ).toContain( '--focus-room-top : 4.5rem' ) ;
     } ) ;
 
-    test( 'has no such room in a window, which scrolls over them' , () =>
+    test( 'has no such room in a window, which scrolls over them, nor in the bar itself' , () =>
     {
-        expect( ruleOf( 'dialog , [popover]' ) ).toMatch( /--focus-room-bottom : 0px ;\s*--focus-room-top\s+: 0px/ ) ;
+        expect( ruleOf( 'dialog , [popover] , .drawer-content > .navbar' ) ).toMatch( /--focus-room-bottom : 0px ;\s*--focus-room-top\s+: 0px/ ) ;
     } ) ;
 } ) ;

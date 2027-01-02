@@ -190,7 +190,8 @@ const AudioRecorder =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? {} ;
 
-    const labelId = useId() ;
+    const labelId   = useId() ;
+    const messageId = useId() ;
 
     const formRef  = useRef( null ) ;
     const startRef = useRef( null ) ;
@@ -309,11 +310,12 @@ const AudioRecorder =
     return (
         // biome-ignore lint/a11y/useSemanticElements: a fieldset draws a frame and a legend this field does not have.
         <div
-            aria-label      = { label ? undefined : labels.region ?? 'Voice note' }
-            aria-labelledby = { label ? labelId : undefined }
-            className       = { cn( 'flex flex-col gap-3' , className ) }
-            data-status     = { status }
-            role            = "group"
+            aria-describedby = { error || helper ? messageId : undefined }
+            aria-label       = { label ? undefined : labels.region ?? 'Voice note' }
+            aria-labelledby  = { label ? labelId : undefined }
+            className        = { cn( 'flex flex-col gap-3' , className ) }
+            data-status      = { status }
+            role             = "group"
         >
             { label && <FieldTitle as="span" id={ labelId }>{ label }</FieldTitle> }
 
@@ -385,9 +387,9 @@ const AudioRecorder =
 
             { trimming.modal }
 
-            { error && <ErrorLine>{ error }</ErrorLine> }
+            { error && <ErrorLine id={ messageId }>{ error }</ErrorLine> }
 
-            { !error && helper && <p className="text-xs text-muted">{ helper }</p> }
+            { !error && helper && <p className="text-xs text-muted" id={ messageId }>{ helper }</p> }
         </div>
     ) ;
 } ;

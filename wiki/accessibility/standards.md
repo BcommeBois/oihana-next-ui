@@ -84,7 +84,7 @@ buttons and the hidden focus were measured in the lab, on the page of the fields
 | 2.4.5 Two ways to a page | Partly | The menu, and the search of a `Dashboard` when you turn `search` on |
 | 2.4.6 Titles and labels | Yours | |
 | 2.4.7 The focus is seen | Done | `outline-focus`, and a test refuses a pale outline |
-| 2.4.11 The focus is not hidden *(2.2)* | Partly | What takes the focus is scrolled out from under the bar of a `Dashboard` and a fixed `Dock`. For a bar of yours, [give its height](README.md#the-keyboard). Not checked : the header that stays at the top of a `Modal` |
+| 2.4.11 The focus is not hidden *(2.2)* | Partly | What takes the focus is scrolled out from under the bar of a `Dashboard`, a fixed `Dock`, the header and the footer of a `Modal`. For a bar of yours, [give its height](README.md#the-keyboard). Not checked : the buttons at the foot of a `Popover`, the hours at the top of a timeline |
 | 2.5.1 Gestures | Partly | The image viewer and the maps have buttons to zoom. A `SwipeableListItem` needs yours |
 | 2.5.2 A press one can take back | Partly | A button acts when the finger leaves it. The − and + of `InputCounter`, and the keys of a `NumericKeypad` that repeat, act as it lands : the other key takes it back |
 | 2.5.3 The name says the label | Yours | With both, `aria-label` holds the words one reads |
@@ -101,7 +101,7 @@ buttons and the hidden focus were measured in the lab, on the page of the fields
 | 3.2.1, 3.2.2 Nothing changes by surprise | Yours | A field only calls you. Do not change page in its `onChange` |
 | 3.2.3, 3.2.4 The same place, the same name | Yours | |
 | 3.2.6 Help at the same place *(2.2)* | Yours | If you offer help, keep it there on every page |
-| 3.3.1 The error is told | Partly | The text of an error is always written, read with its field, and the field told wrong where its role takes it : a radio leaves it to its group, a `FileDropzone` and a `SignaturePad` only have the text. 🚨 `AudioRecorder` and `PhotoCapture` only show theirs : say it in an `Alert` too |
+| 3.3.1 The error is told | Done | With `error`, the text is written and read with its field, and the field is told wrong where its role takes it. A radio leaves it to its group. `FileDropzone`, `SignaturePad`, `AudioRecorder` and `PhotoCapture` only have the text |
 | 3.3.2 Labels and help | Done | `label` and `helper`. Give a `label` to each field |
 | 3.3.3 How to correct | Yours | Write what is expected, not « invalid » |
 | 3.3.4 Before what cannot be undone | Partly | `ConfirmModal`, `ConfirmTypedModal`, `RevokeButton`, `useUndo`. To you to place them |
@@ -126,8 +126,7 @@ texts (1.4.6), fewer animations (2.3.3). They are there for comfort. The level i
 
 1. Moving an item without dragging (2.5.7).
 2. The bubble of a `Tooltip` one can move onto and close (1.4.13).
-3. The error of `AudioRecorder` and `PhotoCapture`, told to a screen reader (3.3.1).
-4. The focus behind the header of a `Modal`, to check (2.4.11).
+3. The focus under the foot of a `Popover` and the head of a timeline, to check (2.4.11).
 
 ## To publish a statement
 
