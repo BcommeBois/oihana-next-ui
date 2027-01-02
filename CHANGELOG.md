@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The bubble of a Tooltip (2027-01-02)
+
+- Escape closes the bubble of every `Tooltip` and of `InputAction`, until the pointer or the focus comes back. Only the one with `float` did. New hook `useTooltipEscape`, for a `tooltip` class of yours.
+- In more contrast, the pointer can move onto the bubble, which waits for it and stays, for who enlarges the screen to read. Otherwise nothing changes : the pointer goes through it. `useHoverIntent` also returns `bubbleProps` and `isReachable`.
+
 ### Fixed - The focus under a bar, and the error of the fields (2027-01-02)
 
 - With the keyboard, what takes the focus does not stay under the bar of a `Dashboard` any more, nor under a fixed `Dock`, the header or the footer of a `Modal`, the buttons of a `Popover`, the hours or the names of `SchedulerTimeline` : what holds it scrolls. `--focus-room-top` and `--focus-room-bottom` do it for a bar of yours, and so does the new hook `useFocusRoom`.

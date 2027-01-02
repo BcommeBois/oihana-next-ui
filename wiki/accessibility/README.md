@@ -125,6 +125,8 @@ Never a text or an icon in pixels. What follows by itself, what does not, and `u
 - **A group is one stop** : the arrows move in `Tabs`, `IconGrid`, `IndexRail` or a context menu.
 - **What is dragged is moved without a mouse** : the lists, the grids, the table, the tree and the `Kanban` with Space and
   the arrows, an event of the `Scheduler` with the arrows, then Enter.
+- **Escape closes the bubble** of a `Tooltip`. In more contrast, the pointer can also move onto it, for who enlarges the
+  screen and has to go there to read it. For a `tooltip` class of yours on a page without `Tooltip` : `useTooltipEscape()`.
 - **The viewers have their keys**, shown by `?` in [`MediaViewer`](../components/media/README.md).
 
 ## A screen reader

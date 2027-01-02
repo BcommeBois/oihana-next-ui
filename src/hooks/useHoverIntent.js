@@ -34,6 +34,12 @@ import { useCallback , useEffect , useRef , useState } from 'react' ;
  * close a dialog, and the focus that follows is the dialog's doing. Closed with
  * Escape, it hands the focus back to its button, whose bubble used to stay.
  *
+ * ### In more contrast, the bubble can be reached
+ *
+ * A reader who enlarges the screen moves the pointer onto the bubble to read it. Under
+ * `data-display-contrast="more"`, the bubble waits a moment for the pointer, and stays while it is
+ * there. Elsewhere it goes at once : one that can be reached hides what it covers from a click.
+ *
  * @module hooks/useHoverIntent
  *
  * @param {Object} [props]
@@ -41,8 +47,8 @@ import { useCallback , useEffect , useRef , useState } from 'react' ;
  * @param {boolean} [props.disabled=false] - Never open.
  * @param {Function} [props.onOpenChange] - Called with the new state.
  *
- * @returns {{ anchorRef: Object, close: Function, isOpen: boolean, triggerProps: Object }}
- *          Spread `triggerProps` onto the element being described.
+ * @returns {{ anchorRef: Object, bubbleProps: Object, close: Function, isOpen: boolean, isReachable: boolean, triggerProps: Object }}
+ *          Spread `triggerProps` onto the element being described, and `bubbleProps` onto the bubble.
  *
  * @example
  * ```jsx
@@ -57,6 +63,9 @@ import { useCallback , useEffect , useRef , useState } from 'react' ;
  * @type {string[]}
  */
 const ACTING_KEYS = [ 'Enter' , 'Escape' , ' ' ] ;
+
+/** How long a bubble that can be reached waits for the pointer, in milliseconds. As in `themes/base.css`. */
+const GRACE = 300 ;
 
 /**
  * Whether the last thing the reader did was move with the keyboard.
@@ -99,13 +108,19 @@ const useHoverIntent = ( props = {} ) =>
 {
     const { delay = 400 , disabled = false , onOpenChange } = props ;
 
-    const [ isOpen , setIsOpen ] = useState( false ) ;
+    const [ isOpen      , setIsOpen      ] = useState( false ) ;
+    const [ isReachable , setIsReachable ] = useState( false ) ;
 
     const anchorRef = useRef( null ) ;
     const timer     = useRef( 0 ) ;
 
     const change = useCallback( ( next ) =>
     {
+        if ( next )
+        {
+            setIsReachable( Boolean( anchorRef.current?.closest?.( '[data-display-contrast="more"]' ) ) ) ;
+        }
+
         setIsOpen( current =>
         {
             if ( current !== next )
@@ -183,18 +198,36 @@ const useHoverIntent = ( props = {} ) =>
     // would run on the server, where there is no document to listen to.
     useEffect( watchModality , [] ) ;
 
+    const leave = useCallback( () =>
+    {
+        if ( !isOpen || !isReachable )
+        {
+            close() ;
+            return ;
+        }
+
+        clearTimeout( timer.current ) ;
+
+        timer.current = setTimeout( close , GRACE ) ;
+    }
+    , [ close , isOpen , isReachable ] ) ;
+
+    const bubbleProps = isReachable
+        ? { onPointerEnter : () => clearTimeout( timer.current ) , onPointerLeave : leave }
+        : {} ;
+
     const triggerProps =
     {
         // A finger produces `pointerenter` too, immediately before its tap. The
         // pointer type is the only thing that tells them apart.
         onPointerEnter : ( look ) => { if ( look.pointerType !== 'touch' ) { open( false ) ; } } ,
-        onPointerLeave : close ,
+        onPointerLeave : leave ,
         onPointerDown  : close ,
         onFocus        : () => { if ( keyboardLast ) { open( true ) ; } } ,
         onBlur         : close ,
     } ;
 
-    return { anchorRef , close , isOpen , triggerProps } ;
+    return { anchorRef , bubbleProps , close , isOpen , isReachable , triggerProps } ;
 } ;
 
 export default useHoverIntent ;

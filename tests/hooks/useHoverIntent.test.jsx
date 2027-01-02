@@ -69,3 +69,59 @@ describe( 'the focus and the bubble of useHoverIntent' , () =>
         expect( opensAfter( () => { say( 'keydown' , { key : 'Tab' } ) ; say( 'pointerdown' ) ; } ) ).toBe( false ) ;
     } ) ;
 } ) ;
+
+describe( 'the pointer on the bubble' , () =>
+{
+    const mouse = { pointerType : 'mouse' } ;
+
+    const wait = time => new Promise( done => setTimeout( done , time ) ) ;
+
+    /** An open bubble, in more contrast or not. */
+    const opened = async contrasted =>
+    {
+        const hook = runHook( () => useHoverIntent( { delay : 0 } ) ) ;
+
+        hook.current.anchorRef.current = { closest : () => ( contrasted ? {} : null ) } ;
+        hook.current.triggerProps.onPointerEnter( mouse ) ;
+
+        await wait( 5 ) ;
+
+        expect( hook.current.isOpen ).toBe( true ) ;
+
+        return hook ;
+    } ;
+
+    test( 'it goes as soon as the pointer leaves its button' , async () =>
+    {
+        const hook = await opened( false ) ;
+
+        expect( hook.current.bubbleProps ).toEqual( {} ) ;
+
+        hook.current.triggerProps.onPointerLeave() ;
+
+        expect( hook.current.isOpen ).toBe( false ) ;
+
+        hook.unmount() ;
+    } ) ;
+
+    test( 'in more contrast, it waits for the pointer and stays under it' , async () =>
+    {
+        const hook = await opened( true ) ;
+
+        hook.current.triggerProps.onPointerLeave() ;
+
+        expect( hook.current.isOpen ).toBe( true ) ;
+
+        hook.current.bubbleProps.onPointerEnter() ;
+        await wait( 400 ) ;
+
+        expect( hook.current.isOpen ).toBe( true ) ;
+
+        hook.current.bubbleProps.onPointerLeave() ;
+        await wait( 400 ) ;
+
+        expect( hook.current.isOpen ).toBe( false ) ;
+
+        hook.unmount() ;
+    } ) ;
+} ) ;

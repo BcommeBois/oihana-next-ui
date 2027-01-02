@@ -42,6 +42,8 @@
 
 import { MdAdd as DefaultIcon } from 'react-icons/md' ;
 
+import useTooltipEscape from '../../hooks/useTooltipEscape' ;
+
 import Input from './Input' ;
 import cn    from '../../themes/helpers/cn' ;
 import getButtonClassNames , { SQUARE } from '../../themes/components/button' ;
@@ -79,6 +81,8 @@ const InputAction =
 }) =>
 {
     const { disabled , error } = rest ;
+
+    useTooltipEscape() ;
 
     const handleKeyDown = event =>
     {

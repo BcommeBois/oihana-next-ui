@@ -65,7 +65,7 @@ buttons and the hidden focus were measured in the lab, on the page of the fields
 | 1.4.10 Narrow page, without scrolling sideways | Partly | The dashboards of the lab hold at 390 px with texts at 200 %. A table, a planning, a map and a chart may scroll, as the criterion allows |
 | 1.4.11 Contrast of the controls, 3:1 | Partly | In more contrast, the edges hold it, and the W3C [accepts a setting of the reader](https://www.w3.org/WAI/WCAG22/Techniques/general/G174) for this criterion, when its button is seen and the page it gives holds the others. Without `display`, 🚨 the edge of a field, a select or a checkbox is at 1.75:1 in the dark theme, 1.44:1 in the light one : give [`--field-edge`](README.md#colours). The focus holds 3:1 |
 | 1.4.12 Space in the texts | Partly | The setting gives the values of the criterion. What has a counted height cuts a name earlier : the planning, `CellGrid`, the badges, the chips |
-| 1.4.13 What shows under the pointer | Partly | 🚨 The bubble of a `Tooltip` goes when the pointer moves onto it. With `float`, Escape closes it ; without, it does not. Put nothing in it that is not said elsewhere |
+| 1.4.13 What shows under the pointer | Partly | Escape closes the bubble of a `Tooltip`. In more contrast, one can move onto it and it stays ; otherwise it goes, so that it hides nothing from a click. Put nothing in it that is not said elsewhere. Not checked : the bubbles of the charts |
 
 ### The keyboard, the pointer and the time
 
@@ -125,7 +125,7 @@ texts (1.4.6), fewer animations (2.3.3). They are there for comfort. The level i
 ## What is missing, in order
 
 1. Moving an item without dragging (2.5.7).
-2. The bubble of a `Tooltip` one can move onto and close (1.4.13).
+2. The bubbles of the charts, to check (1.4.13).
 
 ## To publish a statement
 

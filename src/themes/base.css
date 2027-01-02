@@ -268,6 +268,42 @@ html[data-display-font="readable"]
     text-decoration-line : underline ;
 }
 
+/* The pointer goes through the bubble of a `Tooltip`, which hides nothing from a click. Here one can move
+   onto it to read it, the screen enlarged : it waits a moment for the pointer. The clip puts it out of
+   the way the rest of the time ; `visibility` would take its words from a screen reader. */
+[data-display-contrast="more"] .tooltip
+{
+    &[data-tip]:not( [data-tip=""] )::before , & > .tooltip-content
+    {
+        clip-path      : inset( -1rem ) ;
+        pointer-events : auto ;
+    }
+
+    &:not( :hover , .tooltip-open , :has( :focus-visible ) )
+    {
+        &[data-tip]:not( [data-tip=""] )::before , &::after , & > .tooltip-content
+        {
+            transition : clip-path 0s 0.5s , opacity 0.2s 0.3s , transform 0.2s 0.3s ;
+        }
+
+        &[data-tip]:not( [data-tip=""] )::before , & > .tooltip-content
+        {
+            clip-path : inset( 50% ) ;
+        }
+    }
+}
+
+/* Closed with Escape (`hooks/useTooltipEscape`), until the pointer or the focus comes back. */
+.tooltip[data-tip-closed]:not( .tooltip-open )
+{
+    &[data-tip]:not( [data-tip=""] )::before , &::after , & > .tooltip-content
+    {
+        clip-path  : inset( 50% ) ;
+        opacity    : 0 ;
+        transition : none ;
+    }
+}
+
 /**
  * Less motion, chosen by the reader or asked for by the device : all that moves in the page arrives
  * at once, what is not of the library too. A very short time rather than none : what waits for the
@@ -293,6 +329,15 @@ html[data-display-font="readable"]
             animation-iteration-count : 1 !important ;
             transition-delay          : 0s !important ;
             transition-duration       : 0.01ms !important ;
+        }
+    }
+
+    /* A bubble still waits for the pointer : a delay moves nothing. */
+    [data-display-contrast="more"] .tooltip:not( :hover , .tooltip-open , :has( :focus-visible ) )
+    {
+        &[data-tip]::before , &::after , & > .tooltip-content
+        {
+            transition-delay : 0.5s , 0.3s , 0.3s !important ;
         }
     }
 

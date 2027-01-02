@@ -79,7 +79,7 @@ const FloatingTip =
     // reasoning `Popover` already follows.
     const [ host , setHost ] = useState( null ) ;
 
-    const { anchorRef , isOpen , triggerProps } = useHoverIntent({ delay , disabled : !tip }) ;
+    const { anchorRef , bubbleProps , isOpen , isReachable , triggerProps } = useHoverIntent({ delay , disabled : !tip }) ;
 
     // `open` holds the bubble up ; it does not hold it down. Same reading as the
     // CSS path, where `tooltip-open` is added on `true` and nothing is taken away
@@ -211,7 +211,7 @@ const FloatingTip =
                         ref       = { bubbleRef }
                         id        = { id }
                         role      = "tooltip"
-                        className = { getFloatingTooltipClassNames() }
+                        className = { getFloatingTooltipClassNames({ className : isReachable && 'pointer-events-auto' }) }
                         // What the placement settled on, rather than what it was
                         // asked for : a fallback is then a thing to look at.
                         data-align    = { at?.align }
@@ -225,6 +225,7 @@ const FloatingTip =
                                 ? { left : 0 , opacity : 0 , top : 0 }
                                 : { left : at.left , top : at.top } ) ,
                         }}
+                        { ...bubbleProps }
                     >
                         { tip }
 

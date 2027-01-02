@@ -31,6 +31,12 @@
  * markup to `tip` instead — and the CSS transition, a portaled element having
  * nothing to transition from.
  *
+ * ### Escape, and the pointer on the bubble
+ *
+ * Escape closes both. The pointer goes through the bubble, so that it never hides what it covers from a
+ * click ; in more contrast, the bubble waits for the pointer and stays under it, for the reader who
+ * enlarges the screen and has to move onto it to read.
+ *
  * ### The element under the bubble is the one to think about
  *
  * `Tooltip` renders a `div` unless told otherwise, and a `div` is as wide as
@@ -91,7 +97,8 @@
 
 import getTooltipClassNames from '../themes/components/tooltip' ;
 
-import FloatingTip from './FloatingTip' ;
+import FloatingTip   from './FloatingTip' ;
+import TooltipEscape from './TooltipEscape' ;
 
 /**
  * @param {Object} props
@@ -154,14 +161,17 @@ const Tooltip =
     const classNames = getTooltipClassNames({ align , className , color , open , position }) ;
 
     return (
-        <Component
-            className = { classNames }
-            ref       = { ref }
-            { ...!!tip && { 'data-tip' : tip } }
-            { ...rest }
-        >
-            { children }
-        </Component>
+        <>
+            <Component
+                className = { classNames }
+                ref       = { ref }
+                { ...!!tip && { 'data-tip' : tip } }
+                { ...rest }
+            >
+                { children }
+            </Component>
+            <TooltipEscape />
+        </>
     ) ;
 } ;
 
