@@ -220,7 +220,7 @@ const AnalyticsDemo = ( { path = 'demo.scenarios.dashboards.analytics' } = {} ) 
                 <span className="text-xs text-base-content/60">{ t.versus }</span>
             </div>
 
-            <Stats className="w-full bg-base-100 shadow-sm" direction={ { lg : 'horizontal' , xs : 'vertical' } }>
+            <Stats className="w-full bg-base-100 shadow-sm" wrap>
                 { kpis.map( kpi => (
                     <Stat
                         description = { <Delta from={ kpi.was } inverted={ kpi.inverted } size="sm" to={ kpi.value } /> }

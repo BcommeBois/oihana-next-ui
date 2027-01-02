@@ -332,7 +332,7 @@ const BarList =
                             <>
                                 { format( item.value ) }
                                 { showPercentage ? (
-                                    <span className="ml-2 text-muted">{ `${ share.toFixed( 1 ) } %` }</span>
+                                    <span className="ml-2 whitespace-nowrap text-muted text-large:ml-0">{ `${ share.toFixed( 1 ) } %` }</span>
                                 ) : null }
                             </>
                         }

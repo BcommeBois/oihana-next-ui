@@ -26,8 +26,16 @@ import getPosition , { FIXED } from '../layout/position' ;
 
 import { LG , MD , SM , XL , XS } from '../sizing/sizes' ;
 
+import { TRUNCATE_NAME } from '../typography/textOverflow' ;
+
 export const DOCK        = 'dock' ;
-export const DOCK_LABEL  = 'dock-label' ;
+
+/**
+ * The name of an item. In larger texts it grows with the room its item has, and never
+ * goes under its usual size : nine letters hold on one line.
+ */
+export const DOCK_LABEL = `dock-label max-w-full shrink-0 text-center ${ TRUNCATE_NAME } text-large:text-[clamp(calc(0.6875rem/var(--display-text,1)),17.5cqi,0.6875rem)]` ;
+
 export const DOCK_ACTIVE = 'dock-active' ;
 
 /**
@@ -146,6 +154,8 @@ export const getDockItemClasses =
 }
 = {} ) => cn
 (
+    // A long label does not push the other items out of the dock, and its size reads the width of its item.
+    'min-w-0 text-large:@container' ,
     { [ DOCK_ACTIVE ] : !!active } ,
     className ,
 ) ;

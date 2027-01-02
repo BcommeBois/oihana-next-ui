@@ -210,6 +210,9 @@ import Scheduler from 'oihana-next-ui/components/scheduler/Scheduler'
 />
 ```
 
+`defaultView` also takes a view by width, `{ xs : 'agenda' , md : 'week' }` : it follows the
+screen until the reader chooses a view.
+
 `onChange` receives the **whole next list** and a **change descriptor** — everything an API
 call needs, without diffing anything :
 

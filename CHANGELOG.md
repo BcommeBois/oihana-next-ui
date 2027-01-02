@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - What did not fit in larger texts, and the week of `Scheduler` (2027-01-02)
+
+- The week of `Scheduler` scrolls sideways with its day names and its all-day band, and the hours stay at the edge. On a phone, the names stayed still : an event was read under another day.
+- `defaultView` of `Scheduler` and `useScheduler` takes a view by width, `{ xs : 'agenda' , md : 'week' }`, as its documentation said. It follows the screen until the reader chooses a view.
+- `BarList`, from 150 % : the value goes under the name, which was gone in a narrow card.
+- `Dock`, in larger texts : the names grow with the room each item has, and do not run into one another any more. Two buttons that do not fit side by side go one under the other.
+- `FlagMenu` : the flags go to the next line when they do not fit.
+- `LineChart` with `enableArea` : the area stops at the bottom of the chart. When the axis does not start at zero, it covered the labels.
+
 ### Fixed - The focus of the colours and of three lists (2027-01-02)
 
 - With the keyboard, the square and the tracks of `ColorPicker` have an outline : only their thumb grew. So do the list of zooms of `ImageViewer`, the one of the cameras of `CameraCapture` and the one of the proportions of `ImageCropper`. A press with the mouse shows none, as before.

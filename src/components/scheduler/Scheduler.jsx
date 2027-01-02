@@ -94,7 +94,7 @@ const resolveViews = ( requested ) =>
  * @param {Date}     [props.defaultDate] - Initial anchor for uncontrolled mode.
  * @param {Array}    [props.defaultEvents] - Initial events for uncontrolled mode.
  * @param {number}   [props.defaultDuration] - Length of an event stating neither end nor duration.
- * @param {string}   [props.defaultView='agenda'] - Initial view for uncontrolled mode.
+ * @param {string|Object} [props.defaultView='agenda'] - Initial view for uncontrolled mode, or one by width : `{ xs : 'agenda' , md : 'week' }`. By width, it follows the screen until the reader chooses a view.
  * @param {number}   [props.days=7] - Length of the agenda window, in days.
  * @param {React.ReactNode} [props.emptyState] - Replaces a view's default empty state.
  * @param {Array}    [props.events] - Controlled events.

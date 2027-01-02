@@ -16,6 +16,28 @@ import { runHook } from '../support/hook' ;
 
 const DATE = new Date( 2026 , 11 , 15 ) ;
 
+/** The width of the screen, for the media queries. */
+let width = 390 ;
+
+const { window : page } = globalThis ;
+
+beforeAll( () =>
+{
+    globalThis.window = { matchMedia : query => ( { addEventListener : () => {} , matches : width >= Number.parseFloat( query.match( /[\d.]+/ )[ 0 ] ) , removeEventListener : () => {} } ) } ;
+} ) ;
+
+afterAll( () =>
+{
+    if ( page === undefined )
+    {
+        delete globalThis.window ;
+    }
+    else
+    {
+        globalThis.window = page ;
+    }
+} ) ;
+
 const SUNDAY = 0 ;
 const MONDAY = 1 ;
 
@@ -63,4 +85,37 @@ describe( 'useScheduler when the language changes' , () =>
 
         expect( dayOf( page.current.window ) ).toBe( MONDAY ) ;
     } ) ;
+} ) ;
+
+describe( 'the view useScheduler starts with' , () =>
+{
+    const viewOf = props => runHook( () => useScheduler( { date : DATE , ...props } ) , new Map( [ [ LangContext , { lang : 'en' } ] ] ) ).current.view ;
+
+    test( 'the one it is given' , () => expect( viewOf( { defaultView : 'week' } ) ).toBe( 'week' ) ) ;
+
+    test( 'by width, the one of the screen' , () =>
+    {
+        const defaultView = { md : 'week' , xs : 'month' } ;
+
+        expect( viewOf( { defaultView } ) ).toBe( 'month' ) ;
+
+        width = 1280 ;
+        expect( viewOf( { defaultView } ) ).toBe( 'week' ) ;
+        width = 390 ;
+    } ) ;
+
+    test( 'by width, until a view is chosen' , () =>
+    {
+        width = 1280 ;
+
+        const screen = runHook( () => useScheduler( { date : DATE , defaultView : { md : 'week' , xs : 'month' } } ) , new Map( [ [ LangContext , { lang : 'en' } ] ] ) ) ;
+
+        screen.current.setView( 'day' ) ;
+        expect( screen.current.view ).toBe( 'day' ) ;
+        width = 390 ;
+    } ) ;
+
+    test( 'the agenda when the width has none' , () => expect( viewOf( { defaultView : { md : 'week' } } ) ).toBe( 'agenda' ) ) ;
+
+    test( 'a controlled view wins' , () => expect( viewOf( { defaultView : { xs : 'month' } , view : 'day' } ) ).toBe( 'day' ) ) ;
 } ) ;

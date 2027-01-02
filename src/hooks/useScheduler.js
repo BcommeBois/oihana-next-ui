@@ -1,6 +1,12 @@
 import { useMemo } from 'react' ;
 
+import isPlainObject from 'vegas-js-core/src/isPlainObject' ;
+
 import useLangContext from '../contexts/lang/useLangContext' ;
+
+import useBreakpoints from '../themes/hooks/useBreakpoints' ;
+
+import resolveByBreakpoint from '../themes/helpers/resolveByBreakpoint' ;
 
 import useValue from './useValue' ;
 
@@ -49,7 +55,7 @@ const ALL_PERMISSIONS = Object.freeze({ edit : true , move : true , read : true 
  * @param {Function} [props.getColor]       - Reads an event's display color.
  * @param {boolean}  [props.allDayEndInclusive=true] - A bare `Date` end covers its own day.
  * @param {number}   [props.defaultDuration] - Length of an event stating neither end nor duration.
- * @param {string}   [props.defaultView='agenda'] - Initial view for uncontrolled mode.
+ * @param {string|Object} [props.defaultView='agenda'] - Initial view for uncontrolled mode, or one by width : `{ xs : 'agenda' , md : 'week' }`. By width, it follows the screen until a view is chosen.
  * @param {string}   [props.view]           - Controlled view.
  * @param {Function} [props.onViewChange]   - Called with the new view.
  * @param {Date}     [props.defaultDate]    - Initial anchor for uncontrolled mode.
@@ -125,7 +131,13 @@ const useScheduler = ( props = {} ) =>
     } = props ;
 
     const [ sources , setSources , isControlled ] = useValue( defaultEvents ?? [] , eventsFromProps ) ;
-    const [ view , setView ] = useValue( defaultView , viewFromProps , onViewChange ) ;
+
+    const matches = useBreakpoints( { scaled : true } ) ;
+
+    const [ chosen , setView ] = useValue( isPlainObject( defaultView ) ? undefined : defaultView , viewFromProps , onViewChange ) ;
+
+    const view = chosen ?? resolveByBreakpoint( defaultView , matches ) ?? AGENDA ;
+
     const [ date , setDate ] = useValue( defaultDate ?? new Date() , dateFromProps , onDateChange ) ;
 
     // Read here, and not in dayjs, for the days to follow their names when the language changes.

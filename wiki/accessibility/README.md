@@ -112,6 +112,7 @@ Without it, guard yours as above.
 - On a photo (`ImageCompare`, `ImageCropper`, `AudioTrimmer`), the outline has the colour of the theme, whatever is under it.
 - The colours of a code are pale in normal contrast. In more contrast, a code has one ink.
 - A chart stops growing at 150 %.
+- The names of a `Dock` grow with the room each item has : with five items on a phone, they stay close to their usual size. The icons follow the size of the texts.
 - With more space in the texts, what has a counted height cuts a name earlier : the planning, `CellGrid`, the badges, the chips.
 - A map already open keeps its pace when less motion is chosen : the next one that opens follows.
 

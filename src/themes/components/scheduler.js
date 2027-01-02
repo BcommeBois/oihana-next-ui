@@ -232,17 +232,23 @@ export const SCHEDULER_EVENT_CHIP_TO = 'rounded-e-none' ;
  */
 export const SCHEDULER_TIMEGRID = '@container flex flex-col overflow-hidden rounded-box border border-base-300' ;
 
-/** The row naming the days, above everything and outside the scroll. */
+/** The row naming the days, above everything and outside the scroll up and down. */
 export const SCHEDULER_TIMEGRID_HEAD = 'flex border-b border-base-300 bg-base-100' ;
 
 /** The all-day band, between the day names and the hours. */
 export const SCHEDULER_TIMEGRID_ALLDAY = 'flex border-b border-base-300 bg-base-100' ;
 
-/** The scrolling part : the hours. */
-export const SCHEDULER_TIMEGRID_BODY = 'flex overflow-y-auto overflow-x-auto' ;
+/** What holds the days of these two rows : it follows the hours when they scroll sideways. */
+export const SCHEDULER_TIMEGRID_STRIP = 'min-w-0 flex-1 overflow-hidden' ;
 
-/** The hour gutter, on the inline-start edge of every row. */
-export const SCHEDULER_TIMEGRID_GUTTER = 'relative w-14 shrink-0 border-e border-base-300 bg-base-100' ;
+/** The scrolling part : the hours. */
+export const SCHEDULER_TIMEGRID_BODY = 'flex scroll-ps-14 overflow-y-auto overflow-x-auto' ;
+
+/** The hour gutter, on the inline-start edge of every row. It stays there when the days scroll sideways. */
+export const SCHEDULER_TIMEGRID_GUTTER = 'sticky start-0 w-14 shrink-0 border-e border-base-300 bg-base-100' ;
+
+/** The gutter over the events, once they scroll under it. Before that, the dot of the current hour overlaps it. */
+export const SCHEDULER_TIMEGRID_GUTTER_OVER = 'z-30' ;
 
 /** One hour label, hung on its own line. */
 export const SCHEDULER_TIMEGRID_HOUR = 'absolute end-1 -translate-y-1/2 font-mono text-xs tabular-nums text-muted' ;

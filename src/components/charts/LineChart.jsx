@@ -68,9 +68,10 @@ const resolveXScale = ( xScale , data ) =>
  *
  * @param {string|Object} [yScale] - The shorthand or a full nivo scale config.
  * @param {boolean} [stacked=false] - Whether series stack.
+ * @param {boolean} [filled=false] - Whether the area under the lines is filled.
  * @returns {Object} A nivo scale config.
  */
-const resolveYScale = ( yScale , stacked = false ) =>
+export const resolveYScale = ( yScale , stacked = false , filled = false ) =>
 {
     if ( yScale && typeof yScale === 'object' )
     {
@@ -85,7 +86,8 @@ const resolveYScale = ( yScale , stacked = false ) =>
         return { type : 'log' , base : 10 } ;
     }
 
-    return { type , min : 'auto' , max : 'auto' , stacked } ;
+    // The area is filled down to zero, which an axis that starts higher puts under the chart.
+    return { type , min : 'auto' , max : 'auto' , stacked , ...( filled ? { clamp : true } : {} ) } ;
 } ;
 
 /**
@@ -208,7 +210,7 @@ const LineChart =
     const reduceMotion = usePrefersReducedMotion() ;
 
     const resolvedXScale = useMemo( () => resolveXScale( xScale , data ) , [ xScale , data ] ) ;
-    const resolvedYScale = useMemo( () => resolveYScale( yScale , stacked ) , [ yScale , stacked ] ) ;
+    const resolvedYScale = useMemo( () => resolveYScale( yScale , stacked , enableArea ) , [ yScale , stacked , enableArea ] ) ;
 
     // The legend is drawn in HTML under the frame, so nothing is reserved for it
     // in the margin any more and the plot gets that room back.

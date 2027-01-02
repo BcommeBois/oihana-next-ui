@@ -94,7 +94,7 @@ const FlagMenu =
         labelClassName ,
     ) ;
 
-    const itemsClasses = cn( 'flex' , vertical ? 'flex-col items-center gap-1' : 'items-start space-x-1' , menuClassName ) ;
+    const itemsClasses = cn( 'flex' , vertical ? 'flex-col items-center gap-1' : 'flex-wrap items-start gap-y-1 space-x-1' , menuClassName ) ;
 
     // After the flags in a row, above them in a column.
     const label = showLabel && lang ? <div className={ labelClasses }>{ lang }</div> : null ;

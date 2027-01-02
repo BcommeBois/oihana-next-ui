@@ -24,7 +24,7 @@ describe( 'FlagMenu' , () =>
         const [ menu , flags ] = boxes() ;
 
         expect( menu ).toContain( 'flex-row' ) ;
-        expect( flags ).toEqual( [ 'flex' , 'items-start' , 'space-x-1' ] ) ;
+        expect( flags ).toEqual( [ 'flex' , 'flex-wrap' , 'items-start' , 'gap-y-1' , 'space-x-1' ] ) ;
     } ) ;
 
     test( 'sets its flags in a column' , () =>

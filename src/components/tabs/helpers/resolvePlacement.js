@@ -1,4 +1,4 @@
-import isPlainObject from 'vegas-js-core/src/isPlainObject' ;
+import resolveByBreakpoint from '../../../themes/helpers/resolveByBreakpoint' ;
 
 /** From the bottom of the screen. @type {string} */
 export const BOTTOM = 'bottom' ;
@@ -10,9 +10,6 @@ export const START = 'start' ;
 export const END = 'end' ;
 
 const PLACEMENTS = [ BOTTOM , START , END ] ;
-
-/** The keys of a responsive value and the breakpoint each waits for, widest first. */
-const STEPS = [ [ 'xxl' , '2xl' ] , [ 'xl' , 'xl' ] , [ 'lg' , 'lg' ] , [ 'md' , 'md' ] , [ 'sm' , 'sm' ] ] ;
 
 /**
  * The side a list comes from on the current screen.
@@ -30,11 +27,7 @@ const STEPS = [ [ 'xxl' , '2xl' ] , [ 'xl' , 'xl' ] , [ 'lg' , 'lg' ] , [ 'md' ,
  */
 const resolvePlacement = ( placement , matches = {} ) =>
 {
-    const step = isPlainObject( placement )
-        ? STEPS.find( ( [ key , breakpoint ] ) => matches[ breakpoint ] && placement[ key ] )?.[ 0 ] ?? 'xs'
-        : null ;
-
-    const side = step ? placement[ step ] : placement ;
+    const side = resolveByBreakpoint( placement , matches ) ;
 
     return PLACEMENTS.includes( side ) ? side : BOTTOM ;
 } ;

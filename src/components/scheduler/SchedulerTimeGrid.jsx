@@ -1,6 +1,6 @@
 'use client' ;
 
-import { useEffect , useMemo , useRef } from 'react' ;
+import { useEffect , useMemo , useRef , useState } from 'react' ;
 
 import useI18n    from '../../contexts/locale/useI18n' ;
 import useLang    from '../../contexts/lang/useLang' ;
@@ -44,6 +44,7 @@ import
     SCHEDULER_TIMEGRID_EVENT_RESIZABLE ,
     SCHEDULER_TIMEGRID_EVENT_STACKED ,
     SCHEDULER_TIMEGRID_GUTTER ,
+    SCHEDULER_TIMEGRID_GUTTER_OVER ,
     SCHEDULER_TIMEGRID_HANDLE ,
     SCHEDULER_TIMEGRID_HANDLE_END ,
     SCHEDULER_TIMEGRID_HANDLE_GRIP ,
@@ -52,6 +53,7 @@ import
     SCHEDULER_TIMEGRID_HOUR ,
     SCHEDULER_TIMEGRID_LINE ,
     SCHEDULER_TIMEGRID_LINE_HALF ,
+    SCHEDULER_TIMEGRID_STRIP ,
     TIMEGRID_BOTH_HANDLES_HEIGHT ,
     TIMEGRID_STACKED_HEIGHT ,
     getSchedulerEventClasses ,
@@ -194,7 +196,9 @@ const SchedulerTimeGrid =
     const minHeight  = MIN_BLOCK_HEIGHT * textScale ;
 
     const axisRef = useRef( null ) ;
+    const bandRef = useRef( null ) ;
     const bodyRef = useRef( null ) ;
+    const headRef = useRef( null ) ;
     const now     = useNow({ enabled : nowIndicator }) ;
 
     const scale = useMemo
@@ -292,6 +296,34 @@ const SchedulerTimeGrid =
     , [ scrollTime , scale , window.start ] ) ;
 
     const today = dayjs().startOf( 'day' ).valueOf() ;
+
+    const [ shifted , setShifted ] = useState( false ) ;
+
+    // The day names and the all-day band are out of the scrolling area : they go sideways with it.
+    const onBodyScroll = ( { currentTarget : { scrollLeft } } ) =>
+    {
+        for ( const { current : strip } of [ headRef , bandRef ] )
+        {
+            if ( strip )
+            {
+                strip.scrollLeft = scrollLeft ;
+            }
+        }
+
+        setShifted( scrollLeft !== 0 ) ;
+    } ;
+
+    // The browser scrolls the band by itself to show an event that takes the focus. Less than a
+    // scrollbar apart is the band at its own end, not a move.
+    const onBandScroll = ( { currentTarget : { scrollLeft } } ) =>
+    {
+        const body = bodyRef.current ;
+
+        if ( body && Math.abs( scrollLeft - body.scrollLeft ) > body.offsetWidth - body.clientWidth + 1 )
+        {
+            body.scrollLeft = scrollLeft ;
+        }
+    } ;
 
     /** What a card says when the pointer rests on it. */
     const hint = ( event , segment ) =>
@@ -495,14 +527,18 @@ const SchedulerTimeGrid =
 
             <div className={ SCHEDULER_TIMEGRID_HEAD }>
                 <div className="w-14 shrink-0 border-e border-base-300" />
-                { days.map( day => (
-                    <div key={ day } className={ SCHEDULER_TIMEGRID_DAY }>
-                        <span className={ SCHEDULER_TIMEGRID_DAY_NAME }>{ dayjs( day ).locale( lang ).format( 'ddd' ) }</span>
-                        <span className={ `${ SCHEDULER_TIMEGRID_DAY_NUMBER } ${ day === today ? SCHEDULER_TIMEGRID_DAY_TODAY : '' }`.trim() }>
-                            { dayjs( day ).date() }
-                        </span>
+                <div ref={ headRef } className={ SCHEDULER_TIMEGRID_STRIP }>
+                    <div className="flex">
+                        { days.map( day => (
+                            <div key={ day } className={ SCHEDULER_TIMEGRID_DAY }>
+                                <span className={ SCHEDULER_TIMEGRID_DAY_NAME }>{ dayjs( day ).locale( lang ).format( 'ddd' ) }</span>
+                                <span className={ `${ SCHEDULER_TIMEGRID_DAY_NUMBER } ${ day === today ? SCHEDULER_TIMEGRID_DAY_TODAY : '' }`.trim() }>
+                                    { dayjs( day ).date() }
+                                </span>
+                            </div>
+                        ) ) }
                     </div>
-                ) ) }
+                </div>
             </div>
 
             { band && (
@@ -511,34 +547,43 @@ const SchedulerTimeGrid =
                         <span className="font-mono text-xs text-muted">{ labels?.allDay }</span>
                     </div>
 
-                    <div
-                        className = "relative grid flex-1 gap-y-0.5 p-1"
-                        style     = {{
-                            gridTemplateColumns : `repeat( ${ days.length } , minmax(0, 1fr) )` ,
-                            minHeight           : MONTH_RAIL_HEIGHT * textScale ,
-                        }}
-                    >
-                        { band.bars.map( bar => (
-                            <SchedulerEvent
-                                key             = { `${ bar.event.id }-${ bar.column }` }
-                                continuesAfter  = { bar.continuesAfter }
-                                continuesBefore = { bar.continuesBefore }
-                                event           = { bar.event }
-                                path            = { path }
-                                onSelect        = { onEventClick }
-                                style           = {{ gridColumn : `${ bar.column + 1 } / span ${ bar.span }` , gridRow : bar.rail + 1 }}
-                            />
-                        ) ) }
+                    <div ref={ bandRef } className={ SCHEDULER_TIMEGRID_STRIP } onScroll={ onBandScroll }>
+                        <div
+                            className = "relative grid gap-y-0.5 p-1"
+                            style     = {{
+                                gridTemplateColumns : `repeat( ${ days.length } , minmax(0, 1fr) )` ,
+                                minHeight           : MONTH_RAIL_HEIGHT * textScale ,
+                                // As many times the `min-w-24` of a column.
+                                minWidth            : `${ days.length * 6 }rem` ,
+                            }}
+                        >
+                            { band.bars.map( bar => (
+                                <SchedulerEvent
+                                    key             = { `${ bar.event.id }-${ bar.column }` }
+                                    continuesAfter  = { bar.continuesAfter }
+                                    continuesBefore = { bar.continuesBefore }
+                                    event           = { bar.event }
+                                    path            = { path }
+                                    onSelect        = { onEventClick }
+                                    style           = {{ gridColumn : `${ bar.column + 1 } / span ${ bar.span }` , gridRow : bar.rail + 1 }}
+                                />
+                            ) ) }
+                        </div>
                     </div>
                 </div>
             ) }
 
-            <div ref={ bodyRef } className={ SCHEDULER_TIMEGRID_BODY } style={{ height : typeof height === 'number' ? height * textScale : height }}>
+            <div
+                ref       = { bodyRef }
+                className = { SCHEDULER_TIMEGRID_BODY }
+                onScroll  = { onBodyScroll }
+                style     = {{ height : typeof height === 'number' ? height * textScale : height }}
+            >
 
                 {/* Twenty-four numbers down the side, and every block already says
                     its own hours : read out, this is a wall between the reader and
                     what they came for. */}
-                <div aria-hidden="true" className={ SCHEDULER_TIMEGRID_GUTTER } style={{ height : scale.size }}>
+                <div aria-hidden="true" className={ `${ SCHEDULER_TIMEGRID_GUTTER } ${ shifted ? SCHEDULER_TIMEGRID_GUTTER_OVER : '' }`.trim() } style={{ height : scale.size }}>
                     { marks.filter( mark => mark.hour ).map( mark => (
                         <span key={ mark.minute } className={ SCHEDULER_TIMEGRID_HOUR } style={{ top : mark.offset }}>
                             { dayjs().startOf( 'day' ).add( mark.minute , 'minute' ).format( 'HH:mm' ) }
