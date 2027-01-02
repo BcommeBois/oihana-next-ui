@@ -1,3 +1,3 @@
-const version = "0.85.0" ;
+const version = "0.86.0" ;
 
 export default version ;
