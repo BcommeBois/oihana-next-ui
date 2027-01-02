@@ -111,6 +111,8 @@ import intrinsicWidth from '../../helpers/images/intrinsicWidth' ;
 import swipeDecision    from '../../helpers/gestures/swipeDecision' ;
 import isEditableTarget from '../../helpers/keyboard/isEditableTarget' ;
 
+import { TOOLBAR_SELECT } from '../../themes/components/select' ;
+
 import cn from '../../themes/helpers/cn' ;
 
 /**
@@ -1157,7 +1159,7 @@ const ImageViewer =
                     { levels.length > 0 ? (
                         <select
                             aria-label = { labels.zoomLevel ?? 'Zoom level' }
-                            className  = "select select-ghost select-sm w-32 tabular-nums focus:outline-none focus-within:outline-none"
+                            className  = { cn( TOOLBAR_SELECT , 'w-32 tabular-nums' ) }
                             disabled   = { !loaded }
                             onChange   = { event =>
                             {

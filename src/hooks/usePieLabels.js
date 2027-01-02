@@ -12,6 +12,8 @@ import { useNormalizedData , usePieArcs } from '@nivo/pie' ;
 
 import get from 'vegas-js-core/src/objects/get' ;
 
+import { FONT_ATTRIBUTE } from '../contexts/display/reading' ;
+
 import fitPieLabels from '../helpers/charts/fitPieLabels' ;
 
 const NO_DATA = [] ;
@@ -134,7 +136,7 @@ const usePieLabels = ( { colors , data , disabled , keep = false , label , margi
         measure() ;
         readText() ;
 
-        const { fonts } = element.ownerDocument ;
+        const { documentElement , fonts } = element.ownerDocument ;
 
         fonts?.addEventListener?.( 'loadingdone' , readText ) ;
 
@@ -142,10 +144,16 @@ const usePieLabels = ( { colors , data , disabled , keep = false , label , margi
 
         observer?.observe( element ) ;
 
+        // A font chosen by the reader, already loaded : nothing else tells of it.
+        const choice = typeof MutationObserver === 'undefined' ? null : new MutationObserver( readText ) ;
+
+        choice?.observe( documentElement , { attributeFilter : [ FONT_ATTRIBUTE ] } ) ;
+
         return () =>
         {
             fonts?.removeEventListener?.( 'loadingdone' , readText ) ;
             observer?.disconnect() ;
+            choice?.disconnect() ;
         } ;
     } , [ disabled , element , fontFamily , fontSize , fontWeight ] ) ;
 

@@ -126,7 +126,13 @@ const Interactive = ({ onMove , onMoveEnd , onKey , children , className , ...ar
     return (
         <div
             ref          = { container }
-            className    = { cn( 'absolute inset-0 touch-none outline-none' , 'focus:[&_.color-pointer]:scale-110' , className ) }
+            className    = { cn(
+                'absolute inset-0 touch-none outline-none' ,
+                // Around the surface : on it, the outline would be lost in some colour.
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus' ,
+                'focus:[&_.color-pointer]:scale-110' ,
+                className
+            ) }
             onMouseDown  = { handleMoveStart }
             onTouchStart = { handleMoveStart }
             onKeyDown    = { handleKeyDown }

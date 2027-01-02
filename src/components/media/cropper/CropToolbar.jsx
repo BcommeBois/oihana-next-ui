@@ -8,6 +8,10 @@ import {
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
+import { TOOLBAR_SELECT } from '../../../themes/components/select' ;
+
+import cn from '../../../themes/helpers/cn' ;
+
 import Button from '../../Button' ;
 
 /**
@@ -62,7 +66,7 @@ const CropToolbar =
         { showAspects && aspects?.length > 1 && (
             <select
                 aria-label = { labels.aspect ?? 'Proportions' }
-                className  = "select select-ghost select-sm w-32 focus:outline-none focus-within:outline-none"
+                className  = { cn( TOOLBAR_SELECT , 'w-32' ) }
                 onChange   = { event => choose( aspects.find( ( { value } ) => keyOf( value ) === event.target.value )?.value ) }
                 value      = { keyOf( aspect ) }
             >

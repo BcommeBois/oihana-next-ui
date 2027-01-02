@@ -181,6 +181,39 @@ describe( 'the labels around a PieChart' , () =>
         expect( canvas.arcs().map( canvas.given.arcLinkLabelsColor ) ).toEqual( [ 'transparent' , canvas.arcs()[ 1 ].color ] ) ;
     } ) ;
 
+    test( 'a font chosen by the reader is measured, even when it was there already' , () =>
+    {
+        const observed = [] ;
+
+        let width = 6 ;
+        let tell ;
+
+        document.createElement = () => ( { getContext : () => ( { measureText : text => ( { width : text.length * width } ) } ) } ) ;
+
+        globalThis.MutationObserver = class
+        {
+            constructor( callback ) { tell = callback ; }
+            disconnect() {}
+            observe( _ , options ) { observed.push( options.attributeFilter ) ; }
+        } ;
+
+        try
+        {
+            const { given , redraw } = open() ;
+
+            width = 9 ;
+            tell() ;
+
+            expect( observed ).toEqual( [ [ 'data-display-font' ] ] ) ;
+            expect( redraw().margin.left ).toBeGreaterThan( given.margin.left ) ;
+        }
+        finally
+        {
+            delete globalThis.MutationObserver ;
+            document.createElement = () => ( {} ) ;
+        }
+    } ) ;
+
     test( 'a label that is not a text is left to nivo' , () =>
     {
         const node = { type : 'tspan' } ;

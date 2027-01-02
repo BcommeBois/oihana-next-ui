@@ -8,6 +8,8 @@ import chroma from 'chroma-js' ;
 
 import { compile } from 'tailwindcss' ;
 
+import { TOOLBAR_SELECT } from '../../src/themes/components/select' ;
+
 const SRC = new URL( '../../src/' , import.meta.url ).pathname ;
 
 const read = path => readFileSync( SRC + path , 'utf8' ).replace( /\/\*[\s\S]*?\*\//g , '' ) ;
@@ -58,6 +60,28 @@ describe( 'the outline of the focus' , () =>
 
         // The guard reads : one it lets through is pale.
         expect( ON_A_PHOTO.every( file => PALE.test( read( file ) ) ) ).toBe( true ) ;
+    } ) ;
+
+    test( 'one taken away on a press comes back for the keyboard' , async () =>
+    {
+        const { build } = await compile( `${ readFileSync( new URL( '../../node_modules/tailwindcss/theme.css' , import.meta.url ) , 'utf8' ) } ${ base.replaceAll( /@apply[^;]*;/g , '' ) } @tailwind utilities ;` ) ;
+
+        const surface = read( 'components/colors/picker/Interactive.jsx' ).match( /'(focus-visible:outline-2[^']*)'/ )[ 1 ] ;
+
+        for ( const classes of [ TOOLBAR_SELECT , `outline-none ${ surface }` ] )
+        {
+            const names = classes.split( ' ' ) ;
+            const css   = build( names ) ;
+
+            // The last one written wins : `outline-none` also empties `outline-2`.
+            expect( names ).toContain( 'focus-visible:outline-focus' ) ;
+            expect( css.lastIndexOf( '.focus-visible\\:outline-solid' ) ).toBeGreaterThan( css.lastIndexOf( 'outline-none' ) ) ;
+        }
+
+        for ( const file of [ 'components/images/ImageViewer.jsx' , 'components/media/CameraCapture.jsx' , 'components/media/cropper/CropToolbar.jsx' ] )
+        {
+            expect( read( file ) ).toContain( 'cn( TOOLBAR_SELECT ,' ) ;
+        }
     } ) ;
 
     test( 'it is the one of the theme, and the ink in more contrast' , async () =>

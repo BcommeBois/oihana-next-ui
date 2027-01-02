@@ -75,6 +75,13 @@ const sizeMap =
 export const SELECT = 'select' ;
 
 /**
+ * The list of a toolbar : its outline is for the keyboard, a press shows none.
+ * `outline-solid`, as `outline-none` takes the line away from `outline-2` too.
+ * @type {string}
+ */
+export const TOOLBAR_SELECT = 'select select-ghost select-sm focus:outline-none focus-within:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus' ;
+
+/**
  * Generates a DaisyUI select className expression.
  *
  * @param {Object} [props]

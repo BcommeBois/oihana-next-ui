@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed - The focus of the colours and of three lists (2027-01-02)
+
+- With the keyboard, the square and the tracks of `ColorPicker` have an outline : only their thumb grew. So do the list of zooms of `ImageViewer`, the one of the cameras of `CameraCapture` and the one of the proportions of `ImageCropper`. A press with the mouse shows none, as before.
+
 ### Added - Texts easier to read, chosen by the reader (2027-01-02)
 
 - With `display` on `ApplicationProviders`, the reader may ask for more space in the texts : 1.5 between the lines, 0.12 between the letters, 0.16 between the words, the values of WCAG 1.4.12. A code, a chart and the selectable text of a PDF keep theirs. Off until it is chosen, and `spacing : false` in `display` leaves it out.

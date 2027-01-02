@@ -37,6 +37,8 @@ import { MdClose , MdPhotoCamera } from 'react-icons/md' ;
 
 import format from 'vegas-js-core/src/strings/fastformat' ;
 
+import { TOOLBAR_SELECT } from '../../themes/components/select' ;
+
 import cn from '../../themes/helpers/cn' ;
 
 import useI18n         from '../../contexts/locale/useI18n' ;
@@ -288,7 +290,7 @@ const CameraCapture =
                         { cameras.length > 1 && (
                             <select
                                 aria-label = { labels.camera ?? 'Camera' }
-                                className  = "select select-ghost select-sm w-full max-w-56 focus:outline-none focus-within:outline-none"
+                                className  = { cn( TOOLBAR_SELECT , 'w-full max-w-56' ) }
                                 onChange   = { event => choose( event.target.value ) }
                                 value      = { camera ?? settings?.deviceId ?? '' }
                             >

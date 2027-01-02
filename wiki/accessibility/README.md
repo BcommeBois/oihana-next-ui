@@ -110,7 +110,6 @@ Without it, guard yours as above.
 
 - The light `primary` is at 3.00:1 on `base-300` : the focus is just seen there.
 - On a photo (`ImageCompare`, `ImageCropper`, `AudioTrimmer`), the outline has the colour of the theme, whatever is under it.
-- The thumb of the `ColorPicker` only grows when it has the focus.
 - The colours of a code are pale in normal contrast. In more contrast, a code has one ink.
 - A chart stops growing at 150 %.
 - With more space in the texts, what has a counted height cuts a name earlier : the planning, `CellGrid`, the badges, the chips.
