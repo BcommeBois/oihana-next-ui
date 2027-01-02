@@ -47,11 +47,11 @@ const MapMarkerLabel = ( { children , clickRef , latitude , longitude , order = 
     }
     , [ clickRef ] ) ;
 
-    const { scale } = useDisplay() ;
+    const { isReadable , isSpaced , scale } = useDisplay() ;
 
     // A marker that moves, a name that changes or grows, is placed again.
     // biome-ignore lint/correctness/useExhaustiveDependencies: these change what is measured.
-    useEffect( () => map && holder.current ? holdLabel( map , holder.current , order ) : undefined , [ children , latitude , longitude , map , order , scale ] ) ;
+    useEffect( () => map && holder.current ? holdLabel( map , holder.current , order ) : undefined , [ children , isReadable , isSpaced , latitude , longitude , map , order , scale ] ) ;
 
     return (
         <span aria-hidden="true" className={ getMapMarkerLabelClassNames( { interactive : !!clickRef } ) } ref={ hold }>

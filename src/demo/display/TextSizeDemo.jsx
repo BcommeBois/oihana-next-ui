@@ -8,6 +8,8 @@
 
 import Button           from '@/components/Button' ;
 import SegmentedControl from '@/components/SegmentedControl' ;
+import FontSetting      from '@/components/settings/FontSetting' ;
+import SpacingSetting   from '@/components/settings/SpacingSetting' ;
 
 import useDisplay from '@/contexts/display/useDisplay' ;
 import useI18n    from '@/contexts/locale/useI18n' ;
@@ -44,7 +46,7 @@ const Cells = ( { className , names } ) => (
  */
 const TextSizeDemo = ( { path = 'demo.display.textSize' } ) =>
 {
-    const { breakpoint , choose , container , sample , seasons , titles , variant } = useI18n( path ) ;
+    const { breakpoint , choose , container , read , sample , seasons , titles , variant } = useI18n( path ) ;
 
     const { levels , reset , scale , setText , text } = useDisplay() ;
     const { formatNumber }                            = useNumberFormat() ;
@@ -62,6 +64,20 @@ const TextSizeDemo = ( { path = 'demo.display.textSize' } ) =>
                     />
                     <Button onClick={ reset } size="sm" style="ghost">{ choose.reset }</Button>
                     <code className="text-sm">scale = { scale }</code>
+                </div>
+            </ExampleCard>
+
+            <ExampleCard className="lg:col-span-2" text={ read.text } title={ read.title }>
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+                    <div>
+                        <SpacingSetting />
+                        <FontSetting />
+                    </div>
+                    <div className="flex flex-col gap-3 rounded-box bg-base-100 p-4">
+                        <p>{ read.sample }</p>
+                        <p>{ read.alike }</p>
+                        <p><code>const total = 10 + 1</code></p>
+                    </div>
                 </div>
             </ExampleCard>
 

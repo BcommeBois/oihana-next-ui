@@ -12,13 +12,17 @@ import useDeviceReducedMotion  from '../../themes/hooks/useDeviceReducedMotion' 
 import usePrefersMoreContrast  from '../../themes/hooks/usePrefersMoreContrast' ;
 
 import applyContrast  from './applyContrast' ;
+import applyFont      from './applyFont' ;
 import applyMotion    from './applyMotion' ;
+import applySpacing   from './applySpacing' ;
 import applyText      from './applyText' ;
 import DisplayContext from './context' ;
 
 import { CONTRASTS , MORE_CONTRAST , SYSTEM_CONTRAST , contrastOf } from './contrasts' ;
 
 import { LESS_MOTION , isLessMotion } from './motion' ;
+
+import { READABLE_FONT , WIDE_SPACING , isReadableFont , isWideSpacing } from './reading' ;
 
 import { resolveDisplay } from './textLevels' ;
 
@@ -29,7 +33,8 @@ const isMore = ( contrast , prefersMore ) => contrast === MORE_CONTRAST || ( con
 const NONE = Object.freeze( [] ) ;
 
 /**
- * The size of the texts, the contrast and the movements, chosen by the reader and kept on the device.
+ * The size of the texts, the contrast, the movements, the spaces and the font, chosen by the reader and
+ * kept on the device.
  *
  * The whole page follows, texts and spaces : its sizes are in `rem`, and `<html>` gets a
  * `font-size` in percent, so the one set in the browser still counts. The titles grow less
@@ -45,6 +50,9 @@ const NONE = Object.freeze( [] ) ;
  * Less motion stops all that moves in the page, what is not of the library too. A sign of waiting
  * goes on. When the device asks for it, no choice is needed, and none goes against it.
  *
+ * More space in the texts is the one of WCAG 1.4.12 : 1.5 between the lines, 0.12 between the letters,
+ * 0.16 between the words. A code and a chart keep theirs. The variant `spaced:` adapts a page.
+ *
  * It needs `themes/base.css`, and `getDisplayScript` in `<head>` for the page to open as it was
  * left. A choice made in another tab is followed.
  *
@@ -57,15 +65,17 @@ const NONE = Object.freeze( [] ) ;
  * @param {React.ReactNode} props.children
  * @param {boolean} [props.contrast=true] - Whether the contrast can be chosen, and follows the device.
  * @param {number} [props.defaultText=100] - The size while none is chosen.
+ * @param {string} [props.font] - A font made to be read, as a CSS `font-family`, that can then be chosen.
  * @param {number[]} [props.levels=[100, 125, 150, 200]] - The sizes offered, from 100 to 200.
  * @param {boolean} [props.motion=true] - Whether less motion can be chosen, and all the page follows the device.
+ * @param {boolean} [props.spacing=true] - Whether more space in the texts can be chosen.
  * @param {string} [props.storageKey='display'] - Where the device keeps the choice. Give the same options to `getDisplayScript`.
  *
  * @returns {React.ReactElement}
  */
-const DisplayProvider = ( { children , contrast : contrastProp , defaultText : defaultTextProp , levels : levelsProp , motion : motionProp , storageKey : storageKeyProp } ) =>
+const DisplayProvider = ( { children , contrast : contrastProp , defaultText : defaultTextProp , font : fontProp , levels : levelsProp , motion : motionProp , spacing : spacingProp , storageKey : storageKeyProp } ) =>
 {
-    const { contrast : hasContrast , defaultText , levels , motion : hasMotion , storageKey } = resolveDisplay( { contrast : contrastProp , defaultText : defaultTextProp , levels : levelsProp , motion : motionProp , storageKey : storageKeyProp } ) ;
+    const { contrast : hasContrast , defaultText , font , levels , motion : hasMotion , spacing : hasSpacing , storageKey } = resolveDisplay( { contrast : contrastProp , defaultText : defaultTextProp , font : fontProp , levels : levelsProp , motion : motionProp , spacing : spacingProp , storageKey : storageKeyProp } ) ;
 
     // No cookie : the script reads the storage, and a cookie would go with every request.
     const [ stored , save , clear ] = useStoredValue( storageKey , null , { cookie : false } ) ;
@@ -78,6 +88,9 @@ const DisplayProvider = ( { children , contrast : contrastProp , defaultText : d
 
     const isCalmByDevice = useDeviceReducedMotion() && hasMotion ;
     const isCalm         = isCalmByDevice || ( hasMotion && isLessMotion( stored ) ) ;
+
+    const isSpaced   = hasSpacing && isWideSpacing( stored ) ;
+    const isReadable = font !== null && isReadableFont( stored ) ;
 
     const keep = choice => save( { ...( typeof stored === 'object' ? stored : null ) , ...choice } ) ;
 
@@ -99,6 +112,24 @@ const DisplayProvider = ( { children , contrast : contrastProp , defaultText : d
         }
     } ;
 
+    const setReadable = next =>
+    {
+        if ( font !== null )
+        {
+            keep( { font : next ? READABLE_FONT : undefined } ) ;
+            applyFont( next ? font : null ) ;
+        }
+    } ;
+
+    const setSpaced = next =>
+    {
+        if ( hasSpacing )
+        {
+            keep( { spacing : next ? WIDE_SPACING : undefined } ) ;
+            applySpacing( next ) ;
+        }
+    } ;
+
     const setText = next =>
     {
         if ( levels.includes( next ) )
@@ -114,6 +145,8 @@ const DisplayProvider = ( { children , contrast : contrastProp , defaultText : d
         applyText( defaultText ) ;
         applyContrast( hasContrast && prefersMoreContrast() ) ;
         applyMotion( hasMotion && deviceReducesMotion() ) ;
+        applySpacing( false ) ;
+        applyFont( null ) ;
     } ;
 
     useEffect( () =>
@@ -146,8 +179,48 @@ const DisplayProvider = ( { children , contrast : contrastProp , defaultText : d
     }
     , [ hasMotion , isCalm , storageKey ] ) ;
 
+    useEffect( () =>
+    {
+        if ( isSpaced === ( hasSpacing && isWideSpacing( readStorage( storageKey ) ) ) )
+        {
+            applySpacing( isSpaced ) ;
+        }
+    }
+    , [ hasSpacing , isSpaced , storageKey ] ) ;
+
+    useEffect( () =>
+    {
+        if ( isReadable === ( font !== null && isReadableFont( readStorage( storageKey ) ) ) )
+        {
+            applyFont( isReadable ? font : null ) ;
+        }
+    }
+    , [ font , isReadable , storageKey ] ) ;
+
     return (
-        <DisplayContext value={ { canCalm : hasMotion , contrast , contrasts : hasContrast ? CONTRASTS : NONE , isCalm , isCalmByDevice , isContrasted , levels , reset , scale : text / 100 , setCalm , setContrast , setText , text } }>
+        <DisplayContext
+            value = { {
+                canCalm : hasMotion ,
+                canChangeFont : font !== null ,
+                canSpace : hasSpacing ,
+                contrast ,
+                contrasts : hasContrast ? CONTRASTS : NONE ,
+                isCalm ,
+                isCalmByDevice ,
+                isContrasted ,
+                isReadable ,
+                isSpaced ,
+                levels ,
+                reset ,
+                scale : text / 100 ,
+                setCalm ,
+                setContrast ,
+                setReadable ,
+                setSpaced ,
+                setText ,
+                text ,
+            } }
+        >
             { children }
         </DisplayContext>
     ) ;

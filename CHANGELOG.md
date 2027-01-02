@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Texts easier to read, chosen by the reader (2027-01-02)
+
+- With `display` on `ApplicationProviders`, the reader may ask for more space in the texts : 1.5 between the lines, 0.12 between the letters, 0.16 between the words, the values of WCAG 1.4.12. A code, a chart and the selectable text of a PDF keep theirs. Off until it is chosen, and `spacing : false` in `display` leaves it out.
+- And for another font, when the application gives one : `display={ { font : 'var(--font-readable)' } }`. It takes the place of `--font-sans`, `--font-serif` and `--font-heading`. `themes/fonts/atkinsonHyperlegible` is one.
+- `SpacingSetting` and `FontSetting` in `SettingsPanel`, and two switches under the sizes of `TextSizeDropDown`.
+- `useDisplay` gives `isSpaced`, `setSpaced`, `canSpace`, `isReadable`, `setReadable` and `canChangeFont`.
+- New variants in `themes/base.css` : `spaced:` for a page whose texts have more space, and `text-longer:` for these and for larger texts. The names cut on one line take two in both.
+- New texts in `components.settings` : `spacing` and `font`.
+
 ### Added - Less motion, chosen by the reader (2027-01-02)
 
 - With `display` on `ApplicationProviders`, the reader may stop what moves in the application : the transitions, the animations, the charts, the maps, the smooth scrolling, what is not of the library too. What says to wait goes on. Off until it is chosen, and apart from the contrast. `motion : false` in `display` leaves it out.

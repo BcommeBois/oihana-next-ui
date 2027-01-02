@@ -473,6 +473,90 @@ describe( 'less motion' , () =>
     } ) ;
 } ) ;
 
+describe( 'more space, and another font' , () =>
+{
+    const FONT   = 'var(--font-readable)' ;
+    const SPACED = { 'data-display-spacing' : 'wide' } ;
+    const READ   = { 'data-display-font' : 'readable' , '--display-font' : FONT } ;
+    const BOTH   = { font : 'readable' , spacing : 'wide' } ;
+
+    const opened = ( chosen , options ) =>
+    {
+        page = {} ;
+        choose( chosen ) ;
+        start( options ) ;
+
+        return page ;
+    } ;
+
+    test( 'the script writes what was chosen, and nothing that is not offered' , () =>
+    {
+        expect( opened( BOTH , { font : FONT } ) ).toEqual( { ...SPACED , ...READ } ) ;
+        expect( opened( BOTH ) ).toEqual( SPACED ) ;
+        expect( opened( BOTH , { font : FONT , spacing : false } ) ).toEqual( READ ) ;
+
+        for ( const chosen of [ null , {} , { font : 'other' , spacing : 'narrow' } , { font : true , spacing : true } ] )
+        {
+            expect( opened( chosen , { font : FONT } ) ).toEqual( {} ) ;
+        }
+    } ) ;
+
+    test( 'each is chosen alone, kept with the rest, then forgotten' , () =>
+    {
+        choose( { text : 150 } ) ;
+
+        const display = open( { font : FONT } ) ;
+
+        expect( display() ).toMatchObject( { canChangeFont : true , canSpace : true , isReadable : false , isSpaced : false } ) ;
+
+        display().setSpaced( true ) ;
+
+        expect( display() ).toMatchObject( { isReadable : false , isSpaced : true } ) ;
+        expect( page ).toMatchObject( SPACED ) ;
+
+        display().setReadable( true ) ;
+
+        expect( page ).toMatchObject( { ...SPACED , ...READ } ) ;
+        expect( JSON.parse( stored.get( 'display' ) ) ).toEqual( { ...BOTH , text : 150 } ) ;
+
+        display().setSpaced( false ) ;
+        display().setReadable( false ) ;
+
+        expect( Object.keys( page ).sort() ).toEqual( [ '--display-text' , 'data-display-text' ] ) ;
+        expect( JSON.parse( stored.get( 'display' ) ) ).toEqual( { text : 150 } ) ;
+    } ) ;
+
+    test( 'reset forgets both, and another tab is followed' , () =>
+    {
+        choose( BOTH ) ;
+
+        const display = open( { font : FONT } ) ;
+
+        display().reset() ;
+
+        expect( page ).toEqual( {} ) ;
+
+        choose( BOTH ) ;
+        window.dispatchEvent( Object.assign( new Event( 'storage' ) , { key : 'display' } ) ) ;
+
+        expect( display() ).toMatchObject( { isReadable : true , isSpaced : true } ) ;
+        expect( page ).toEqual( { ...SPACED , ...READ } ) ;
+    } ) ;
+
+    test( 'what the application does not offer cannot be chosen' , () =>
+    {
+        choose( BOTH ) ;
+
+        const display = open( { spacing : false } ) ;
+
+        display().setReadable( true ) ;
+        display().setSpaced( true ) ;
+
+        expect( display() ).toMatchObject( { canChangeFont : false , canSpace : false , isReadable : false , isSpaced : false } ) ;
+        expect( page ).toEqual( {} ) ;
+    } ) ;
+} ) ;
+
 describe( 'DisplayProvider' , () =>
 {
     test( 'starts at the size of the browser' , () =>

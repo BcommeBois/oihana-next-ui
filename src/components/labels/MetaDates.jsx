@@ -100,7 +100,7 @@ const MetaDates =
     const createdElement = showCreated && createdValue != null &&
     (
         <DateLabel
-            className   = "whitespace-nowrap text-large:whitespace-normal"
+            className   = "whitespace-nowrap text-longer:whitespace-normal"
             datePattern = { dayPattern }
             Icon        = { CreatedIcon }
             label       = { created }
@@ -115,7 +115,7 @@ const MetaDates =
     const modifiedElement = showModified && modifiedValue != null &&
     (
         <DateLabel
-            className   = "whitespace-nowrap text-large:whitespace-normal"
+            className   = "whitespace-nowrap text-longer:whitespace-normal"
             datePattern = { dayPattern }
             Icon        = { ModifiedIcon }
             label       = { modified }

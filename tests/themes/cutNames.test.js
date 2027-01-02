@@ -29,7 +29,7 @@ test( 'a name is cut on one line only where its height is counted : elsewhere, `
         // Without the comments, which start a line.
         const code = readFileSync( SRC + path , 'utf8' ).replace( /^\s*\{?\/\*[\s\S]*?\*\//gm , '' ).replace( /^\s*\/\/.*$/gm , '' ) ;
 
-        return /(?<=["' ])truncate(?=["' ])(?! text-large:)(?=[^"'\n]*["'])/.test( code ) ;
+        return /(?<=["' ])truncate(?=["' ])(?! text-longer:)(?=[^"'\n]*["'])/.test( code ) ;
     } ) ;
 
     expect( found.sort() ).toEqual( ONE_LINE ) ;

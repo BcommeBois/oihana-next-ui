@@ -2,7 +2,8 @@
 
 /**
  * SettingsPanel — the settings of the reader, one under the other : the sound, full screen,
- * the theme, the contrast, the size of the texts, less motion, the language.
+ * the theme, the contrast, the size of the texts, their spaces, their font, less motion,
+ * the language.
  *
  * It draws its content alone : put it in a {@link module:components/modals/BottomSheet}, a
  * `Modal`, or a page of its own. The `settings` of a {@link module:components/Navbar} put it in a
@@ -12,7 +13,7 @@
  * you want, and yours, in {@link module:components/settings/SettingRow}.
  *
  * A setting that cannot be changed is not drawn : the language when there is one, the contrast,
- * the size of the texts and less motion without `display` on `ApplicationProviders`, the sound without a `FeedbackProvider`,
+ * the texts and less motion without `display` on `ApplicationProviders`, the font without one in `display`, the sound without a `FeedbackProvider`,
  * full screen where the browser has none.
  *
  * @module components/settings/SettingsPanel
@@ -50,9 +51,11 @@ import cn from '../../themes/helpers/cn' ;
 import SettingsContext   from './context' ;
 import ContrastSetting   from './ContrastSetting' ;
 import FullscreenSetting from './FullscreenSetting' ;
+import FontSetting       from './FontSetting' ;
 import LangSetting       from './LangSetting' ;
 import MotionSetting     from './MotionSetting' ;
 import SoundSetting      from './SoundSetting' ;
+import SpacingSetting    from './SpacingSetting' ;
 import TextSizeSetting   from './TextSizeSetting' ;
 import ThemeSetting      from './ThemeSetting' ;
 
@@ -82,6 +85,8 @@ const SettingsPanel = ( { children , className , onClose , title } ) =>
                             <ThemeSetting />
                             <ContrastSetting />
                             <TextSizeSetting />
+                            <SpacingSetting />
+                            <FontSetting />
                             <MotionSetting />
                             <LangSetting />
                         </>

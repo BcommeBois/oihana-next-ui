@@ -103,7 +103,7 @@ talks to.
 | `LangProvider` | the current language and the list — `useLang` |
 | `LocaleProvider` | the translations — `useI18n( 'path.to.bundle' )` |
 | `ThemeProvider` | light or dark — `useThemes()` gives `{ isDark , setTheme , theme , toggleIsDark }` |
-| `DisplayProvider` | the size of the texts, the contrast and less motion — `useDisplay()`. Only with `display`, see [below](#the-size-of-the-texts) |
+| `DisplayProvider` | the size of the texts, their spaces, their font, the contrast and less motion — `useDisplay()`. Only with `display`, see [below](#the-size-of-the-texts) |
 | `ApplicationProvider` | the shell's state : navbar and sidebar shown, the root's classes |
 | `FullScreenProvider` | `useFullscreen()`, derived from the document, so Escape reports itself. **`fullscreenLockEscape`** keeps the Escape key for the page in full screen (Keyboard Lock API, Chrome and Edge) : a dialog or a viewer closes on Escape, full screen is left through the button or by holding Escape — off by default, and `escapeLocked` says whether it took. The reader may choose, with `EscapeLockToggle` : the choice stays on the device and wins over the prop |
 | `NavigationProvider` | the menu tree, its open groups, its mode |
@@ -163,9 +163,11 @@ around them, up to 200 %. Two places to fill, with the same options :
 | `defaultText` | `100` | the size while none is chosen |
 | `contrast` | `true` | whether the reader chooses the [contrast](#the-contrast) too |
 | `motion` | `true` | whether the reader may ask for [less motion](#less-motion) too |
+| `spacing` | `true` | whether the reader may ask for [more space in the texts](#texts-easier-to-read) too |
+| `font` | — | a [font made to be read](#texts-easier-to-read), which the reader may then choose |
 | `storageKey` | `'display'` | where the choices are kept. A new version of the application keeps them |
 
-`TextSizeDropDown` is a button that opens the sizes, with a switch for less motion under them. `Navbar` shows it with
+`TextSizeDropDown` is a button that opens the sizes, with the switches of what follows under them : the spaces, the font, less motion. `Navbar` shows it with
 `controls={ { text : true } }`. For a control of your own :
 
 ```jsx
@@ -220,7 +222,7 @@ grow less than the texts.
 - The components of the library follow, even where you give pixels : `pixelsPerHour` or `rowHeight` of
   a `Scheduler`, `height` of a chart, `cellSize` of a `CellGrid` are the values at 100 %. Do not
   multiply them yourself. The charts stop at 150 %, and the names of a base map do not grow.
-- A long name cut on one line takes two from 150 %, except where the height is counted : the planning,
+- A long name cut on one line takes two from 150 %, and with [more space in the texts](#texts-easier-to-read), except where the height is counted : the planning,
   `CellGrid`, the badges and the chips. For a name of yours, in a box whose height is free :
 
   ```jsx
@@ -266,6 +268,41 @@ The focus is then thicker, in black or white, and every `link` of daisyUI is und
 **To adapt a page :** `contrasted:` applies in more contrast, `border-base-content/20
 contrasted:border-base-content/60`. `border-base-300` and the fields follow by themselves. A block
 with a `data-theme` of its own keeps its normal colours.
+
+## Texts easier to read
+
+Two switches that come with `display`, off until the reader chooses them.
+
+**More space in the texts.** 1.5 between the lines, 0.12 between the letters and 0.16 between the words, the values of
+[WCAG 1.4.12](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html), and twice the size of the text between two
+paragraphs of a `Markdown`. A code, a chart, a field of one box per letter and the selectable text of a PDF keep theirs.
+
+A text takes about a quarter more room. In your own page :
+
+- `spaced:` applies with this setting, `text-longer:` with this setting or from 150 % : `whitespace-nowrap
+  text-longer:whitespace-normal`.
+- A height you count in pixels does not grow. Write its line in the same unit, `leading-5`, or `leading-none`.
+
+**Another font**, when the application gives one. It must be a variable of `<html>` :
+
+```jsx
+// The root layout
+import { Atkinson_Hyperlegible_Next } from 'next/font/google'
+
+const readable = Atkinson_Hyperlegible_Next( { preload : false , subsets : [ 'latin' ] , variable : '--font-readable' } )
+
+<html className={ readable.variable } …>
+
+// The options, for the script and for `ApplicationProviders`
+display : { font : 'var(--font-readable)' }
+```
+
+It takes the place of `--font-sans`, `--font-serif` and `--font-heading`. A code keeps its own, and so does a font you name
+elsewhere. `preload : false` : the browser only loads it for who chooses it. Atkinson Hyperlegible tells apart `I`, `l` and `1` ;
+the fonts said to be for dyslexia have not been shown to help.
+
+`SpacingSetting` and `FontSetting` are in the [panel of settings](#a-panel-of-settings), and `TextSizeDropDown` has the
+switches too. For a control of your own, `useDisplay()` gives `isSpaced` and `setSpaced`, `isReadable` and `setReadable`.
 
 ## Less motion
 
@@ -315,7 +352,7 @@ theme. An icon may be lighter : `text-base-content/60` at least when nothing els
 ## A panel of settings
 
 `SettingsPanel` holds what the reader may choose : the sound, full screen, the theme, the contrast,
-the size of the texts, less motion, the language. It draws its content alone, for a sheet, a window or a page :
+the size of the texts, their spaces, their font, less motion, the language. It draws its content alone, for a sheet, a window or a page :
 
 ```jsx
 <BottomSheet ariaLabel="Settings" onClose={ hide }>
@@ -348,6 +385,8 @@ const { setVibration , vibration } = useFeedback() ;
 | `ThemeSetting` | — |
 | `ContrastSetting` | without `display` on `ApplicationProviders`, or with `contrast : false` in it |
 | `TextSizeSetting` | without `display` on `ApplicationProviders` |
+| `SpacingSetting` | without `display` on `ApplicationProviders`, or with `spacing : false` in it |
+| `FontSetting` | without a `font` in `display` |
 | `MotionSetting` | without `display` on `ApplicationProviders`, or with `motion : false` in it |
 | `LangSetting` | when there is one language |
 | `SoundSetting` | without a `FeedbackProvider` |

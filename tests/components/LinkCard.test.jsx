@@ -23,7 +23,7 @@ describe( 'a row of LinkCard' , () =>
         (
             '<a class="group card card-side relative bg-base-200 shadow-sm overflow-hidden cursor-pointer transition-[transform,box-shadow] duration-300 ease-out hover:bg-base-300 hover:shadow-md" href="/a">'
             + '<div class="card-body min-w-0 gap-0.5 p-3!"><i>before</i>'
-            + '<span class="text-base font-medium transition-colors duration-200 truncate text-large:line-clamp-2 text-large:whitespace-normal text-large:wrap-break-word group-hover:text-primary">Title</span>'
+            + '<span class="text-base font-medium transition-colors duration-200 truncate text-longer:line-clamp-2 text-longer:whitespace-normal text-longer:wrap-break-word group-hover:text-primary">Title</span>'
             + '<i>after</i></div>'
             + '<div class="flex shrink-0 items-center pr-3"><b>right</b></div></a>'
         ) ;

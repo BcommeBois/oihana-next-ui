@@ -301,7 +301,7 @@ const CompactTabs = ( { activeOf , byParam = false , className , compactBelow , 
                 aria-expanded = { open }
                 aria-haspopup = "dialog"
                 className     = { cn(
-                    'flex h-12 text-large:h-auto text-large:min-h-12 text-large:py-1.5 w-full cursor-pointer items-center gap-2.5 rounded-field border border-base-300 bg-base-200 px-3 text-left text-base-content' ,
+                    'flex h-12 text-longer:h-auto text-longer:min-h-12 text-longer:py-1.5 w-full cursor-pointer items-center gap-2.5 rounded-field border border-base-300 bg-base-200 px-3 text-left text-base-content' ,
                     COMPACT_CLASSES[ compactBelow ].button ,
                     className ,
                 ) }

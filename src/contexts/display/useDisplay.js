@@ -29,6 +29,9 @@ import DisplayContext from './context' ;
  *
  * // Less motion
  * const { isCalm , setCalm } = useDisplay() ;
+ *
+ * // More space in the texts, and the font made to be read
+ * const { isReadable , isSpaced , setReadable , setSpaced } = useDisplay() ;
  * ```
  */
 const useDisplay = () => use( DisplayContext ) ;

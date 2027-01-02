@@ -47,8 +47,8 @@ describe( 'a long name, in larger texts' , () =>
         const css = ( await compile( `${ read( 'node_modules/tailwindcss/theme.css' ) } ${ read( 'src/themes/base.css' ) } @tailwind utilities ;` ) ).build( TRUNCATE_NAME.split( ' ' ) ) ;
 
         expect( css ).toMatch( /\.truncate \{[^}]*white-space: nowrap/ ) ;
-        expect( css ).toMatch( /\[data-display-text~="large"\] \*\) \{[^}]*-webkit-line-clamp: 2/ ) ;
-        expect( css ).toMatch( /\[data-display-text~="large"\] \*\) \{[^}]*white-space: normal/ ) ;
+        expect( css ).toMatch( /\[data-display-text~="large"\] \*, \[data-display-spacing="wide"\] \*\) \{[^}]*-webkit-line-clamp: 2/ ) ;
+        expect( css ).toMatch( /\[data-display-text~="large"\] \*, \[data-display-spacing="wide"\] \*\) \{[^}]*white-space: normal/ ) ;
     } ) ;
 
     test.each
@@ -71,8 +71,8 @@ describe( 'a long name, in larger texts' , () =>
 
     test( 'the row of a bar follows its name, its height is the one of before at 100 %' , () =>
     {
-        expect( getBarListRowClasses( { size : 'lg' } ).split( ' ' ) ).toEqual( expect.arrayContaining( [ 'h-10' , 'text-large:h-auto' ] ) ) ;
-        expect( getBarListLabelClasses() ).toContain( 'text-large:py-1.5' ) ;
+        expect( getBarListRowClasses( { size : 'lg' } ).split( ' ' ) ).toEqual( expect.arrayContaining( [ 'h-10' , 'text-longer:h-auto' ] ) ) ;
+        expect( getBarListLabelClasses() ).toContain( 'text-longer:py-1.5' ) ;
     } ) ;
 
     test( 'an event of the planning stays on one line : its height is counted' , () =>
@@ -84,10 +84,10 @@ describe( 'a long name, in larger texts' , () =>
 
     test( 'a label, a date with its hour and the line of a tooltip wrap instead of running out' , () =>
     {
-        expect( around( draw( <table><tbody><FieldRow label={ NAME } value="1" /></tbody></table> ) , NAME ) ).toContain( 'text-large:whitespace-normal' ) ;
-        expect( draw( <MetaDates value={ { created : '2026-01-05T10:00:00Z' } } /> ) ).toContain( 'whitespace-nowrap text-large:whitespace-normal' ) ;
-        expect( getChartTooltipItemClasses() ).toContain( 'text-large:whitespace-normal' ) ;
-        expect( getChartTooltipClasses() ).toContain( 'text-large:max-w-' ) ;
+        expect( around( draw( <table><tbody><FieldRow label={ NAME } value="1" /></tbody></table> ) , NAME ) ).toContain( 'text-longer:whitespace-normal' ) ;
+        expect( draw( <MetaDates value={ { created : '2026-01-05T10:00:00Z' } } /> ) ).toContain( 'whitespace-nowrap text-longer:whitespace-normal' ) ;
+        expect( getChartTooltipItemClasses() ).toContain( 'text-longer:whitespace-normal' ) ;
+        expect( getChartTooltipClasses() ).toContain( 'text-longer:max-w-' ) ;
     } ) ;
 
     test( 'the entries of the rail grow, except folded into icons' , () =>

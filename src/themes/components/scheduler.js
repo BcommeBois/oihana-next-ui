@@ -284,7 +284,7 @@ export const SCHEDULER_TIMEGRID_EVENT = `absolute overflow-hidden rounded-field 
 
 /**
  * Height, in pixels, a card needs before its title and its span can sit on two
- * lines : two lines of `text-xs` at `leading-tight` plus the padding.
+ * lines : two lines of `text-xs` at 1.25 plus the padding. Fixed : more space in the texts does not change it.
  *
  * Below it the card goes to one line, because **a card too short for what it
  * prints does not overflow — it cuts a line of text in half**, which is how a
@@ -295,7 +295,7 @@ export const SCHEDULER_TIMEGRID_EVENT = `absolute overflow-hidden rounded-field 
 export const TIMEGRID_STACKED_HEIGHT = 34 ;
 
 /** A card with the room for its title over its span. */
-export const SCHEDULER_TIMEGRID_EVENT_STACKED = 'py-0.5 leading-tight' ;
+export const SCHEDULER_TIMEGRID_EVENT_STACKED = 'py-0.5 leading-[1.25]' ;
 
 /**
  * A card that has room for one line : the title, and the start time after it.

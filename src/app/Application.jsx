@@ -92,7 +92,7 @@ const Application = ( { children , initialLang } ) =>
     return (
     <ApplicationProviders
         config                     = { config }
-        display
+        display                    = { config.display }
         feedbackStorageKey         = { FEEDBACK_STORAGE_KEY }
         fullscreenLockEscape       = { FULLSCREEN_LOCK_ESCAPE }
         fullscreenStorageKey       = { FULLSCREEN_STORAGE_KEY }

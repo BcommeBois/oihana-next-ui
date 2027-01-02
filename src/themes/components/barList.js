@@ -78,10 +78,10 @@ export const getBarListRowHeight = getResponsiveDefinition(
 // The row is left to stretch rather than centred : both cells then fill the row height,
 // which is what lets the bar be positioned with `inset-y-0` instead of a second height.
 export const BAR_LIST       = 'grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5' ;
-export const BAR_LIST_ROW   = 'col-span-2 grid grid-cols-subgrid text-large:h-auto' ;
+export const BAR_LIST_ROW   = 'col-span-2 grid grid-cols-subgrid text-longer:h-auto' ;
 export const BAR_LIST_TRACK = 'group relative flex h-full min-w-0 items-center rounded-sm' ;
 export const BAR_LIST_BAR   = 'absolute inset-y-0 left-0 rounded-sm opacity-25' ;
-export const BAR_LIST_LABEL = 'relative flex min-w-0 items-center gap-2 px-2 text-sm text-large:py-1.5' ;
+export const BAR_LIST_LABEL = 'relative flex min-w-0 items-center gap-2 px-2 text-sm text-longer:py-1.5' ;
 export const BAR_LIST_VALUE = 'flex items-center justify-end text-sm tabular-nums text-base-content' ;
 
 // The one transition the bar ever runs, whether it is easing to a new value or growing in
@@ -151,7 +151,7 @@ export const getBarListClasses =
  * @example
  * ```js
  * getBarListRowClasses({ size: 'lg' }) ;
- * // → 'col-span-2 grid grid-cols-subgrid text-large:h-auto h-10'
+ * // → 'col-span-2 grid grid-cols-subgrid text-longer:h-auto h-10'
  * ```
  */
 export const getBarListRowClasses =
@@ -303,7 +303,7 @@ export const getBarListBar =
  * @example
  * ```js
  * getBarListLabelClasses() ;
- * // → 'relative flex min-w-0 items-center gap-2 px-2 text-sm text-large:py-1.5'
+ * // → 'relative flex min-w-0 items-center gap-2 px-2 text-sm text-longer:py-1.5'
  * ```
  */
 export const getBarListLabelClasses =

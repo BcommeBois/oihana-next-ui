@@ -1,5 +1,7 @@
 import "./global.css" ;
 
+import atkinsonHyperlegible from '@/themes/fonts/atkinsonHyperlegible' ;
+
 import courierPrime  from '@/themes/fonts/courrierPrime' ;
 import bitter        from '@/themes/fonts/bitter' ;
 import nunito        from '@/themes/fonts/nunito' ;
@@ -69,6 +71,7 @@ export default function RootLayout ( { children } )
     const initialLang = config.defaultLang ;
 
     const classNames  = getFontClassNames([
+        atkinsonHyperlegible ,
         bitter ,
         courierPrime ,
         merriweather ,
@@ -93,7 +96,7 @@ export default function RootLayout ( { children } )
             <meta name="theme-color" content="#ffffff" />
 
             <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-            <script dangerouslySetInnerHTML={{ __html: getDisplayScript() }} />
+            <script dangerouslySetInnerHTML={{ __html: getDisplayScript( config.display ) }} />
             <script dangerouslySetInnerHTML={{ __html: langScript }} />
         </head>
 

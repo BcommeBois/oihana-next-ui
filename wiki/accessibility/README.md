@@ -15,6 +15,8 @@ third party, and a page is only as accessible as what you put in it : test yours
 | One text larger or in more contrast, the page as it is | `DisplayScope`, `TextViewer` | [A block alone](../display/application/README.md#a-block-alone) |
 | A PDF larger, or with its colours inverted | `PdfViewer` | [`documents`](../components/documents/README.md) |
 | The theme : the one of the device, light, dark | `ThemeDropDown`, `ThemeSetting` | [The first frame](../display/application/README.md#the-first-frame) |
+| More space between the lines, the words and the letters | `display` on `ApplicationProviders` | [Texts easier to read](../display/application/README.md#texts-easier-to-read) |
+| A font made to be read | `display.font` | [Texts easier to read](../display/application/README.md#texts-easier-to-read) |
 | Less motion | `display` on `ApplicationProviders` | [Less motion](../display/application/README.md#less-motion) |
 | The sounds and the vibrations | `FeedbackProvider` | [`feedback`](../contexts/feedback/README.md) |
 
@@ -102,6 +104,7 @@ Without it, guard yours as above.
 - A name for each chart, each map, each button with an icon.
 - The colours of your own theme, in normal and in more contrast.
 - Your own classes at 200 % : `md:` does not follow the size of the texts.
+- The font made to be read : the library ships none in your pages.
 
 ## Known limits
 
@@ -110,6 +113,7 @@ Without it, guard yours as above.
 - The thumb of the `ColorPicker` only grows when it has the focus.
 - The colours of a code are pale in normal contrast. In more contrast, a code has one ink.
 - A chart stops growing at 150 %.
+- With more space in the texts, what has a counted height cuts a name earlier : the planning, `CellGrid`, the badges, the chips.
 - A map already open keeps its pace when less motion is chosen : the next one that opens follows.
 
 ## By family

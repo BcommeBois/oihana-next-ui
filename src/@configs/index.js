@@ -1,4 +1,5 @@
 import debug      from './debug'
+import display    from './display'
 import env        from './env'
 import html       from './html'
 import intl       from './intl'
@@ -35,6 +36,7 @@ const config =
 
     // ---- Dependencies
 
+    display    , // What the reader may choose, the font
     html       , // Html sanitize settings
     intl       , // Number conventions per language
     navigation , // Navigation

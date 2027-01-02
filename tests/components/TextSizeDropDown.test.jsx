@@ -14,7 +14,7 @@ import Navbar from '../../src/display/ui/Navbar' ;
 import { findElement , runHook } from '../support/hook' ;
 import { withLocale }            from '../support/locale' ;
 
-const LOCALE = { components : { dropdowns : { textSize : { display : 'Affichage' , title : 'Taille des textes' } } , settings : { byDevice : 'Demandé par l’appareil' , motion : 'Moins d’animations' } } } ;
+const LOCALE = { components : { dropdowns : { textSize : { display : 'Affichage' , title : 'Taille des textes' } } , settings : { byDevice : 'Demandé par l’appareil' , font : 'Police plus lisible' , motion : 'Moins d’animations' , spacing : 'Texte aéré' } } } ;
 
 const display = { levels : [ 100 , 150 ] , reset : () => {} , scale : 1.5 , setText : () => {} , text : 150 } ;
 
@@ -77,6 +77,32 @@ describe( 'TextSizeDropDown' , () =>
         findElement( hook.current.props.children( { close : () => calls.push( 'closed' ) } ) , ( { type } ) => type === 'input' ).props.onChange( { target : { checked : true } } ) ;
 
         expect( calls ).toEqual( [ true ] ) ;
+    } ) ;
+
+    test( 'the switches come in order, each one when it is offered' , () =>
+    {
+        const calls = [] ;
+        const set   = name => next => calls.push( [ name , next ] ) ;
+        const value = { ...display , canCalm : true , canChangeFont : true , canSpace : true , isReadable : true , setCalm : set( 'calm' ) , setReadable : set( 'font' ) , setSpaced : set( 'space' ) } ;
+        const names = [ 'Texte aéré' , 'Police plus lisible' , 'Moins d’animations' ] ;
+        const html  = draw( <Rows /> , { value } ) ;
+
+        const places = names.map( name => html.indexOf( name ) ) ;
+
+        expect( places ).not.toContain( -1 ) ;
+        expect( places ).toEqual( [ ...places ].sort( ( a , b ) => a - b ) ) ;
+        expect( html.match( /checked=""/g ) ).toHaveLength( 1 ) ;
+        expect( html.match( /border-t/g ) ).toHaveLength( 1 ) ;
+
+        const list = runHook( () => TextSizeDropDown( {} ) , new Map( [ [ DisplayContext , value ] ] ) ).current.props.children( { close : () => {} } ) ;
+
+        for ( const key of [ 'spacing' , 'font' , 'motion' ] )
+        {
+            findElement( findElement( list , element => element.key === key ) , ( { type } ) => type === 'input' ).props.onChange( { target : { checked : true } } ) ;
+        }
+
+        expect( calls ).toEqual( [ [ 'space' , true ] , [ 'font' , true ] , [ 'calm' , true ] ] ) ;
+        expect( draw( <Rows /> , { value : { ...value , canChangeFont : false } } ) ).not.toContain( 'Police plus lisible' ) ;
     } ) ;
 
     test( 'asked for by the device, it is on and cannot be changed' , () =>

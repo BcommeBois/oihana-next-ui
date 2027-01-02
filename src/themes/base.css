@@ -14,6 +14,8 @@
  *     absence `ThemesProvider` warns about at startup ;
  *   - `text-large` and `text-larger` — the custom variants of a page read at 150 %
  *     and more, and at 200 %, when the reader chooses the size of the texts ;
+ *   - `spaced` — the custom variant of a page whose texts have more space, and `text-longer`, of one
+ *     where a name needs more room, for this reason or for its size ;
  *   - `contrasted` — the custom variant of a page in more contrast, or of a block of it, and the
  *     ground, the ink and the edges it has there, whatever the theme ;
  *   - `text-muted` — the grey of a secondary text, readable on `base-100` and `base-200` ;
@@ -34,6 +36,9 @@
 
 @custom-variant text-large (&:is([data-display-text~="large"] *));
 @custom-variant text-larger (&:is([data-display-text~="larger"] *));
+
+@custom-variant spaced (&:is([data-display-spacing="wide"] *));
+@custom-variant text-longer (&:is([data-display-text~="large"] *, [data-display-spacing="wide"] *));
 
 @custom-variant contrasted (&:is([data-display-contrast="more"] *));
 
@@ -135,6 +140,74 @@
         --text-9xl : calc( --theme(--text-9xl inline, 8rem) * ( 1 - var(--display-grown) * 0.4 ) ) ;
         /* biome-ignore-end lint/correctness/noMissingVarFunction: --theme() takes the name of a variable */
     }
+}
+
+/* =============================
+   More space in the texts
+   ============================= */
+
+/* The values of WCAG 1.4.12. The classes of Tailwind read these variables, and a class that counts
+   in pixels (`leading-5`) or in one line (`leading-none`) keeps its own : its box does not grow. */
+@layer base
+{
+    [data-display-spacing="wide"]
+    {
+        --leading-tight  : 1.5 ;
+        --leading-snug   : 1.5 ;
+
+        --text-xs--line-height   : 1.5 ;
+        --text-sm--line-height   : 1.5 ;
+        --text-lg--line-height   : 1.5 ;
+        --text-xl--line-height   : 1.5 ;
+        --text-2xl--line-height  : 1.5 ;
+        --text-3xl--line-height  : 1.5 ;
+        --text-4xl--line-height  : 1.5 ;
+        --text-5xl--line-height  : 1.5 ;
+        --text-6xl--line-height  : 1.5 ;
+        --text-7xl--line-height  : 1.5 ;
+        --text-8xl--line-height  : 1.5 ;
+        --text-9xl--line-height  : 1.5 ;
+
+        --tracking-tighter : 0.12em ;
+        --tracking-tight   : 0.12em ;
+        --tracking-normal  : 0.12em ;
+        --tracking-wide    : 0.12em ;
+        --tracking-wider   : 0.12em ;
+        --tracking-widest  : 0.12em ;
+    }
+
+    /* On each element : inherited, an `em` would be the one of the page. Not on what is aligned letter
+       by letter : a code, a drawing, a field of one box per letter, the selectable text of a PDF. */
+    [data-display-spacing="wide"] :not( svg , svg * , pre , pre * , code , code * , kbd , kbd * , samp , .font-mono , .font-mono * , .otp , .otp * , .textLayer , .textLayer * , [class*="spinner-"] , [class*="spinner-"] * )
+    {
+        letter-spacing : 0.12em ;
+        word-spacing   : 0.16em ;
+    }
+
+    [data-display-spacing="wide"] :is( svg , pre , code , kbd , samp , .font-mono , .otp , .textLayer , [class*="spinner-"] )
+    {
+        letter-spacing : normal ;
+        word-spacing   : normal ;
+    }
+}
+
+/* =============================
+   A font made to be read
+   ============================= */
+
+/* The font is the one of the application, in `--display-font`. Out of any layer : an application may
+   give its fonts out of them too. The classes are named for the one whose `@theme` is `inline`, where
+   they do not read these variables. A code keeps its font. */
+html[data-display-font="readable"]
+{
+    --font-sans    : var(--display-font) , sans-serif ;
+    --font-serif   : var(--display-font) , sans-serif ;
+    --font-heading : var(--display-font) , sans-serif ;
+}
+
+[data-display-font="readable"] :is( .font-sans , .font-serif , .font-heading )
+{
+    font-family : var(--display-font) , sans-serif ;
 }
 
 /* =============================

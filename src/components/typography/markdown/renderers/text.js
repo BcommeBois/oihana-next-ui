@@ -10,7 +10,7 @@ import Kbd from '../../../Kbd' ;
 
 export const p = props =>
 (
-    <p id={ props.id } className="my-4 leading-relaxed">
+    <p id={ props.id } className="my-4 spaced:my-[2em] leading-relaxed">
         { props.children }
     </p>
 ) ;

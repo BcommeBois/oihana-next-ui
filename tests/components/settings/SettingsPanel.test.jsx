@@ -9,12 +9,14 @@ import SegmentedControl  from '../../../src/components/SegmentedControl' ;
 import Toggle            from '../../../src/components/checkboxes/Toggle' ;
 import SettingsContext   from '../../../src/components/settings/context' ;
 import ContrastSetting   from '../../../src/components/settings/ContrastSetting' ;
+import FontSetting       from '../../../src/components/settings/FontSetting' ;
 import FullscreenSetting from '../../../src/components/settings/FullscreenSetting' ;
 import LangSetting       from '../../../src/components/settings/LangSetting' ;
 import MotionSetting     from '../../../src/components/settings/MotionSetting' ;
 import SettingRow        from '../../../src/components/settings/SettingRow' ;
 import SettingsPanel     from '../../../src/components/settings/SettingsPanel' ;
 import SoundSetting      from '../../../src/components/settings/SoundSetting' ;
+import SpacingSetting    from '../../../src/components/settings/SpacingSetting' ;
 import TextSizeSetting   from '../../../src/components/settings/TextSizeSetting' ;
 import ThemeSetting      from '../../../src/components/settings/ThemeSetting' ;
 
@@ -29,7 +31,7 @@ import { withLocale }            from '../../support/locale' ;
 
 const nothing = () => {} ;
 
-const display    = { canCalm : true , contrast : 'normal' , contrasts : [ 'system' , 'normal' , 'more' ] , isCalm : false , isCalmByDevice : false , isContrasted : false , levels : [ 100 , 150 ] , reset : nothing , scale : 1.5 , setCalm : nothing , setContrast : nothing , setText : nothing , text : 150 } ;
+const display    = { canCalm : true , canChangeFont : true , canSpace : true , contrast : 'normal' , contrasts : [ 'system' , 'normal' , 'more' ] , isCalm : false , isCalmByDevice : false , isContrasted : false , levels : [ 100 , 150 ] , reset : nothing , scale : 1.5 , setCalm : nothing , setContrast : nothing , setText : nothing , text : 150 } ;
 const feedback   = { setSound : nothing , sound : true } ;
 const fullscreen = { isFullscreen : false , toggleFullscreen : nothing } ;
 const lang       = { lang : 'fr' , languages : [ 'fr' , 'en' ] , setLang : nothing } ;
@@ -88,7 +90,7 @@ describe( 'SettingsPanel' , () =>
     {
         const html = draw( <SettingsPanel /> ) ;
 
-        const places = [ 'Sound' , 'aria-label="Theme"' , 'Contrast' , 'Size of the texts' , 'Less motion' , 'Language' ].map( text => html.indexOf( text ) ) ;
+        const places = [ 'Sound' , 'aria-label="Theme"' , 'Contrast' , 'Size of the texts' , 'More space in the texts' , 'Easier-to-read font' , 'Less motion' , 'Language' ].map( text => html.indexOf( text ) ) ;
 
         expect( places ).not.toContain( -1 ) ;
         expect( places ).toEqual( [ ...places ].sort( ( a , b ) => a - b ) ) ;
@@ -116,7 +118,7 @@ describe( 'SettingsPanel' , () =>
 
     test( 'a setting that cannot be changed leaves nothing, not even an empty box' , () =>
     {
-        const html = draw( <SettingsPanel><SoundSetting /><ContrastSetting /><TextSizeSetting /><MotionSetting /><LangSetting /><FullscreenSetting /></SettingsPanel> , { display : null , feedback : null , lang : { ...lang , languages : [ 'fr' ] } } ) ;
+        const html = draw( <SettingsPanel><SoundSetting /><ContrastSetting /><TextSizeSetting /><SpacingSetting /><FontSetting /><MotionSetting /><LangSetting /><FullscreenSetting /></SettingsPanel> , { display : null , feedback : null , lang : { ...lang , languages : [ 'fr' ] } } ) ;
 
         expect( html ).toMatch( /^<div[^>]*><div[^>]*><\/div><\/div>$/ ) ;
     } ) ;
@@ -150,6 +152,21 @@ describe( 'the settings' , () =>
 
         expect( chosen ).toEqual( [ true ] ) ;
         expect( draw( <MotionSetting /> , { display : { ...display , canCalm : false } } ) ).toBe( '' ) ;
+    } ) ;
+
+    test( 'more space and another font, each one when the application offers it' , () =>
+    {
+        const chosen = [] ;
+
+        const row = ( Setting , values ) => partOf( Setting , SettingRow , [ [ DisplayContext , { ...display , ...values } ] ] )?.props ;
+
+        row( SpacingSetting , { setSpaced   : value => chosen.push( [ 'space' , value ] ) } ).onChange( true ) ;
+        row( FontSetting    , { setReadable : value => chosen.push( [ 'font'  , value ] ) } ).onChange( true ) ;
+
+        expect( chosen ).toEqual( [ [ 'space' , true ] , [ 'font' , true ] ] ) ;
+        expect( row( SpacingSetting , { isSpaced : true } ).checked ).toBe( true ) ;
+        expect( row( FontSetting , { isReadable : true } ).checked ).toBe( true ) ;
+        expect( [ row( SpacingSetting , { canSpace : false } ) , row( FontSetting , { canChangeFont : false } ) ].filter( Boolean ) ).toEqual( [] ) ;
     } ) ;
 
     test( 'the contrast' , () =>

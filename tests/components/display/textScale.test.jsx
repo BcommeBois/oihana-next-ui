@@ -85,7 +85,7 @@ describe( 'the scheduler' , () =>
     {
         const short = { ...booking , end : at( 9.5 ) } ;
 
-        const stacked = ( event , scale ) => draw( <SchedulerTimeGrid events={ [ event ] } window={ day } /> , scale ).includes( 'leading-tight' ) ;
+        const stacked = ( event , scale ) => draw( <SchedulerTimeGrid events={ [ event ] } window={ day } /> , scale ).includes( 'leading-[1.25]' ) ;
 
         for ( const scale of [ 1 , 1.5 , 2 ] )
         {

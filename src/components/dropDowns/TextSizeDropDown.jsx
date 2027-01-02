@@ -1,8 +1,8 @@
 'use client' ;
 
 /**
- * TextSizeDropDown — a button that opens the sizes of the texts, for the whole application, and a
- * switch for less motion under them.
+ * TextSizeDropDown — a button that opens the sizes of the texts, for the whole application, and
+ * under them a switch for more space in the texts, one for the font, one for less motion.
  *
  * They are the ones of `ApplicationProviders`' `display`. Without it there is nothing to
  * choose, and nothing is drawn.
@@ -37,7 +37,7 @@ import Dropdown from './Dropdown' ;
 /**
  * @param {Object} props
  * @param {string} [props.className] - Classes of the button.
- * @param {string} [props.path='components.dropdowns.textSize'] - i18n path of the name of the button : `display`, or `title` when there are only sizes. The switch reads `components.settings`.
+ * @param {string} [props.path='components.dropdowns.textSize'] - i18n path of the name of the button : `display`, or `title` when there are only sizes. The switches read `components.settings`.
  * @param {import('../../themes/components/dropdown').DropdownPlacement} [props.placement='end'] - The side of the button the list is lined up with.
  * @param {boolean} [props.showTooltip=true] - The name of the button, as a tooltip.
  * @param {import('../../themes/components/tooltip').TooltipAlignment} [props.tooltipAlign]
@@ -57,20 +57,28 @@ const TextSizeDropDown =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const { byDevice , motion } = useSettingLabels() ;
+    const settings = useSettingLabels() ;
 
-    const { canCalm , isCalm , isCalmByDevice , levels , setCalm , setText , text } = useDisplay() ;
+    const { canCalm , canChangeFont , canSpace , isCalm , isCalmByDevice , isReadable , isSpaced , levels , setCalm , setReadable , setSpaced , setText , text } = useDisplay() ;
 
     const { formatNumber } = useNumberFormat() ;
 
     const sizes = levels.length > 1 ? levels : [] ;
 
-    if ( sizes.length === 0 && !canCalm )
+    const switches =
+    [
+        canSpace      && { checked : isSpaced   , key : 'spacing' , label : settings.spacing , onChange : setSpaced   } ,
+        canChangeFont && { checked : isReadable , key : 'font'    , label : settings.font    , onChange : setReadable } ,
+        canCalm       && { checked : isCalm     , disabled : isCalmByDevice , helper : isCalmByDevice && settings.byDevice , key : 'motion' , label : settings.motion , onChange : setCalm } ,
+    ]
+    .filter( Boolean ) ;
+
+    if ( sizes.length === 0 && switches.length === 0 )
     {
         return null ;
     }
 
-    const title = canCalm ? labels.display ?? 'Display' : labels.title ?? 'Size of the texts' ;
+    const title = switches.length > 0 ? labels.display ?? 'Display' : labels.title ?? 'Size of the texts' ;
 
     return (
         <Dropdown
@@ -107,24 +115,24 @@ const TextSizeDropDown =
                         ) ;
                     } ) }
 
-                    { /* It leaves the list open : the switch is seen to change. */ }
-                    { canCalm && (
-                        <li className={ cn( sizes.length > 0 && 'mt-1 border-t border-base-300 pt-1' ) }>
-                            <label className={ cn( isCalmByDevice && 'cursor-not-allowed' ) }>
+                    { /* They leave the list open : a switch is seen to change. */ }
+                    { switches.map( ( { checked , disabled = false , helper , key , label , onChange } , rank ) => (
+                        <li className={ cn( rank === 0 && sizes.length > 0 && 'mt-1 border-t border-base-300 pt-1' ) } key={ key }>
+                            <label className={ cn( disabled && 'cursor-not-allowed' ) }>
                                 <span className="flex grow flex-col">
-                                    { motion }
-                                    { isCalmByDevice && <span className="text-xs text-muted">{ byDevice }</span> }
+                                    { label }
+                                    { helper && <span className="text-xs text-muted">{ helper }</span> }
                                 </span>
                                 <input
-                                    checked   = { isCalm }
+                                    checked   = { checked }
                                     className = "toggle toggle-primary toggle-sm"
-                                    disabled  = { isCalmByDevice }
-                                    onChange  = { event => setCalm( event.target.checked ) }
+                                    disabled  = { disabled }
+                                    onChange  = { event => onChange( event.target.checked ) }
                                     type      = "checkbox"
                                 />
                             </label>
                         </li>
-                    ) }
+                    ) ) }
                 </>
             ) }
         </Dropdown>

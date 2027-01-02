@@ -61,7 +61,7 @@ export const ZONE_PLAIN = 'bg-base-200/60 border-base-300' ;
 /** A cell with no state, or a state the map does not name. */
 export const CELL_PLAIN = 'bg-base-200 border-base-300' ;
 
-export const CELL_BASE     = 'absolute flex flex-col items-center justify-center overflow-hidden rounded-box border text-xs leading-tight text-base-content select-none' ;
+export const CELL_BASE     = 'absolute flex flex-col items-center justify-center overflow-hidden rounded-box border text-xs leading-[1.25] text-base-content select-none' ;
 export const CELL_SELECTED = 'ring-2 ring-primary ring-offset-2 ring-offset-base-100' ;
 export const CELL_DISABLED = 'cursor-not-allowed opacity-70' ;
 export const CELL_ACTIVE   = 'cursor-pointer hover:brightness-95 focus-visible:outline-2 focus-visible:outline-focus' ;

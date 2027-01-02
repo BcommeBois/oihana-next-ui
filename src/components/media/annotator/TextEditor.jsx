@@ -66,10 +66,13 @@ const TextEditor = ( { annotation , box , label , onChange , onEnd , view } ) =>
                 fontSize        : font ,
                 fontWeight      : TEXT_WEIGHT ,
                 height          : box.height * view.scale / shrink ,
+                // The image knows no other.
+                letterSpacing   : 'normal' ,
                 lineHeight      : LINE_HEIGHT ,
                 transform       : `translate( ${ view.x + annotation.x * view.scale }px , ${ view.y + annotation.y * view.scale }px ) scale( ${ shrink } )` ,
                 // Room for the letter being typed.
                 width           : box.width * view.scale / shrink + font ,
+                wordSpacing     : 'normal' ,
             } }
             value      = { text }
             wrap       = "off"

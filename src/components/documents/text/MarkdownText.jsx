@@ -68,7 +68,7 @@ const REMARK_PLUGINS = Object.freeze( [ gfm , alerts ] ) ;
  * @returns {React.JSX.Element}
  */
 const MarkdownText = ( { text } ) => (
-    <div className="mx-auto max-w-4xl p-4 wrap-anywhere sm:p-6 [&_li>p]:my-0">
+    <div className="mx-auto max-w-4xl p-4 wrap-anywhere sm:p-6 [&_li>p]:my-0!">
         <ReactMarkdown components={ COMPONENTS } remarkPlugins={ REMARK_PLUGINS } skipHtml>
             { text }
         </ReactMarkdown>

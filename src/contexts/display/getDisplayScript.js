@@ -1,6 +1,6 @@
 /**
  * The startup script of the display settings : the page opens with the size of
- * text, the contrast and the movements the reader chose, rather than changing once React runs.
+ * text, the contrast, the movements, the spaces and the font the reader chose, rather than changing once React runs.
  *
  * Put it in `<head>`, with `suppressHydrationWarning` on `<html>`. It needs
  * `themes/base.css`. Give it the options of `ApplicationProviders`' `display`.
@@ -21,12 +21,14 @@ import { MORE_CONTRAST , NORMAL_CONTRAST } from './contrasts' ;
 import { LESS_MOTION , MOTION_ATTRIBUTE } from './motion' ;
 import { markOf , resolveDisplay }        from './textLevels' ;
 
+import { FONT_ATTRIBUTE , FONT_VARIABLE , READABLE_FONT , SPACING_ATTRIBUTE , WIDE_SPACING } from './reading' ;
+
 import { MORE_CONTRAST_QUERY }  from '../../themes/helpers/prefersMoreContrast' ;
 import { REDUCED_MOTION_QUERY } from '../../themes/helpers/prefersReducedMotion' ;
 
 const getDisplayScript = options =>
 {
-    const { contrast , defaultText , levels , motion , storageKey } = resolveDisplay( options ) ;
+    const { contrast , defaultText , font , levels , motion , spacing , storageKey } = resolveDisplay( options ) ;
 
     const contrastScript = !contrast ? '' : `
     const contrast = stored?.contrast ;
@@ -41,6 +43,21 @@ const getDisplayScript = options =>
     if ( stored?.motion === ${ toScriptLiteral( LESS_MOTION ) } || window.matchMedia?.( ${ toScriptLiteral( REDUCED_MOTION_QUERY ) } ).matches )
     {
         root.setAttribute( ${ toScriptLiteral( MOTION_ATTRIBUTE ) } , ${ toScriptLiteral( LESS_MOTION ) } ) ;
+    }
+` ;
+
+    const spacingScript = !spacing ? '' : `
+    if ( stored?.spacing === ${ toScriptLiteral( WIDE_SPACING ) } )
+    {
+        root.setAttribute( ${ toScriptLiteral( SPACING_ATTRIBUTE ) } , ${ toScriptLiteral( WIDE_SPACING ) } ) ;
+    }
+` ;
+
+    const fontScript = !font ? '' : `
+    if ( stored?.font === ${ toScriptLiteral( READABLE_FONT ) } )
+    {
+        root.setAttribute( ${ toScriptLiteral( FONT_ATTRIBUTE ) } , ${ toScriptLiteral( READABLE_FONT ) } ) ;
+        root.style.setProperty( ${ toScriptLiteral( FONT_VARIABLE ) } , ${ toScriptLiteral( font ) } ) ;
     }
 ` ;
 
@@ -71,7 +88,7 @@ const getDisplayScript = options =>
         root.setAttribute( 'data-display-text' , size[ 1 ] ) ;
         root.style.setProperty( '--display-text' , String( size[ 0 ] / 100 ) ) ;
     }
-${ contrastScript }${ motionScript }})();
+${ contrastScript }${ motionScript }${ spacingScript }${ fontScript }})();
 ` ;
 } ;
 

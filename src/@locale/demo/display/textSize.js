@@ -13,6 +13,14 @@ const textSize =
             reset : 'Revenir au réglage de départ' ,
         } ,
 
+        read :
+        {
+            title  : 'Lire plus facilement (`SpacingSetting`, `FontSetting`)' ,
+            text   : 'Plus d’espace entre les lignes, les mots et les lettres, et une police qui distingue les lettres qui se ressemblent. Le code et les graphiques ne changent pas.' ,
+            sample : 'Il était une fois un petit port où les bateaux rentraient avant la nuit. Chaque soir, le gardien du phare comptait les voiles, puis il allumait la lampe. On la voyait de loin, même par temps de brume.' ,
+            alike  : 'Lettres qui se ressemblent : I l 1, O 0, rn m.' ,
+        } ,
+
         titles :
         {
             title : 'Les titres grandissent moins que les textes' ,
@@ -49,6 +57,14 @@ const textSize =
             text  : 'The whole application follows, and the choice stays on the device. `scale` is for what is in pixels, like the height of a chart.' ,
             label : 'Size of the texts' ,
             reset : 'Back to the first setting' ,
+        } ,
+
+        read :
+        {
+            title  : 'Read more easily (`SpacingSetting`, `FontSetting`)' ,
+            text   : 'More space between the lines, the words and the letters, and a font that tells apart the letters that look alike. The code and the charts do not change.' ,
+            sample : 'Once upon a time, in a small harbour, the boats came home before night. Every evening, the keeper of the lighthouse counted the sails, then he lit the lamp. It was seen from afar, even in the mist.' ,
+            alike  : 'Letters that look alike: I l 1, O 0, rn m.' ,
         } ,
 
         titles :

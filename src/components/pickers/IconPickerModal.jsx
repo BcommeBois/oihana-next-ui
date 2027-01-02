@@ -341,7 +341,7 @@ const IconPickerModal =
                 { PickedIcon ? <PickedIcon aria-hidden size="1.75rem" /> : <IconDrawing className="size-7" src={ value?.src } /> }
             </span>
             <span className="flex min-w-0 flex-col">
-                <span className="truncate text-large:whitespace-normal text-large:wrap-break-word text-sm font-medium text-base-content first-letter:uppercase">{ selected?.entry.key ?? value?.name ?? labels.none ?? 'No icon chosen' }</span>
+                <span className="truncate text-longer:whitespace-normal text-longer:wrap-break-word text-sm font-medium text-base-content first-letter:uppercase">{ selected?.entry.key ?? value?.name ?? labels.none ?? 'No icon chosen' }</span>
                 { pickedFamily && <span className={ TRUNCATE_NAME }>{ pickedFamily }</span> }
             </span>
             { clearLabel && value && (
