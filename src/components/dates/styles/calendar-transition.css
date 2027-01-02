@@ -83,6 +83,22 @@
     }
 }
 
+/* The same, chosen in the application. */
+[data-display-motion="less"]
+{
+    &::view-transition-old( *.oihana-calendar-next ) ,
+    &::view-transition-old( *.oihana-calendar-previous )
+    {
+        animation : oihana-calendar-fade-out 100ms linear both ;
+    }
+
+    &::view-transition-new( *.oihana-calendar-next ) ,
+    &::view-transition-new( *.oihana-calendar-previous )
+    {
+        animation : oihana-calendar-fade-in 100ms linear 100ms both ;
+    }
+}
+
 @keyframes oihana-calendar-fade-in
 {
     from { opacity : 0 ; }

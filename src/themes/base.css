@@ -192,6 +192,42 @@
     text-decoration-line : underline ;
 }
 
+/**
+ * Less motion, chosen by the reader or asked for by the device : all that moves in the page arrives
+ * at once, what is not of the library too. A very short time rather than none : what waits for the
+ * end of a transition still hears it.
+ *
+ * Left alone : what says to wait, a text that turns (some of it would never be read), and the probe
+ * of `ReadMore`, which does not move. The pace of the scroll is not an animation : it has its line.
+ */
+@layer base
+{
+    [data-display-motion="less"] ,
+    [data-display-motion="less"] *
+    {
+        scroll-behavior : auto !important ;
+    }
+
+    [data-display-motion="less"] :not( [class*="spinner-"] , [class*="spinner-"] * , .animate-spin , .progress:indeterminate , .text-rotate * , .oihana-read-more-guess )
+    {
+        &, &::before , &::after
+        {
+            animation-delay           : 0s !important ;
+            animation-duration        : 0.01ms !important ;
+            animation-iteration-count : 1 !important ;
+            transition-delay          : 0s !important ;
+            transition-duration       : 0.01ms !important ;
+        }
+    }
+
+    /* A `*` does not reach them. What fades goes on fading : nothing travels. */
+    [data-display-motion="less"]::view-transition-group( * )
+    {
+        animation-delay    : 0s !important ;
+        animation-duration : 0.01ms !important ;
+    }
+}
+
 /* `border-base-300` and `border-base-200`, and not `bg-base-300` : an edge is darker than a ground. */
 @theme inline
 {

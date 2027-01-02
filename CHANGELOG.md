@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added - Less motion, chosen by the reader (2027-01-02)
+
+- With `display` on `ApplicationProviders`, the reader may stop what moves in the application : the transitions, the animations, the charts, the maps, the smooth scrolling, what is not of the library too. What says to wait goes on. Off until it is chosen, and apart from the contrast. `motion : false` in `display` leaves it out.
+- `MotionSetting` in `SettingsPanel`, and a switch under the sizes of `TextSizeDropDown`, whose button is then named `display`. When the device asks for less motion, the switch is on and cannot be changed.
+- `useDisplay` gives `isCalm`, `setCalm`, `canCalm` and `isCalmByDevice`. `usePrefersReducedMotion` and `prefersReducedMotion` hear this choice as well as the device.
+- New texts : `motion` and `byDevice` in `components.settings`, `display` in `components.dropdowns.textSize`.
+- With `display`, a page whose device asks for less motion stops whole, your own animations included. Without `display`, nothing changes.
+
 ### Changed - The focus and the links in more contrast (2027-01-02)
 
 - In more contrast, the outline of the focus is black or white and 3 px wide, the one of daisyUI included, and every `link` is underlined, `link-hover` too. In normal contrast, the links do not change.

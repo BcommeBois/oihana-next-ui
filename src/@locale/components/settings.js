@@ -5,12 +5,14 @@ const settings =
 {
     fr :
     {
+        byDevice   : 'Demandé par l’appareil' ,
         contrast   : 'Contraste' ,
         dark       : 'Sombre' ,
         fullscreen : 'Plein écran' ,
         language   : 'Langue' ,
         light      : 'Clair' ,
         more       : 'Renforcé' ,
+        motion     : 'Moins d’animations' ,
         normal     : 'Normal' ,
         sound      : 'Son' ,
         system     : 'Auto' ,
@@ -20,12 +22,14 @@ const settings =
 
     en :
     {
+        byDevice   : 'Asked for by the device' ,
         contrast   : 'Contrast' ,
         dark       : 'Dark' ,
         fullscreen : 'Full screen' ,
         language   : 'Language' ,
         light      : 'Light' ,
         more       : 'More' ,
+        motion     : 'Less motion' ,
         normal     : 'Normal' ,
         sound      : 'Sound' ,
         system     : 'Auto' ,

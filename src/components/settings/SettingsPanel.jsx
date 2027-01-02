@@ -2,7 +2,7 @@
 
 /**
  * SettingsPanel — the settings of the reader, one under the other : the sound, full screen,
- * the theme, the contrast, the size of the texts, the language.
+ * the theme, the contrast, the size of the texts, less motion, the language.
  *
  * It draws its content alone : put it in a {@link module:components/modals/BottomSheet}, a
  * `Modal`, or a page of its own. The `settings` of a {@link module:components/Navbar} put it in a
@@ -11,14 +11,14 @@
  * With children, it holds those and nothing else : the settings of the library in the order
  * you want, and yours, in {@link module:components/settings/SettingRow}.
  *
- * A setting that cannot be changed is not drawn : the language when there is one, the contrast
- * and the size of the texts without `display` on `ApplicationProviders`, the sound without a `FeedbackProvider`,
+ * A setting that cannot be changed is not drawn : the language when there is one, the contrast,
+ * the size of the texts and less motion without `display` on `ApplicationProviders`, the sound without a `FeedbackProvider`,
  * full screen where the browser has none.
  *
  * @module components/settings/SettingsPanel
  *
  * @param {Object} props
- * @param {React.ReactNode} [props.children] - The settings, in place of the six of the library.
+ * @param {React.ReactNode} [props.children] - The settings, in place of the ones of the library.
  * @param {string} [props.className]
  * @param {() => void} [props.onClose] - Closes what holds the panel, at once. Called before full screen, which would cover it. Leave it out in a page, and in the `settings` of a `Navbar`.
  * @param {React.ReactNode} [props.title] - A title above. None by default, « Settings » in the `settings` of a `Navbar` : `title={ false }` takes it away.
@@ -51,6 +51,7 @@ import SettingsContext   from './context' ;
 import ContrastSetting   from './ContrastSetting' ;
 import FullscreenSetting from './FullscreenSetting' ;
 import LangSetting       from './LangSetting' ;
+import MotionSetting     from './MotionSetting' ;
 import SoundSetting      from './SoundSetting' ;
 import TextSizeSetting   from './TextSizeSetting' ;
 import ThemeSetting      from './ThemeSetting' ;
@@ -81,6 +82,7 @@ const SettingsPanel = ( { children , className , onClose , title } ) =>
                             <ThemeSetting />
                             <ContrastSetting />
                             <TextSizeSetting />
+                            <MotionSetting />
                             <LangSetting />
                         </>
                     ) }

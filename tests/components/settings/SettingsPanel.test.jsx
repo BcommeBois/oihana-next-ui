@@ -11,6 +11,7 @@ import SettingsContext   from '../../../src/components/settings/context' ;
 import ContrastSetting   from '../../../src/components/settings/ContrastSetting' ;
 import FullscreenSetting from '../../../src/components/settings/FullscreenSetting' ;
 import LangSetting       from '../../../src/components/settings/LangSetting' ;
+import MotionSetting     from '../../../src/components/settings/MotionSetting' ;
 import SettingRow        from '../../../src/components/settings/SettingRow' ;
 import SettingsPanel     from '../../../src/components/settings/SettingsPanel' ;
 import SoundSetting      from '../../../src/components/settings/SoundSetting' ;
@@ -28,7 +29,7 @@ import { withLocale }            from '../../support/locale' ;
 
 const nothing = () => {} ;
 
-const display    = { contrast : 'normal' , contrasts : [ 'system' , 'normal' , 'more' ] , isContrasted : false , levels : [ 100 , 150 ] , reset : nothing , scale : 1.5 , setContrast : nothing , setText : nothing , text : 150 } ;
+const display    = { canCalm : true , contrast : 'normal' , contrasts : [ 'system' , 'normal' , 'more' ] , isCalm : false , isCalmByDevice : false , isContrasted : false , levels : [ 100 , 150 ] , reset : nothing , scale : 1.5 , setCalm : nothing , setContrast : nothing , setText : nothing , text : 150 } ;
 const feedback   = { setSound : nothing , sound : true } ;
 const fullscreen = { isFullscreen : false , toggleFullscreen : nothing } ;
 const lang       = { lang : 'fr' , languages : [ 'fr' , 'en' ] , setLang : nothing } ;
@@ -87,7 +88,7 @@ describe( 'SettingsPanel' , () =>
     {
         const html = draw( <SettingsPanel /> ) ;
 
-        const places = [ 'Sound' , 'aria-label="Theme"' , 'Contrast' , 'Size of the texts' , 'Language' ].map( text => html.indexOf( text ) ) ;
+        const places = [ 'Sound' , 'aria-label="Theme"' , 'Contrast' , 'Size of the texts' , 'Less motion' , 'Language' ].map( text => html.indexOf( text ) ) ;
 
         expect( places ).not.toContain( -1 ) ;
         expect( places ).toEqual( [ ...places ].sort( ( a , b ) => a - b ) ) ;
@@ -115,7 +116,7 @@ describe( 'SettingsPanel' , () =>
 
     test( 'a setting that cannot be changed leaves nothing, not even an empty box' , () =>
     {
-        const html = draw( <SettingsPanel><SoundSetting /><ContrastSetting /><TextSizeSetting /><LangSetting /><FullscreenSetting /></SettingsPanel> , { display : null , feedback : null , lang : { ...lang , languages : [ 'fr' ] } } ) ;
+        const html = draw( <SettingsPanel><SoundSetting /><ContrastSetting /><TextSizeSetting /><MotionSetting /><LangSetting /><FullscreenSetting /></SettingsPanel> , { display : null , feedback : null , lang : { ...lang , languages : [ 'fr' ] } } ) ;
 
         expect( html ).toMatch( /^<div[^>]*><div[^>]*><\/div><\/div>$/ ) ;
     } ) ;
@@ -134,6 +135,21 @@ describe( 'the settings' , () =>
         partOf( ThemeSetting , ChoiceTiles , [ [ ThemesContext , { ...themes , setTheme : value => chosen.push( value ) } ] ] ).props.onChange( 'light' ) ;
 
         expect( chosen ).toEqual( [ 'light' ] ) ;
+    } ) ;
+
+    test( 'less motion, on and out of reach when the device asks' , () =>
+    {
+        const chosen = [] ;
+
+        const row = values => partOf( MotionSetting , SettingRow , [ [ DisplayContext , { ...display , setCalm : value => chosen.push( value ) , ...values } ] ] ).props ;
+
+        expect( row() ).toMatchObject( { checked : false , disabled : false , helper : undefined } ) ;
+        expect( row( { isCalm : true , isCalmByDevice : true } ) ).toMatchObject( { checked : true , disabled : true , helper : 'Asked for by the device' } ) ;
+
+        row().onChange( true ) ;
+
+        expect( chosen ).toEqual( [ true ] ) ;
+        expect( draw( <MotionSetting /> , { display : { ...display , canCalm : false } } ) ).toBe( '' ) ;
     } ) ;
 
     test( 'the contrast' , () =>

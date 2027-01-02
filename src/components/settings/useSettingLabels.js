@@ -9,12 +9,14 @@ export const SETTINGS_PATH = 'components.settings' ;
 /** The texts of an application that has none. */
 const ENGLISH =
 {
+    byDevice   : 'Asked for by the device' ,
     contrast   : 'Contrast' ,
     dark       : 'Dark' ,
     fullscreen : 'Full screen' ,
     language   : 'Language' ,
     light      : 'Light' ,
     more       : 'More' ,
+    motion     : 'Less motion' ,
     normal     : 'Normal' ,
     sound      : 'Sound' ,
     system     : 'Auto' ,

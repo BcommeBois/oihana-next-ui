@@ -14,7 +14,7 @@ import Navbar from '../../src/display/ui/Navbar' ;
 import { findElement , runHook } from '../support/hook' ;
 import { withLocale }            from '../support/locale' ;
 
-const LOCALE = { components : { dropdowns : { textSize : { title : 'Taille des textes' } } } } ;
+const LOCALE = { components : { dropdowns : { textSize : { display : 'Affichage' , title : 'Taille des textes' } } , settings : { byDevice : 'Demandé par l’appareil' , motion : 'Moins d’animations' } } } ;
 
 const display = { levels : [ 100 , 150 ] , reset : () => {} , scale : 1.5 , setText : () => {} , text : 150 } ;
 
@@ -49,12 +49,43 @@ describe( 'TextSizeDropDown' , () =>
         const chosen = [] ;
         const hook   = runHook( () => TextSizeDropDown( {} ) , new Map( [ [ DisplayContext , { ...display , setText : value => chosen.push( value ) } ] ] ) ) ;
 
-        for ( const row of hook.current.props.children( { close : () => chosen.push( 'closed' ) } ) )
+        const list   = hook.current.props.children( { close : () => chosen.push( 'closed' ) } ) ;
+
+        for ( const key of [ '100' , '150' ] )
         {
-            findElement( row , ( { type } ) => type === 'button' ).props.onClick() ;
+            findElement( findElement( list , element => element.key === key ) , ( { type } ) => type === 'button' ).props.onClick() ;
         }
 
         expect( chosen ).toEqual( [ 100 , 'closed' , 150 , 'closed' ] ) ;
+    } ) ;
+
+    test( 'less motion is a switch under the sizes, and leaves the list open' , () =>
+    {
+        const calls = [] ;
+        const value = { ...display , canCalm : true , isCalm : false , isCalmByDevice : false , setCalm : next => calls.push( next ) } ;
+
+        expect( draw( <TextSizeDropDown /> , { value } ) ).toContain( 'aria-label="Affichage"' ) ;
+
+        const html = draw( <Rows /> , { value } ) ;
+
+        expect( html.indexOf( 'Moins d’animations' ) ).toBeGreaterThan( html.indexOf( '150' ) ) ;
+        expect( html ).toMatch( /<input(?=[^>]*type="checkbox")(?![^>]*checked="")(?![^>]*disabled="")/ ) ;
+        expect( html ).not.toContain( 'Demandé par l’appareil' ) ;
+
+        const hook = runHook( () => TextSizeDropDown( {} ) , new Map( [ [ DisplayContext , value ] ] ) ) ;
+
+        findElement( hook.current.props.children( { close : () => calls.push( 'closed' ) } ) , ( { type } ) => type === 'input' ).props.onChange( { target : { checked : true } } ) ;
+
+        expect( calls ).toEqual( [ true ] ) ;
+    } ) ;
+
+    test( 'asked for by the device, it is on and cannot be changed' , () =>
+    {
+        const html = draw( <Rows /> , { value : { ...display , canCalm : true , isCalm : true , isCalmByDevice : true , levels : [ 100 ] } } ) ;
+
+        expect( html ).toMatch( /<input(?=[^>]*checked="")(?=[^>]*disabled="")/ ) ;
+        expect( html ).toContain( 'Demandé par l’appareil' ) ;
+        expect( html ).not.toContain( '<button' ) ;
     } ) ;
 
     test( 'is in the bar only when asked for' , () =>

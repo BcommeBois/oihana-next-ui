@@ -1,12 +1,13 @@
 'use client' ;
 
-import { useMedia } from 'react-use' ;
+import useDisplay from '../../contexts/display/useDisplay' ;
 
-import { REDUCED_MOTION_QUERY } from '../helpers/prefersReducedMotion' ;
+import useDeviceReducedMotion from './useDeviceReducedMotion' ;
 
 /**
- * Tells whether the reader asked the system for less motion
- * (`prefers-reduced-motion: reduce`), and follows a change of the setting.
+ * Tells whether the reader asked for less motion, the system
+ * (`prefers-reduced-motion: reduce`) or the application (`isCalm` of
+ * `useDisplay`), and follows a change of either.
  *
  * Every animation of the library that is not drawn by `motion` reads it : the
  * charts, `BarList`'s reveal, `StaggerList`, `SwipeableListItem`. Those drawn
@@ -29,6 +30,11 @@ import { REDUCED_MOTION_QUERY } from '../helpers/prefersReducedMotion' ;
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
  */
-const usePrefersReducedMotion = () => useMedia( REDUCED_MOTION_QUERY , false ) ;
+const usePrefersReducedMotion = () =>
+{
+    const byDevice = useDeviceReducedMotion() ;
+
+    return useDisplay().isCalm || byDevice ;
+} ;
 
 export default usePrefersReducedMotion ;

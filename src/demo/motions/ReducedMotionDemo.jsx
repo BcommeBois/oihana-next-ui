@@ -7,6 +7,8 @@ import Container from '@/display/Container' ;
 import Badge  from '@/components/Badge' ;
 import Button from '@/components/Button' ;
 
+import MotionSetting from '@/components/settings/MotionSetting' ;
+
 import useI18n from '@/contexts/locale/useI18n' ;
 
 import SlideLeft   from '@/motions/SlideLeft' ;
@@ -16,8 +18,8 @@ import StaggerList from '@/motions/StaggerList' ;
 import usePrefersReducedMotion from '@/themes/hooks/usePrefersReducedMotion' ;
 
 /**
- * Reduced motion : what `motion` does under `MotionConfig reducedMotion="user"`,
- * and what `usePrefersReducedMotion` answers, live.
+ * Reduced motion : what `motion` does for a reader who asked for less of it, in
+ * the application or on the device, and what `usePrefersReducedMotion` answers, live.
  *
  * @param {Object} props
  * @param {string} [props.path='demo.motions.reducedMotion'] - Dot notation path to the demo locale.
@@ -36,6 +38,10 @@ const ReducedMotionDemo = ( { path = 'demo.motions.reducedMotion' } = {} ) =>
             <h2 className="text-3xl font-bold">{ t.title }</h2>
             <p className="text-sm text-base-content/70">{ t.intro }</p>
             <p className="text-xs text-base-content/60">{ t.how }</p>
+
+            <div className="max-w-md rounded-box bg-base-100">
+                <MotionSetting />
+            </div>
 
             <div className="flex flex-wrap items-center gap-3">
                 <Badge color={ reduce ? 'warning' : undefined } style={ reduce ? 'soft' : 'ghost' }>{ reduce ? t.reduce : t.normal }</Badge>

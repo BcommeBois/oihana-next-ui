@@ -26,6 +26,9 @@ import DisplayContext from './context' ;
  *
  * // The contrast : 'system', 'normal' or 'more'
  * const { contrast , setContrast } = useDisplay() ;
+ *
+ * // Less motion
+ * const { isCalm , setCalm } = useDisplay() ;
  * ```
  */
 const useDisplay = () => use( DisplayContext ) ;

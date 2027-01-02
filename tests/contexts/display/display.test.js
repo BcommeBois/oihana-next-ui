@@ -3,12 +3,16 @@ import '../../support/react' ;
 import { afterEach , beforeEach , describe , expect , test } from 'bun:test' ;
 
 import applyText        from '../../../src/contexts/display/applyText' ;
+import CalmMotion       from '../../../src/contexts/display/CalmMotion' ;
 import DisplayContext   from '../../../src/contexts/display/context' ;
 import getDisplayScript from '../../../src/contexts/display/getDisplayScript' ;
 import keepDisplay      from '../../../src/contexts/display/keepDisplay' ;
 import DisplayProvider  from '../../../src/contexts/display/provider' ;
 
 import { markOf , resolveDisplay , TEXT_LEVELS } from '../../../src/contexts/display/textLevels' ;
+
+import prefersReducedMotion    from '../../../src/themes/helpers/prefersReducedMotion' ;
+import usePrefersReducedMotion from '../../../src/themes/hooks/usePrefersReducedMotion' ;
 
 import { runHook } from '../../support/hook' ;
 
@@ -23,6 +27,16 @@ const turnDevice = matches =>
     device.dispatchEvent( new Event( 'change' ) ) ;
 } ;
 
+/** A device that asks for less motion, or not. */
+const calm = Object.assign( new EventTarget() , { matches : false } ) ;
+
+const calmDevice = matches =>
+{
+    calm.matches = matches ;
+    calm.dispatchEvent( new Event( 'change' ) ) ;
+} ;
+
+const CALM       = { 'data-display-motion' : 'less' } ;
 const CONTRASTED = { 'data-display-contrast' : 'more' } ;
 
 let before ;
@@ -50,11 +64,12 @@ beforeEach( () =>
     const write = ( name , value ) => { page[ name ] = value ; } ;
     const erase = name => { delete page[ name ] ; } ;
 
-    globalThis.document     = { documentElement : { removeAttribute : erase , setAttribute : write , style : { removeProperty : erase , setProperty : write } } } ;
+    globalThis.document     = { documentElement : { getAttribute : name => page[ name ] ?? null , removeAttribute : erase , setAttribute : write , style : { removeProperty : erase , setProperty : write } } } ;
     globalThis.localStorage = { getItem : key => stored.get( key ) ?? null , removeItem : key => stored.delete( key ) , setItem : ( key , value ) => stored.set( key , value ) } ;
     globalThis.StorageEvent = class extends Event {} ;
-    globalThis.window       = Object.assign( new EventTarget() , { matchMedia : () => device } ) ;
+    globalThis.window       = Object.assign( new EventTarget() , { matchMedia : query => ( query.includes( 'motion' ) ? calm : device ) } ) ;
 
+    calm.matches   = false ;
     device.matches = false ;
 } ) ;
 
@@ -282,6 +297,179 @@ describe( 'DisplayProvider , the contrast' , () =>
 
         expect( display() ).toMatchObject( { contrast : 'system' , contrasts : [] , isContrasted : false } ) ;
         expect( page ).toEqual( {} ) ;
+    } ) ;
+} ) ;
+
+describe( 'less motion' , () =>
+{
+    const choice = { motion : 'less' } ;
+
+    /** The page the script opens, for what the reader chose and what the device asks. */
+    const opened = ( chosen , matches , options ) =>
+    {
+        page         = {} ;
+        calm.matches = matches ;
+        choose( chosen ) ;
+        start( options ) ;
+
+        return page ;
+    } ;
+
+    test( 'the script opens the page calm for who chose it, or whose device asks' , () =>
+    {
+        for ( const chosen of [ null , {} , { motion : 'more' } , { motion : true } ] )
+        {
+            expect( opened( chosen , false ) ).toEqual( {} ) ;
+            expect( opened( chosen , true ) ).toEqual( CALM ) ;
+        }
+
+        expect( opened( choice , false ) ).toEqual( CALM ) ;
+        expect( opened( choice , true , { motion : false } ) ).toEqual( {} ) ;
+    } ) ;
+
+    test( 'the script is silent when the storage is blocked, and the device still heard' , () =>
+    {
+        globalThis.localStorage = { getItem : () => { throw new Error( 'blocked' ) ; } } ;
+        calm.matches = true ;
+
+        start() ;
+
+        expect( page ).toEqual( CALM ) ;
+    } ) ;
+
+    test( 'is chosen, kept with the rest, then forgotten' , () =>
+    {
+        choose( { text : 150 } ) ;
+
+        const display = open() ;
+
+        expect( display() ).toMatchObject( { canCalm : true , isCalm : false , isCalmByDevice : false } ) ;
+
+        display().setCalm( true ) ;
+
+        expect( display().isCalm ).toBe( true ) ;
+        expect( page ).toMatchObject( CALM ) ;
+        expect( JSON.parse( stored.get( 'display' ) ) ).toEqual( { motion : 'less' , text : 150 } ) ;
+
+        display().setCalm( false ) ;
+
+        expect( display().isCalm ).toBe( false ) ;
+        expect( page ).not.toHaveProperty( 'data-display-motion' ) ;
+        expect( JSON.parse( stored.get( 'display' ) ) ).toEqual( { text : 150 } ) ;
+    } ) ;
+
+    test( 'the device is followed, and no choice goes against it' , () =>
+    {
+        const display = open() ;
+
+        calmDevice( true ) ;
+
+        expect( display() ).toMatchObject( { isCalm : true , isCalmByDevice : true } ) ;
+        expect( page ).toEqual( CALM ) ;
+
+        display().setCalm( false ) ;
+        display().reset() ;
+
+        expect( page ).toEqual( CALM ) ;
+
+        calmDevice( false ) ;
+
+        expect( display().isCalm ).toBe( false ) ;
+        expect( page ).toEqual( {} ) ;
+    } ) ;
+
+    test( 'reset forgets it, and another tab is followed' , () =>
+    {
+        choose( choice ) ;
+
+        const display = open() ;
+
+        display().reset() ;
+
+        expect( page ).toEqual( {} ) ;
+
+        choose( choice ) ;
+        window.dispatchEvent( Object.assign( new Event( 'storage' ) , { key : 'display' } ) ) ;
+
+        expect( display().isCalm ).toBe( true ) ;
+        expect( page ).toEqual( CALM ) ;
+    } ) ;
+
+    test( 'off, there is nothing to choose and the page is left to the device' , () =>
+    {
+        choose( choice ) ;
+        calm.matches = true ;
+
+        const display = open( { motion : false } ) ;
+
+        display().setCalm( true ) ;
+
+        expect( display() ).toMatchObject( { canCalm : false , isCalm : false , isCalmByDevice : false } ) ;
+        expect( page ).toEqual( {} ) ;
+    } ) ;
+
+    test( 'what animates by itself hears the choice and the device, with or without a provider' , () =>
+    {
+        const read = isCalm =>
+        {
+            const { current , unmount } = runHook( usePrefersReducedMotion , new Map( isCalm === undefined ? [] : [ [ DisplayContext , { isCalm } ] ] ) ) ;
+
+            unmount() ;
+
+            return current ;
+        } ;
+
+        expect( [ read() , read( false ) , read( true ) , prefersReducedMotion() ] ).toEqual( [ false , false , true , false ] ) ;
+
+        page = { ...CALM } ;
+
+        expect( prefersReducedMotion() ).toBe( true ) ;
+
+        page         = {} ;
+        calm.matches = true ;
+
+        expect( [ read() , read( false ) , prefersReducedMotion() ] ).toEqual( [ true , true , true ] ) ;
+    } ) ;
+
+    test( '`motion` follows the reader first, the application next' , () =>
+    {
+        const told = ( display , reducedMotion ) =>
+        {
+            const { current , unmount } = runHook( () => CalmMotion( { children : null , reducedMotion } ) , new Map( [ [ DisplayContext , display ] ] ) ) ;
+
+            unmount() ;
+
+            return current.props.reducedMotion ;
+        } ;
+
+        expect( told( { canCalm : true  , isCalm : true  } , 'never' ) ).toBe( 'always' ) ;
+        expect( told( { canCalm : true  , isCalm : false } , 'never' ) ).toBe( 'never' ) ;
+        expect( told( { canCalm : false , isCalm : false } ) ).toBe( 'user' ) ;
+    } ) ;
+
+    test( '`motion` is told from the first render, where React does not know the choice yet' , () =>
+    {
+        page = { ...CALM } ;
+
+        const told = canCalm =>
+        {
+            const renders = [] ;
+
+            runHook( () =>
+            {
+                const drawn = CalmMotion( { children : null } ) ;
+
+                renders.push( drawn.props.reducedMotion ) ;
+
+                return drawn ;
+            }
+            , new Map( [ [ DisplayContext , { canCalm , isCalm : false } ] ] ) ).unmount() ;
+
+            return [ renders[ 0 ] , renders.at( -1 ) ] ;
+        } ;
+
+        expect( told( true ) ).toEqual( [ 'always' , 'user' ] ) ;
+        expect( told( false ) ).toEqual( [ 'user' , 'user' ] ) ;
     } ) ;
 } ) ;
 

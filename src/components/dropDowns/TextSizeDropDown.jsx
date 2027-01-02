@@ -1,9 +1,10 @@
 'use client' ;
 
 /**
- * TextSizeDropDown — a button that opens the sizes of the texts, for the whole application.
+ * TextSizeDropDown — a button that opens the sizes of the texts, for the whole application, and a
+ * switch for less motion under them.
  *
- * The sizes are the ones of `ApplicationProviders`' `display`. Without it there is nothing to
+ * They are the ones of `ApplicationProviders`' `display`. Without it there is nothing to
  * choose, and nothing is drawn.
  *
  * @module components/dropDowns/TextSizeDropDown
@@ -27,6 +28,8 @@ import useNumberFormat from '../../hooks/useNumberFormat' ;
 
 import cn from '../../themes/helpers/cn' ;
 
+import useSettingLabels from '../settings/useSettingLabels' ;
+
 import Tooltip from '../Tooltip' ;
 
 import Dropdown from './Dropdown' ;
@@ -34,7 +37,7 @@ import Dropdown from './Dropdown' ;
 /**
  * @param {Object} props
  * @param {string} [props.className] - Classes of the button.
- * @param {string} [props.path='components.dropdowns.textSize'] - i18n path of the name of the button, its `title`.
+ * @param {string} [props.path='components.dropdowns.textSize'] - i18n path of the name of the button : `display`, or `title` when there are only sizes. The switch reads `components.settings`.
  * @param {import('../../themes/components/dropdown').DropdownPlacement} [props.placement='end'] - The side of the button the list is lined up with.
  * @param {boolean} [props.showTooltip=true] - The name of the button, as a tooltip.
  * @param {import('../../themes/components/tooltip').TooltipAlignment} [props.tooltipAlign]
@@ -54,15 +57,20 @@ const TextSizeDropDown =
 {
     const labels = useI18n( path , NO_LOCALE , false ) ?? NO_LOCALE ;
 
-    const { levels , setText , text } = useDisplay() ;
-    const { formatNumber }            = useNumberFormat() ;
+    const { byDevice , motion } = useSettingLabels() ;
 
-    if ( levels.length < 2 )
+    const { canCalm , isCalm , isCalmByDevice , levels , setCalm , setText , text } = useDisplay() ;
+
+    const { formatNumber } = useNumberFormat() ;
+
+    const sizes = levels.length > 1 ? levels : [] ;
+
+    if ( sizes.length === 0 && !canCalm )
     {
         return null ;
     }
 
-    const title = labels.title ?? 'Size of the texts' ;
+    const title = canCalm ? labels.display ?? 'Display' : labels.title ?? 'Size of the texts' ;
 
     return (
         <Dropdown
@@ -77,25 +85,48 @@ const TextSizeDropDown =
                 </Tooltip>
             ) }
         >
-            { ( { close } ) => levels.map( level =>
-            {
-                const chosen = level === text ;
+            { ( { close } ) => (
+                <>
+                    { sizes.map( level =>
+                    {
+                        const chosen = level === text ;
 
-                const choose = () =>
-                {
-                    setText( level ) ;
-                    close() ;
-                } ;
+                        const choose = () =>
+                        {
+                            setText( level ) ;
+                            close() ;
+                        } ;
 
-                return (
-                    <li key={ level }>
-                        <button aria-pressed={ chosen } className={ cn( chosen && 'font-semibold' ) } onClick={ choose } type="button">
-                            <span className="grow">{ formatNumber( level / 100 , { style : 'percent' } ) }</span>
-                            <MdCheck aria-hidden="true" className={ cn( 'size-5 shrink-0' , !chosen && 'invisible' ) } />
-                        </button>
-                    </li>
-                ) ;
-            } ) }
+                        return (
+                            <li key={ level }>
+                                <button aria-pressed={ chosen } className={ cn( chosen && 'font-semibold' ) } onClick={ choose } type="button">
+                                    <span className="grow">{ formatNumber( level / 100 , { style : 'percent' } ) }</span>
+                                    <MdCheck aria-hidden="true" className={ cn( 'size-5 shrink-0' , !chosen && 'invisible' ) } />
+                                </button>
+                            </li>
+                        ) ;
+                    } ) }
+
+                    { /* It leaves the list open : the switch is seen to change. */ }
+                    { canCalm && (
+                        <li className={ cn( sizes.length > 0 && 'mt-1 border-t border-base-300 pt-1' ) }>
+                            <label className={ cn( isCalmByDevice && 'cursor-not-allowed' ) }>
+                                <span className="flex grow flex-col">
+                                    { motion }
+                                    { isCalmByDevice && <span className="text-xs text-muted">{ byDevice }</span> }
+                                </span>
+                                <input
+                                    checked   = { isCalm }
+                                    className = "toggle toggle-primary toggle-sm"
+                                    disabled  = { isCalmByDevice }
+                                    onChange  = { event => setCalm( event.target.checked ) }
+                                    type      = "checkbox"
+                                />
+                            </label>
+                        </li>
+                    ) }
+                </>
+            ) }
         </Dropdown>
     ) ;
 } ;

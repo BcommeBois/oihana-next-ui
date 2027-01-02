@@ -1,7 +1,7 @@
 const textSize =
 {
-    fr : { title : 'Taille des textes' } ,
-    en : { title : 'Size of the texts' } ,
+    fr : { display : 'Affichage' , title : 'Taille des textes' } ,
+    en : { display : 'Display' , title : 'Size of the texts' } ,
 } ;
 
 export default textSize ;

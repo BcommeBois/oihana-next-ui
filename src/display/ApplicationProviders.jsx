@@ -31,14 +31,15 @@
  * motion, positions, sizes and transforms jump to their value, opacity still
  * fades — a slide becomes a fade, a sheet appears without sliding. `motion`
  * alone ignores the setting. An application that mounts its own tree without
- * this component sets the same `MotionConfig` itself.
+ * this component sets the same `MotionConfig` itself. With `display`, a reader who
+ * asks the application for less motion is heard too, whatever `reducedMotion` says.
  *
  * @module display/ApplicationProviders
  *
  * @param {Object}          props
  * @param {React.ReactNode} props.children                      - The application tree.
  * @param {Object}          [props.config]                      - Application configuration, handed to the `ConfigProvider` ; its `defaultLang`, `version` and `versionCheck` are read here.
- * @param {boolean|import('../contexts/display/textLevels').DisplayOptions} [props.display=false] - The reader chooses the size of the texts and the contrast (`DisplayProvider`, `useDisplay`) : `true`, or its options. Give the same ones to `getDisplayScript`. A new version keeps the choice. Off by default.
+ * @param {boolean|import('../contexts/display/textLevels').DisplayOptions} [props.display=false] - The reader chooses the size of the texts, the contrast and less motion (`DisplayProvider`, `useDisplay`) : `true`, or its options. Give the same ones to `getDisplayScript`. A new version keeps the choice. Off by default.
  * @param {boolean}         [props.fullscreenLockEscape=false]  - In the browser's full screen, keep the Escape key for the page (`FullscreenProvider`'s `lockEscape`) : a dialog or a viewer closes on Escape, and full screen is left through the button or by holding Escape. Chrome and Edge only ; off by default. The reader may choose otherwise, with `EscapeLockToggle`.
  * @param {string}          [props.fullscreenStorageKey]        - Where the device keeps that choice (`FullscreenProvider`). Name it per application : two applications served from one origin would otherwise share it.
  * @param {string}          [props.feedbackStorageKey]          - Where the device's sound and vibration settings are kept (`FeedbackProvider`). Name it per application : two applications served from one origin would otherwise share them.
@@ -88,6 +89,7 @@ import SelectProvider      from '../contexts/select/provider' ;
 import ThemeProvider       from '../contexts/themes/provider' ;
 import ToastProvider       from '../contexts/toasts/provider' ;
 
+import CalmMotion  from '../contexts/display/CalmMotion' ;
 import keepDisplay from '../contexts/display/keepDisplay' ;
 
 import SplashScreen from './SplashScreen' ;
@@ -153,27 +155,29 @@ const ApplicationProviders = (
 
                     <ThemeProvider>
                         <Display { ...( display || undefined ) }>
-                            <ApplicationProvider>
-                                <FullScreenProvider lockEscape={ fullscreenLockEscape } storageKey={ fullscreenStorageKey }>
-                                    <NavigationProvider
-                                        defaultNavigation = { navigation }
-                                        exclusive         = { navigationExclusive }
-                                        pendingIndicator  = { navigationPendingIndicator }
-                                        defaultMode       = { navigationMode }
-                                        storageKey        = { navigationStorageKey }
-                                    >
-                                        <LoadingProvider>
-                                            <ToastProvider>
-                                                <FeedbackProvider storageKey={ feedbackStorageKey }>
-                                                    <SelectProvider>
-                                                        { children }
-                                                    </SelectProvider>
-                                                </FeedbackProvider>
-                                            </ToastProvider>
-                                        </LoadingProvider>
-                                    </NavigationProvider>
-                                </FullScreenProvider>
-                            </ApplicationProvider>
+                            <CalmMotion reducedMotion={ reducedMotion }>
+                                <ApplicationProvider>
+                                    <FullScreenProvider lockEscape={ fullscreenLockEscape } storageKey={ fullscreenStorageKey }>
+                                        <NavigationProvider
+                                            defaultNavigation = { navigation }
+                                            exclusive         = { navigationExclusive }
+                                            pendingIndicator  = { navigationPendingIndicator }
+                                            defaultMode       = { navigationMode }
+                                            storageKey        = { navigationStorageKey }
+                                        >
+                                            <LoadingProvider>
+                                                <ToastProvider>
+                                                    <FeedbackProvider storageKey={ feedbackStorageKey }>
+                                                        <SelectProvider>
+                                                            { children }
+                                                        </SelectProvider>
+                                                    </FeedbackProvider>
+                                                </ToastProvider>
+                                            </LoadingProvider>
+                                        </NavigationProvider>
+                                    </FullScreenProvider>
+                                </ApplicationProvider>
+                            </CalmMotion>
                         </Display>
                     </ThemeProvider>
                 </LocaleProvider>

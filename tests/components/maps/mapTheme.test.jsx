@@ -5,7 +5,8 @@ import { afterEach , describe , expect , test } from 'bun:test' ;
 import { TerraDraw , TerraDrawPolygonMode , TerraDrawSelectMode } from 'terra-draw' ;
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter' ;
 
-import ThemesContext from '../../../src/contexts/themes/context' ;
+import DisplayContext from '../../../src/contexts/display/context' ;
+import ThemesContext  from '../../../src/contexts/themes/context' ;
 
 import MapView , { resolveMapStyle } from '../../../src/components/maps/Map' ;
 import { MapGL }    from '../../../src/components/maps/engine' ;
@@ -56,6 +57,18 @@ describe( 'the style of a map' , () =>
         expect( drawn( PAIR , dark ) ).toEqual( [ null , '/dark.json' ] ) ;
         expect( drawn( '/one.json' , dark )[ 0 ] ).toBe( '/one.json' ) ;
         expect( drawn( PAIR ).at( -1 ) ).toBe( '/light.json' ) ;
+    } ) ;
+
+    test( 'the engine is told of a reader who asked for less motion, and a page may say otherwise' , () =>
+    {
+        const told = ( isCalm , mapProps ) =>
+        {
+            const { current } = runHook( () => MapView( { latitude : 48 , longitude : 2 , mapProps , mapStyle : '/one.json' } ) , new Map( [ [ DisplayContext , { isCalm } ] ] ) ) ;
+
+            return findElement( current , node => node.type === MapGL ).props.reduceMotion ;
+        } ;
+
+        expect( [ told( false ) , told( true ) , told( true , { reduceMotion : false } ) ] ).toEqual( [ false , true , false ] ) ;
     } ) ;
 } ) ;
 

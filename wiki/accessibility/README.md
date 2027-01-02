@@ -15,6 +15,7 @@ third party, and a page is only as accessible as what you put in it : test yours
 | One text larger or in more contrast, the page as it is | `DisplayScope`, `TextViewer` | [A block alone](../display/application/README.md#a-block-alone) |
 | A PDF larger, or with its colours inverted | `PdfViewer` | [`documents`](../components/documents/README.md) |
 | The theme : the one of the device, light, dark | `ThemeDropDown`, `ThemeSetting` | [The first frame](../display/application/README.md#the-first-frame) |
+| Less motion | `display` on `ApplicationProviders` | [Less motion](../display/application/README.md#less-motion) |
 | The sounds and the vibrations | `FeedbackProvider` | [`feedback`](../contexts/feedback/README.md) |
 
 `display` is off by default. `SettingsPanel` puts them together :
@@ -68,7 +69,7 @@ more contrast, less motion, a dark theme. Nothing blocks the zoom with two finge
 
 ## Motion
 
-When the device asks for less motion, what slides, grows, turns or bounces stops : the transitions of the components, the
+When the device asks for less motion, or the reader in the application, what slides, grows, turns or bounces stops : the transitions of the components, the
 animations of `motion`, those of the charts, the smooth scrolling. A change of colour stays, and so does a sign of waiting :
 without it, the page would look stuck.
 
@@ -77,7 +78,10 @@ For a page of yours :
 - in the classes : `transition-transform motion-reduce:transition-none`, `scroll-smooth motion-reduce:scroll-auto` ;
 - in a component : `usePrefersReducedMotion()`, or `prefersReducedMotion()` in a handler.
 
-`reducedMotion` of `ApplicationProviders` only speaks of the animations of `motion`.
+With `display` on `ApplicationProviders`, one rule stops the whole page, your own transitions and animations included.
+Without it, guard yours as above.
+
+`reducedMotion` of `ApplicationProviders` only speaks of the animations of `motion`. A reader who asked for less wins over it.
 
 ## Links
 
@@ -106,6 +110,7 @@ For a page of yours :
 - The thumb of the `ColorPicker` only grows when it has the focus.
 - The colours of a code are pale in normal contrast. In more contrast, a code has one ink.
 - A chart stops growing at 150 %.
+- A map already open keeps its pace when less motion is chosen : the next one that opens follows.
 
 ## By family
 

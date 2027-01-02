@@ -103,7 +103,7 @@ talks to.
 | `LangProvider` | the current language and the list — `useLang` |
 | `LocaleProvider` | the translations — `useI18n( 'path.to.bundle' )` |
 | `ThemeProvider` | light or dark — `useThemes()` gives `{ isDark , setTheme , theme , toggleIsDark }` |
-| `DisplayProvider` | the size of the texts and the contrast — `useDisplay()`. Only with `display`, see [below](#the-size-of-the-texts) |
+| `DisplayProvider` | the size of the texts, the contrast and less motion — `useDisplay()`. Only with `display`, see [below](#the-size-of-the-texts) |
 | `ApplicationProvider` | the shell's state : navbar and sidebar shown, the root's classes |
 | `FullScreenProvider` | `useFullscreen()`, derived from the document, so Escape reports itself. **`fullscreenLockEscape`** keeps the Escape key for the page in full screen (Keyboard Lock API, Chrome and Edge) : a dialog or a viewer closes on Escape, full screen is left through the button or by holding Escape — off by default, and `escapeLocked` says whether it took. The reader may choose, with `EscapeLockToggle` : the choice stays on the device and wins over the prop |
 | `NavigationProvider` | the menu tree, its open groups, its mode |
@@ -162,9 +162,10 @@ around them, up to 200 %. Two places to fill, with the same options :
 | `levels` | `[ 100 , 125 , 150 , 200 ]` | the sizes offered, in percent. Out of 100 to 200, a size is left out |
 | `defaultText` | `100` | the size while none is chosen |
 | `contrast` | `true` | whether the reader chooses the [contrast](#the-contrast) too |
+| `motion` | `true` | whether the reader may ask for [less motion](#less-motion) too |
 | `storageKey` | `'display'` | where the choices are kept. A new version of the application keeps them |
 
-`TextSizeDropDown` is a button that opens the sizes. `Navbar` shows it with
+`TextSizeDropDown` is a button that opens the sizes, with a switch for less motion under them. `Navbar` shows it with
 `controls={ { text : true } }`. For a control of your own :
 
 ```jsx
@@ -266,6 +267,21 @@ The focus is then thicker, in black or white, and every `link` of daisyUI is und
 contrasted:border-base-content/60`. `border-base-300` and the fields follow by themselves. A block
 with a `data-theme` of its own keeps its normal colours.
 
+## Less motion
+
+It comes with `display`, off until the reader chooses it, whatever the contrast. What slides, grows, turns or bounces
+then arrives at once, in the whole page : the components, the charts, the animations of `motion`, and yours.
+What says to wait goes on : the spinners, a `progress` without a value, and `animate-spin`.
+
+A device that asks for less motion is heard first : the page is calm, the switch is on and cannot be changed.
+
+`MotionSetting` is in the [panel of settings](#a-panel-of-settings), and `TextSizeDropDown` has the switch too. For a
+control of your own, `useDisplay()` gives `isCalm` and `setCalm`. What you animate in JavaScript reads
+`usePrefersReducedMotion()`, which knows both.
+
+`motion : false` in `display` leaves the setting out, and the page follows the device component by component, as
+without `display`.
+
 ## A block alone
 
 The reader may want one text larger, and the rest of the page as it is. `DisplayScope` puts a small bar above it :
@@ -299,7 +315,7 @@ theme. An icon may be lighter : `text-base-content/60` at least when nothing els
 ## A panel of settings
 
 `SettingsPanel` holds what the reader may choose : the sound, full screen, the theme, the contrast,
-the size of the texts, the language. It draws its content alone, for a sheet, a window or a page :
+the size of the texts, less motion, the language. It draws its content alone, for a sheet, a window or a page :
 
 ```jsx
 <BottomSheet ariaLabel="Settings" onClose={ hide }>
@@ -332,6 +348,7 @@ const { setVibration , vibration } = useFeedback() ;
 | `ThemeSetting` | — |
 | `ContrastSetting` | without `display` on `ApplicationProviders`, or with `contrast : false` in it |
 | `TextSizeSetting` | without `display` on `ApplicationProviders` |
+| `MotionSetting` | without `display` on `ApplicationProviders`, or with `motion : false` in it |
 | `LangSetting` | when there is one language |
 | `SoundSetting` | without a `FeedbackProvider` |
 | `FullscreenSetting` | where the browser has none, on an iPhone for one |

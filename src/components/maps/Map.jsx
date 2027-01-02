@@ -15,6 +15,8 @@ import ThemesContext from '../../contexts/themes/context' ;
 
 import useIsHydrated from '../../hooks/useIsHydrated' ;
 
+import usePrefersReducedMotion from '../../themes/hooks/usePrefersReducedMotion' ;
+
 import { withoutPointFields } from '../../helpers/geo/pointFields' ;
 
 import MapInstanceContext from './context' ;
@@ -249,6 +251,9 @@ const Map =
     const isDark   = use( ThemesContext )?.isDark ?? false ;
     const hydrated = useIsHydrated() ;
 
+    // The engine reads it when a map starts : one already open keeps its pace.
+    const reduceMotion = usePrefersReducedMotion() ;
+
     // The first render of a hydration says light, whatever the page shows : a map started
     // then would load the light style for nothing, and show it.
     const waiting = isPair( mapStyle ) && !hydrated ;
@@ -335,6 +340,7 @@ const Map =
                         interactive      = { interactive }
                         mapStyle         = { style }
                         onLoad           = { handleLoad }
+                        reduceMotion     = { reduceMotion }
                         ref              = { ref }
                         workerUrl        = { workerUrl }
                         { ...mapProps }

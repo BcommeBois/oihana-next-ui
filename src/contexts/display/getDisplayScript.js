@@ -1,6 +1,6 @@
 /**
  * The startup script of the display settings : the page opens with the size of
- * text and the contrast the reader chose, rather than changing once React runs.
+ * text, the contrast and the movements the reader chose, rather than changing once React runs.
  *
  * Put it in `<head>`, with `suppressHydrationWarning` on `<html>`. It needs
  * `themes/base.css`. Give it the options of `ApplicationProviders`' `display`.
@@ -18,13 +18,15 @@
 import toScriptLiteral from '../../helpers/toScriptLiteral' ;
 
 import { MORE_CONTRAST , NORMAL_CONTRAST } from './contrasts' ;
+import { LESS_MOTION , MOTION_ATTRIBUTE } from './motion' ;
 import { markOf , resolveDisplay }        from './textLevels' ;
 
-import { MORE_CONTRAST_QUERY } from '../../themes/helpers/prefersMoreContrast' ;
+import { MORE_CONTRAST_QUERY }  from '../../themes/helpers/prefersMoreContrast' ;
+import { REDUCED_MOTION_QUERY } from '../../themes/helpers/prefersReducedMotion' ;
 
 const getDisplayScript = options =>
 {
-    const { contrast , defaultText , levels , storageKey } = resolveDisplay( options ) ;
+    const { contrast , defaultText , levels , motion , storageKey } = resolveDisplay( options ) ;
 
     const contrastScript = !contrast ? '' : `
     const contrast = stored?.contrast ;
@@ -32,6 +34,13 @@ const getDisplayScript = options =>
     if ( contrast === ${ toScriptLiteral( MORE_CONTRAST ) } || ( contrast !== ${ toScriptLiteral( NORMAL_CONTRAST ) } && window.matchMedia?.( ${ toScriptLiteral( MORE_CONTRAST_QUERY ) } ).matches ) )
     {
         root.setAttribute( 'data-display-contrast' , ${ toScriptLiteral( MORE_CONTRAST ) } ) ;
+    }
+` ;
+
+    const motionScript = !motion ? '' : `
+    if ( stored?.motion === ${ toScriptLiteral( LESS_MOTION ) } || window.matchMedia?.( ${ toScriptLiteral( REDUCED_MOTION_QUERY ) } ).matches )
+    {
+        root.setAttribute( ${ toScriptLiteral( MOTION_ATTRIBUTE ) } , ${ toScriptLiteral( LESS_MOTION ) } ) ;
     }
 ` ;
 
@@ -62,7 +71,7 @@ const getDisplayScript = options =>
         root.setAttribute( 'data-display-text' , size[ 1 ] ) ;
         root.style.setProperty( '--display-text' , String( size[ 0 ] / 100 ) ) ;
     }
-${ contrastScript }})();
+${ contrastScript }${ motionScript }})();
 ` ;
 } ;
 
