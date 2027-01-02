@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [0.86.0] — 2027-01-02
+
+**The reader sets the display.** With `display` on `ApplicationProviders`, each reader chooses the size of the texts, up to 200 %, the contrast, less motion, more space in the texts and, if you give one, another font. The choice stays on the device. `SettingsPanel` holds these settings, and the bar of a `Dashboard` can fold them behind a button. `wiki/accessibility` says how to turn them on, which standards apply, and where the library stands.
+
+**To check when upgrading :**
+
+- Nothing to install. `display`, the settings button and the theme list are off until you ask for them.
+- What you see without asking : the grey texts are easier to read, the text on `primary` is white in the `oihana-ui` themes, `error` and `warning` are lighter in the dark one, and so is the outline of the focus.
+- `text-muted` is now a class of `themes/base.css` : check the one you have, if you use this name.
+- A dark theme of yours with a dark `primary` : give it `--display-focus`.
+- `isClosingSwipe`, if you call it yourself, reads `initial` and `xy` in place of `movement`.
+- With `display`, give the columns of a `GridItem` through `useScaledValue`, and read the width beside a `SplitPanel` with `useScaledBreakpoint`.
+- Not there yet : a button to move an item of a sortable list or of a `Kanban` with a single press. The mouse, the finger that drags and the keyboard do it.
+
 ### Fixed - The bubble of a Tooltip (2027-01-02)
 
 - Escape closes the bubble of every `Tooltip` and of `InputAction`, until the pointer or the focus comes back. Only the one with `float` did. New hook `useTooltipEscape`, for a `tooltip` class of yours.
@@ -27,7 +41,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Documentation - Accessibility : the standards, and where the library stands (2027-01-02)
 
 - New page `wiki/accessibility/standards.md` : WCAG 2.2, EN 301 549, the RGAA and the European directive, who has to follow them, and each criterion of levels A and AA with what is done, what is missing and what is left to the application.
-- `wiki/accessibility` gains how to turn the settings on, what larger texts change, how to check a page, and what was tried or not. It no longer says that every field tells a screen reader it is wrong : some only show their error.
+- `wiki/accessibility` gains how to turn the settings on, what larger texts change, how to check a page, and what was tried or not.
 
 ### Fixed - What did not fit in larger texts, and the week of `Scheduler` (2027-01-02)
 
