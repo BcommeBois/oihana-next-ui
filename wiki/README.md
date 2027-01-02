@@ -22,6 +22,8 @@ file can say : the shape of a group, and the recipes.
 - [`accessibility`](accessibility/README.md) — what the library does for everyone, in one page : what the
   reader may set, the colours, the keyboard, screen readers, motion, what stays in your hands, and
   the known limits.
+- [`accessibility/standards`](accessibility/standards.md) — WCAG, EN 301 549 and the RGAA : which one applies to
+  whom, and each criterion of WCAG 2.2 AA with what is done, what is missing and what is yours.
 
 ### Components
 

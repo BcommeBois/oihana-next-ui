@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Documentation - Accessibility : the standards, and where the library stands (2027-01-02)
+
+- New page `wiki/accessibility/standards.md` : WCAG 2.2, EN 301 549, the RGAA and the European directive, who has to follow them, and each criterion of levels A and AA with what is done, what is missing and what is left to the application.
+- `wiki/accessibility` gains how to turn the settings on, what larger texts change, how to check a page, and what was tried or not. It no longer says that every field tells a screen reader it is wrong : some only show their error.
+
 ### Fixed - What did not fit in larger texts, and the week of `Scheduler` (2027-01-02)
 
 - The week of `Scheduler` scrolls sideways with its day names and its all-day band, and the hours stay at the edge. On a phone, the names stayed still : an event was read under another day.
