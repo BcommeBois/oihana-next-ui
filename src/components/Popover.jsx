@@ -29,7 +29,10 @@ const GAP = 6 ;
 const SCROLL = 'overflow-y-auto overscroll-contain' ;
 
 /** The buttons stay in view while the content scrolls. The shadow hides it in the padding under them. */
-const FOOTER = 'sticky bottom-3 z-10 mt-3 flex justify-end gap-2 border-t border-base-300 bg-base-100 pt-3 shadow-[0_0.75rem_0_var(--color-base-100)]' ;
+const FOOTER = '[--focus-room-bottom:0px] sticky bottom-3 z-10 mt-3 flex justify-end gap-2 border-t border-base-300 bg-base-100 pt-3 shadow-[0_0.75rem_0_var(--color-base-100)]' ;
+
+/** With these buttons, what takes the focus is scrolled out from under them. */
+const FOOTER_ROOM = '[--focus-room-bottom:5rem]' ;
 
 /**
  * Responsive popover that hosts arbitrary content (a calendar, a time picker, a
@@ -418,7 +421,7 @@ const Popover =
                             'relative z-10 border-base-300 bg-base-100 p-3 shadow-xl' ,
                             fullScreen
                                 ? 'flex h-full w-full flex-col rounded-none border-0'
-                                : cn( 'w-fit max-h-full max-w-full border rounded-box' , SCROLL ) ,
+                                : cn( 'w-fit max-h-full max-w-full border rounded-box' , SCROLL , showFooter && FOOTER_ROOM ) ,
                             panelClassName ,
                         ) }
                         role            = "dialog"
@@ -467,7 +470,7 @@ const Popover =
                 ref             = { setPanelRef }
                 aria-label      = { ariaLabel }
                 aria-labelledby = { ariaLabelledBy }
-                className       = { cn( 'fixed z-60 w-fit max-h-[calc(100dvh-12px)] max-w-[calc(100vw-12px)] border border-base-300 bg-base-100 p-3 shadow-lg rounded-box' , SCROLL , panelClassName ) }
+                className       = { cn( 'fixed z-60 w-fit max-h-[calc(100dvh-12px)] max-w-[calc(100vw-12px)] border border-base-300 bg-base-100 p-3 shadow-lg rounded-box' , SCROLL , showFooter && FOOTER_ROOM , panelClassName ) }
                 onMouseDown     = { markInside }
                 role            = "dialog"
                 style           = { coords ? { top : coords.top , left : coords.left } : { top : 0 , left : 0 , visibility : 'hidden' } }

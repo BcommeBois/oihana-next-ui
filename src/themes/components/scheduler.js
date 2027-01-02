@@ -442,8 +442,13 @@ export const SCHEDULER_PANEL_NOTE = 'text-xs text-muted' ;
  */
 export const SCHEDULER_TIMELINE = '@container flex flex-col overflow-hidden rounded-box border border-base-300' ;
 
-/** The one element that scrolls, in both directions. */
-export const SCHEDULER_TIMELINE_BODY = 'overflow-auto' ;
+/**
+ * The one element that scrolls, in both directions.
+ *
+ * What takes the focus stops under the ruler and beside the names. A link among the names is always
+ * in view : its focus does not move the hours.
+ */
+export const SCHEDULER_TIMELINE_BODY = 'overflow-auto scroll-ps-32 scroll-pt-8 @lg:scroll-ps-44 has-[.sticky_:focus]:scroll-ps-0' ;
 
 /** The ruler, above the rows and staying there. */
 export const SCHEDULER_TIMELINE_HEAD = 'sticky top-0 z-30 flex border-b border-base-300 bg-base-100' ;

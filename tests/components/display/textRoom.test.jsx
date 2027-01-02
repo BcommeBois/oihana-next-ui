@@ -162,6 +162,15 @@ describe( 'a panel' , () =>
         expect( open( {} , 2 )[ 'aria-modal' ] ).toBe( 'true' ) ;
     } ) ;
 
+    test( 'with its two buttons, what takes the focus is scrolled out from under them' , () =>
+    {
+        for ( const scale of [ 1 , 2 ] )
+        {
+            expect( open( { showFooter : true } , scale ).className ).toContain( '[--focus-room-bottom:5rem]' ) ;
+            expect( open( {} , scale ).className ).not.toContain( '--focus-room' ) ;
+        }
+    } ) ;
+
     test( 'taller than the screen, it scrolls, at every size' , () =>
     {
         for ( const scale of [ 1 , 2 ] )

@@ -113,7 +113,7 @@ Never a text or an icon in pixels. What follows by itself, what does not, and `u
   ```
 
 - **The focus does not stay under a bar.** The page scrolls it out from under the bar of a `Dashboard` that stays at the
-  top, from under a fixed `Dock`, and from under the header and the footer of a `Modal`. For a bar of yours, on what scrolls :
+  top, from under a fixed `Dock`, from under the header and the footer of a `Modal`, the buttons of a `Popover`, the hours and the names of a timeline. For a bar of yours, on what scrolls :
 
   ```jsx
   <div className="overflow-y-auto [--focus-room-top:4.5rem]">…</div>

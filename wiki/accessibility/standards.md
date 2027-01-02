@@ -84,7 +84,7 @@ buttons and the hidden focus were measured in the lab, on the page of the fields
 | 2.4.5 Two ways to a page | Partly | The menu, and the search of a `Dashboard` when you turn `search` on |
 | 2.4.6 Titles and labels | Yours | |
 | 2.4.7 The focus is seen | Done | `outline-focus`, and a test refuses a pale outline |
-| 2.4.11 The focus is not hidden *(2.2)* | Partly | What takes the focus is scrolled out from under the bar of a `Dashboard`, a fixed `Dock`, the header and the footer of a `Modal`. For a bar of yours, [give its height](README.md#the-keyboard). Not checked : the buttons at the foot of a `Popover`, the hours at the top of a timeline |
+| 2.4.11 The focus is not hidden *(2.2)* | Done | What takes the focus is scrolled out from under the bar of a `Dashboard`, a fixed `Dock`, the header and the footer of a `Modal`, the buttons of a `Popover`, the hours and the names of a timeline. For a bar of yours, [give its height](README.md#the-keyboard) |
 | 2.5.1 Gestures | Partly | The image viewer and the maps have buttons to zoom. A `SwipeableListItem` needs yours |
 | 2.5.2 A press one can take back | Partly | A button acts when the finger leaves it. The − and + of `InputCounter`, and the keys of a `NumericKeypad` that repeat, act as it lands : the other key takes it back |
 | 2.5.3 The name says the label | Yours | With both, `aria-label` holds the words one reads |
@@ -126,7 +126,6 @@ texts (1.4.6), fewer animations (2.3.3). They are there for comfort. The level i
 
 1. Moving an item without dragging (2.5.7).
 2. The bubble of a `Tooltip` one can move onto and close (1.4.13).
-3. The focus under the foot of a `Popover` and the head of a timeline, to check (2.4.11).
 
 ## To publish a statement
 

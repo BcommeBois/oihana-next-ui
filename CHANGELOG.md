@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed - The focus under a bar, and the error of the fields (2027-01-02)
 
-- With the keyboard, what takes the focus does not stay under the bar of a `Dashboard` any more, nor under a fixed `Dock`, the header or the footer of a `Modal` : what holds it scrolls. `--focus-room-top` and `--focus-room-bottom` do it for a bar of yours, and so does the new hook `useFocusRoom`.
+- With the keyboard, what takes the focus does not stay under the bar of a `Dashboard` any more, nor under a fixed `Dock`, the header or the footer of a `Modal`, the buttons of a `Popover`, the hours or the names of `SchedulerTimeline` : what holds it scrolls. `--focus-room-top` and `--focus-room-bottom` do it for a bar of yours, and so does the new hook `useFocusRoom`.
 - `Checkbox`, `Toggle` and `Radio` are read with their help or their error, and keep an `aria-describedby` of yours. So is `FileDropzone` with its error, and so are `AudioRecorder` and `PhotoCapture` with both.
 - `Checkbox`, `Toggle`, `Select`, `RadioGroup`, `ChoiceTiles`, `SingleRange` and `DualRange` tell a screen reader they are wrong when they have an `error`. `ChoiceTile` takes `invalid`.
 - `RadioGroup` with `useFieldset` has the role `radiogroup`, as without it.
